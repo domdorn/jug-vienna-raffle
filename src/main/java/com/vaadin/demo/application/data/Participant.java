@@ -13,6 +13,7 @@ import java.time.OffsetDateTime;
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
+@ToString(onlyExplicitlyIncluded = true)
 @Entity
 @Table(uniqueConstraints = @UniqueConstraint(columnNames = {"meetup_event_id", "member_id"}))
 public class Participant extends AbstractEntity {
@@ -29,8 +30,13 @@ public class Participant extends AbstractEntity {
     @EqualsAndHashCode.Exclude
     private Member member;
 
+    @ToString.Include
     private String rsvpId;
+    
+    @ToString.Include
     private Boolean isOrganizer = false;
+    
+    @ToString.Include
     private Boolean hasEnteredRaffle = false;
 
     /**
@@ -38,6 +44,7 @@ public class Participant extends AbstractEntity {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "rsvp_status")
+    @ToString.Include
     private RSVPStatus rsvpStatus = RSVPStatus.YES;
 
     /**
@@ -45,12 +52,15 @@ public class Participant extends AbstractEntity {
      */
     @Enumerated(EnumType.STRING)
     @Column(name = "attendance_status")
+    @ToString.Include
     private AttendanceStatus attendanceStatus = AttendanceStatus.UNKNOWN;
 
     @Column(name = "last_updated")
+    @ToString.Exclude
     private OffsetDateTime lastUpdated = OffsetDateTime.now();
 
     @OneToOne(mappedBy = "winner", fetch = FetchType.EAGER)
+    @ToString.Exclude
     private Prize wonPrize;
 
     /**
