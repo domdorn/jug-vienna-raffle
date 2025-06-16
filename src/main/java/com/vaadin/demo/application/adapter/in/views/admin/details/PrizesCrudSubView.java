@@ -1,5 +1,6 @@
 package com.vaadin.demo.application.adapter.in.views.admin.details;
 
+import com.vaadin.demo.application.domain.model.ParticipantRecord;
 import com.vaadin.demo.application.domain.model.PrizeFormRecord;
 import com.vaadin.demo.application.domain.model.PrizeRecord;
 import com.vaadin.demo.application.domain.model.PrizeTemplateRecord;
@@ -7,6 +8,8 @@ import com.vaadin.demo.application.domain.model.RaffleRecord;
 import com.vaadin.demo.application.application.port.in.RaffleApplicationService;
 import com.vaadin.demo.application.adapter.in.views.admin.components.IconButton;
 import com.vaadin.demo.application.adapter.in.views.admin.components.PrizeFormDialog;
+import com.vaadin.demo.application.adapter.in.views.admin.components.PrivacyToggle;
+import com.vaadin.demo.application.adapter.in.views.util.PrivacyUtil;
 import com.vaadin.flow.component.AbstractField;
 import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.Component;
@@ -36,20 +39,30 @@ import java.util.List;
 public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObserver {
 
     private final Grid<PrizeRecord> prizeGrid = new Grid<>(PrizeRecord.class);
-
     private final RaffleApplicationService raffleService;
+    private final PrivacyToggle privacyToggle;
 
     private RaffleRecord raffle;
+    private boolean privacyMode = true; // Default to privacy mode enabled
 
     public PrizesCrudSubView(RaffleApplicationService raffleService) {
         this.raffleService = raffleService;
 
-        prizeGrid.setColumns("name", "description", "winner", "voucherCode", "validUntil");
+        // Create privacy toggle
+        this.privacyToggle = new PrivacyToggle("Hide Sensitive Data", true);
+        this.privacyToggle.addPrivacyModeChangedListener(enabled -> {
+            this.privacyMode = enabled;
+            prizeGrid.getDataProvider().refreshAll(); // Refresh grid to update winner display
+        });
+
+        prizeGrid.setColumns("name", "description", "voucherCode", "validUntil");
         prizeGrid.getColumnByKey("name").setHeader("Prize").setAutoWidth(true);
         prizeGrid.getColumnByKey("description").setHeader("Description").setAutoWidth(true);
-        prizeGrid.getColumnByKey("winner").setHeader("Winner").setAutoWidth(true);
         prizeGrid.getColumnByKey("voucherCode").setHeader("Voucher Code").setAutoWidth(true);
         prizeGrid.getColumnByKey("validUntil").setHeader("Valid Until").setAutoWidth(true);
+        
+        // Add custom winner column with clean formatting
+        prizeGrid.addColumn(this::formatWinner).setHeader("Winner").setAutoWidth(true);
         prizeGrid.asSingleSelect().addValueChangeListener(this::selectPrize);
         prizeGrid.addComponentColumn(this::createRaffleButton).setHeader("Raffle").setSortable(false);
         prizeGrid.setWidthFull();
@@ -72,7 +85,7 @@ public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObse
         buttonLayout.setWidthFull();
         buttonLayout.setJustifyContentMode(JustifyContentMode.END);
 
-        add(prizeGrid, buttonLayout);
+        add(privacyToggle, prizeGrid, buttonLayout);
         setSizeFull();
     }
 
@@ -103,6 +116,33 @@ public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObse
         });
         button.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         return button;
+    }
+    
+    private String formatWinner(PrizeRecord prize) {
+        if (prize.winner() == null) {
+            return "No winner yet";
+        }
+        
+        ParticipantRecord winner = prize.winner();
+        if (winner.member() == null) {
+            return "Unknown winner";
+        }
+        
+        String rawName = winner.member().name();
+        String rawMeetupId = winner.member().meetupId();
+        
+        if (rawName == null || rawName.trim().isEmpty()) {
+            rawName = "Unknown";
+        }
+        if (rawMeetupId == null || rawMeetupId.trim().isEmpty()) {
+            rawMeetupId = "Unknown ID";
+        }
+        
+        // Apply privacy formatting
+        String displayName = PrivacyUtil.applyNamePrivacy(rawName, privacyMode);
+        String displayId = PrivacyUtil.applyMeetupIdPrivacy(rawMeetupId, privacyMode);
+        
+        return displayName + " (" + displayId + ")";
     }
 
     private void selectPrize(AbstractField.ComponentValueChangeEvent<Grid<PrizeRecord>, PrizeRecord> event) {
