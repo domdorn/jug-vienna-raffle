@@ -3,6 +3,7 @@
   "license": "UNLICENSED",
   "type": "module",
   "dependencies": {
+    "@lottiefiles/dotlottie-wc": "0.2.21",
     "@polymer/polymer": "3.5.2",
     "@vaadin/bundles": "24.7.3",
     "@vaadin/common-frontend": "0.0.19",
@@ -46,6 +47,7 @@
   },
   "vaadin": {
     "dependencies": {
+      "@lottiefiles/dotlottie-wc": "0.2.21",
       "@polymer/polymer": "3.5.2",
       "@vaadin/bundles": "24.7.3",
       "@vaadin/common-frontend": "0.0.19",
@@ -87,7 +89,7 @@
       "workbox-core": "7.3.0",
       "workbox-precaching": "7.3.0"
     },
-    "hash": "bf625bbe73e10bdf1cdaac7453c6d7bfe45a1aebb14b5d44ff5dc05af7b0b759"
+    "hash": "1f3d7ec0463f87f8bf354b52fd8db573564aac8766766dd7bc3585e77b6de899"
   },
   "overrides": {
     "@vaadin/bundles": "$@vaadin/bundles",
@@ -108,6 +110,7 @@
     "proj4": "$proj4",
     "@vaadin/vaadin-themable-mixin": "$@vaadin/vaadin-themable-mixin",
     "@vaadin/vaadin-lumo-styles": "$@vaadin/vaadin-lumo-styles",
-    "@vaadin/vaadin-material-styles": "$@vaadin/vaadin-material-styles"
+    "@vaadin/vaadin-material-styles": "$@vaadin/vaadin-material-styles",
+    "@lottiefiles/dotlottie-wc": "$@lottiefiles/dotlottie-wc"
   }
 }

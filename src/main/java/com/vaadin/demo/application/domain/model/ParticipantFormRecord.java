@@ -103,7 +103,8 @@ public record ParticipantFormRecord(
             this.isOrganizer,
             this.hasEnteredRaffle,
             rsvpStatusEnum,
-            attendanceStatusEnum
+            attendanceStatusEnum,
+            null // wonPrize is not part of form data
         );
     }
     

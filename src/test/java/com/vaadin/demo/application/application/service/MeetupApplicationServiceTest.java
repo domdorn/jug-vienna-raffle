@@ -60,7 +60,8 @@ class MeetupApplicationServiceTest {
                 false,
                 false,
                 ParticipantRecord.RsvpStatus.YES,
-                ParticipantRecord.AttendanceStatus.UNKNOWN
+                ParticipantRecord.AttendanceStatus.UNKNOWN,
+                null
         );
     }
 

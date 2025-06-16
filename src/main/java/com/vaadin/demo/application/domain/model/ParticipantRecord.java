@@ -11,7 +11,8 @@ public record ParticipantRecord(
     boolean isOrganizer,
     boolean hasEnteredRaffle,
     RsvpStatus rsvpStatus,
-    AttendanceStatus attendanceStatus
+    AttendanceStatus attendanceStatus,
+    PrizeRecord wonPrize
 ) {
     /**
      * Enum representing RSVP status (simplified to YES/NO)
@@ -42,7 +43,8 @@ public record ParticipantRecord(
             this.isOrganizer,
             this.hasEnteredRaffle,
             this.rsvpStatus,
-            newStatus
+            newStatus,
+            this.wonPrize
         );
     }
 
@@ -58,7 +60,8 @@ public record ParticipantRecord(
             this.isOrganizer,
             true, // Has entered raffle
             this.rsvpStatus,
-            this.attendanceStatus
+            this.attendanceStatus,
+            this.wonPrize
         );
     }
 }

@@ -248,7 +248,9 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
                         .filter(p -> p.member() != null)
                         .filter(p -> p.rsvpStatus() == RsvpStatus.YES) // Only include YES RSVPs
                         .filter(p -> !p.isOrganizer()) // Exclude organizers
-                        .filter(p -> !p.hasEnteredRaffle()) // Exclude those who already participated
+                        .filter(p -> !p.hasEnteredRaffle()) // Exclude those who already participated (declined, no-show, etc.)
+                        .filter(p -> p.attendanceStatus() != AttendanceStatus.NO_SHOW) // Exclude no-shows
+                        .filter(p -> p.wonPrize() == null) // Exclude those who already won a prize
                         .map(p -> p.member().meetupId())
                         .collect(Collectors.toList());
 

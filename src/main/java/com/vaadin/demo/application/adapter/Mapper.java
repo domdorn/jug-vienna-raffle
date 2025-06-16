@@ -102,7 +102,8 @@ public class Mapper {
         Boolean.TRUE.equals(entity.getIsOrganizer()),
         Boolean.TRUE.equals(entity.getHasEnteredRaffle()),
         fromJpaRsvpStatus(entity.getRsvpStatus()),
-        fromJpaAttendanceStatus(entity.getAttendanceStatus())
+        fromJpaAttendanceStatus(entity.getAttendanceStatus()),
+        toPrizeRecordWithoutWinner(entity.getWonPrize())
     );
   }
 
@@ -121,6 +122,26 @@ public class Mapper {
         entity.getTemplateText(),
         toParticipantRecord(entity.getWinner()),
         toRaffleRecord(entity.getRaffle(), false), // Avoid infinite recursion
+        entity.getVoucherCode(),
+        entity.getValidUntil()
+    );
+  }
+
+  /**
+   * Convert JPA Prize to domain PrizeRecord without winner details (to avoid circular dependency)
+   */
+  public static PrizeRecord toPrizeRecordWithoutWinner(Prize entity) {
+      if (entity == null) {
+          return null;
+      }
+
+    return new PrizeRecord(
+        entity.getId(),
+        entity.getName(),
+        entity.getDescription(),
+        entity.getTemplateText(),
+        null, // No winner to avoid circular dependency
+        toRaffleRecord(entity.getRaffle(), false),
         entity.getVoucherCode(),
         entity.getValidUntil()
     );
