@@ -33,3 +33,7 @@ src/test/resources/getEventWithRSVP.json
 *.log
 
 src/main/bundles
+.claude
+.claude-trace
+_postgres-data
+*.swp
