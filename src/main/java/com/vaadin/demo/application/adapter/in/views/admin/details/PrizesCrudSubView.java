@@ -65,7 +65,10 @@ public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObse
             getUI().ifPresent(ui -> ui.navigate("prize-templates"));
         });
 
-        HorizontalLayout buttonLayout = new HorizontalLayout(manageTemplatesButton, fromTemplateButton, addButton);
+        // Create general raffle button
+        Component generalRaffleButton = createGeneralRaffleButton();
+
+        HorizontalLayout buttonLayout = new HorizontalLayout(generalRaffleButton, manageTemplatesButton, fromTemplateButton, addButton);
         buttonLayout.setWidthFull();
         buttonLayout.setJustifyContentMode(JustifyContentMode.END);
 
@@ -85,6 +88,20 @@ public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObse
         });
         button.setEnabled(prize.winner() == null);
         button.addThemeVariants(ButtonVariant.LUMO_CONTRAST);
+        return button;
+    }
+    
+    private Component createGeneralRaffleButton() {
+        var button = new Button("Start General Raffle", VaadinIcon.RANDOM.create());
+        button.addClickListener(event -> {
+            if (raffle != null && raffle.id() != null) {
+                String url = "raffle-admin/general-raffle/" + raffle.id();
+                event.getSource().getUI().ifPresent(ui -> ui.navigate(url));
+            } else {
+                Notification.show("Raffle ID is missing or invalid", 3000, Notification.Position.MIDDLE);
+            }
+        });
+        button.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         return button;
     }
 

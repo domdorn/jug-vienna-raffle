@@ -68,14 +68,26 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
     }
 
     public class WinnerDialog extends Dialog {
+        private final H1 winnerTitle;
+        private final ParticipantRecord winner;
+        private boolean dialogPrivacyMode;
+        
         public WinnerDialog(ParticipantRecord winner, boolean privacyMode) {
-            String rawName = winner.member() != null ? winner.member().name() : "Unknown";
-            String rawMemberId = winner.member() != null ? winner.member().meetupId() : "Unknown";
+            this.winner = winner;
+            this.dialogPrivacyMode = privacyMode;
             
-            String memberName = PrivacyUtil.applyNamePrivacy(rawName, privacyMode);
-            String memberId = PrivacyUtil.applyMeetupIdPrivacy(rawMemberId, privacyMode);
-
-            add(new H1("Winner: " + memberName + " (" + memberId + ")"));
+            // Create privacy toggle for the dialog
+            PrivacyToggle dialogPrivacyToggle = new PrivacyToggle("Hide Sensitive Data", privacyMode);
+            dialogPrivacyToggle.addPrivacyModeChangedListener(enabled -> {
+                this.dialogPrivacyMode = enabled;
+                updateWinnerDisplay();
+            });
+            
+            // Create winner title that will be updated when privacy mode changes
+            this.winnerTitle = new H1();
+            updateWinnerDisplay();
+            
+            add(dialogPrivacyToggle, winnerTitle);
 
             var acceptButton = new Button("Accept Prize", e -> {
                 try {
@@ -186,6 +198,16 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
             setModal(true);
             setCloseOnEsc(true);
             setCloseOnOutsideClick(true);
+        }
+        
+        private void updateWinnerDisplay() {
+            String rawName = winner.member() != null ? winner.member().name() : "Unknown";
+            String rawMemberId = winner.member() != null ? winner.member().meetupId() : "Unknown";
+            
+            String memberName = PrivacyUtil.applyNamePrivacy(rawName, dialogPrivacyMode);
+            String memberId = PrivacyUtil.applyMeetupIdPrivacy(rawMemberId, dialogPrivacyMode);
+            
+            winnerTitle.setText("Winner: " + memberName + " (" + memberId + ")");
         }
     }
 
