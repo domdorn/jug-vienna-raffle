@@ -202,7 +202,7 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
         
         private List<PrizeRecord> getAvailablePrizes() {
             return currentRaffle.map(raffle -> 
-                raffleService.getPrizesByRaffle(raffle.id()).stream()
+                raffleService.getPrizesForRaffle(raffle).stream()
                     .filter(prize -> prize.winner() == null) // Only unawarded prizes
                     .collect(Collectors.toList())
             ).orElse(List.of());
