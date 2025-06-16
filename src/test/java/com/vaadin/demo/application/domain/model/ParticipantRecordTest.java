@@ -24,7 +24,7 @@ class ParticipantRecordTest {
 
         // When
         ParticipantRecord participant = new ParticipantRecord(
-                id, member, event, rsvpId, isOrganizer, hasEnteredRaffle, rsvpStatus, attendanceStatus, null);
+                id, member, event, rsvpId, isOrganizer, hasEnteredRaffle, rsvpStatus, attendanceStatus, null, ParticipantRecord.ParticipantSource.MEETUP);
 
         // Then
         assertEquals(id, participant.id());
@@ -133,7 +133,8 @@ class ParticipantRecordTest {
                 false,
                 ParticipantRecord.RsvpStatus.YES,
                 ParticipantRecord.AttendanceStatus.UNKNOWN,
-                null
+                null,
+                ParticipantRecord.ParticipantSource.MEETUP
         );
     }
 }

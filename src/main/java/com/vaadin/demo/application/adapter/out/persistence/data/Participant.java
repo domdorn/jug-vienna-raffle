@@ -64,6 +64,14 @@ public class Participant extends AbstractEntity {
     private Prize wonPrize;
 
     /**
+     * Source of the participant data (MEETUP, CSV, or BOTH)
+     */
+    @Enumerated(EnumType.STRING)
+    @Column(name = "source")
+    @ToString.Include
+    private ParticipantSource source = ParticipantSource.MEETUP;
+
+    /**
      * Mark this participant as having attended the event
      */
     public void markAsAttended() {
@@ -102,5 +110,14 @@ public class Participant extends AbstractEntity {
         UNKNOWN,    // Attendance status is unknown
         ATTENDED,   // Member attended the event
         NO_SHOW     // Member did not show up
+    }
+
+    /**
+     * Enum representing the source of the participant data
+     */
+    public enum ParticipantSource {
+        MEETUP,     // Participant imported from Meetup
+        CSV,        // Participant imported from CSV
+        BOTH        // Participant found in both Meetup and CSV sources
     }
 }

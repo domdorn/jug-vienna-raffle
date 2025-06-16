@@ -84,7 +84,8 @@ class RaffleApplicationServiceTest {
                 false,
                 ParticipantRecord.RsvpStatus.YES,
                 ParticipantRecord.AttendanceStatus.UNKNOWN,
-                null
+                null,
+                ParticipantRecord.ParticipantSource.MEETUP
         );
     }
 

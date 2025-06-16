@@ -18,7 +18,8 @@ public record ParticipantFormRecord(
     boolean hasEnteredRaffle,
     String rsvpStatus,
     String attendanceStatus,
-    OffsetDateTime lastUpdated
+    OffsetDateTime lastUpdated,
+    String source
 ) {
     /**
      * Enum for RSVP status
@@ -55,7 +56,8 @@ public record ParticipantFormRecord(
             participantRecord.hasEnteredRaffle(),
             participantRecord.rsvpStatus() != null ? participantRecord.rsvpStatus().name() : null,
             participantRecord.attendanceStatus() != null ? participantRecord.attendanceStatus().name() : null,
-            null // lastUpdated is not in ParticipantRecord
+            null, // lastUpdated is not in ParticipantRecord
+            participantRecord.source() != null ? participantRecord.source().name() : null
         );
     }
     
@@ -63,14 +65,14 @@ public record ParticipantFormRecord(
      * Create a simple form record with minimal details
      */
     public static ParticipantFormRecord simple(Long id, String memberName) {
-        return new ParticipantFormRecord(id, null, memberName, null, null, null, null, false, false, RsvpStatus.YES.name(), AttendanceStatus.UNKNOWN.name(), null);
+        return new ParticipantFormRecord(id, null, memberName, null, null, null, null, false, false, RsvpStatus.YES.name(), AttendanceStatus.UNKNOWN.name(), null, null);
     }
     
     /**
      * Create an empty form record
      */
     public static ParticipantFormRecord empty() {
-        return new ParticipantFormRecord(null, null, "", "", null, "", null, false, false, RsvpStatus.YES.name(), AttendanceStatus.UNKNOWN.name(), null);
+        return new ParticipantFormRecord(null, null, "", "", null, "", null, false, false, RsvpStatus.YES.name(), AttendanceStatus.UNKNOWN.name(), null, null);
     }
     
     /**
@@ -95,6 +97,15 @@ public record ParticipantFormRecord(
             }
         }
         
+        ParticipantRecord.ParticipantSource sourceEnum = null;
+        if (this.source != null) {
+            try {
+                sourceEnum = ParticipantRecord.ParticipantSource.valueOf(this.source);
+            } catch (IllegalArgumentException e) {
+                sourceEnum = ParticipantRecord.ParticipantSource.MEETUP;
+            }
+        }
+        
         return new ParticipantRecord(
             this.id,
             memberRecord,
@@ -104,7 +115,8 @@ public record ParticipantFormRecord(
             this.hasEnteredRaffle,
             rsvpStatusEnum,
             attendanceStatusEnum,
-            null // wonPrize is not part of form data
+            null, // wonPrize is not part of form data
+            sourceEnum
         );
     }
     
@@ -115,7 +127,7 @@ public record ParticipantFormRecord(
         return new ParticipantFormRecord(
             this.id, memberId, memberName, memberEmail, this.eventId, this.eventTitle,
             this.rsvpId, this.isOrganizer, this.hasEnteredRaffle,
-            this.rsvpStatus, this.attendanceStatus, this.lastUpdated
+            this.rsvpStatus, this.attendanceStatus, this.lastUpdated, this.source
         );
     }
     
@@ -126,7 +138,7 @@ public record ParticipantFormRecord(
         return new ParticipantFormRecord(
             this.id, this.memberId, this.memberName, this.memberEmail, eventId, eventTitle,
             this.rsvpId, this.isOrganizer, this.hasEnteredRaffle,
-            this.rsvpStatus, this.attendanceStatus, this.lastUpdated
+            this.rsvpStatus, this.attendanceStatus, this.lastUpdated, this.source
         );
     }
     
@@ -137,7 +149,7 @@ public record ParticipantFormRecord(
         return new ParticipantFormRecord(
             this.id, this.memberId, this.memberName, this.memberEmail, this.eventId, this.eventTitle,
             this.rsvpId, this.isOrganizer, hasEnteredRaffle,
-            this.rsvpStatus, this.attendanceStatus, this.lastUpdated
+            this.rsvpStatus, this.attendanceStatus, this.lastUpdated, this.source
         );
     }
     
@@ -148,7 +160,7 @@ public record ParticipantFormRecord(
         return new ParticipantFormRecord(
             this.id, this.memberId, this.memberName, this.memberEmail, this.eventId, this.eventTitle,
             this.rsvpId, this.isOrganizer, this.hasEnteredRaffle,
-            this.rsvpStatus, attendanceStatus, this.lastUpdated
+            this.rsvpStatus, attendanceStatus, this.lastUpdated, this.source
         );
     }
 }

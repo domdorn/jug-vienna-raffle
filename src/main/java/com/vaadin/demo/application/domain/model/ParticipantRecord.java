@@ -12,7 +12,8 @@ public record ParticipantRecord(
     boolean hasEnteredRaffle,
     RsvpStatus rsvpStatus,
     AttendanceStatus attendanceStatus,
-    PrizeRecord wonPrize
+    PrizeRecord wonPrize,
+    ParticipantSource source
 ) {
     /**
      * Enum representing RSVP status (simplified to YES/NO)
@@ -32,6 +33,15 @@ public record ParticipantRecord(
     }
 
     /**
+     * Enum representing the source of the participant data
+     */
+    public enum ParticipantSource {
+        MEETUP,     // Participant imported from Meetup
+        CSV,        // Participant imported from CSV
+        BOTH        // Participant found in both Meetup and CSV sources
+    }
+
+    /**
      * Create a participant with updated attendance status
      */
     public ParticipantRecord withAttendanceStatus(AttendanceStatus newStatus) {
@@ -44,7 +54,8 @@ public record ParticipantRecord(
             this.hasEnteredRaffle,
             this.rsvpStatus,
             newStatus,
-            this.wonPrize
+            this.wonPrize,
+            this.source
         );
     }
 
@@ -61,7 +72,26 @@ public record ParticipantRecord(
             true, // Has entered raffle
             this.rsvpStatus,
             this.attendanceStatus,
-            this.wonPrize
+            this.wonPrize,
+            this.source
+        );
+    }
+
+    /**
+     * Create a participant with updated source
+     */
+    public ParticipantRecord withSource(ParticipantSource newSource) {
+        return new ParticipantRecord(
+            this.id,
+            this.member,
+            this.event,
+            this.rsvpId,
+            this.isOrganizer,
+            this.hasEnteredRaffle,
+            this.rsvpStatus,
+            this.attendanceStatus,
+            this.wonPrize,
+            newSource
         );
     }
 }

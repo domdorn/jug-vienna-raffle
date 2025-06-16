@@ -103,7 +103,8 @@ public class Mapper {
         Boolean.TRUE.equals(entity.getHasEnteredRaffle()),
         fromJpaRsvpStatus(entity.getRsvpStatus()),
         fromJpaAttendanceStatus(entity.getAttendanceStatus()),
-        toPrizeRecordWithoutWinner(entity.getWonPrize())
+        toPrizeRecordWithoutWinner(entity.getWonPrize()),
+        fromJpaParticipantSource(entity.getSource())
     );
   }
 
@@ -251,6 +252,36 @@ public class Mapper {
     return switch (status) {
       case YES -> Participant.RSVPStatus.YES;
       case NO -> Participant.RSVPStatus.NO;
+    };
+  }
+
+  /**
+   * Convert JPA ParticipantSource to domain ParticipantSource
+   */
+  public static ParticipantRecord.ParticipantSource fromJpaParticipantSource(Participant.ParticipantSource source) {
+      if (source == null) {
+          return ParticipantRecord.ParticipantSource.MEETUP; // Default to MEETUP
+      }
+
+    return switch (source) {
+      case MEETUP -> ParticipantRecord.ParticipantSource.MEETUP;
+      case CSV -> ParticipantRecord.ParticipantSource.CSV;
+      case BOTH -> ParticipantRecord.ParticipantSource.BOTH;
+    };
+  }
+
+  /**
+   * Convert domain ParticipantSource to JPA ParticipantSource
+   */
+  public static Participant.ParticipantSource toJpaParticipantSource(ParticipantRecord.ParticipantSource source) {
+      if (source == null) {
+          return Participant.ParticipantSource.MEETUP; // Default to MEETUP
+      }
+
+    return switch (source) {
+      case MEETUP -> Participant.ParticipantSource.MEETUP;
+      case CSV -> Participant.ParticipantSource.CSV;
+      case BOTH -> Participant.ParticipantSource.BOTH;
     };
   }
 

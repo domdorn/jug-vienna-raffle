@@ -413,8 +413,16 @@ public class MeetupServiceAdapter implements MeetupPort {
                         Participant newParticipant = new Participant();
                         newParticipant.setMeetupEvent(event);
                         newParticipant.setMember(member);
+                        newParticipant.setSource(Participant.ParticipantSource.MEETUP);
                         return newParticipant;
                     });
+
+            // Update source tracking: if participant already exists and has CSV source, mark as BOTH
+            if (participant.getId() != null && participant.getSource() == Participant.ParticipantSource.CSV) {
+                participant.setSource(Participant.ParticipantSource.BOTH);
+            } else if (participant.getSource() == null) {
+                participant.setSource(Participant.ParticipantSource.MEETUP);
+            }
 
             // Update participant data
             participant.setRsvpId(rsvp.id());
@@ -502,8 +510,16 @@ public class MeetupServiceAdapter implements MeetupPort {
                     Participant newParticipant = new Participant();
                     newParticipant.setMeetupEvent(meetupEvent);
                     newParticipant.setMember(member);
+                    newParticipant.setSource(Participant.ParticipantSource.CSV);
                     return newParticipant;
                 });
+
+            // Update source tracking: if participant already exists and has MEETUP source, mark as BOTH
+            if (participant.getId() != null && participant.getSource() == Participant.ParticipantSource.MEETUP) {
+                participant.setSource(Participant.ParticipantSource.BOTH);
+            } else if (participant.getSource() == null) {
+                participant.setSource(Participant.ParticipantSource.CSV);
+            }
             
             // Update participant data
             participant.setRsvpId(id); // Use the CSV ID as RSVP ID
