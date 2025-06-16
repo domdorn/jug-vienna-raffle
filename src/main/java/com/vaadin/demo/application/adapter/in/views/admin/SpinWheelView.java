@@ -1,6 +1,8 @@
 package com.vaadin.demo.application.adapter.in.views.admin;
 
 import com.vaadin.demo.application.adapter.in.views.admin.components.ConfettiComponent;
+import com.vaadin.demo.application.adapter.in.views.admin.components.PrivacyToggle;
+import com.vaadin.demo.application.adapter.in.views.util.PrivacyUtil;
 import com.vaadin.demo.application.domain.model.ParticipantRecord;
 import com.vaadin.demo.application.domain.model.ParticipantRecord.RsvpStatus;
 import com.vaadin.demo.application.domain.model.ParticipantRecord.AttendanceStatus;
@@ -34,32 +36,44 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
     private final RaffleApplicationService raffleService;
     private final MeetupApplicationService meetupService;
     private final ReactSpinWheel reactSpinWheel;
+    private final PrivacyToggle privacyToggle;
 
     private Map<String, ParticipantRecord> participants = new HashMap<>();
     private Optional<PrizeRecord> currentPrize;
+    private boolean privacyMode = true; // Default to privacy mode enabled
 
     public SpinWheelView(RaffleApplicationService raffleService, MeetupApplicationService meetupService) {
         this.raffleService = raffleService;
         this.meetupService = meetupService;
 
+        // Create privacy toggle
+        this.privacyToggle = new PrivacyToggle("Hide Sensitive Data", true);
+        this.privacyToggle.addPrivacyModeChangedListener(enabled -> {
+            this.privacyMode = enabled;
+        });
+
         reactSpinWheel = new ReactSpinWheel();
         reactSpinWheel.addOnFinishSpin(this::handleSpinResult);
         reactSpinWheel.setSizeFull();
-        add(reactSpinWheel);
+        
+        add(privacyToggle, reactSpinWheel);
     }
 
     private void handleSpinResult(String participantId) {
         var winner = participants.get(participantId);
         if (winner != null) {
-            var winnerDialog = new WinnerDialog(winner);
+            var winnerDialog = new WinnerDialog(winner, privacyMode);
             winnerDialog.open();
         }
     }
 
     public class WinnerDialog extends Dialog {
-        public WinnerDialog(ParticipantRecord winner) {
-            String memberName = winner.member() != null ? winner.member().name() : "Unknown";
-            String memberId = winner.member() != null ? winner.member().meetupId() : "Unknown";
+        public WinnerDialog(ParticipantRecord winner, boolean privacyMode) {
+            String rawName = winner.member() != null ? winner.member().name() : "Unknown";
+            String rawMemberId = winner.member() != null ? winner.member().meetupId() : "Unknown";
+            
+            String memberName = PrivacyUtil.applyNamePrivacy(rawName, privacyMode);
+            String memberId = PrivacyUtil.applyMeetupIdPrivacy(rawMemberId, privacyMode);
 
             add(new H1("Winner: " + memberName + " (" + memberId + ")"));
 

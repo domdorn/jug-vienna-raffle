@@ -7,6 +7,8 @@ import com.vaadin.demo.application.application.port.in.MeetupApplicationService;
 import com.vaadin.demo.application.application.port.in.RaffleApplicationService;
 import com.vaadin.demo.application.adapter.in.views.admin.components.SyncMembersButton;
 import com.vaadin.demo.application.adapter.in.views.admin.components.CsvImportDialog;
+import com.vaadin.demo.application.adapter.in.views.admin.components.PrivacyToggle;
+import com.vaadin.demo.application.adapter.in.views.util.PrivacyUtil;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;
@@ -18,6 +20,7 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.router.RouteParameters;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Route(value = "participants", layout = DetailsMainLayout.class)
@@ -27,9 +30,11 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
     private final Grid<ParticipantViewModel> grid;
     private final RaffleApplicationService raffleService;
     private final MeetupApplicationService meetupService;
+    private final PrivacyToggle privacyToggle;
     private String currentMeetupEventId;
     private Long currentRaffleId;
     private EventRecord currentEvent;
+    private boolean privacyMode = true; // Default to privacy mode enabled
 
     // View model for participants
     public static class ParticipantViewModel {
@@ -39,15 +44,20 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
         private final boolean enteredRaffle;
         private final ParticipantRecord.RsvpStatus rsvpStatus;
         private final ParticipantRecord.AttendanceStatus attendanceStatus;
+        private final boolean privacyMode;
 
-        public ParticipantViewModel(ParticipantRecord participant) {
+        public ParticipantViewModel(ParticipantRecord participant, boolean privacyMode) {
             MemberRecord member = participant.member();
-            this.name = member != null ? member.name() : "";
-            this.email = member != null ? member.email() : "";
+            String rawName = member != null ? member.name() : "";
+            String rawEmail = member != null ? member.email() : "";
+            
+            this.name = PrivacyUtil.applyNamePrivacy(rawName, privacyMode);
+            this.email = PrivacyUtil.applyEmailPrivacy(rawEmail, privacyMode);
             this.organizer = participant.isOrganizer();
             this.enteredRaffle = participant.hasEnteredRaffle();
             this.rsvpStatus = participant.rsvpStatus();
             this.attendanceStatus = participant.attendanceStatus();
+            this.privacyMode = privacyMode;
         }
 
         public String getName() { return name; }
@@ -56,6 +66,7 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
         public boolean hasEnteredRaffle() { return enteredRaffle; }
         public ParticipantRecord.RsvpStatus getRsvpStatus() { return rsvpStatus; }
         public ParticipantRecord.AttendanceStatus getAttendanceStatus() { return attendanceStatus; }
+        public boolean isPrivacyMode() { return privacyMode; }
     }
 
     public static String ellipsize(String text, int maxLength) {
@@ -73,6 +84,13 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
     public ParticipantsSubView(RaffleApplicationService raffleService, MeetupApplicationService meetupService) {
         this.raffleService = raffleService;
         this.meetupService = meetupService;
+
+        // Create privacy toggle
+        this.privacyToggle = new PrivacyToggle("Hide Sensitive Data", true);
+        this.privacyToggle.addPrivacyModeChangedListener(enabled -> {
+            this.privacyMode = enabled;
+            refreshParticipantGrid(); // Refresh grid with new privacy setting
+        });
 
         // Create header layout with buttons
         HorizontalLayout buttonLayout = new HorizontalLayout();
@@ -95,13 +113,13 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
 
         // Define columns explicitly to match the exact property names
         grid.addColumn(ParticipantViewModel::getName).setHeader("Name");
-        grid.addColumn(e -> ellipsize(e.getEmail(), 20)).setHeader("Email");
+        grid.addColumn(ParticipantViewModel::getEmail).setHeader("Email");
         grid.addColumn(ParticipantViewModel::isOrganizer).setHeader("Organizer");
         grid.addColumn(ParticipantViewModel::hasEnteredRaffle).setHeader("Entered Raffle");
         grid.addColumn(ParticipantViewModel::getRsvpStatus).setHeader("RSVP Status");
         grid.addColumn(ParticipantViewModel::getAttendanceStatus).setHeader("Attendance");
 
-        add(buttonLayout, grid);
+        add(privacyToggle, buttonLayout, grid);
         setSizeFull();
     }
 
@@ -125,11 +143,20 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
         }
     }
 
+    private List<ParticipantRecord> currentParticipants = new ArrayList<>();
+    
     public void updateParticipantGrid(List<ParticipantRecord> participants) {
-        List<ParticipantViewModel> viewModels = participants.stream()
-            .map(ParticipantViewModel::new)
-            .toList();
-        grid.setItems(viewModels);
+        this.currentParticipants = participants;
+        refreshParticipantGrid();
+    }
+    
+    private void refreshParticipantGrid() {
+        if (currentParticipants != null) {
+            List<ParticipantViewModel> viewModels = currentParticipants.stream()
+                .map(participant -> new ParticipantViewModel(participant, privacyMode))
+                .toList();
+            grid.setItems(viewModels);
+        }
     }
 
     private void openCsvImportDialog() {

@@ -1,5 +1,6 @@
 package com.vaadin.demo.application.adapter.in.views.admin.components;
 
+import com.vaadin.demo.application.adapter.in.views.util.PrivacyUtil;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.CheckboxGroup;
@@ -50,10 +51,12 @@ public class CsvImportDialog extends Dialog {
     private final MemoryBuffer buffer = new MemoryBuffer();
     private final Upload upload = new Upload(buffer);
     private final VerticalLayout content = new VerticalLayout();
+    private final PrivacyToggle privacyToggle;
     
     private List<String> csvHeaders = new ArrayList<>();
     private List<Map<String, String>> csvData = new ArrayList<>();
     private Grid<Map<String, String>> previewGrid;
+    private boolean privacyMode = true; // Default to privacy mode enabled
     
     private ComboBox<String> idColumnCombo;
     private ComboBox<String> nameColumnCombo;
@@ -64,6 +67,14 @@ public class CsvImportDialog extends Dialog {
     
     public CsvImportDialog(Consumer<CsvImportData> onImport) {
         this.onImport = onImport;
+        
+        // Create privacy toggle
+        this.privacyToggle = new PrivacyToggle("Hide Sensitive Data in Preview", true);
+        this.privacyToggle.addPrivacyModeChangedListener(enabled -> {
+            this.privacyMode = enabled;
+            refreshPreviewGrid(); // Refresh preview grid with new privacy setting
+        });
+        
         initializeDialog();
         setupUpload();
         setupContent();
@@ -176,6 +187,9 @@ public class CsvImportDialog extends Dialog {
         skipOptions.select("Skip records with same ID as existing participants");
         content.add(skipOptions);
         
+        // Add privacy toggle
+        content.add(privacyToggle);
+        
         // Preview data
         showDataPreview();
         
@@ -199,24 +213,56 @@ public class CsvImportDialog extends Dialog {
         previewGrid = new Grid<>();
         previewGrid.setHeight("300px");
         
-        // Add columns dynamically
+        // Add columns dynamically with privacy-aware rendering
         for (String header : csvHeaders) {
-            previewGrid.addColumn(record -> record.get(header))
-                    .setHeader(header)
-                    .setAutoWidth(true);
+            previewGrid.addColumn(record -> {
+                String value = record.get(header);
+                // Apply privacy based on column type
+                if (isNameColumn(header)) {
+                    return PrivacyUtil.applyNamePrivacy(value, privacyMode);
+                } else if (isEmailColumn(header)) {
+                    return PrivacyUtil.applyEmailPrivacy(value, privacyMode);
+                } else if (isIdColumn(header)) {
+                    return PrivacyUtil.applyMeetupIdPrivacy(value, privacyMode);
+                } else {
+                    return value; // Other columns shown as-is
+                }
+            })
+            .setHeader(header)
+            .setAutoWidth(true);
         }
         
-        // Show first 10 records for preview
-        List<Map<String, String>> previewData = csvData.stream()
-                .limit(10)
-                .toList();
-        previewGrid.setItems(previewData);
+        refreshPreviewGrid();
         
         content.add(previewGrid);
         
         if (csvData.size() > 10) {
             content.add(new Paragraph(String.format("Showing first 10 of %d records", csvData.size())));
         }
+    }
+    
+    private void refreshPreviewGrid() {
+        if (previewGrid != null && csvData != null) {
+            // Show first 10 records for preview
+            List<Map<String, String>> previewData = csvData.stream()
+                    .limit(10)
+                    .toList();
+            previewGrid.setItems(previewData);
+        }
+    }
+    
+    private boolean isNameColumn(String header) {
+        return header.toLowerCase().contains("name") || header.toLowerCase().contains("fname") || 
+               header.toLowerCase().contains("firstname") || header.toLowerCase().contains("lastname");
+    }
+    
+    private boolean isEmailColumn(String header) {
+        return header.toLowerCase().contains("email") || header.toLowerCase().contains("mail");
+    }
+    
+    private boolean isIdColumn(String header) {
+        return header.toLowerCase().contains("id") || header.toLowerCase().contains("member") ||
+               header.toLowerCase().contains("user");
     }
     
     private void performImport() {

@@ -2,6 +2,8 @@ package com.vaadin.demo.application.adapter.in.views.masterdetail;
 
 import com.vaadin.demo.application.application.port.in.MemberApplicationService;
 import com.vaadin.demo.application.domain.model.MemberFormRecord;
+import com.vaadin.demo.application.adapter.in.views.admin.components.PrivacyToggle;
+import com.vaadin.demo.application.adapter.in.views.util.PrivacyUtil;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -37,6 +39,7 @@ public class MasterDetailView extends Div implements BeforeEnterObserver {
     private final String MEMBER_EDIT_ROUTE_TEMPLATE = "members/%s/edit";
 
     private final Grid<MemberFormRecord> grid = new Grid<>(MemberFormRecord.class, false);
+    private final PrivacyToggle privacyToggle;
 
     private TextField meetupId;
     private TextField name;
@@ -50,10 +53,18 @@ public class MasterDetailView extends Div implements BeforeEnterObserver {
     private MemberFormRecord memberForm;
 
     private final MemberApplicationService memberApplicationService;
+    private boolean privacyMode = true; // Default to privacy mode enabled
 
     public MasterDetailView(MemberApplicationService memberApplicationService) {
         this.memberApplicationService = memberApplicationService;
         addClassNames("master-detail-view");
+
+        // Create privacy toggle
+        this.privacyToggle = new PrivacyToggle("Hide Sensitive Data", true);
+        this.privacyToggle.addPrivacyModeChangedListener(enabled -> {
+            this.privacyMode = enabled;
+            refreshGrid(); // Refresh grid with new privacy setting
+        });
 
         // Create UI
         SplitLayout splitLayout = new SplitLayout();
@@ -61,12 +72,15 @@ public class MasterDetailView extends Div implements BeforeEnterObserver {
         createGridLayout(splitLayout);
         createEditorLayout(splitLayout);
 
-        add(splitLayout);
+        add(privacyToggle, splitLayout);
 
-        // Configure Grid
-        grid.addColumn(MemberFormRecord::meetupId).setHeader("Meetup ID").setAutoWidth(true);
-        grid.addColumn(MemberFormRecord::name).setHeader("Name").setAutoWidth(true);
-        grid.addColumn(MemberFormRecord::email).setHeader("Email").setAutoWidth(true);
+        // Configure Grid with privacy-aware renderers
+        grid.addColumn(member -> PrivacyUtil.applyMeetupIdPrivacy(member.meetupId(), privacyMode))
+            .setHeader("Meetup ID").setAutoWidth(true);
+        grid.addColumn(member -> PrivacyUtil.applyNamePrivacy(member.name(), privacyMode))
+            .setHeader("Name").setAutoWidth(true);
+        grid.addColumn(member -> PrivacyUtil.applyEmailPrivacy(member.email(), privacyMode))
+            .setHeader("Email").setAutoWidth(true);
         grid.addColumn(member -> member.lastUpdated() != null ?
                 member.lastUpdated().toLocalDate().toString() : "")
             .setHeader("Last Updated").setAutoWidth(true);
