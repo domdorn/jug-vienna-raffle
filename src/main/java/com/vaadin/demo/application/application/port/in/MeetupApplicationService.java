@@ -5,6 +5,7 @@ import com.vaadin.demo.application.domain.model.EventRecord;
 import com.vaadin.demo.application.domain.model.ParticipantFormRecord;
 import com.vaadin.demo.application.domain.model.ParticipantRecord;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 public interface MeetupApplicationService {
@@ -45,4 +46,7 @@ public interface MeetupApplicationService {
 
   ParticipantFormRecord updateParticipantAttendanceStatus(Long participantId,
       String attendanceStatus);
+
+  int importParticipantsFromCsv(EventRecord event, List<Map<String, String>> csvData, 
+      String idColumn, String nameColumn, String emailColumn, boolean skipDuplicates);
 }

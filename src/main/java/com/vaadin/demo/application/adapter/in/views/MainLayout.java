@@ -34,6 +34,7 @@ import java.util.List;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 /**
  * The main view is a top-level placeholder for other views.
@@ -86,7 +87,8 @@ public class MainLayout extends AppLayout {
         });
 
         // Add PrizeTemplatesView manually
-        SideNavItem prizeTemplates = new SideNavItem("Prize Templates", "prize-templates");
+        SideNavItem prizeTemplates = new SideNavItem("Prize Templates", "prize-templates", 
+            new SvgIcon(LineAwesomeIconUrl.GIFT_SOLID));
         nav.addItem(prizeTemplates);
 
         return nav;

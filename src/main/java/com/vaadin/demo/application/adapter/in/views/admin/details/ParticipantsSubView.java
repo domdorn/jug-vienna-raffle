@@ -1,12 +1,16 @@
 package com.vaadin.demo.application.adapter.in.views.admin.details;
 
+import com.vaadin.demo.application.domain.model.EventRecord;
 import com.vaadin.demo.application.domain.model.MemberRecord;
 import com.vaadin.demo.application.domain.model.ParticipantRecord;
 import com.vaadin.demo.application.application.port.in.MeetupApplicationService;
 import com.vaadin.demo.application.application.port.in.RaffleApplicationService;
 import com.vaadin.demo.application.adapter.in.views.admin.components.SyncMembersButton;
+import com.vaadin.demo.application.adapter.in.views.admin.components.CsvImportDialog;
 import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
@@ -25,6 +29,7 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
     private final MeetupApplicationService meetupService;
     private String currentMeetupEventId;
     private Long currentRaffleId;
+    private EventRecord currentEvent;
 
     // View model for participants
     public static class ParticipantViewModel {
@@ -53,6 +58,18 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
         public ParticipantRecord.AttendanceStatus getAttendanceStatus() { return attendanceStatus; }
     }
 
+    public static String ellipsize(String text, int maxLength) {
+        if (text == null ) {
+            return "";
+        }
+        if (text.length() <= maxLength) {
+            return text;
+        }
+        return text.substring(0, maxLength - 3) + "...";
+    }
+
+
+
     public ParticipantsSubView(RaffleApplicationService raffleService, MeetupApplicationService meetupService) {
         this.raffleService = raffleService;
         this.meetupService = meetupService;
@@ -67,13 +84,18 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
         refreshButton.addClickListener(e -> refreshParticipants());
         refreshButton.setVisible(false); // Hide until we have data to refresh
 
-        buttonLayout.add(syncButton, refreshButton);
+        Button csvImportButton = new Button("Import CSV");
+        csvImportButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        csvImportButton.addClickListener(e -> openCsvImportDialog());
+        csvImportButton.setVisible(false); // Hide until we have an event
 
-        grid = new Grid<>(ParticipantViewModel.class);
+        buttonLayout.add(syncButton, refreshButton, csvImportButton);
+
+        grid = new Grid<>();
 
         // Define columns explicitly to match the exact property names
         grid.addColumn(ParticipantViewModel::getName).setHeader("Name");
-        grid.addColumn(ParticipantViewModel::getEmail).setHeader("Email");
+        grid.addColumn(e -> ellipsize(e.getEmail(), 20)).setHeader("Email");
         grid.addColumn(ParticipantViewModel::isOrganizer).setHeader("Organizer");
         grid.addColumn(ParticipantViewModel::hasEnteredRaffle).setHeader("Entered Raffle");
         grid.addColumn(ParticipantViewModel::getRsvpStatus).setHeader("RSVP Status");
@@ -90,15 +112,14 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
                     List<ParticipantRecord> participants = meetupService.getParticipantsForEvent(event);
                     updateParticipantGrid(participants);
 
-                    // Update the button
+                    // Update the buttons
                     getChildren()
                         .filter(c -> c instanceof HorizontalLayout)
                         .findFirst()
                         .ifPresent(layout -> {
                             ((HorizontalLayout)layout).getChildren()
                                 .filter(c -> c instanceof Button && !(c instanceof SyncMembersButton))
-                                .findFirst()
-                                .ifPresent(c -> c.setVisible(true));
+                                .forEach(c -> c.setVisible(true));
                         });
                 });
         }
@@ -109,6 +130,34 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
             .map(ParticipantViewModel::new)
             .toList();
         grid.setItems(viewModels);
+    }
+
+    private void openCsvImportDialog() {
+        if (currentEvent == null) {
+            Notification.show("No event selected");
+            return;
+        }
+        
+        CsvImportDialog dialog = new CsvImportDialog(importData -> {
+            try {
+                int importedCount = meetupService.importParticipantsFromCsv(
+                    currentEvent,
+                    importData.getRecords(),
+                    importData.getIdColumn(),
+                    importData.getNameColumn(),
+                    importData.getEmailColumn(),
+                    importData.isSkipDuplicates()
+                );
+                
+                Notification.show(String.format("Successfully imported %d participants", importedCount));
+                refreshParticipants(); // Refresh the grid to show new participants
+                
+            } catch (Exception e) {
+                Notification.show("Error importing participants: " + e.getMessage());
+            }
+        });
+        
+        dialog.open();
     }
 
     @Override
@@ -122,6 +171,10 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
                 .ifPresent(raffle -> {
                     // Store Meetup ID for sync button
                     this.currentMeetupEventId = raffle.meetupId();
+                    
+                    // Store the event for CSV import
+                    meetupService.getEventByMeetupId(raffle.meetupId())
+                        .ifPresent(meetupEvent -> this.currentEvent = meetupEvent);
 
                     // Update the sync button
                     getChildren()
@@ -142,15 +195,14 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
                                 });
                         });
 
-                    // Get button for refresh
+                    // Get buttons for refresh and CSV import
                     getChildren()
                         .filter(c -> c instanceof HorizontalLayout)
                         .findFirst()
                         .ifPresent(layout -> {
                             ((HorizontalLayout)layout).getChildren()
                                 .filter(c -> c instanceof Button && !(c instanceof SyncMembersButton))
-                                .findFirst()
-                                .ifPresent(c -> c.setVisible(true));
+                                .forEach(c -> c.setVisible(true));
                         });
 
                     // Refresh participants from database

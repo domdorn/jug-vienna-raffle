@@ -19,6 +19,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.OffsetDateTime;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -440,5 +441,83 @@ public class MeetupServiceAdapter implements MeetupPort {
         }
 
         return count;
+    }
+
+    @Override
+    @Transactional
+    public int importParticipantsFromCsv(EventRecord event, List<Map<String, String>> csvData, 
+        String idColumn, String nameColumn, String emailColumn, boolean skipDuplicates) {
+        
+        MeetupEvent meetupEvent = meetupEventRepository.findById(event.id())
+            .orElseThrow(() -> new IllegalArgumentException("Event not found with ID: " + event.id()));
+        
+        int importedCount = 0;
+        Set<String> existingMeetupIds = new HashSet<>();
+        
+        if (skipDuplicates) {
+            // Get existing meetup IDs for this event
+            existingMeetupIds = participantRepository.findByMeetupEvent(meetupEvent)
+                .stream()
+                .map(p -> p.getMember().getMeetupId())
+                .collect(Collectors.toSet());
+        }
+        
+        for (Map<String, String> record : csvData) {
+            String id = record.get(idColumn);
+            String name = record.get(nameColumn);
+            String email = record.get(emailColumn);
+            
+            // Skip if required fields are missing
+            if (id == null || id.trim().isEmpty() || 
+                name == null || name.trim().isEmpty()) {
+                log.warn("Skipping record with missing required fields: id={}, name={}", id, name);
+                continue;
+            }
+            
+            // Skip duplicates if requested
+            if (skipDuplicates && existingMeetupIds.contains(id)) {
+                log.info("Skipping duplicate participant with ID: {}", id);
+                continue;
+            }
+            
+            // Find or create Member
+            Member member = memberRepository.findByMeetupId(id)
+                .orElseGet(() -> {
+                    Member newMember = new Member();
+                    newMember.setMeetupId(id);
+                    return newMember;
+                });
+            
+            // Update member data
+            member.setName(name.trim());
+            if (email != null && !email.trim().isEmpty()) {
+                member.setEmail(email.trim());
+            }
+            member.setLastUpdated(OffsetDateTime.now());
+            memberRepository.save(member);
+            
+            // Find or create Participant
+            Participant participant = participantRepository.findByMeetupEventAndMember(meetupEvent, member)
+                .orElseGet(() -> {
+                    Participant newParticipant = new Participant();
+                    newParticipant.setMeetupEvent(meetupEvent);
+                    newParticipant.setMember(member);
+                    return newParticipant;
+                });
+            
+            // Update participant data
+            participant.setRsvpId(id); // Use the CSV ID as RSVP ID
+            participant.setRsvpStatus(Participant.RSVPStatus.YES); // Assume CSV participants are YES
+            participant.setAttendanceStatus(Participant.AttendanceStatus.UNKNOWN);
+            participant.setLastUpdated(OffsetDateTime.now());
+            
+            participantRepository.save(participant);
+            importedCount++;
+            
+            log.info("Imported participant: {} ({})", name, id);
+        }
+        
+        log.info("CSV import completed. Imported {} participants for event: {}", importedCount, event.title());
+        return importedCount;
     }
 }

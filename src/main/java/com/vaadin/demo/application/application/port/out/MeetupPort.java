@@ -4,6 +4,7 @@ import com.vaadin.demo.application.domain.model.EventRecord;
 import com.vaadin.demo.application.domain.model.ParticipantRecord;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 
 /**
@@ -102,4 +103,10 @@ public interface MeetupPort {
      * Reset a participant's attendance status to unknown
      */
     ParticipantRecord resetParticipantAttendanceStatus(Long participantId);
+
+    /**
+     * Import participants from CSV data
+     */
+    int importParticipantsFromCsv(EventRecord event, List<Map<String, String>> csvData, 
+        String idColumn, String nameColumn, String emailColumn, boolean skipDuplicates);
 }

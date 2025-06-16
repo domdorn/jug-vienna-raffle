@@ -6,6 +6,7 @@ import com.vaadin.demo.application.application.port.in.MeetupApplicationService;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
@@ -190,5 +191,14 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
             updatedParticipant = meetupPort.resetParticipantAttendanceStatus(participantId);
         }
         return ParticipantFormRecord.fromParticipantRecord(updatedParticipant);
+    }
+
+    /**
+     * Import participants from CSV data
+     */
+    @Override
+    public int importParticipantsFromCsv(EventRecord event, List<Map<String, String>> csvData, 
+        String idColumn, String nameColumn, String emailColumn, boolean skipDuplicates) {
+        return meetupPort.importParticipantsFromCsv(event, csvData, idColumn, nameColumn, emailColumn, skipDuplicates);
     }
 }
