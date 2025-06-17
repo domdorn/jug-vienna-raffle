@@ -9,12 +9,17 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Paragraph;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
+import com.vaadin.flow.component.grid.GridSortOrder;
+import com.vaadin.flow.data.provider.SortDirection;
 import lombok.extern.slf4j.Slf4j;
 
 import java.time.format.DateTimeFormatter;
@@ -51,7 +56,9 @@ public class MeetupImportDialog extends Dialog {
         this.onImportComplete = onImportComplete;
 
         setHeaderTitle("Import Meetup Events");
-        setWidth("800px");
+        setWidth("1800px");
+        setHeight("780px");
+        setResizable(true);
 
         configureGrid();
         loadMeetupEvents();
@@ -74,17 +81,78 @@ public class MeetupImportDialog extends Dialog {
     }
 
     private void configureGrid() {
-        meetupGrid.addColumn(EventRecord::meetupId).setHeader("ID").setWidth("100px");
-        meetupGrid.addColumn(EventRecord::title).setHeader("Title").setAutoWidth(true).setFlexGrow(1);
+        // Configure Date column with proper sorting (first column after checkbox)
         meetupGrid.addColumn(e -> {
             if (e.eventDate() != null) {
-                return e.eventDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"));
+                return e.eventDate().format(DateTimeFormatter.ofPattern("yyyy-MM-dd"));
             } else {
                 return "N/A";
             }
-        }).setHeader("Date").setWidth("150px");
+        })
+        .setHeader("Date")
+        .setWidth("120px")
+        .setFlexGrow(0)
+        .setResizable(true)
+        .setSortable(true)
+        .setComparator((e1, e2) -> {
+            if (e1.eventDate() == null && e2.eventDate() == null) return 0;
+            if (e1.eventDate() == null) return 1;
+            if (e2.eventDate() == null) return -1;
+            // Sort newest first (descending order)
+            return e2.eventDate().compareTo(e1.eventDate());
+        });
 
-        // Add a column to show if the event is already imported
+        // Configure Status column with visual indicators (second column)
+        meetupGrid.addComponentColumn(event -> {
+            boolean exists = meetupApplicationService.getEventByMeetupId(event.meetupId()).isPresent();
+            if (exists) {
+                HorizontalLayout statusLayout = new HorizontalLayout();
+                Icon importedIcon = new Icon(VaadinIcon.CHECK_CIRCLE);
+                importedIcon.setColor("green");
+                importedIcon.setSize("16px");
+                
+                Span statusText = new Span("Imported");
+                statusText.getStyle().set("color", "green");
+                statusText.getStyle().set("font-weight", "500");
+                
+                statusLayout.add(importedIcon, statusText);
+                statusLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+                statusLayout.setSpacing(true);
+                return statusLayout;
+            } else {
+                HorizontalLayout statusLayout = new HorizontalLayout();
+                Icon newIcon = new Icon(VaadinIcon.PLUS_CIRCLE);
+                newIcon.setColor("blue");
+                newIcon.setSize("16px");
+                
+                Span statusText = new Span("New");
+                statusText.getStyle().set("color", "blue");
+                statusText.getStyle().set("font-weight", "500");
+                
+                statusLayout.add(newIcon, statusText);
+                statusLayout.setAlignItems(FlexComponent.Alignment.CENTER);
+                statusLayout.setSpacing(true);
+                return statusLayout;
+            }
+        }).setHeader("Status").setWidth("140px").setFlexGrow(0).setResizable(true);
+
+        // Configure Title column (third column)
+        meetupGrid.addColumn(EventRecord::title)
+                .setHeader("Title")
+                .setAutoWidth(true)
+                .setFlexGrow(1)
+                .setResizable(true)
+                .setSortable(true);
+
+        // Configure ID column (fourth column)
+        meetupGrid.addColumn(EventRecord::meetupId)
+                .setHeader("ID")
+                .setWidth("120px")
+                .setFlexGrow(0)
+                .setResizable(true)
+                .setSortable(true);
+
+        // Configure Actions column (fifth column)
         meetupGrid.addComponentColumn(event -> {
             boolean exists = meetupApplicationService.getEventByMeetupId(event.meetupId()).isPresent();
             if (exists) {
@@ -93,18 +161,27 @@ public class MeetupImportDialog extends Dialog {
                 updateButton.addClickListener(e -> importEvent(event.meetupId()));
                 return updateButton;
             } else {
-                return new Paragraph("New");
+                // Return empty span for new events (no action needed)
+                return new Span("-");
             }
-        }).setHeader("Status").setWidth("80px");
+        }).setHeader("Actions").setWidth("100px").setFlexGrow(0).setResizable(true);
 
         meetupGrid.setSelectionMode(Grid.SelectionMode.MULTI);
-        meetupGrid.setHeight("300px");
+        meetupGrid.setHeight("520px");
+        meetupGrid.setColumnReorderingAllowed(true);
     }
 
     private void loadMeetupEvents() {
         try {
             List<EventRecord> events = meetupAPIService.getExternalEvents();
             meetupGrid.setItems(events);
+            
+            // Sort by date (newest first) by default
+            List<GridSortOrder<EventRecord>> sortOrder = List.of(
+                new GridSortOrder<>(meetupGrid.getColumns().get(2), SortDirection.DESCENDING)
+            );
+            meetupGrid.sort(sortOrder);
+            
             statusText.setText("Found " + events.size() + " events. Select events to import.");
         } catch (Exception e) {
             log.error("Error loading Meetup events", e);

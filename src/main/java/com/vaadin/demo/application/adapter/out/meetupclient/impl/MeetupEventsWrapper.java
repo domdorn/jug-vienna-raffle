@@ -33,6 +33,16 @@ public class MeetupEventsWrapper {
         .collect(Collectors.toSet());
   }
 
+  public boolean hasNextPage() {
+    return data.groupByUrlname.events.pageInfo != null && 
+           data.groupByUrlname.events.pageInfo.hasNextPage;
+  }
+
+  public String getEndCursor() {
+    return data.groupByUrlname.events.pageInfo != null ? 
+           data.groupByUrlname.events.pageInfo.endCursor : null;
+  }
+
   private static class DataWrapper {
     @JsonProperty("groupByUrlname")
     private Group groupByUrlname;
@@ -45,6 +55,13 @@ public class MeetupEventsWrapper {
 
   private static class EventList {
     public List<EventEdge> edges;
+    public PageInfo pageInfo;
+  }
+
+  @JsonIgnoreProperties(ignoreUnknown = true)
+  private static class PageInfo {
+    public boolean hasNextPage;
+    public String endCursor;
   }
 
   private static class EventEdge {

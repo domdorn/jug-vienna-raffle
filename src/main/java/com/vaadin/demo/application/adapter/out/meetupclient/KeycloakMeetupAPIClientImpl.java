@@ -14,10 +14,13 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.web.client.RestClient;
+import lombok.extern.slf4j.Slf4j;
 
+import java.util.HashSet;
 import java.util.Optional;
 import java.util.Set;
 
+@Slf4j
 public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
 
   private final HttpSyncGraphQlClient httpSyncGraphQlClient;
@@ -91,17 +94,46 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
 
   @Override
   public Set<MeetupEvent> getEvents() {
-    var query = "query { groupByUrlname (urlname: \"java-vienna\") { id events (filter: { status: [ACTIVE, PAST] }) { edges { node { id token title dateTime description eventType eventUrl status }} }  } }";
-
-    var body = queryNew(query);
-    try {
-      ObjectMapper mapper = new ObjectMapper();
-      mapper.registerModule(new JavaTimeModule());
-      MeetupEventsWrapper wrapper = mapper.readValue(body, MeetupEventsWrapper.class);
-      return wrapper.getEvents();
-    } catch (JsonProcessingException e) {
-      return Set.of();
+    Set<MeetupEvent> allEvents = new HashSet<>();
+    ObjectMapper mapper = new ObjectMapper();
+    mapper.registerModule(new JavaTimeModule());
+    
+    String cursor = null;
+    boolean hasNextPage = true;
+    int pageCount = 0;
+    final int MAX_PAGES = 50; // Safety limit to prevent infinite loops
+    
+    while (hasNextPage && pageCount < MAX_PAGES) {
+      String afterClause = cursor != null ? ", after: \"" + cursor + "\"" : "";
+      var query = "query { groupByUrlname (urlname: \"java-vienna\") { id events (first: 100" + afterClause + ", filter: { status: [ACTIVE, PAST] }) { edges { node { id token title dateTime description eventType eventUrl status }} pageInfo { hasNextPage endCursor } }  } }";
+      
+      var body = queryNew(query);
+      try {
+        MeetupEventsWrapper wrapper = mapper.readValue(body, MeetupEventsWrapper.class);
+        Set<MeetupEvent> pageEvents = wrapper.getEvents();
+        allEvents.addAll(pageEvents);
+        
+        // Check pagination info
+        hasNextPage = wrapper.hasNextPage();
+        cursor = wrapper.getEndCursor();
+        pageCount++;
+        
+        log.info("Fetched page {} with {} events. Total so far: {}. Has next page: {}", 
+                pageCount, pageEvents.size(), allEvents.size(), hasNextPage);
+        
+        // If we got fewer events than requested, we're probably at the end
+        if (pageEvents.size() < 100) {
+          hasNextPage = false;
+        }
+        
+      } catch (JsonProcessingException e) {
+        log.error("Error parsing events response for page {}", pageCount, e);
+        break;
+      }
     }
+    
+    log.info("Finished fetching events. Total pages: {}, Total events: {}", pageCount, allEvents.size());
+    return allEvents;
   }
 
   public MeResponse getMe() {
