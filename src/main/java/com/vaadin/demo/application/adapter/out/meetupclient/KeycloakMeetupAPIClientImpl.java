@@ -91,7 +91,7 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
 
   @Override
   public Set<MeetupEvent> getEvents() {
-    var query = "query { groupByUrlname (urlname: \"java-vienna\") { id events { edges { node { id token title dateTime description eventType eventUrl status }} }  } }";
+    var query = "query { groupByUrlname (urlname: \"java-vienna\") { id events (filter: { status: [ACTIVE, PAST] }) { edges { node { id token title dateTime description eventType eventUrl status }} }  } }";
 
     var body = queryNew(query);
     try {
