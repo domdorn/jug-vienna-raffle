@@ -55,11 +55,9 @@ public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObse
             prizeGrid.getDataProvider().refreshAll(); // Refresh grid to update winner display
         });
 
-        prizeGrid.setColumns("name", "description", "voucherCode", "validUntil");
+        prizeGrid.setColumns("name", "description");
         prizeGrid.getColumnByKey("name").setHeader("Prize").setAutoWidth(true);
         prizeGrid.getColumnByKey("description").setHeader("Description").setAutoWidth(true);
-        prizeGrid.getColumnByKey("voucherCode").setHeader("Voucher Code").setAutoWidth(true);
-        prizeGrid.getColumnByKey("validUntil").setHeader("Valid Until").setAutoWidth(true);
         
         // Add custom winner column with clean formatting
         prizeGrid.addColumn(this::formatWinner).setHeader("Winner").setAutoWidth(true);
