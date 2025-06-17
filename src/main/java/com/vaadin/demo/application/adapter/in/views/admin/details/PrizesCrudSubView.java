@@ -19,6 +19,7 @@ import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -59,8 +60,8 @@ public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObse
         prizeGrid.getColumnByKey("name").setHeader("Prize").setAutoWidth(true);
         prizeGrid.getColumnByKey("description").setHeader("Description").setAutoWidth(true);
         
-        // Add custom winner column with clean formatting
-        prizeGrid.addColumn(this::formatWinner).setHeader("Winner").setAutoWidth(true);
+        // Add custom winner column with clickable link to Meetup profile
+        prizeGrid.addComponentColumn(this::createWinnerComponent).setHeader("Winner").setAutoWidth(true);
         prizeGrid.asSingleSelect().addValueChangeListener(this::selectPrize);
         prizeGrid.addComponentColumn(this::createRaffleButton).setHeader("Raffle").setSortable(false);
         prizeGrid.setWidthFull();
@@ -116,14 +117,14 @@ public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObse
         return button;
     }
     
-    private String formatWinner(PrizeRecord prize) {
+    private Component createWinnerComponent(PrizeRecord prize) {
         if (prize.winner() == null) {
-            return "No winner yet";
+            return new Span("No winner yet");
         }
         
         ParticipantRecord winner = prize.winner();
         if (winner.member() == null) {
-            return "Unknown winner";
+            return new Span("Unknown winner");
         }
         
         String rawName = winner.member().name();
@@ -133,14 +134,22 @@ public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObse
             rawName = "Unknown";
         }
         if (rawMeetupId == null || rawMeetupId.trim().isEmpty()) {
-            rawMeetupId = "Unknown ID";
+            return new Span("Unknown winner");
         }
         
         // Apply privacy formatting
         String displayName = PrivacyUtil.applyNamePrivacy(rawName, privacyMode);
         String displayId = PrivacyUtil.applyMeetupIdPrivacy(rawMeetupId, privacyMode);
         
-        return displayName + " (" + displayId + ")";
+        String displayText = displayName + " (" + displayId + ")";
+        
+        // Create clickable link to Meetup profile
+        String meetupUrl = "https://www.meetup.com/members/" + rawMeetupId + "/";
+        Anchor profileLink = new Anchor(meetupUrl, displayText);
+        profileLink.setTarget("_blank"); // Open in new tab
+        profileLink.setTitle("Open Meetup profile in new tab"); // Tooltip
+        
+        return profileLink;
     }
 
     private void selectPrize(AbstractField.ComponentValueChangeEvent<Grid<PrizeRecord>, PrizeRecord> event) {
