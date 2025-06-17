@@ -257,13 +257,51 @@ class RaffleServiceAdapterTest {
     void deletePrizeShouldDeletePrize() {
         // Given
         Long prizeId = 1L;
+        Prize prize = new Prize();
+        prize.setId(prizeId);
+        prize.setName("Test Prize");
+        // No winner assigned
+        prize.setWinner(null);
+        
+        when(prizeRepository.findById(prizeId)).thenReturn(Optional.of(prize));
         doNothing().when(prizeRepository).deleteById(prizeId);
 
         // When
         raffleServiceAdapter.deletePrize(prizeId);
 
         // Then
+        verify(prizeRepository).findById(prizeId);
         verify(prizeRepository).deleteById(prizeId);
+    }
+
+    @Test
+    void deletePrizeShouldClearWinnerRelationshipBeforeDelete() {
+        // Given
+        Long prizeId = 1L;
+        Prize prize = new Prize();
+        prize.setId(prizeId);
+        prize.setName("Test Prize");
+        
+        Participant winner = new Participant();
+        winner.setId(10L);
+        winner.setWonPrize(prize);
+        prize.setWinner(winner);
+        
+        when(prizeRepository.findById(prizeId)).thenReturn(Optional.of(prize));
+        when(prizeRepository.save(any(Prize.class))).thenReturn(prize);
+        doNothing().when(prizeRepository).deleteById(prizeId);
+
+        // When
+        raffleServiceAdapter.deletePrize(prizeId);
+
+        // Then
+        verify(prizeRepository).findById(prizeId);
+        verify(prizeRepository).save(prize); // Called to clear the relationship
+        verify(prizeRepository).deleteById(prizeId);
+        
+        // Verify relationships were cleared
+        assertNull(prize.getWinner());
+        assertNull(winner.getWonPrize());
     }
 
     // Additional integration tests would require an embedded database setup

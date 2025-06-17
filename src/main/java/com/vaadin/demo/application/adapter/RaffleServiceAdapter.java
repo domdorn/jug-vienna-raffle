@@ -273,6 +273,21 @@ public class RaffleServiceAdapter implements RafflePort {
     @Override
     @Transactional
     public void deletePrize(Long prizeId) {
+        // Find the prize first to handle relationships properly
+        Prize prize = prizeRepository.findById(prizeId)
+            .orElseThrow(() -> new IllegalArgumentException("Prize not found: " + prizeId));
+        
+        // If there's a winner, clear the relationship first
+        if (prize.getWinner() != null) {
+            Participant winner = prize.getWinner();
+            // Clear the bidirectional relationship
+            prize.setWinner(null);
+            winner.setWonPrize(null);
+            // Save the prize first to clear the foreign key
+            prizeRepository.save(prize);
+        }
+        
+        // Now we can safely delete the prize
         prizeRepository.deleteById(prizeId);
     }
 
