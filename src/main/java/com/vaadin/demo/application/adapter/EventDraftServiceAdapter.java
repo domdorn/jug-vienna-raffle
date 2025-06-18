@@ -1,6 +1,6 @@
 package com.vaadin.demo.application.adapter;
 
-import com.vaadin.demo.application.adapter.out.persistence.repository.EventDraftRepository;
+import com.vaadin.demo.application.adapter.out.persistence.repository.EventRepository;
 import com.vaadin.demo.application.application.port.out.EventDraftPort;
 import com.vaadin.demo.application.domain.model.EventDraftRecord;
 import lombok.RequiredArgsConstructor;
@@ -21,19 +21,19 @@ import java.util.Optional;
 @Slf4j
 public class EventDraftServiceAdapter implements EventDraftPort {
 
-    private final EventDraftRepository eventDraftRepository;
+    private final EventRepository eventRepository;
 
     @Override
     @Transactional(readOnly = true)
     public Optional<EventDraftRecord> getEventDraftById(Long id) {
-        return eventDraftRepository.findById(id)
+        return eventRepository.findById(id)
                 .map(Mapper::toEventDraftRecord);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getAllEventDrafts() {
-        return eventDraftRepository.findAllByOrderByCreatedAtDesc().stream()
+        return eventRepository.findAllByOrderByCreatedAtDesc().stream()
                 .map(Mapper::toEventDraftRecord)
                 .toList();
     }
@@ -41,7 +41,7 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     @Override
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getEventDraftsByStatus(EventDraftRecord.EventDraftStatus status) {
-        return eventDraftRepository.findByStatusOrderByCreatedAtDesc(status).stream()
+        return eventRepository.findByStatusOrderByCreatedAtDesc(status).stream()
                 .map(Mapper::toEventDraftRecord)
                 .toList();
     }
@@ -49,7 +49,7 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     @Override
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getPublishedEventDrafts() {
-        return eventDraftRepository.findAllPublished().stream()
+        return eventRepository.findAllPublished().stream()
                 .map(Mapper::toEventDraftRecord)
                 .toList();
     }
@@ -57,7 +57,7 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     @Override
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getUnpublishedEventDrafts() {
-        return eventDraftRepository.findAllUnpublished().stream()
+        return eventRepository.findAllUnpublished().stream()
                 .map(Mapper::toEventDraftRecord)
                 .toList();
     }
@@ -65,7 +65,7 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     @Override
     @Transactional(readOnly = true)
     public Optional<EventDraftRecord> getEventDraftByMeetupEventId(String meetupEventId) {
-        return eventDraftRepository.findByMeetupEventId(meetupEventId)
+        return eventRepository.findByMeetupId(meetupEventId)
                 .map(Mapper::toEventDraftRecord);
     }
 
@@ -73,7 +73,7 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getUpcomingEvents() {
         OffsetDateTime now = OffsetDateTime.now();
-        return eventDraftRepository.findUpcomingEvents(now).stream()
+        return eventRepository.findUpcomingEvents(now).stream()
                 .map(Mapper::toEventDraftRecord)
                 .toList();
     }
@@ -82,7 +82,7 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getPastEvents() {
         OffsetDateTime now = OffsetDateTime.now();
-        return eventDraftRepository.findPastEvents(now).stream()
+        return eventRepository.findPastEvents(now).stream()
                 .map(Mapper::toEventDraftRecord)
                 .toList();
     }
@@ -90,7 +90,7 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     @Override
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getReadyToPublish() {
-        return eventDraftRepository.findReadyToPublish().stream()
+        return eventRepository.findReadyToPublish().stream()
                 .map(Mapper::toEventDraftRecord)
                 .toList();
     }
@@ -98,7 +98,7 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     @Override
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getFailedToPublish() {
-        return eventDraftRepository.findFailedToPublish().stream()
+        return eventRepository.findFailedToPublish().stream()
                 .map(Mapper::toEventDraftRecord)
                 .toList();
     }
@@ -106,7 +106,7 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     @Override
     @Transactional(readOnly = true)
     public List<EventDraftRecord> searchEventDraftsByTitle(String title) {
-        return eventDraftRepository.findByTitleContainingIgnoreCase(title).stream()
+        return eventRepository.findByTitleContainingIgnoreCase(title).stream()
                 .map(Mapper::toEventDraftRecord)
                 .toList();
     }
@@ -114,7 +114,7 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     @Override
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getEventDraftsBetween(OffsetDateTime start, OffsetDateTime end) {
-        return eventDraftRepository.findByStartDateTimeBetweenOrderByStartDateTime(start, end).stream()
+        return eventRepository.findByStartDateTimeBetweenOrderByStartDateTime(start, end).stream()
                 .map(Mapper::toEventDraftRecord)
                 .toList();
     }
@@ -124,8 +124,8 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     public EventDraftRecord saveEventDraft(EventDraftRecord eventDraft) {
         log.info("Saving event draft: {}", eventDraft.title());
         
-        var entity = Mapper.toEventDraftEntity(eventDraft);
-        var savedEntity = eventDraftRepository.save(entity);
+        var entity = Mapper.toEventEntity(eventDraft);
+        var savedEntity = eventRepository.save(entity);
         
         log.info("Successfully saved event draft with ID: {}", savedEntity.getId());
         return Mapper.toEventDraftRecord(savedEntity);
@@ -136,11 +136,11 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     public void deleteEventDraft(Long id) {
         log.info("Deleting event draft with ID: {}", id);
         
-        if (!eventDraftRepository.existsById(id)) {
+        if (!eventRepository.existsById(id)) {
             throw new IllegalArgumentException("Event draft not found: " + id);
         }
         
-        eventDraftRepository.deleteById(id);
+        eventRepository.deleteById(id);
         log.info("Successfully deleted event draft with ID: {}", id);
     }
 
@@ -149,11 +149,11 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     public EventDraftRecord markReadyToPublish(Long id) {
         log.info("Marking event draft {} as ready to publish", id);
         
-        var entity = eventDraftRepository.findById(id)
+        var entity = eventRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Event draft not found: " + id));
                 
-        entity.markReadyToPublish();
-        var savedEntity = eventDraftRepository.save(entity);
+        entity.markReadyToExport();
+        var savedEntity = eventRepository.save(entity);
         
         log.info("Successfully marked event draft {} as ready to publish", id);
         return Mapper.toEventDraftRecord(savedEntity);
@@ -164,11 +164,11 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     public EventDraftRecord markAsPublished(Long id, String meetupEventId, String meetupEventUrl) {
         log.info("Marking event draft {} as published with Meetup ID: {}", id, meetupEventId);
         
-        var entity = eventDraftRepository.findById(id)
+        var entity = eventRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Event draft not found: " + id));
                 
-        entity.markAsPublished(meetupEventId, meetupEventUrl);
-        var savedEntity = eventDraftRepository.save(entity);
+        entity.markAsExported(meetupEventId, meetupEventUrl);
+        var savedEntity = eventRepository.save(entity);
         
         log.info("Successfully marked event draft {} as published", id);
         return Mapper.toEventDraftRecord(savedEntity);
@@ -179,11 +179,11 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     public EventDraftRecord markPublishFailed(Long id) {
         log.info("Marking event draft {} as failed to publish", id);
         
-        var entity = eventDraftRepository.findById(id)
+        var entity = eventRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Event draft not found: " + id));
                 
-        entity.markPublishFailed();
-        var savedEntity = eventDraftRepository.save(entity);
+        entity.markExportFailed();
+        var savedEntity = eventRepository.save(entity);
         
         log.info("Successfully marked event draft {} as failed to publish", id);
         return Mapper.toEventDraftRecord(savedEntity);
@@ -192,20 +192,20 @@ public class EventDraftServiceAdapter implements EventDraftPort {
     @Override
     @Transactional(readOnly = true)
     public boolean existsByTitleAndStartDateTime(String title, OffsetDateTime startDateTime) {
-        return eventDraftRepository.existsByTitleAndStartDateTime(title, startDateTime);
+        return eventRepository.existsByTitleAndStartDateTime(title, startDateTime);
     }
 
     @Override
     @Transactional(readOnly = true)
     public long countByStatus(EventDraftRecord.EventDraftStatus status) {
-        return eventDraftRepository.countByStatus(status);
+        return eventRepository.countByStatus(status);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getRecentlyUpdated(int days) {
         OffsetDateTime since = OffsetDateTime.now().minusDays(days);
-        return eventDraftRepository.findRecentlyUpdated(since).stream()
+        return eventRepository.findRecentlyUpdated(since).stream()
                 .map(Mapper::toEventDraftRecord)
                 .toList();
     }

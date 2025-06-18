@@ -9,14 +9,14 @@ import java.util.List;
 
 public interface TalkRepository extends JpaRepository<Talk, Long> {
     
-    List<Talk> findByEventDraftIdOrderByOrderIndex(Long eventDraftId);
+    List<Talk> findByEventIdOrderByOrderIndex(Long eventId);
     
-    @Query("SELECT t FROM Talk t LEFT JOIN FETCH t.speakers WHERE t.eventDraft.id = :eventDraftId ORDER BY t.orderIndex")
-    List<Talk> findByEventDraftIdWithSpeakers(@Param("eventDraftId") Long eventDraftId);
+    @Query("SELECT t FROM Talk t LEFT JOIN FETCH t.speakers WHERE t.event.id = :eventId ORDER BY t.orderIndex")
+    List<Talk> findByEventIdWithSpeakers(@Param("eventId") Long eventId);
     
     @Query("SELECT t FROM Talk t JOIN t.speakers s WHERE s.id = :speakerId")
     List<Talk> findBySpeakerId(@Param("speakerId") Long speakerId);
     
-    @Query("SELECT MAX(t.orderIndex) FROM Talk t WHERE t.eventDraft.id = :eventDraftId")
-    Integer findMaxOrderIndexByEventDraftId(@Param("eventDraftId") Long eventDraftId);
+    @Query("SELECT MAX(t.orderIndex) FROM Talk t WHERE t.event.id = :eventId")
+    Integer findMaxOrderIndexByEventId(@Param("eventId") Long eventId);
 }

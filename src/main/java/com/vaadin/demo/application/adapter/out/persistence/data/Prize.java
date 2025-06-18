@@ -44,9 +44,16 @@ public class Prize extends AbstractEntity {
     private Participant winner;
 
     @ManyToOne
-    @JoinColumn(name = "raffle_id")
+    @JoinColumn(name = "event_id")
     @ToString.Exclude
-    private Raffle raffle;
+    private Event event;
+    
+    private String sponsor;
+    
+    @Column(name = "winner_participant_id")
+    private Long winnerParticipantId;
+    
+    private Integer position;
 
     /**
      * Update the winner name from the participant
@@ -64,14 +71,13 @@ public class Prize extends AbstractEntity {
      * Create a new prize based on this template
      */
     public Prize createFromTemplate() {
-
         Prize prize = new Prize();
         prize.setName(this.getName());
         prize.setDescription(this.getDescription());
         prize.setTemplateText(this.getTemplateText());
         prize.setVoucherCode(this.getVoucherCode());
         prize.setValidUntil(this.getValidUntil());
-
+        prize.setSponsor(this.getSponsor());
         return prize;
     }
 

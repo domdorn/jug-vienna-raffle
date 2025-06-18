@@ -8,21 +8,21 @@ import lombok.ToString;
 import java.time.OffsetDateTime;
 
 /**
- * Entity representing a participant in a specific Meetup event
- * This is the join table between Member and MeetupEvent
+ * Entity representing a participant in a specific event
+ * This is the join table between Member and Event
  */
 @EqualsAndHashCode(callSuper = true)
 @Data
 @ToString(onlyExplicitlyIncluded = true)
 @Entity
-@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"meetup_event_id", "member_id"}))
+@Table(uniqueConstraints = @UniqueConstraint(columnNames = {"event_id", "member_id"}))
 public class Participant extends AbstractEntity {
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "meetup_event_id")
+    @JoinColumn(name = "event_id")
     @ToString.Exclude
     @EqualsAndHashCode.Exclude
-    private MeetupEvent meetupEvent;
+    private Event event;
 
     @ManyToOne(fetch = FetchType.EAGER)
     @JoinColumn(name = "member_id")

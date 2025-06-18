@@ -35,10 +35,10 @@ public class Member extends AbstractEntity {
     /**
      * Add this member as a participant to an event
      */
-    public Participant participateIn(MeetupEvent event) {
+    public Participant participateIn(Event event) {
         Participant participant = new Participant();
         participant.setMember(this);
-        participant.setMeetupEvent(event);
+        participant.setEvent(event);
         participations.add(participant);
         event.getParticipants().add(participant);
         return participant;

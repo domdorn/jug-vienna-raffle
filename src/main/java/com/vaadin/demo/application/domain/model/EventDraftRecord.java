@@ -4,8 +4,8 @@ import java.time.OffsetDateTime;
 import java.util.List;
 
 /**
- * Domain record representing an event draft that can be created locally
- * and later published to Meetup via GraphQL API
+ * Domain record representing an event that can be created locally
+ * and later exported to Meetup via GraphQL API
  */
 public record EventDraftRecord(
     Long id,
@@ -23,8 +23,8 @@ public record EventDraftRecord(
     Double longitude,                // Optional - custom location longitude
     
     // Event settings
-    EventDraftStatus status,         // Local status (DRAFT, READY_TO_PUBLISH, PUBLISHED)
-    String publishStatus,            // Meetup publish status (DRAFT, PUBLISHED)
+    EventDraftStatus status,         // Local status (DRAFT, READY_TO_EXPORT, EXPORTED)
+    String publishStatus,            // Meetup export status (DRAFT, PUBLISHED)
     String question,                 // Optional - RSVP question (max 250 chars)
     Boolean selfRsvp,                // Whether creator auto-RSVPs (default true)
     
@@ -52,21 +52,42 @@ public record EventDraftRecord(
     Boolean allowGuests,             // Whether guests are allowed
     
     // Metadata
-    OffsetDateTime createdAt,        // When draft was created locally
-    OffsetDateTime updatedAt,        // When draft was last modified
-    String meetupEventId,            // Meetup event ID after publishing (null for drafts)
-    String meetupEventUrl           // Meetup event URL after publishing (null for drafts)
+    OffsetDateTime createdAt,        // When event was created locally
+    OffsetDateTime updatedAt,        // When event was last modified
+    String meetupEventId,            // Meetup event ID after exporting (null for drafts)
+    String meetupEventUrl,           // Meetup event URL after exporting (null for drafts)
+    
+    // Meetup synchronization fields
+    String meetupId,                 // Unique Meetup ID for synced events
+    SyncStatus syncStatus,           // Synchronization status
+    OffsetDateTime lastSyncedAt,     // Last sync timestamp
+    String token,                    // Authentication token for updates
+    
+    // Prize/Raffle fields
+    Boolean prizesEnabled,           // Whether prizes are enabled for this event
+    OffsetDateTime raffleExecutedAt, // When raffle was executed
+    List<PrizeRecord> prizes,        // List of prizes for this event
+    
+    // Relationships
+    List<TalkRecord> talks,          // List of talks for this event
+    List<ParticipantRecord> participants // List of participants
 ) {
     
     public enum EventDraftStatus {
-        DRAFT,               // Local draft, not ready for publishing
-        READY_TO_PUBLISH,    // Ready to be published to Meetup
-        PUBLISHED,           // Successfully published to Meetup
-        PUBLISH_FAILED       // Failed to publish to Meetup
+        DRAFT,               // Local draft, not ready for exporting
+        READY_TO_PUBLISH,    // Ready to be exported to Meetup (keeping old name for compatibility)
+        PUBLISHED,           // Successfully exported to Meetup (keeping old name for compatibility)
+        PUBLISH_FAILED       // Failed to export to Meetup (keeping old name for compatibility)
+    }
+    
+    public enum SyncStatus {
+        NOT_SYNCED,          // Event not synced with Meetup
+        SYNCED,              // Event synced with Meetup
+        SYNC_FAILED          // Sync with Meetup failed
     }
     
     /**
-     * Create an empty event draft
+     * Create an empty event
      */
     public static EventDraftRecord empty() {
         return new EventDraftRecord(
@@ -77,7 +98,10 @@ public record EventDraftRecord(
             null, null, null,
             false, null, "EUR", null,
             null, null, null, false,
-            OffsetDateTime.now(), OffsetDateTime.now(), null, null
+            OffsetDateTime.now(), OffsetDateTime.now(), null, null,
+            null, SyncStatus.NOT_SYNCED, null, null,
+            false, null, List.of(),
+            List.of(), List.of()
         );
     }
     
@@ -93,14 +117,17 @@ public record EventDraftRecord(
             speakerName, speakerBio, speakerCompany,
             isPaidEvent, feeAmount, feeCurrency, feeDescription,
             rsvpOpenTime, rsvpCloseTime, guestLimit, allowGuests,
-            createdAt, updatedAt, meetupEventId, meetupEventUrl
+            createdAt, updatedAt, meetupEventId, meetupEventUrl,
+            meetupId, syncStatus, lastSyncedAt, token,
+            prizesEnabled, raffleExecutedAt, prizes,
+            talks, participants
         );
     }
     
     /**
-     * Create a copy with published status and Meetup information
+     * Create a copy with exported status and Meetup information
      */
-    public EventDraftRecord withPublished(String meetupEventId, String meetupEventUrl) {
+    public EventDraftRecord withExported(String meetupId, String meetupEventUrl) {
         return new EventDraftRecord(
             id, title, description, startDateTime, duration,
             venueId, howToFindUs, latitude, longitude,
@@ -109,14 +136,17 @@ public record EventDraftRecord(
             speakerName, speakerBio, speakerCompany,
             isPaidEvent, feeAmount, feeCurrency, feeDescription,
             rsvpOpenTime, rsvpCloseTime, guestLimit, allowGuests,
-            createdAt, OffsetDateTime.now(), meetupEventId, meetupEventUrl
+            createdAt, OffsetDateTime.now(), meetupId, meetupEventUrl,
+            meetupId, SyncStatus.SYNCED, OffsetDateTime.now(), token,
+            prizesEnabled, raffleExecutedAt, prizes,
+            talks, participants
         );
     }
     
     /**
-     * Check if this draft is ready to be published
+     * Check if this event is ready to be exported
      */
-    public boolean isReadyToPublish() {
+    public boolean isReadyToExport() {
         return title != null && !title.trim().isEmpty() 
             && description != null && !description.trim().isEmpty()
             && startDateTime != null
@@ -124,9 +154,16 @@ public record EventDraftRecord(
     }
     
     /**
-     * Check if this draft has been published to Meetup
+     * Check if this event has been exported to Meetup
      */
-    public boolean isPublished() {
-        return status == EventDraftStatus.PUBLISHED && meetupEventId != null;
+    public boolean isExported() {
+        return status == EventDraftStatus.PUBLISHED && meetupId != null;
+    }
+    
+    /**
+     * Check if raffle has been executed
+     */
+    public boolean isRaffleExecuted() {
+        return raffleExecutedAt != null;
     }
 }

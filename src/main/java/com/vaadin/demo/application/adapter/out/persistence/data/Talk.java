@@ -31,8 +31,8 @@ public class Talk extends AbstractEntity {
     private Integer orderIndex = 0;
 
     @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "event_draft_id")
-    private EventDraft eventDraft;
+    @JoinColumn(name = "event_id")
+    private Event event;
 
     @ManyToMany(fetch = FetchType.LAZY)
     @JoinTable(

@@ -1,7 +1,7 @@
 package com.vaadin.demo.application.adapter;
 
 import com.vaadin.demo.application.adapter.out.persistence.data.Talk;
-import com.vaadin.demo.application.adapter.out.persistence.repository.EventDraftRepository;
+import com.vaadin.demo.application.adapter.out.persistence.repository.EventRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.SpeakerRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.TalkRepository;
 import com.vaadin.demo.application.application.port.out.TalkPort;
@@ -21,15 +21,15 @@ import java.util.Optional;
 public class TalkServiceAdapter implements TalkPort {
     
     private final TalkRepository talkRepository;
-    private final EventDraftRepository eventDraftRepository;
+    private final EventRepository eventRepository;
     private final SpeakerRepository speakerRepository;
     
     @Override
-    public TalkRecord save(TalkRecord talk, Long eventDraftId) {
-        log.debug("Saving talk: {} for event draft: {}", talk.title(), eventDraftId);
+    public TalkRecord save(TalkRecord talk, Long eventId) {
+        log.debug("Saving talk: {} for event: {}", talk.title(), eventId);
         
-        var eventDraft = eventDraftRepository.findById(eventDraftId)
-            .orElseThrow(() -> new IllegalArgumentException("Event draft not found with id: " + eventDraftId));
+        var event = eventRepository.findById(eventId)
+            .orElseThrow(() -> new IllegalArgumentException("Event not found with id: " + eventId));
         
         Talk entity;
         if (talk.id() != null) {
@@ -41,12 +41,12 @@ public class TalkServiceAdapter implements TalkPort {
             
             // Set order index for new talks
             if (entity.getOrderIndex() == null || entity.getOrderIndex() == 0) {
-                Integer maxOrder = talkRepository.findMaxOrderIndexByEventDraftId(eventDraftId);
+                Integer maxOrder = talkRepository.findMaxOrderIndexByEventId(eventId);
                 entity.setOrderIndex(maxOrder != null ? maxOrder + 1 : 1);
             }
         }
         
-        entity.setEventDraft(eventDraft);
+        entity.setEvent(event);
         
         // Update speakers
         entity.getSpeakers().clear();
@@ -56,7 +56,7 @@ public class TalkServiceAdapter implements TalkPort {
         }
         
         var saved = talkRepository.save(entity);
-        log.info("Saved talk with id: {} for event draft: {}", saved.getId(), eventDraftId);
+        log.info("Saved talk with id: {} for event: {}", saved.getId(), eventId);
         
         return Mapper.toTalkRecord(saved);
     }
@@ -71,9 +71,9 @@ public class TalkServiceAdapter implements TalkPort {
     
     @Override
     @Transactional(readOnly = true)
-    public List<TalkRecord> findByEventDraftId(Long eventDraftId) {
-        log.debug("Finding talks for event draft: {}", eventDraftId);
-        return talkRepository.findByEventDraftIdWithSpeakers(eventDraftId).stream()
+    public List<TalkRecord> findByEventDraftId(Long eventId) {
+        log.debug("Finding talks for event: {}", eventId);
+        return talkRepository.findByEventIdWithSpeakers(eventId).stream()
             .map(Mapper::toTalkRecord)
             .toList();
     }
@@ -94,10 +94,10 @@ public class TalkServiceAdapter implements TalkPort {
     }
     
     @Override
-    public void reorderTalks(Long eventDraftId, List<Long> talkIds) {
-        log.info("Reordering talks for event draft: {}", eventDraftId);
+    public void reorderTalks(Long eventId, List<Long> talkIds) {
+        log.info("Reordering talks for event: {}", eventId);
         
-        var talks = talkRepository.findByEventDraftIdOrderByOrderIndex(eventDraftId);
+        var talks = talkRepository.findByEventIdOrderByOrderIndex(eventId);
         for (int i = 0; i < talkIds.size(); i++) {
             final int order = i + 1;
             final Long talkId = talkIds.get(i);

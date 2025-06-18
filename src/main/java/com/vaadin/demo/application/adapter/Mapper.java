@@ -3,7 +3,7 @@ package com.vaadin.demo.application.adapter;
 import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient.MeetupEventWithRSVPs;
 import com.vaadin.demo.application.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper;
 import com.vaadin.demo.application.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper.RSVPMember;
-import com.vaadin.demo.application.adapter.out.persistence.data.EventDraft;
+import com.vaadin.demo.application.adapter.out.persistence.data.Event;
 import com.vaadin.demo.application.adapter.out.persistence.data.MeetupEvent;
 import com.vaadin.demo.application.adapter.out.persistence.data.MeetupMember;
 import com.vaadin.demo.application.adapter.out.persistence.data.Member;
@@ -103,7 +103,7 @@ public class Mapper {
     return new ParticipantRecord(
         entity.getId(),
         toMemberRecord(entity.getMember()),
-        toEventRecord(entity.getMeetupEvent()),
+        toEventRecord(entity.getEvent()),
         entity.getRsvpId(),
         Boolean.TRUE.equals(entity.getIsOrganizer()),
         Boolean.TRUE.equals(entity.getHasEnteredRaffle()),
@@ -128,7 +128,7 @@ public class Mapper {
         entity.getDescription(),
         entity.getTemplateText(),
         toParticipantRecord(entity.getWinner()),
-        toRaffleRecord(entity.getRaffle(), false), // Avoid infinite recursion
+        null, // TODO: Remove raffle dependency
         entity.getVoucherCode(),
         entity.getValidUntil()
     );
@@ -148,7 +148,7 @@ public class Mapper {
         entity.getDescription(),
         entity.getTemplateText(),
         null, // No winner to avoid circular dependency
-        toRaffleRecord(entity.getRaffle(), false),
+        null, // TODO: Remove raffle dependency
         entity.getVoucherCode(),
         entity.getValidUntil()
     );
@@ -359,12 +359,12 @@ public class Mapper {
     );
   }
 
-  // EventDraft mapping methods
+  // Event mapping methods
   
   /**
-   * Convert EventDraft JPA entity to EventDraftRecord domain model
+   * Convert Event JPA entity to EventDraftRecord domain model
    */
-  public static EventDraftRecord toEventDraftRecord(EventDraft entity) {
+  public static EventDraftRecord toEventDraftRecord(Event entity) {
     if (entity == null) return null;
     
     return new EventDraftRecord(
@@ -399,17 +399,26 @@ public class Mapper {
         entity.getCreatedAt(),
         entity.getUpdatedAt(),
         entity.getMeetupEventId(),
-        entity.getMeetupEventUrl()
+        entity.getMeetupEventUrl(),
+        entity.getMeetupId(),
+        mapSyncStatus(entity.getSyncStatus()),
+        entity.getLastSyncedAt(),
+        entity.getToken(),
+        entity.getPrizesEnabled(),
+        entity.getRaffleExecutedAt(),
+        entity.getPrizes().stream().map(Mapper::toPrizeRecord).collect(Collectors.toList()),
+        entity.getTalks().stream().map(Mapper::toTalkRecord).collect(Collectors.toList()),
+        entity.getParticipants().stream().map(Mapper::toParticipantRecord).collect(Collectors.toList())
     );
   }
 
   /**
-   * Convert EventDraftRecord domain model to EventDraft JPA entity
+   * Convert EventDraftRecord domain model to Event JPA entity
    */
-  public static EventDraft toEventDraftEntity(EventDraftRecord record) {
+  public static Event toEventEntity(EventDraftRecord record) {
     if (record == null) return null;
     
-    EventDraft entity = new EventDraft();
+    Event entity = new Event();
     entity.setId(record.id());
     entity.setTitle(record.title());
     entity.setDescription(record.description());
@@ -442,8 +451,32 @@ public class Mapper {
     entity.setUpdatedAt(record.updatedAt());
     entity.setMeetupEventId(record.meetupEventId());
     entity.setMeetupEventUrl(record.meetupEventUrl());
+    entity.setMeetupId(record.meetupId());
+    entity.setSyncStatus(mapSyncStatus(record.syncStatus()));
+    entity.setLastSyncedAt(record.lastSyncedAt());
+    entity.setToken(record.token());
+    entity.setPrizesEnabled(record.prizesEnabled());
+    entity.setRaffleExecutedAt(record.raffleExecutedAt());
     
     return entity;
+  }
+  
+  private static EventDraftRecord.SyncStatus mapSyncStatus(Event.SyncStatus entityStatus) {
+    if (entityStatus == null) return EventDraftRecord.SyncStatus.NOT_SYNCED;
+    return switch (entityStatus) {
+      case NOT_SYNCED -> EventDraftRecord.SyncStatus.NOT_SYNCED;
+      case SYNCED -> EventDraftRecord.SyncStatus.SYNCED;
+      case SYNC_FAILED -> EventDraftRecord.SyncStatus.SYNC_FAILED;
+    };
+  }
+  
+  private static Event.SyncStatus mapSyncStatus(EventDraftRecord.SyncStatus recordStatus) {
+    if (recordStatus == null) return Event.SyncStatus.NOT_SYNCED;
+    return switch (recordStatus) {
+      case NOT_SYNCED -> Event.SyncStatus.NOT_SYNCED;
+      case SYNCED -> Event.SyncStatus.SYNCED;
+      case SYNC_FAILED -> Event.SyncStatus.SYNC_FAILED;
+    };
   }
 
   // Helper methods for JSON serialization of lists

@@ -11,15 +11,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * JPA Entity representing an event draft that can be created locally
- * and later published to Meetup via GraphQL API
+ * JPA Entity representing an event that can be created locally
+ * and later exported to Meetup via GraphQL API
  */
 @EqualsAndHashCode(callSuper = true, onlyExplicitlyIncluded = true)
 @Data
 @ToString(onlyExplicitlyIncluded = true)
 @Entity
-@Table(name = "event_draft")
-public class EventDraft extends AbstractEntity {
+@Table(name = "event")
+public class Event extends AbstractEntity {
 
     // Core event information
     @ToString.Include
@@ -113,10 +113,44 @@ public class EventDraft extends AbstractEntity {
     @Column(name = "allow_guests")
     private Boolean allowGuests = false;
     
-    // Talks relationship
-    @OneToMany(mappedBy = "eventDraft", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    // Meetup synchronization fields
+    @Column(name = "meetup_id", unique = true)
+    private String meetupId;
+    
+    @Column(name = "sync_status")
+    @Enumerated(EnumType.STRING)
+    private SyncStatus syncStatus = SyncStatus.NOT_SYNCED;
+    
+    @Column(name = "last_synced_at")
+    private OffsetDateTime lastSyncedAt;
+    
+    @Column(columnDefinition = "TEXT")
+    private String token;
+    
+    // Prize/Raffle fields
+    @Column(name = "prizes_enabled")
+    private Boolean prizesEnabled = false;
+    
+    @Column(name = "raffle_executed_at")
+    private OffsetDateTime raffleExecutedAt;
+    
+    // Relationships
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("orderIndex ASC")
     private List<Talk> talks = new ArrayList<>();
+    
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("position ASC")
+    private List<Prize> prizes = new ArrayList<>();
+    
+    @OneToMany(mappedBy = "event", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    private List<Participant> participants = new ArrayList<>();
+    
+    public enum SyncStatus {
+        NOT_SYNCED,
+        SYNCED,
+        SYNC_FAILED
+    }
 
     // Metadata
     @ToString.Include
@@ -126,11 +160,25 @@ public class EventDraft extends AbstractEntity {
     @Column(name = "updated_at", nullable = false)
     private OffsetDateTime updatedAt = OffsetDateTime.now();
 
-    @Column(name = "meetup_event_id", length = 50)
-    private String meetupEventId;
-
     @Column(name = "meetup_event_url", length = 500)
     private String meetupEventUrl;
+    
+    /**
+     * @deprecated Use meetupId instead
+     */
+    @Deprecated
+    @Transient
+    public String getMeetupEventId() {
+        return meetupId;
+    }
+    
+    /**
+     * @deprecated Use setMeetupId instead
+     */
+    @Deprecated
+    public void setMeetupEventId(String meetupEventId) {
+        this.meetupId = meetupEventId;
+    }
 
     /**
      * Update the timestamp when the entity is modified
@@ -152,9 +200,9 @@ public class EventDraft extends AbstractEntity {
     }
 
     /**
-     * Helper method to check if this draft is ready to be published
+     * Helper method to check if this event is ready to be exported to Meetup
      */
-    public boolean isReadyToPublish() {
+    public boolean isReadyToExport() {
         return title != null && !title.trim().isEmpty() 
             && description != null && !description.trim().isEmpty()
             && startDateTime != null
@@ -162,36 +210,39 @@ public class EventDraft extends AbstractEntity {
     }
 
     /**
-     * Helper method to check if this draft has been published to Meetup
+     * Helper method to check if this event has been exported to Meetup
      */
-    public boolean isPublished() {
-        return status == EventDraftRecord.EventDraftStatus.PUBLISHED && meetupEventId != null;
+    public boolean isExported() {
+        return status == EventDraftRecord.EventDraftStatus.PUBLISHED && meetupId != null;
     }
 
     /**
-     * Mark this draft as ready for publishing
+     * Mark this event as ready for exporting to Meetup
      */
-    public void markReadyToPublish() {
+    public void markReadyToExport() {
         this.status = EventDraftRecord.EventDraftStatus.READY_TO_PUBLISH;
-        this.publishStatus = "PUBLISHED"; // Will be published as public event
+        this.publishStatus = "PUBLISHED"; // Will be exported as public event
         this.updatedAt = OffsetDateTime.now();
     }
 
     /**
-     * Mark this draft as published with Meetup information
+     * Mark this event as exported to Meetup
      */
-    public void markAsPublished(String meetupEventId, String meetupEventUrl) {
+    public void markAsExported(String meetupId, String meetupEventUrl) {
         this.status = EventDraftRecord.EventDraftStatus.PUBLISHED;
-        this.meetupEventId = meetupEventId;
+        this.meetupId = meetupId;
         this.meetupEventUrl = meetupEventUrl;
+        this.syncStatus = SyncStatus.SYNCED;
+        this.lastSyncedAt = OffsetDateTime.now();
         this.updatedAt = OffsetDateTime.now();
     }
 
     /**
-     * Mark this draft as failed to publish
+     * Mark this event as failed to export
      */
-    public void markPublishFailed() {
+    public void markExportFailed() {
         this.status = EventDraftRecord.EventDraftStatus.PUBLISH_FAILED;
+        this.syncStatus = SyncStatus.SYNC_FAILED;
         this.updatedAt = OffsetDateTime.now();
     }
     
@@ -200,7 +251,7 @@ public class EventDraft extends AbstractEntity {
      */
     public void addTalk(Talk talk) {
         talks.add(talk);
-        talk.setEventDraft(this);
+        talk.setEvent(this);
     }
     
     /**
@@ -208,6 +259,41 @@ public class EventDraft extends AbstractEntity {
      */
     public void removeTalk(Talk talk) {
         talks.remove(talk);
-        talk.setEventDraft(null);
+        talk.setEvent(null);
+    }
+    
+    /**
+     * Add a prize to this event
+     */
+    public void addPrize(Prize prize) {
+        prizes.add(prize);
+        prize.setEvent(this);
+        this.prizesEnabled = true;
+    }
+    
+    /**
+     * Remove a prize from this event
+     */
+    public void removePrize(Prize prize) {
+        prizes.remove(prize);
+        prize.setEvent(null);
+        if (prizes.isEmpty()) {
+            this.prizesEnabled = false;
+        }
+    }
+    
+    /**
+     * Check if raffle has been executed
+     */
+    public boolean isRaffleExecuted() {
+        return raffleExecutedAt != null;
+    }
+    
+    /**
+     * Mark raffle as executed
+     */
+    public void markRaffleExecuted() {
+        this.raffleExecutedAt = OffsetDateTime.now();
+        this.updatedAt = OffsetDateTime.now();
     }
 }
