@@ -3,6 +3,7 @@ package com.vaadin.demo.application.adapter;
 import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient.MeetupEventWithRSVPs;
 import com.vaadin.demo.application.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper;
 import com.vaadin.demo.application.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper.RSVPMember;
+import com.vaadin.demo.application.adapter.out.persistence.data.EventDraft;
 import com.vaadin.demo.application.adapter.out.persistence.data.MeetupEvent;
 import com.vaadin.demo.application.adapter.out.persistence.data.MeetupMember;
 import com.vaadin.demo.application.adapter.out.persistence.data.Member;
@@ -10,7 +11,10 @@ import com.vaadin.demo.application.adapter.out.persistence.data.Participant;
 import com.vaadin.demo.application.adapter.out.persistence.data.Prize;
 import com.vaadin.demo.application.adapter.out.persistence.data.PrizeTemplate;
 import com.vaadin.demo.application.adapter.out.persistence.data.Raffle;
+import com.vaadin.demo.application.adapter.out.persistence.data.Speaker;
+import com.vaadin.demo.application.adapter.out.persistence.data.Talk;
 // Import Java class for API models
+import com.vaadin.demo.application.domain.model.EventDraftRecord;
 import com.vaadin.demo.application.domain.model.EventRecord;
 import com.vaadin.demo.application.domain.model.EventRecordWithRSVPs;
 import com.vaadin.demo.application.domain.model.MemberRecord;
@@ -20,6 +24,8 @@ import com.vaadin.demo.application.domain.model.ParticipantRecord.RsvpStatus;
 import com.vaadin.demo.application.domain.model.PrizeRecord;
 import com.vaadin.demo.application.domain.model.PrizeTemplateRecord;
 import com.vaadin.demo.application.domain.model.RaffleRecord;
+import com.vaadin.demo.application.domain.model.SpeakerRecord;
+import com.vaadin.demo.application.domain.model.TalkRecord;
 import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient;
 
 import java.time.OffsetDateTime;
@@ -353,6 +359,248 @@ public class Mapper {
     );
   }
 
-  // Methods to convert from domain records to JPA entities would be added here
-  // For completeness, but they're not shown to keep this focused
+  // EventDraft mapping methods
+  
+  /**
+   * Convert EventDraft JPA entity to EventDraftRecord domain model
+   */
+  public static EventDraftRecord toEventDraftRecord(EventDraft entity) {
+    if (entity == null) return null;
+    
+    return new EventDraftRecord(
+        entity.getId(),
+        entity.getTitle(),
+        entity.getDescription(),
+        entity.getStartDateTime(),
+        entity.getDuration(),
+        entity.getVenueId(),
+        entity.getHowToFindUs(),
+        entity.getLatitude(),
+        entity.getLongitude(),
+        entity.getStatus(),
+        entity.getPublishStatus(),
+        entity.getQuestion(),
+        entity.getSelfRsvp(),
+        entity.getFeaturedPhotoId(),
+        parseJsonToIntegerList(entity.getEventHostsJson()),
+        parseJsonToStringList(entity.getTopicsJson()),
+        parseJsonToStringList(entity.getAttributesJson()),
+        entity.getSpeakerName(),
+        entity.getSpeakerBio(),
+        entity.getSpeakerCompany(),
+        entity.getIsPaidEvent(),
+        entity.getFeeAmount(),
+        entity.getFeeCurrency(),
+        entity.getFeeDescription(),
+        entity.getRsvpOpenTime(),
+        entity.getRsvpCloseTime(),
+        entity.getGuestLimit(),
+        entity.getAllowGuests(),
+        entity.getCreatedAt(),
+        entity.getUpdatedAt(),
+        entity.getMeetupEventId(),
+        entity.getMeetupEventUrl()
+    );
+  }
+
+  /**
+   * Convert EventDraftRecord domain model to EventDraft JPA entity
+   */
+  public static EventDraft toEventDraftEntity(EventDraftRecord record) {
+    if (record == null) return null;
+    
+    EventDraft entity = new EventDraft();
+    entity.setId(record.id());
+    entity.setTitle(record.title());
+    entity.setDescription(record.description());
+    entity.setStartDateTime(record.startDateTime());
+    entity.setDuration(record.duration());
+    entity.setVenueId(record.venueId());
+    entity.setHowToFindUs(record.howToFindUs());
+    entity.setLatitude(record.latitude());
+    entity.setLongitude(record.longitude());
+    entity.setStatus(record.status());
+    entity.setPublishStatus(record.publishStatus());
+    entity.setQuestion(record.question());
+    entity.setSelfRsvp(record.selfRsvp());
+    entity.setFeaturedPhotoId(record.featuredPhotoId());
+    entity.setEventHostsJson(integerListToJson(record.eventHosts()));
+    entity.setTopicsJson(stringListToJson(record.topics()));
+    entity.setAttributesJson(stringListToJson(record.attributes()));
+    entity.setSpeakerName(record.speakerName());
+    entity.setSpeakerBio(record.speakerBio());
+    entity.setSpeakerCompany(record.speakerCompany());
+    entity.setIsPaidEvent(record.isPaidEvent());
+    entity.setFeeAmount(record.feeAmount());
+    entity.setFeeCurrency(record.feeCurrency());
+    entity.setFeeDescription(record.feeDescription());
+    entity.setRsvpOpenTime(record.rsvpOpenTime());
+    entity.setRsvpCloseTime(record.rsvpCloseTime());
+    entity.setGuestLimit(record.guestLimit());
+    entity.setAllowGuests(record.allowGuests());
+    entity.setCreatedAt(record.createdAt());
+    entity.setUpdatedAt(record.updatedAt());
+    entity.setMeetupEventId(record.meetupEventId());
+    entity.setMeetupEventUrl(record.meetupEventUrl());
+    
+    return entity;
+  }
+
+  // Helper methods for JSON serialization of lists
+  private static List<Integer> parseJsonToIntegerList(String json) {
+    if (json == null || json.trim().isEmpty()) return List.of();
+    try {
+      // Simple JSON parsing for integer arrays - in production use Jackson
+      return List.of(); // TODO: Implement proper JSON parsing
+    } catch (Exception e) {
+      return List.of();
+    }
+  }
+
+  private static List<String> parseJsonToStringList(String json) {
+    if (json == null || json.trim().isEmpty()) return List.of();
+    try {
+      // Simple JSON parsing for string arrays - in production use Jackson
+      return List.of(); // TODO: Implement proper JSON parsing
+    } catch (Exception e) {
+      return List.of();
+    }
+  }
+
+  private static String integerListToJson(List<Integer> list) {
+    if (list == null || list.isEmpty()) return null;
+    // Simple JSON serialization - in production use Jackson
+    return list.toString(); // TODO: Implement proper JSON serialization
+  }
+
+  private static String stringListToJson(List<String> list) {
+    if (list == null || list.isEmpty()) return null;
+    // Simple JSON serialization - in production use Jackson  
+    return String.join(",", list); // TODO: Implement proper JSON serialization
+  }
+
+  // Speaker mapping methods
+  
+  /**
+   * Convert Speaker JPA entity to SpeakerRecord domain model
+   */
+  public static SpeakerRecord toSpeakerRecord(Speaker entity) {
+    if (entity == null) return null;
+    
+    return new SpeakerRecord(
+        entity.getId(),
+        entity.getName(),
+        entity.getBio(),
+        entity.getProfilePicUrl(),
+        entity.getCompany(),
+        entity.getTitle(),
+        entity.getLinkedinUrl(),
+        entity.getTwitterHandle(),
+        entity.getGithubHandle(),
+        entity.getWebsiteUrl(),
+        entity.isActive(),
+        entity.getCreatedAt(),
+        entity.getUpdatedAt()
+    );
+  }
+  
+  /**
+   * Convert SpeakerRecord domain model to Speaker JPA entity
+   */
+  public static Speaker toSpeakerEntity(SpeakerRecord record) {
+    if (record == null) return null;
+    
+    Speaker entity = new Speaker();
+    entity.setId(record.id());
+    entity.setName(record.name());
+    entity.setBio(record.bio());
+    entity.setProfilePicUrl(record.profilePicUrl());
+    entity.setCompany(record.company());
+    entity.setTitle(record.title());
+    entity.setLinkedinUrl(record.linkedinUrl());
+    entity.setTwitterHandle(record.twitterHandle());
+    entity.setGithubHandle(record.githubHandle());
+    entity.setWebsiteUrl(record.websiteUrl());
+    entity.setActive(record.active());
+    entity.setCreatedAt(record.createdAt());
+    entity.setUpdatedAt(record.updatedAt());
+    
+    return entity;
+  }
+  
+  /**
+   * Update existing Speaker entity from SpeakerRecord
+   */
+  public static Speaker updateSpeakerEntity(Speaker entity, SpeakerRecord record) {
+    if (entity == null || record == null) return entity;
+    
+    entity.setName(record.name());
+    entity.setBio(record.bio());
+    entity.setProfilePicUrl(record.profilePicUrl());
+    entity.setCompany(record.company());
+    entity.setTitle(record.title());
+    entity.setLinkedinUrl(record.linkedinUrl());
+    entity.setTwitterHandle(record.twitterHandle());
+    entity.setGithubHandle(record.githubHandle());
+    entity.setWebsiteUrl(record.websiteUrl());
+    entity.setActive(record.active());
+    
+    return entity;
+  }
+  
+  // Talk mapping methods
+  
+  /**
+   * Convert Talk JPA entity to TalkRecord domain model
+   */
+  public static TalkRecord toTalkRecord(Talk entity) {
+    if (entity == null) return null;
+    
+    List<Long> speakerIds = entity.getSpeakers().stream()
+        .map(Speaker::getId)
+        .toList();
+    
+    return new TalkRecord(
+        entity.getId(),
+        entity.getTitle(),
+        entity.getDescription(),
+        entity.getDurationMinutes(),
+        entity.getOrderIndex(),
+        speakerIds,
+        entity.getCreatedAt(),
+        entity.getUpdatedAt()
+    );
+  }
+  
+  /**
+   * Convert TalkRecord domain model to Talk JPA entity
+   */
+  public static Talk toTalkEntity(TalkRecord record) {
+    if (record == null) return null;
+    
+    Talk entity = new Talk();
+    entity.setId(record.id());
+    entity.setTitle(record.title());
+    entity.setDescription(record.description());
+    entity.setDurationMinutes(record.durationMinutes());
+    entity.setOrderIndex(record.orderIndex());
+    entity.setCreatedAt(record.createdAt());
+    entity.setUpdatedAt(record.updatedAt());
+    
+    return entity;
+  }
+  
+  /**
+   * Update existing Talk entity from TalkRecord
+   */
+  public static Talk updateTalkEntity(Talk entity, TalkRecord record) {
+    if (entity == null || record == null) return entity;
+    
+    entity.setTitle(record.title());
+    entity.setDescription(record.description());
+    entity.setDurationMinutes(record.durationMinutes());
+    entity.setOrderIndex(record.orderIndex());
+    
+    return entity;
+  }
 }

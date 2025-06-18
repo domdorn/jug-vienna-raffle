@@ -90,6 +90,16 @@ public class MainLayout extends AppLayout {
         SideNavItem prizeTemplates = new SideNavItem("Prize Templates", "prize-templates", 
             new SvgIcon(LineAwesomeIconUrl.GIFT_SOLID));
         nav.addItem(prizeTemplates);
+        
+        // Add Speaker management
+        SideNavItem speakers = new SideNavItem("Speakers", "speakers",
+            new SvgIcon(LineAwesomeIconUrl.USER_TIE_SOLID));
+        nav.addItem(speakers);
+        
+        // Add Event Drafts
+        SideNavItem eventDrafts = new SideNavItem("Event Drafts", "event-drafts",
+            new SvgIcon(LineAwesomeIconUrl.CALENDAR_PLUS_SOLID));
+        nav.addItem(eventDrafts);
 
         return nav;
     }
