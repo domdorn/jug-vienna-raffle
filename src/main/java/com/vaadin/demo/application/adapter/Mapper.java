@@ -308,7 +308,7 @@ public class Mapper {
   public static EventRecordWithRSVPs toEventRecordWithRSVPs(MeetupEventWithRSVPs v) {
 
     return new EventRecordWithRSVPs(
-        Long.parseLong(v.id()),
+        null, // The database ID is not available from Meetup API
         v.id(),
         v.title(),
         v.description(),
