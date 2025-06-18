@@ -234,23 +234,22 @@ public class EventsAdminView extends VerticalLayout {
     }
 
     private String getStatusLabel(EventDraftRecord.EventDraftStatus status) {
-        switch (status) {
-            case DRAFT: return "Draft";
-            case READY_TO_PUBLISH: return "Ready to Publish";
-            case PUBLISHED: return "Published";
-            case PUBLISH_FAILED: return "Failed";
-            default: return status.toString();
-        }
+        return switch (status) {
+            case DRAFT -> "Draft";
+            case READY_TO_PUBLISH -> "Ready to Publish";
+            case PUBLISHED -> "Published";
+            case PUBLISH_FAILED -> "Failed";
+        };
     }
 
     private EventDraftRecord.EventDraftStatus getStatusFromLabel(String label) {
-        switch (label) {
-            case "Draft": return EventDraftRecord.EventDraftStatus.DRAFT;
-            case "Ready to Publish": return EventDraftRecord.EventDraftStatus.READY_TO_PUBLISH;
-            case "Published": return EventDraftRecord.EventDraftStatus.PUBLISHED;
-            case "Failed": return EventDraftRecord.EventDraftStatus.PUBLISH_FAILED;
-            default: return null;
-        }
+        return switch (label) {
+            case "Draft" -> EventDraftRecord.EventDraftStatus.DRAFT;
+            case "Ready to Publish" -> EventDraftRecord.EventDraftStatus.READY_TO_PUBLISH;
+            case "Published" -> EventDraftRecord.EventDraftStatus.PUBLISHED;
+            case "Failed" -> EventDraftRecord.EventDraftStatus.PUBLISH_FAILED;
+            default -> null;
+        };
     }
 
     private void openEventDialog(EventDraftRecord event) {
@@ -362,8 +361,9 @@ public class EventsAdminView extends VerticalLayout {
     }
 
     private void refreshEvents() {
-        allEvents = eventDraftPort.getAllEventDrafts();
+        List<EventDraftRecord> events = eventDraftPort.getAllEventDrafts();
         // Sort by start date descending (newest/future events first)
+        allEvents = new java.util.ArrayList<>(events);
         allEvents.sort((a, b) -> {
             if (a.startDateTime() == null && b.startDateTime() == null) return 0;
             if (a.startDateTime() == null) return 1;
