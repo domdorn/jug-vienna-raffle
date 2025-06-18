@@ -432,7 +432,7 @@ public class EventDraftDialog extends Dialog {
     
     private void loadTalks() {
         if (originalEvent != null && originalEvent.id() != null) {
-            eventTalks = talkPort.findByEventDraftId(originalEvent.id());
+            eventTalks = talkPort.findByEventId(originalEvent.id());
             if (talkListComponent != null) {
                 talkListComponent.setTalks(eventTalks);
             }
@@ -531,7 +531,16 @@ public class EventDraftDialog extends Dialog {
                 originalEvent.createdAt(),
                 originalEvent.updatedAt(),
                 originalEvent.meetupEventId(),
-                originalEvent.meetupEventUrl()
+                originalEvent.meetupEventUrl(),
+                originalEvent.meetupId(),
+                originalEvent.syncStatus(),
+                originalEvent.lastSyncedAt(),
+                originalEvent.token(),
+                originalEvent.prizesEnabled(),
+                originalEvent.raffleExecutedAt(),
+                originalEvent.prizes(),
+                originalEvent.talks(),
+                originalEvent.participants()
             );
         } else {
             return new EventDraftRecord(
@@ -561,7 +570,16 @@ public class EventDraftDialog extends Dialog {
                 bean.isAllowGuests(),
                 OffsetDateTime.now(),
                 OffsetDateTime.now(),
-                null, null // Meetup info
+                null, null, // Meetup info
+                null, // meetupId
+                EventDraftRecord.SyncStatus.NOT_SYNCED,
+                null, // lastSyncedAt
+                null, // token
+                false, // prizesEnabled
+                null, // raffleExecutedAt
+                List.of(), // prizes
+                List.of(), // talks
+                List.of() // participants
             );
         }
     }

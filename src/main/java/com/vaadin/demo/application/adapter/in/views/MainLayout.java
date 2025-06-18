@@ -96,10 +96,10 @@ public class MainLayout extends AppLayout {
             new SvgIcon(LineAwesomeIconUrl.USER_TIE_SOLID));
         nav.addItem(speakers);
         
-        // Add Event Drafts
-        SideNavItem eventDrafts = new SideNavItem("Event Drafts", "event-drafts",
+        // Add Events Administration
+        SideNavItem eventsAdmin = new SideNavItem("Events Administration", "events-admin",
             new SvgIcon(LineAwesomeIconUrl.CALENDAR_PLUS_SOLID));
-        nav.addItem(eventDrafts);
+        nav.addItem(eventsAdmin);
 
         return nav;
     }

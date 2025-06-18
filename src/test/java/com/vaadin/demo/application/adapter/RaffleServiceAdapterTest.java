@@ -1,29 +1,27 @@
 package com.vaadin.demo.application.adapter;
 
-import com.vaadin.demo.application.adapter.out.persistence.data.MeetupEvent;
+import com.vaadin.demo.application.adapter.out.persistence.data.Event;
 import com.vaadin.demo.application.adapter.out.persistence.data.Member;
 import com.vaadin.demo.application.adapter.out.persistence.data.Participant;
 import com.vaadin.demo.application.adapter.out.persistence.data.Prize;
-import com.vaadin.demo.application.adapter.out.persistence.data.Raffle;
-import com.vaadin.demo.application.domain.model.EventRecord;
+import com.vaadin.demo.application.adapter.out.persistence.data.PrizeTemplate;
 import com.vaadin.demo.application.domain.model.ParticipantRecord;
 import com.vaadin.demo.application.domain.model.PrizeRecord;
-import com.vaadin.demo.application.domain.model.RaffleRecord;
+import com.vaadin.demo.application.domain.model.PrizeTemplateRecord;
 import com.vaadin.demo.application.application.port.out.MeetupPort;
-import com.vaadin.demo.application.adapter.out.persistence.repository.MeetupEventRepository;
+import com.vaadin.demo.application.adapter.out.persistence.repository.EventRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.PrizeRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.PrizeTemplateRepository;
-import com.vaadin.demo.application.adapter.out.persistence.repository.RaffleRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -33,7 +31,7 @@ import static org.mockito.Mockito.*;
 class RaffleServiceAdapterTest {
 
     @Mock
-    private RaffleRepository raffleRepository;
+    private EventRepository eventRepository;
 
     @Mock
     private PrizeRepository prizeRepository;
@@ -42,46 +40,33 @@ class RaffleServiceAdapterTest {
     private PrizeTemplateRepository prizeTemplateRepository;
 
     @Mock
-    private MeetupEventRepository meetupEventRepository;
-
-    @Mock
     private MeetupPort meetupPort;
 
     private RaffleServiceAdapter raffleServiceAdapter;
 
-    private MeetupEvent testEvent;
-    private Raffle testRaffle;
+    private Event testEvent;
     private Prize testPrize;
+    private PrizeTemplate testPrizeTemplate;
     private Member testMember;
     private Participant testParticipant;
-    private EventRecord testEventRecord;
-    private PrizeRecord testPrizeRecord;
-    private ParticipantRecord testParticipantRecord;
 
     @BeforeEach
     void setUp() {
         raffleServiceAdapter = new RaffleServiceAdapter(
-                raffleRepository,
+                eventRepository,
                 prizeRepository,
                 prizeTemplateRepository,
-                meetupEventRepository,
                 meetupPort
         );
 
         // Create test data
-        testEvent = new MeetupEvent();
+        testEvent = new Event();
         testEvent.setId(1L);
         testEvent.setMeetupId("event123");
         testEvent.setTitle("Test Event");
         testEvent.setDescription("Test Description");
-        testEvent.setDateTime(OffsetDateTime.now());
-        testEvent.setEventUrl("http://test.url");
-        testEvent.setStatus("active");
-
-        testRaffle = new Raffle();
-        testRaffle.setId(1L);
-        testRaffle.setEvent(testEvent);
-        testRaffle.setMeetup_event_id(testEvent.getMeetupId());
+        testEvent.setStartDateTime(OffsetDateTime.now());
+        testEvent.setMeetupEventUrl("http://test.url");
 
         testMember = new Member();
         testMember.setId(1L);
@@ -91,7 +76,7 @@ class RaffleServiceAdapterTest {
 
         testParticipant = new Participant();
         testParticipant.setId(1L);
-        testParticipant.setMeetupEvent(testEvent);
+        testParticipant.setEvent(testEvent);
         testParticipant.setMember(testMember);
         testParticipant.setRsvpId("rsvp123");
         testParticipant.setRsvpStatus(Participant.RSVPStatus.YES);
@@ -102,30 +87,15 @@ class RaffleServiceAdapterTest {
         testPrize = new Prize();
         testPrize.setId(1L);
         testPrize.setName("Test Prize");
-        testPrize.setRaffle(testRaffle);
+        testPrize.setDescription("Test Prize Description");
+        testPrize.setEvent(testEvent);
         testPrize.setWinner(null);
 
-        testRaffle.setPrizes(Set.of(testPrize));
-
-        testEventRecord = Mapper.toEventRecord(testEvent);
-        testPrizeRecord = Mapper.toPrizeRecord(testPrize);
-        testParticipantRecord = Mapper.toParticipantRecord(testParticipant);
-    }
-
-    @Test
-    void getRaffleByIdShouldReturnMappedRaffle() {
-        // Given
-        Long raffleId = 1L;
-        when(raffleRepository.findById(raffleId)).thenReturn(Optional.of(testRaffle));
-
-        // When
-        Optional<RaffleRecord> result = raffleServiceAdapter.getRaffleById(raffleId);
-
-        // Then
-        assertTrue(result.isPresent());
-        assertEquals(testRaffle.getId(), result.get().id());
-        assertEquals(testEvent.getId(), result.get().event().id());
-        verify(raffleRepository).findById(raffleId);
+        testPrizeTemplate = new PrizeTemplate();
+        testPrizeTemplate.setId(1L);
+        testPrizeTemplate.setName("Test Template");
+        testPrizeTemplate.setDescription("Test Template Description");
+        testPrizeTemplate.setValidUntil(LocalDate.now().plusDays(30));
     }
 
     @Test
@@ -145,126 +115,105 @@ class RaffleServiceAdapterTest {
     }
 
     @Test
-    void getRaffleByMeetupEventIdShouldReturnRaffle() {
+    void getAllPrizeTemplateRecordsShouldReturnAllTemplates() {
         // Given
-        String meetupEventId = "event123";
-        when(raffleRepository.findByMeetupEventId(meetupEventId)).thenReturn(Optional.of(testRaffle));
+        when(prizeTemplateRepository.findAll()).thenReturn(List.of(testPrizeTemplate));
 
         // When
-        Optional<RaffleRecord> result = raffleServiceAdapter.getRaffleByMeetupEventId(meetupEventId);
+        List<PrizeTemplateRecord> result = raffleServiceAdapter.getAllPrizeTemplateRecords();
+
+        // Then
+        assertEquals(1, result.size());
+        assertEquals(testPrizeTemplate.getId(), result.get(0).id());
+        assertEquals(testPrizeTemplate.getName(), result.get(0).name());
+        verify(prizeTemplateRepository).findAll();
+    }
+
+    @Test
+    void getPrizeTemplateRecordsByNameShouldReturnMatchingTemplates() {
+        // Given
+        String namePattern = "Test";
+        when(prizeTemplateRepository.findByNameContainingIgnoreCase(namePattern))
+                .thenReturn(List.of(testPrizeTemplate));
+
+        // When
+        List<PrizeTemplateRecord> result = raffleServiceAdapter.getPrizeTemplateRecordsByName(namePattern);
+
+        // Then
+        assertEquals(1, result.size());
+        assertEquals(testPrizeTemplate.getId(), result.get(0).id());
+        verify(prizeTemplateRepository).findByNameContainingIgnoreCase(namePattern);
+    }
+
+    @Test
+    void getPrizeTemplateRecordByIdShouldReturnTemplate() {
+        // Given
+        Long templateId = 1L;
+        when(prizeTemplateRepository.findById(templateId)).thenReturn(Optional.of(testPrizeTemplate));
+
+        // When
+        Optional<PrizeTemplateRecord> result = raffleServiceAdapter.getPrizeTemplateRecordById(templateId);
 
         // Then
         assertTrue(result.isPresent());
-        assertEquals(testRaffle.getId(), result.get().id());
-        verify(raffleRepository).findByMeetupEventId(meetupEventId);
+        assertEquals(testPrizeTemplate.getId(), result.get().id());
+        verify(prizeTemplateRepository).findById(templateId);
     }
 
     @Test
-    void getPrizesForRaffleShouldReturnPrizes() {
+    void savePrizeShouldUpdateAndSavePrize() {
         // Given
-        RaffleRecord raffleRecord = Mapper.toRaffleRecord(testRaffle);
-        when(raffleRepository.findById(raffleRecord.id())).thenReturn(Optional.of(testRaffle));
-        when(prizeRepository.findByRaffle(testRaffle)).thenReturn(List.of(testPrize));
-
-        // When
-        List<PrizeRecord> result = raffleServiceAdapter.getPrizesForRaffle(raffleRecord);
-
-        // Then
-        assertEquals(1, result.size());
-        assertEquals(testPrize.getId(), result.get(0).id());
-        verify(raffleRepository).findById(raffleRecord.id());
-        verify(prizeRepository).findByRaffle(testRaffle);
-    }
-
-    @Test
-    void getEligibleParticipantsShouldDelegateToMeetupPort() {
-        // Given
-        RaffleRecord raffleRecord = Mapper.toRaffleRecord(testRaffle);
-        when(meetupPort.getRaffleEligibleParticipants(raffleRecord.event()))
-                .thenReturn(List.of(testParticipantRecord));
-
-        // When
-        List<ParticipantRecord> result = raffleServiceAdapter.getEligibleParticipants(raffleRecord);
-
-        // Then
-        assertEquals(1, result.size());
-        assertEquals(testParticipantRecord.id(), result.get(0).id());
-        verify(meetupPort).getRaffleEligibleParticipants(raffleRecord.event());
-    }
-
-    @Test
-    void createRaffleShouldSaveNewRaffle() {
-        // Given
-        when(meetupEventRepository.findByMeetupId(testEventRecord.meetupId()))
-                .thenReturn(Optional.of(testEvent));
-        when(raffleRepository.save(any(Raffle.class))).thenReturn(testRaffle);
-
-        // When
-        RaffleRecord result = raffleServiceAdapter.createRaffle(testEventRecord);
-
-        // Then
-        assertNotNull(result);
-        assertEquals(testRaffle.getId(), result.id());
-        verify(meetupEventRepository).findByMeetupId(testEventRecord.meetupId());
-        verify(raffleRepository).save(any(Raffle.class));
-    }
-
-    @Test
-    void savePrizeShouldSavePrize() {
-        // Given
-        when(prizeRepository.findById(testPrizeRecord.id())).thenReturn(Optional.of(testPrize));
-        when(raffleRepository.findById(testPrizeRecord.raffle().id())).thenReturn(Optional.of(testRaffle));
+        PrizeRecord prizeRecord = new PrizeRecord(
+                1L,
+                "Updated Prize",
+                "Updated Description",
+                "Template Text",
+                null, // winner
+                null, // raffle (no longer used)
+                "VOUCHER123",
+                LocalDate.now().plusDays(30)
+        );
+        when(prizeRepository.findById(1L)).thenReturn(Optional.of(testPrize));
         when(prizeRepository.save(any(Prize.class))).thenReturn(testPrize);
 
         // When
-        PrizeRecord result = raffleServiceAdapter.savePrize(testPrizeRecord);
+        PrizeRecord result = raffleServiceAdapter.savePrize(prizeRecord);
 
         // Then
         assertNotNull(result);
-        assertEquals(testPrize.getId(), result.id());
-        verify(prizeRepository).findById(testPrizeRecord.id());
+        verify(prizeRepository).findById(1L);
         verify(prizeRepository).save(any(Prize.class));
+        assertEquals("Updated Prize", testPrize.getName());
+        assertEquals("Updated Description", testPrize.getDescription());
     }
 
     @Test
-    void awardPrizeShouldUpdatePrizeWithWinner() {
+    void awardPrizeShouldSetWinnerAndUpdatePrize() {
         // Given
-        when(prizeRepository.findById(testPrizeRecord.id())).thenReturn(Optional.of(testPrize));
-        when(meetupPort.markParticipantAttendedAndEnteredRaffle(testParticipantRecord.id()))
-                .thenReturn(testParticipantRecord);
-
-        Prize updatedPrize = new Prize();
-        updatedPrize.setId(testPrize.getId());
-        updatedPrize.setName(testPrize.getName());
-        updatedPrize.setRaffle(testPrize.getRaffle());
-        updatedPrize.setWinner(testParticipant);
-
-        when(prizeRepository.save(any(Prize.class))).thenReturn(updatedPrize);
+        PrizeRecord prizeRecord = Mapper.toPrizeRecord(testPrize);
+        ParticipantRecord participantRecord = Mapper.toParticipantRecord(testParticipant);
+        
+        when(prizeRepository.findById(prizeRecord.id())).thenReturn(Optional.of(testPrize));
+        when(meetupPort.markParticipantAttendedAndEnteredRaffle(participantRecord.id()))
+                .thenReturn(participantRecord);
+        when(prizeRepository.save(any(Prize.class))).thenReturn(testPrize);
 
         // When
-        PrizeRecord result = raffleServiceAdapter.awardPrize(testPrizeRecord, testParticipantRecord);
+        PrizeRecord result = raffleServiceAdapter.awardPrize(prizeRecord, participantRecord);
 
         // Then
         assertNotNull(result);
-        assertNotNull(result.winner());
-        assertEquals(testParticipantRecord.id(), result.winner().id());
-        verify(prizeRepository).findById(testPrizeRecord.id());
-        verify(meetupPort).markParticipantAttendedAndEnteredRaffle(testParticipantRecord.id());
+        verify(prizeRepository).findById(prizeRecord.id());
+        verify(meetupPort).markParticipantAttendedAndEnteredRaffle(participantRecord.id());
         verify(prizeRepository).save(any(Prize.class));
+        assertEquals(participantRecord.member().name(), testPrize.getWinnerName());
     }
 
     @Test
-    void deletePrizeShouldDeletePrize() {
+    void deletePrizeShouldRemovePrize() {
         // Given
         Long prizeId = 1L;
-        Prize prize = new Prize();
-        prize.setId(prizeId);
-        prize.setName("Test Prize");
-        // No winner assigned
-        prize.setWinner(null);
-        
-        when(prizeRepository.findById(prizeId)).thenReturn(Optional.of(prize));
-        doNothing().when(prizeRepository).deleteById(prizeId);
+        when(prizeRepository.findById(prizeId)).thenReturn(Optional.of(testPrize));
 
         // When
         raffleServiceAdapter.deletePrize(prizeId);
@@ -275,34 +224,46 @@ class RaffleServiceAdapterTest {
     }
 
     @Test
-    void deletePrizeShouldClearWinnerRelationshipBeforeDelete() {
+    void deletePrizeWithWinnerShouldClearRelationshipFirst() {
         // Given
         Long prizeId = 1L;
-        Prize prize = new Prize();
-        prize.setId(prizeId);
-        prize.setName("Test Prize");
-        
-        Participant winner = new Participant();
-        winner.setId(10L);
-        winner.setWonPrize(prize);
-        prize.setWinner(winner);
-        
-        when(prizeRepository.findById(prizeId)).thenReturn(Optional.of(prize));
-        when(prizeRepository.save(any(Prize.class))).thenReturn(prize);
-        doNothing().when(prizeRepository).deleteById(prizeId);
+        testPrize.setWinner(testParticipant);
+        testParticipant.setWonPrize(testPrize);
+        when(prizeRepository.findById(prizeId)).thenReturn(Optional.of(testPrize));
+        when(prizeRepository.save(any(Prize.class))).thenReturn(testPrize);
 
         // When
         raffleServiceAdapter.deletePrize(prizeId);
 
         // Then
         verify(prizeRepository).findById(prizeId);
-        verify(prizeRepository).save(prize); // Called to clear the relationship
+        verify(prizeRepository).save(any(Prize.class)); // To clear the relationship
         verify(prizeRepository).deleteById(prizeId);
-        
-        // Verify relationships were cleared
-        assertNull(prize.getWinner());
-        assertNull(winner.getWonPrize());
+        assertNull(testPrize.getWinner());
+        assertNull(testParticipant.getWonPrize());
     }
 
-    // Additional integration tests would require an embedded database setup
+    @Test
+    void savePrizeTemplateRecordShouldUpdateAndSaveTemplate() {
+        // Given
+        PrizeTemplateRecord templateRecord = new PrizeTemplateRecord(
+                1L,
+                "Updated Template",
+                "Updated Description",
+                "Template Text",
+                "VOUCHER",
+                LocalDate.now().plusDays(60)
+        );
+        when(prizeTemplateRepository.findById(1L)).thenReturn(Optional.of(testPrizeTemplate));
+        when(prizeTemplateRepository.save(any(PrizeTemplate.class))).thenReturn(testPrizeTemplate);
+
+        // When
+        PrizeTemplateRecord result = raffleServiceAdapter.savePrizeTemplateRecord(templateRecord);
+
+        // Then
+        assertNotNull(result);
+        verify(prizeTemplateRepository).findById(1L);
+        verify(prizeTemplateRepository).save(any(PrizeTemplate.class));
+        assertEquals("Updated Template", testPrizeTemplate.getName());
+    }
 }

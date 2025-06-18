@@ -30,10 +30,10 @@ import com.vaadin.flow.theme.lumo.LumoUtility;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
-@Route(value = "event-drafts", layout = MainLayout.class)
-@PageTitle("Event Drafts")
+@Route(value = "events-admin", layout = MainLayout.class)
+@PageTitle("Events Administration")
 @AnonymousAllowed
-public class EventDraftView extends VerticalLayout {
+public class EventsAdminView extends VerticalLayout {
 
     private final Grid<EventDraftRecord> eventGrid = new Grid<>(EventDraftRecord.class);
     private final TextField searchField = new TextField();
@@ -47,7 +47,7 @@ public class EventDraftView extends VerticalLayout {
     
     private List<EventDraftRecord> allEvents;
 
-    public EventDraftView(EventDraftPort eventDraftPort, SpeakerPort speakerPort, TalkPort talkPort,
+    public EventsAdminView(EventDraftPort eventDraftPort, SpeakerPort speakerPort, TalkPort talkPort,
                          MeetupDescriptionGenerator descriptionGenerator, MeetupService meetupService) {
         this.eventDraftPort = eventDraftPort;
         this.speakerPort = speakerPort;
@@ -55,7 +55,7 @@ public class EventDraftView extends VerticalLayout {
         this.descriptionGenerator = descriptionGenerator;
         this.meetupService = meetupService;
 
-        H2 header = new H2("Event Drafts");
+        H2 header = new H2("Events Administration");
         header.addClassNames(LumoUtility.Margin.Top.MEDIUM, LumoUtility.Margin.Bottom.MEDIUM);
 
         configureGrid();
@@ -105,13 +105,19 @@ public class EventDraftView extends VerticalLayout {
             .setAutoWidth(true)
             .setSortable(true);
             
-        eventGrid.addColumn(event -> 
+        Grid.Column<EventDraftRecord> dateColumn = eventGrid.addColumn(event -> 
             event.startDateTime() != null 
                 ? event.startDateTime().format(DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm"))
                 : "")
             .setHeader("Date & Time")
             .setAutoWidth(true)
-            .setSortable(true);
+            .setSortable(true)
+            .setComparator((a, b) -> {
+                if (a.startDateTime() == null && b.startDateTime() == null) return 0;
+                if (a.startDateTime() == null) return 1;
+                if (b.startDateTime() == null) return -1;
+                return b.startDateTime().compareTo(a.startDateTime());
+            });
             
         eventGrid.addColumn(event -> {
             if (event.venueId() != null) {
@@ -123,7 +129,7 @@ public class EventDraftView extends VerticalLayout {
         // Talks count column
         eventGrid.addColumn(event -> {
             List<com.vaadin.demo.application.domain.model.TalkRecord> talks = 
-                talkPort.findByEventDraftId(event.id());
+                talkPort.findByEventId(event.id());
             return talks.size();
         }).setHeader("Talks").setAutoWidth(true);
 
@@ -178,6 +184,11 @@ public class EventDraftView extends VerticalLayout {
 
         eventGrid.setWidthFull();
         eventGrid.getStyle().set("flex-grow", "1");
+        
+        // Set default sort by date descending
+        eventGrid.sort(java.util.List.of(
+            new com.vaadin.flow.component.grid.GridSortOrder<>(dateColumn, com.vaadin.flow.data.provider.SortDirection.DESCENDING)
+        ));
     }
 
     private void configureFilters() {
@@ -289,14 +300,23 @@ public class EventDraftView extends VerticalLayout {
                 null, // Reset timestamps
                 null,
                 null, // No Meetup ID
-                null
+                null,
+                null, // No meetupId
+                EventDraftRecord.SyncStatus.NOT_SYNCED,
+                null, // No lastSyncedAt
+                null, // No token
+                false, // prizesEnabled
+                null, // No raffleExecutedAt
+                List.of(), // No prizes
+                List.of(), // No talks 
+                List.of() // No participants
             );
             
             EventDraftRecord saved = eventDraftPort.saveEventDraft(duplicate);
             
             // Copy talks if any
             List<com.vaadin.demo.application.domain.model.TalkRecord> talks = 
-                talkPort.findByEventDraftId(event.id());
+                talkPort.findByEventId(event.id());
             for (var talk : talks) {
                 var newTalk = com.vaadin.demo.application.domain.model.TalkRecord.createNew(
                     talk.title(),
@@ -343,6 +363,13 @@ public class EventDraftView extends VerticalLayout {
 
     private void refreshEvents() {
         allEvents = eventDraftPort.getAllEventDrafts();
+        // Sort by start date descending (newest/future events first)
+        allEvents.sort((a, b) -> {
+            if (a.startDateTime() == null && b.startDateTime() == null) return 0;
+            if (a.startDateTime() == null) return 1;
+            if (b.startDateTime() == null) return -1;
+            return b.startDateTime().compareTo(a.startDateTime());
+        });
         filterEvents();
     }
 }

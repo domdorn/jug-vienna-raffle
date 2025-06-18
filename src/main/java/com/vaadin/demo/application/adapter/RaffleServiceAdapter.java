@@ -161,13 +161,7 @@ public class RaffleServiceAdapter implements RafflePort {
         prize.setVoucherCode(prizeRecord.voucherCode());
         prize.setValidUntil(prizeRecord.validUntil());
 
-        // Set raffle if available
-        if (prizeRecord.raffle() != null && prizeRecord.raffle().id() != null) {
-            Raffle raffle = raffleRepository.findById(prizeRecord.raffle().id())
-                .orElseThrow(() -> new IllegalArgumentException("Raffle not found: " + prizeRecord.raffle().id()));
-            // TODO: Update to use Event instead of Raffle
-            // prize.setRaffle(raffle);
-        }
+        // Note: Raffle is now integrated into Event, no separate raffle entity needed
 
         // Winner is handled separately in awardPrize method
 

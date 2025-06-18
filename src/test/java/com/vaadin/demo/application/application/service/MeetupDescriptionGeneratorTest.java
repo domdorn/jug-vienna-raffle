@@ -211,7 +211,16 @@ class MeetupDescriptionGeneratorTest {
             OffsetDateTime.now(),
             OffsetDateTime.now(),
             null,
-            null
+            null,
+            null, // meetupId
+            EventDraftRecord.SyncStatus.NOT_SYNCED,
+            null, // lastSyncedAt
+            null, // token
+            false, // prizesEnabled
+            null, // raffleExecutedAt
+            List.of(), // prizes
+            List.of(), // talks
+            List.of() // participants
         );
     }
     

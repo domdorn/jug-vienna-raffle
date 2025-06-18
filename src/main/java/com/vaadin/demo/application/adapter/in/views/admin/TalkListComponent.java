@@ -270,7 +270,7 @@ public class TalkListComponent extends VerticalLayout {
         
         try {
             // Get current talk IDs from database
-            List<Long> existingTalkIds = talkPort.findByEventDraftId(eventId).stream()
+            List<Long> existingTalkIds = talkPort.findByEventId(eventId).stream()
                 .map(TalkRecord::id)
                 .collect(Collectors.toList());
             

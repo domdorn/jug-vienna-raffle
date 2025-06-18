@@ -71,7 +71,7 @@ public class TalkServiceAdapter implements TalkPort {
     
     @Override
     @Transactional(readOnly = true)
-    public List<TalkRecord> findByEventDraftId(Long eventId) {
+    public List<TalkRecord> findByEventId(Long eventId) {
         log.debug("Finding talks for event: {}", eventId);
         return talkRepository.findByEventIdWithSpeakers(eventId).stream()
             .map(Mapper::toTalkRecord)

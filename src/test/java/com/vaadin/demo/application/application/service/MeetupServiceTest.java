@@ -75,7 +75,7 @@ class MeetupServiceTest {
         );
         
         when(eventDraftPort.findById(eventId)).thenReturn(Optional.of(event));
-        when(talkPort.findByEventDraftId(eventId)).thenReturn(talks);
+        when(talkPort.findByEventId(eventId)).thenReturn(talks);
         when(speakerPort.findById(1L)).thenReturn(Optional.of(speaker));
         when(descriptionGenerator.generateDescription(any(), any(), any())).thenReturn("Generated description");
         when(meetupApiPort.createEvent(any(), any())).thenReturn("meetup123");
@@ -131,7 +131,9 @@ class MeetupServiceTest {
             null, null, null, null, EventDraftRecord.EventDraftStatus.READY_TO_PUBLISH,
             "PUBLISHED", null, true, null, List.of(), List.of(), List.of(),
             null, null, null, false, null, null, null, null, null, null, false,
-            OffsetDateTime.now(), OffsetDateTime.now(), null, null
+            OffsetDateTime.now(), OffsetDateTime.now(), null, null,
+            null, EventDraftRecord.SyncStatus.NOT_SYNCED, null, null,
+            false, null, List.of(), List.of(), List.of()
         );
         when(eventDraftPort.findById(eventId)).thenReturn(Optional.of(event));
         
@@ -149,7 +151,7 @@ class MeetupServiceTest {
         EventDraftRecord event = createTestEvent(eventId, EventDraftRecord.EventDraftStatus.READY_TO_PUBLISH, OffsetDateTime.now().plusDays(7));
         
         when(eventDraftPort.findById(eventId)).thenReturn(Optional.of(event));
-        when(talkPort.findByEventDraftId(eventId)).thenReturn(List.of());
+        when(talkPort.findByEventId(eventId)).thenReturn(List.of());
         when(descriptionGenerator.generateDescription(any(), any(), any())).thenReturn("Description");
         when(meetupApiPort.createEvent(any(), any())).thenThrow(new MeetupApiException("API Error"));
         
@@ -180,11 +182,20 @@ class MeetupServiceTest {
             event.speakerBio(), event.speakerCompany(), event.isPaidEvent(), event.feeAmount(),
             event.feeCurrency(), event.feeDescription(), event.rsvpOpenTime(), event.rsvpCloseTime(),
             event.guestLimit(), event.allowGuests(), event.createdAt(), event.updatedAt(),
-            "meetup123", "https://meetup.com/event/meetup123"
+            "meetup123", "https://meetup.com/event/meetup123",
+            "meetup123", // meetupId
+            EventDraftRecord.SyncStatus.SYNCED,
+            OffsetDateTime.now(), // lastSyncedAt
+            event.token(),
+            event.prizesEnabled(),
+            event.raffleExecutedAt(),
+            event.prizes(),
+            event.talks(),
+            event.participants()
         );
         
         when(eventDraftPort.findById(eventId)).thenReturn(Optional.of(event));
-        when(talkPort.findByEventDraftId(eventId)).thenReturn(List.of());
+        when(talkPort.findByEventId(eventId)).thenReturn(List.of());
         when(descriptionGenerator.generateDescription(any(), any(), any())).thenReturn("Updated description");
         
         // When
@@ -258,7 +269,16 @@ class MeetupServiceTest {
             OffsetDateTime.now(),
             OffsetDateTime.now(),
             null,
-            null
+            null,
+            null, // meetupId
+            EventDraftRecord.SyncStatus.NOT_SYNCED,
+            null, // lastSyncedAt
+            null, // token
+            false, // prizesEnabled
+            null, // raffleExecutedAt
+            List.of(), // prizes
+            List.of(), // talks
+            List.of() // participants
         );
     }
 }

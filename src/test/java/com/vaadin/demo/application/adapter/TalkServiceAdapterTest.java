@@ -1,9 +1,9 @@
 package com.vaadin.demo.application.adapter;
 
-import com.vaadin.demo.application.adapter.out.persistence.data.EventDraft;
+import com.vaadin.demo.application.adapter.out.persistence.data.Event;
 import com.vaadin.demo.application.adapter.out.persistence.data.Speaker;
 import com.vaadin.demo.application.adapter.out.persistence.data.Talk;
-import com.vaadin.demo.application.adapter.out.persistence.repository.EventDraftRepository;
+import com.vaadin.demo.application.adapter.out.persistence.repository.EventRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.SpeakerRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.TalkRepository;
 import com.vaadin.demo.application.domain.model.TalkRecord;
@@ -30,7 +30,7 @@ class TalkServiceAdapterTest {
     private TalkRepository talkRepository;
 
     @Mock
-    private EventDraftRepository eventDraftRepository;
+    private EventRepository eventRepository;
 
     @Mock
     private SpeakerRepository speakerRepository;
@@ -39,7 +39,7 @@ class TalkServiceAdapterTest {
     private TalkServiceAdapter talkServiceAdapter;
 
     private Talk testTalk;
-    private EventDraft testEventDraft;
+    private Event testEvent;
     private Speaker testSpeaker1;
     private Speaker testSpeaker2;
     private TalkRecord testTalkRecord;
@@ -49,10 +49,10 @@ class TalkServiceAdapterTest {
     void setUp() {
         now = LocalDateTime.now();
         
-        testEventDraft = new EventDraft();
-        testEventDraft.setId(1L);
-        testEventDraft.setTitle("JUG Vienna Meetup");
-        testEventDraft.setStartDateTime(OffsetDateTime.now().plusDays(7));
+        testEvent = new Event();
+        testEvent.setId(1L);
+        testEvent.setTitle("JUG Vienna Meetup");
+        testEvent.setStartDateTime(OffsetDateTime.now().plusDays(7));
         
         testSpeaker1 = new Speaker();
         testSpeaker1.setId(1L);
@@ -70,7 +70,7 @@ class TalkServiceAdapterTest {
         testTalk.setDescription("A comprehensive overview");
         testTalk.setDurationMinutes(45);
         testTalk.setOrderIndex(1);
-        testTalk.setEventDraft(testEventDraft);
+        testTalk.setEvent(testEvent);
         testTalk.setSpeakers(new HashSet<>(Arrays.asList(testSpeaker1)));
         testTalk.setCreatedAt(now);
         testTalk.setUpdatedAt(now);
@@ -84,14 +84,14 @@ class TalkServiceAdapterTest {
     @Test
     void testSaveNewTalk() {
         // Given
-        Long eventDraftId = 1L;
+        Long eventId = 1L;
         TalkRecord newTalk = TalkRecord.createNew(
             "Microservices Architecture", "Building scalable systems",
             60, null, Arrays.asList(1L, 2L)
         );
         
-        when(eventDraftRepository.findById(eventDraftId)).thenReturn(Optional.of(testEventDraft));
-        when(talkRepository.findMaxOrderIndexByEventDraftId(eventDraftId)).thenReturn(2);
+        when(eventRepository.findById(eventId)).thenReturn(Optional.of(testEvent));
+        when(talkRepository.findMaxOrderIndexByEventId(eventId)).thenReturn(2);
         when(speakerRepository.findAllById(Arrays.asList(1L, 2L)))
             .thenReturn(Arrays.asList(testSpeaker1, testSpeaker2));
         
@@ -108,7 +108,7 @@ class TalkServiceAdapterTest {
         when(talkRepository.save(any(Talk.class))).thenReturn(savedTalk);
 
         // When
-        TalkRecord result = talkServiceAdapter.save(newTalk, eventDraftId);
+        TalkRecord result = talkServiceAdapter.save(newTalk, eventId);
 
         // Then
         assertNotNull(result);
@@ -116,21 +116,21 @@ class TalkServiceAdapterTest {
         assertEquals("Microservices Architecture", result.title());
         assertEquals(60, result.durationMinutes());
         assertEquals(2, result.speakerIds().size());
-        verify(eventDraftRepository, times(1)).findById(eventDraftId);
-        verify(talkRepository, times(1)).findMaxOrderIndexByEventDraftId(eventDraftId);
+        verify(eventRepository, times(1)).findById(eventId);
+        verify(talkRepository, times(1)).findMaxOrderIndexByEventId(eventId);
         verify(talkRepository, times(1)).save(any(Talk.class));
     }
 
     @Test
     void testSaveNewTalkWithNoOrderIndex() {
         // Given
-        Long eventDraftId = 1L;
+        Long eventId = 1L;
         TalkRecord newTalk = TalkRecord.createNew(
             "First Talk", "Description", 30, 0, Collections.emptyList()
         );
         
-        when(eventDraftRepository.findById(eventDraftId)).thenReturn(Optional.of(testEventDraft));
-        when(talkRepository.findMaxOrderIndexByEventDraftId(eventDraftId)).thenReturn(null);
+        when(eventRepository.findById(eventId)).thenReturn(Optional.of(testEvent));
+        when(talkRepository.findMaxOrderIndexByEventId(eventId)).thenReturn(null);
         
         Talk savedTalk = new Talk();
         savedTalk.setId(3L);
@@ -142,7 +142,7 @@ class TalkServiceAdapterTest {
         when(talkRepository.save(any(Talk.class))).thenReturn(savedTalk);
 
         // When
-        TalkRecord result = talkServiceAdapter.save(newTalk, eventDraftId);
+        TalkRecord result = talkServiceAdapter.save(newTalk, eventId);
 
         // Then
         assertNotNull(result);
@@ -153,14 +153,14 @@ class TalkServiceAdapterTest {
     @Test
     void testSaveExistingTalk() {
         // Given
-        Long eventDraftId = 1L;
-        when(eventDraftRepository.findById(eventDraftId)).thenReturn(Optional.of(testEventDraft));
+        Long eventId = 1L;
+        when(eventRepository.findById(eventId)).thenReturn(Optional.of(testEvent));
         when(talkRepository.findById(1L)).thenReturn(Optional.of(testTalk));
         when(speakerRepository.findAllById(Arrays.asList(1L))).thenReturn(Arrays.asList(testSpeaker1));
         when(talkRepository.save(any(Talk.class))).thenReturn(testTalk);
 
         // When
-        TalkRecord result = talkServiceAdapter.save(testTalkRecord, eventDraftId);
+        TalkRecord result = talkServiceAdapter.save(testTalkRecord, eventId);
 
         // Then
         assertNotNull(result);
@@ -175,13 +175,13 @@ class TalkServiceAdapterTest {
         Long invalidEventDraftId = 999L;
         TalkRecord newTalk = TalkRecord.createNew("Talk", "Description", 30, 1, null);
         
-        when(eventDraftRepository.findById(invalidEventDraftId)).thenReturn(Optional.empty());
+        when(eventRepository.findById(invalidEventDraftId)).thenReturn(Optional.empty());
 
         // When & Then
         assertThrows(IllegalArgumentException.class, () -> {
             talkServiceAdapter.save(newTalk, invalidEventDraftId);
         });
-        verify(eventDraftRepository, times(1)).findById(invalidEventDraftId);
+        verify(eventRepository, times(1)).findById(invalidEventDraftId);
         verify(talkRepository, never()).save(any());
     }
 
@@ -211,17 +211,17 @@ class TalkServiceAdapterTest {
         talk2.setCreatedAt(now);
         talk2.setUpdatedAt(now);
         
-        when(talkRepository.findByEventDraftIdWithSpeakers(1L))
+        when(talkRepository.findByEventIdWithSpeakers(1L))
             .thenReturn(Arrays.asList(testTalk, talk2));
 
         // When
-        List<TalkRecord> result = talkServiceAdapter.findByEventDraftId(1L);
+        List<TalkRecord> result = talkServiceAdapter.findByEventId(1L);
 
         // Then
         assertEquals(2, result.size());
         assertEquals("Introduction to Spring Boot", result.get(0).title());
         assertEquals("Second Talk", result.get(1).title());
-        verify(talkRepository, times(1)).findByEventDraftIdWithSpeakers(1L);
+        verify(talkRepository, times(1)).findByEventIdWithSpeakers(1L);
     }
 
     @Test
@@ -250,7 +250,7 @@ class TalkServiceAdapterTest {
     @Test
     void testReorderTalks() {
         // Given
-        Long eventDraftId = 1L;
+        Long eventId = 1L;
         List<Long> newOrder = Arrays.asList(2L, 1L, 3L);
         
         Talk talk1 = new Talk();
@@ -265,11 +265,11 @@ class TalkServiceAdapterTest {
         talk3.setId(3L);
         talk3.setOrderIndex(3);
         
-        when(talkRepository.findByEventDraftIdOrderByOrderIndex(eventDraftId))
+        when(talkRepository.findByEventIdOrderByOrderIndex(eventId))
             .thenReturn(Arrays.asList(talk1, talk2, talk3));
 
         // When
-        talkServiceAdapter.reorderTalks(eventDraftId, newOrder);
+        talkServiceAdapter.reorderTalks(eventId, newOrder);
 
         // Then
         verify(talkRepository, times(3)).save(any(Talk.class));

@@ -77,7 +77,16 @@ class EventTalkSpeakerIntegrationTest {
                 false, null, "EUR", null,
                 null, null, null, false,
                 OffsetDateTime.now(), OffsetDateTime.now(),
-                null, null
+                null, null,
+                null, // meetupId
+                EventDraftRecord.SyncStatus.NOT_SYNCED,
+                null, // lastSyncedAt
+                null, // token
+                false, // prizesEnabled
+                null, // raffleExecutedAt
+                List.of(), // prizes
+                List.of(), // talks
+                List.of() // participants
             )
         );
     }
@@ -119,7 +128,7 @@ class EventTalkSpeakerIntegrationTest {
         );
 
         // Verify talks were created
-        List<TalkRecord> eventTalks = talkService.findByEventDraftId(testEvent.id());
+        List<TalkRecord> eventTalks = talkService.findByEventId(testEvent.id());
         assertEquals(3, eventTalks.size());
         
         // Verify ordering
@@ -163,7 +172,16 @@ class EventTalkSpeakerIntegrationTest {
                 false, null, "EUR", null,
                 null, null, null, false,
                 OffsetDateTime.now(), OffsetDateTime.now(),
-                null, null
+                null, null,
+                null, // meetupId
+                EventDraftRecord.SyncStatus.NOT_SYNCED,
+                null, // lastSyncedAt
+                null, // token
+                false, // prizesEnabled
+                null, // raffleExecutedAt
+                List.of(), // prizes
+                List.of(), // talks
+                List.of() // participants
             )
         );
 
@@ -244,7 +262,7 @@ class EventTalkSpeakerIntegrationTest {
         );
 
         // Verify initial order
-        List<TalkRecord> initialOrder = talkService.findByEventDraftId(testEvent.id());
+        List<TalkRecord> initialOrder = talkService.findByEventId(testEvent.id());
         assertEquals("First Talk", initialOrder.get(0).title());
         assertEquals("Second Talk", initialOrder.get(1).title());
         assertEquals("Third Talk", initialOrder.get(2).title());
@@ -256,7 +274,7 @@ class EventTalkSpeakerIntegrationTest {
         );
 
         // Verify new order
-        List<TalkRecord> newOrder = talkService.findByEventDraftId(testEvent.id());
+        List<TalkRecord> newOrder = talkService.findByEventId(testEvent.id());
         assertEquals("Third Talk", newOrder.get(0).title());
         assertEquals("First Talk", newOrder.get(1).title());
         assertEquals("Second Talk", newOrder.get(2).title());

@@ -155,7 +155,16 @@ public class MeetupService {
                 event.createdAt(),
                 OffsetDateTime.now(),
                 event.meetupEventId(),
-                event.meetupEventUrl()
+                event.meetupEventUrl(),
+                event.meetupId(),
+                EventDraftRecord.SyncStatus.SYNCED,
+                OffsetDateTime.now(),
+                event.token(),
+                event.prizesEnabled(),
+                event.raffleExecutedAt(),
+                event.prizes(),
+                event.talks(),
+                event.participants()
             );
 
             eventDraftPort.saveEventDraft(syncedEvent);
@@ -171,7 +180,7 @@ public class MeetupService {
      * Generate the Meetup description for an event
      */
     private String generateDescription(EventDraftRecord event) {
-        List<TalkRecord> talks = talkPort.findByEventDraftId(event.id());
+        List<TalkRecord> talks = talkPort.findByEventId(event.id());
 
         Map<Long, SpeakerRecord> speakers = talks.stream()
             .flatMap(talk -> talk.speakerIds().stream())

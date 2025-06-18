@@ -9,10 +9,10 @@ import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
 import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClientAdapter;
-import com.vaadin.demo.application.adapter.out.persistence.data.MeetupEvent;
+import com.vaadin.demo.application.adapter.out.persistence.data.Event;
 import com.vaadin.demo.application.adapter.out.persistence.data.Member;
 import com.vaadin.demo.application.adapter.out.persistence.data.Participant;
-import com.vaadin.demo.application.adapter.out.persistence.repository.MeetupEventRepository;
+import com.vaadin.demo.application.adapter.out.persistence.repository.EventRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.MemberRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.ParticipantRepository;
 import com.vaadin.demo.application.domain.model.EventRecord;
@@ -33,7 +33,7 @@ class MeetupServiceAdapterTest {
     private MeetupAPIClientAdapter meetupApiClient;
 
     @Mock
-    private MeetupEventRepository meetupEventRepository;
+    private EventRepository eventRepository;
 
     @Mock
     private MemberRepository memberRepository;
@@ -43,7 +43,7 @@ class MeetupServiceAdapterTest {
 
     private MeetupServiceAdapter meetupServiceAdapter;
 
-    private MeetupEvent testEvent;
+    private Event testEvent;
     private Member testMember;
     private Participant testParticipant;
 
@@ -51,20 +51,20 @@ class MeetupServiceAdapterTest {
     void setUp() {
         meetupServiceAdapter = new MeetupServiceAdapter(
                 meetupApiClient,
-                meetupEventRepository,
+                eventRepository,
                 memberRepository,
                 participantRepository
         );
 
         // Create test data
-        testEvent = new MeetupEvent();
+        testEvent = new Event();
         testEvent.setId(1L);
         testEvent.setMeetupId("event123");
         testEvent.setTitle("Test Event");
         testEvent.setDescription("Test Description");
-        testEvent.setDateTime(OffsetDateTime.now());
-        testEvent.setEventUrl("http://test.url");
-        testEvent.setStatus("active");
+        testEvent.setStartDateTime(OffsetDateTime.now());
+        testEvent.setMeetupEventUrl("http://test.url");
+        // Status is now EventDraftStatus enum, not needed for this test
 
         testMember = new Member();
         testMember.setId(1L);
@@ -74,7 +74,7 @@ class MeetupServiceAdapterTest {
 
         testParticipant = new Participant();
         testParticipant.setId(1L);
-        testParticipant.setMeetupEvent(testEvent);
+        testParticipant.setEvent(testEvent);
         testParticipant.setMember(testMember);
         testParticipant.setRsvpId("rsvp123");
         testParticipant.setRsvpStatus(Participant.RSVPStatus.YES);
@@ -87,7 +87,7 @@ class MeetupServiceAdapterTest {
     void getEventByMeetupIdShouldReturnMappedEvent() {
         // Given
         String meetupId = "event123";
-        when(meetupEventRepository.findByMeetupId(meetupId)).thenReturn(Optional.of(testEvent));
+        when(eventRepository.findByMeetupId(meetupId)).thenReturn(Optional.of(testEvent));
 
         // When
         Optional<EventRecord> result = meetupServiceAdapter.getEventByMeetupId(meetupId);
@@ -97,13 +97,13 @@ class MeetupServiceAdapterTest {
         assertEquals(testEvent.getId(), result.get().id());
         assertEquals(testEvent.getMeetupId(), result.get().meetupId());
         assertEquals(testEvent.getTitle(), result.get().title());
-        verify(meetupEventRepository).findByMeetupId(meetupId);
+        verify(eventRepository).findByMeetupId(meetupId);
     }
 
     @Test
     void getAllEventsShouldReturnAllEvents() {
         // Given
-        when(meetupEventRepository.findAll()).thenReturn(List.of(testEvent));
+        when(eventRepository.findAll()).thenReturn(List.of(testEvent));
 
         // When
         List<EventRecord> result = meetupServiceAdapter.getAllEvents();
@@ -111,15 +111,15 @@ class MeetupServiceAdapterTest {
         // Then
         assertEquals(1, result.size());
         assertEquals(testEvent.getId(), result.get(0).id());
-        verify(meetupEventRepository).findAll();
+        verify(eventRepository).findAll();
     }
 
     @Test
     void getParticipantsForEventShouldReturnParticipants() {
         // Given
         EventRecord eventRecord = Mapper.toEventRecord(testEvent);
-        when(meetupEventRepository.findById(eventRecord.id())).thenReturn(Optional.of(testEvent));
-        when(participantRepository.findByMeetupEvent(testEvent)).thenReturn(List.of(testParticipant));
+        when(eventRepository.findById(eventRecord.id())).thenReturn(Optional.of(testEvent));
+        when(participantRepository.findByEvent(testEvent)).thenReturn(List.of(testParticipant));
 
         // When
         List<ParticipantRecord> result = meetupServiceAdapter.getParticipantsForEvent(eventRecord);
@@ -127,16 +127,16 @@ class MeetupServiceAdapterTest {
         // Then
         assertEquals(1, result.size());
         assertEquals(testParticipant.getId(), result.get(0).id());
-        verify(meetupEventRepository).findById(eventRecord.id());
-        verify(participantRepository).findByMeetupEvent(testEvent);
+        verify(eventRepository).findById(eventRecord.id());
+        verify(participantRepository).findByEvent(testEvent);
     }
 
     @Test
     void getRaffleEligibleParticipantsShouldFilterEligibleParticipants() {
         // Given
         EventRecord eventRecord = Mapper.toEventRecord(testEvent);
-        when(meetupEventRepository.findById(eventRecord.id())).thenReturn(Optional.of(testEvent));
-        when(participantRepository.findByMeetupEventAndRsvpStatus(testEvent, Participant.RSVPStatus.YES))
+        when(eventRepository.findById(eventRecord.id())).thenReturn(Optional.of(testEvent));
+        when(participantRepository.findByEventAndRsvpStatus(testEvent, Participant.RSVPStatus.YES))
                 .thenReturn(List.of(testParticipant));
 
         // When
@@ -145,8 +145,8 @@ class MeetupServiceAdapterTest {
         // Then
         assertEquals(1, result.size());
         assertEquals(testParticipant.getId(), result.get(0).id());
-        verify(meetupEventRepository).findById(eventRecord.id());
-        verify(participantRepository).findByMeetupEventAndRsvpStatus(testEvent, Participant.RSVPStatus.YES);
+        verify(eventRepository).findById(eventRecord.id());
+        verify(participantRepository).findByEventAndRsvpStatus(testEvent, Participant.RSVPStatus.YES);
     }
 
     @Test
@@ -203,15 +203,15 @@ class MeetupServiceAdapterTest {
     void resetRaffleEntryForEventShouldResetAllParticipants() {
         // Given
         EventRecord eventRecord = Mapper.toEventRecord(testEvent);
-        when(meetupEventRepository.findById(eventRecord.id())).thenReturn(Optional.of(testEvent));
-        when(participantRepository.findByMeetupEvent(testEvent)).thenReturn(List.of(testParticipant));
+        when(eventRepository.findById(eventRecord.id())).thenReturn(Optional.of(testEvent));
+        when(participantRepository.findByEvent(testEvent)).thenReturn(List.of(testParticipant));
 
         // When
         meetupServiceAdapter.resetRaffleEntryForEvent(eventRecord);
 
         // Then
-        verify(meetupEventRepository).findById(eventRecord.id());
-        verify(participantRepository).findByMeetupEvent(testEvent);
+        verify(eventRepository).findById(eventRecord.id());
+        verify(participantRepository).findByEvent(testEvent);
         verify(participantRepository).saveAll(anyList());
         assertFalse(testParticipant.getHasEnteredRaffle());
     }
