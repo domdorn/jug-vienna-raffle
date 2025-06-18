@@ -463,7 +463,7 @@ public class EventDraftDialog extends Dialog {
         bean.setFeeAmount(event.feeAmount() != null ? event.feeAmount().toString() : null);
         bean.setFeeCurrency(event.feeCurrency());
         bean.setFeeDescription(event.feeDescription());
-        bean.setStatus(event.status());
+        bean.setStatus(event.status() != null ? event.status() : EventDraftRecord.EventDraftStatus.DRAFT);
         
         binder.setBean(bean);
     }
@@ -610,7 +610,7 @@ public class EventDraftDialog extends Dialog {
                 bean.getHowToFindUs(),
                 originalEvent.latitude(),
                 originalEvent.longitude(),
-                bean.getStatus(),
+                bean.getStatus() != null ? bean.getStatus() : EventDraftRecord.EventDraftStatus.DRAFT,
                 originalEvent.publishStatus(),
                 bean.getQuestion(),
                 bean.isSelfRsvp(),
