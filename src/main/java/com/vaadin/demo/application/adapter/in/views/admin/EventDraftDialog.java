@@ -129,6 +129,16 @@ public class EventDraftDialog extends Dialog {
             footer.add(markReadyButton);
         }
         
+        // Add a finish button for new events
+        if (event == null) {
+            Button finishButton = new Button("Finish", e -> {
+                refreshCallback.run();
+                close();
+            });
+            finishButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            footer.add(finishButton);
+        }
+        
         getFooter().add(footer);
         
         if (event != null) {
@@ -467,6 +477,20 @@ public class EventDraftDialog extends Dialog {
         }
     }
     
+    private void createTalkListComponent() {
+        if (talkListComponent == null && originalEvent != null && originalEvent.id() != null) {
+            talkListComponent = new TalkListComponent(
+                originalEvent.id(),
+                speakerPort,
+                talkPort
+            );
+            
+            if (eventTalks != null) {
+                talkListComponent.setTalks(eventTalks);
+            }
+        }
+    }
+    
     private void save() {
         try {
             EventFormBean bean = new EventFormBean();
@@ -478,8 +502,11 @@ public class EventDraftDialog extends Dialog {
             EventDraftRecord savedEvent = eventDraftPort.saveEventDraft(event);
             System.out.println("Event saved with ID: " + savedEvent.id());
             
+            // Check if this was a new event
+            boolean wasNewEvent = originalEvent == null;
+            
             // Update originalEvent if this was a new event
-            if (originalEvent == null && savedEvent != null) {
+            if (wasNewEvent && savedEvent != null) {
                 originalEvent = savedEvent;
                 
                 // Enable other tabs now that the event is saved
@@ -505,6 +532,13 @@ public class EventDraftDialog extends Dialog {
                     
                 // Automatically switch to talks tab
                 tabs.setSelectedTab(talksTab);
+                
+                // Initialize the talk list component for the saved event
+                createTalkListComponent();
+                showTab(1); // Refresh the talks tab content
+                
+                // Don't close the dialog for new events - let the user continue
+                return;
             }
             
             // Save talks if this is an existing event or new event with talks
@@ -520,7 +554,10 @@ public class EventDraftDialog extends Dialog {
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             
             refreshCallback.run();
-            close();
+            // Only close for existing events
+            if (!wasNewEvent) {
+                close();
+            }
         } catch (ValidationException e) {
             Notification.show("Please fix the validation errors", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
