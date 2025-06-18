@@ -68,7 +68,7 @@ public class MeetupApiAdapter implements MeetupApiPort {
             mutation.append(", guestLimit: ").append(event.guestLimit());
         }
         
-        mutation.append(", publishStatus: PUBLISHED");
+        mutation.append(", publishStatus: DRAFT");
         mutation.append("}) { event { id eventUrl } errors { code message field } } }");
         
         try {

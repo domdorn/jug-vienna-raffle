@@ -67,7 +67,7 @@ public class MeetupService {
             // Generate description
             String description = generateDescription(event);
             
-            // Create event on Meetup
+            // Create event on Meetup as DRAFT
             meetupEventId = meetupApiPort.createEvent(event, description);
             meetupEventUrl = meetupApiPort.getEventUrl(meetupEventId);
             
@@ -96,7 +96,7 @@ public class MeetupService {
                 currentEvent.latitude(),
                 currentEvent.longitude(),
                 EventDraftRecord.EventDraftStatus.PUBLISHED,
-                "PUBLISHED",
+                "DRAFT",
                 currentEvent.question(),
                 currentEvent.selfRsvp(),
                 currentEvent.featuredPhotoId(),
