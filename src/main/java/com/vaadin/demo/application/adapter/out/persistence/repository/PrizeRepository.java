@@ -1,7 +1,7 @@
 package com.vaadin.demo.application.adapter.out.persistence.repository;
 
 import com.vaadin.demo.application.adapter.out.persistence.data.Prize;
-import com.vaadin.demo.application.adapter.out.persistence.data.Raffle;
+import com.vaadin.demo.application.adapter.out.persistence.data.Event;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
@@ -11,6 +11,6 @@ public interface PrizeRepository extends
         JpaRepository<Prize, Long>,
         JpaSpecificationExecutor<Prize> {
 
-    List<Prize> findByRaffle(Raffle raffle);
+    List<Prize> findByEvent(Event event);
 
 }

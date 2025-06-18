@@ -10,7 +10,7 @@ import com.vaadin.demo.application.adapter.out.persistence.repository.EventRepos
 import com.vaadin.demo.application.adapter.out.persistence.repository.MemberRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.ParticipantRepository;
 import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient;
-import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient.EventWithRSVPs;
+import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient.MeetupEventWithRSVPs;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -205,8 +205,8 @@ public class MeetupServiceAdapter implements MeetupPort {
         entityToSave.setMeetupId(event.meetupId());
         entityToSave.setTitle(event.title());
         entityToSave.setDescription(event.description());
-        entityToSave.setDateTime(event.eventDate());
-        entityToSave.setEventUrl(event.link());
+        entityToSave.setStartDateTime(event.eventDate());
+        entityToSave.setMeetupEventUrl(event.link());
 
         // Save entity and convert back to domain record
         Event savedEntity = eventRepository.save(entityToSave);
@@ -295,7 +295,7 @@ public class MeetupServiceAdapter implements MeetupPort {
      * @return Number of participants updated or created
      */
     @Deprecated
-    private int updateParticipantsFromRSVPs(Event event, EventWithRSVPs apiEvent) {
+    private int updateParticipantsFromRSVPs(Event event, MeetupEventWithRSVPs apiEvent) {
         if (apiEvent.rsvps() == null) {
             return 0;
         }

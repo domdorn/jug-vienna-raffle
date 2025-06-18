@@ -1,17 +1,15 @@
 package com.vaadin.demo.application.adapter;
 
-import com.vaadin.demo.application.adapter.out.persistence.data.MeetupEvent;
+import com.vaadin.demo.application.adapter.out.persistence.data.Event;
 import com.vaadin.demo.application.adapter.out.persistence.data.Participant;
 import com.vaadin.demo.application.adapter.out.persistence.data.Prize;
 import com.vaadin.demo.application.adapter.out.persistence.data.PrizeTemplate;
-import com.vaadin.demo.application.adapter.out.persistence.data.Raffle;
 import com.vaadin.demo.application.domain.model.*;
 import com.vaadin.demo.application.application.port.out.MeetupPort;
 import com.vaadin.demo.application.application.port.out.RafflePort;
-import com.vaadin.demo.application.adapter.out.persistence.repository.MeetupEventRepository;
+import com.vaadin.demo.application.adapter.out.persistence.repository.EventRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.PrizeRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.PrizeTemplateRepository;
-import com.vaadin.demo.application.adapter.out.persistence.repository.RaffleRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -31,10 +29,9 @@ import java.util.stream.Collectors;
 @Slf4j
 public class RaffleServiceAdapter implements RafflePort {
 
-    private final RaffleRepository raffleRepository;
+    private final EventRepository eventRepository;
     private final PrizeRepository prizeRepository;
     private final PrizeTemplateRepository prizeTemplateRepository;
-    private final MeetupEventRepository meetupEventRepository;
     private final MeetupPort meetupPort;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
@@ -42,7 +39,8 @@ public class RaffleServiceAdapter implements RafflePort {
     @Override
     @Transactional(readOnly = true)
     public Optional<RaffleRecord> getRaffleById(Long id) {
-        return raffleRepository.findById(id).map(Mapper::toRaffleRecord);
+        // TODO: Refactor to use Event instead of Raffle
+        return Optional.empty();
     }
 
     @Override
@@ -54,31 +52,22 @@ public class RaffleServiceAdapter implements RafflePort {
     @Override
     @Transactional(readOnly = true)
     public Optional<RaffleRecord> getRaffleByMeetupEventId(String meetupEventId) {
-        // Try both methods for compatibility
-        Optional<Raffle> result = raffleRepository.findByMeetupEventId(meetupEventId);
-        if (result.isEmpty()) {
-            result = raffleRepository.findByEvent_MeetupId(meetupEventId);
-        }
-        return result.map(Mapper::toRaffleRecord);
+        // TODO: Refactor to use Event instead of Raffle
+        return Optional.empty();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<RaffleRecord> getAllRaffles() {
-        return raffleRepository.findAll().stream()
-            .map(Mapper::toRaffleRecord)
-            .collect(Collectors.toList());
+        // TODO: Refactor to use Event instead of Raffle
+        return List.of();
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<PrizeRecord> getPrizesForRaffle(RaffleRecord raffle) {
-        Raffle raffleEntity = raffleRepository.findById(raffle.id())
-            .orElseThrow(() -> new IllegalArgumentException("Raffle not found: " + raffle.id()));
-
-        return prizeRepository.findByRaffle(raffleEntity).stream()
-            .map(Mapper::toPrizeRecord)
-            .collect(Collectors.toList());
+        // TODO: Refactor to use Event instead of Raffle
+        return List.of();
     }
 
 
@@ -115,6 +104,7 @@ public class RaffleServiceAdapter implements RafflePort {
     @Override
     @Transactional
     public PrizeRecord createPrizeFromTemplateRecord(Long templateId, RaffleRecord raffle, String voucherCode) {
+        // TODO: Refactor to use Event instead of Raffle
         // Get the template
         PrizeTemplate template = prizeTemplateRepository.findById(templateId)
             .orElseThrow(() -> new IllegalArgumentException("Prize template not found: " + templateId));
@@ -124,16 +114,6 @@ public class RaffleServiceAdapter implements RafflePort {
         if (voucherCode != null && !voucherCode.trim().isEmpty()) {
             prize.setVoucherCode(voucherCode);
         }
-
-        // Set raffle
-        Raffle raffleEntity = raffleRepository.findById(raffle.id())
-            .orElseThrow(() -> new IllegalArgumentException("Raffle not found: " + raffle.id()));
-        prize.setRaffle(raffleEntity);
-
-        // Process template text with voucher code
-        String raffleDate = raffleEntity.getEvent().getDateTime() != null ?
-            raffleEntity.getEvent().getDateTime().format(DATE_FORMATTER) : "";
-        prize.setTemplateText(prize.processTemplateText(raffleDate, null, voucherCode));
 
         // Save and return
         Prize savedPrize = prizeRepository.save(prize);
@@ -153,35 +133,16 @@ public class RaffleServiceAdapter implements RafflePort {
     @Override
     @Transactional
     public RaffleRecord createRaffle(EventRecord eventRecord) {
-        // Check if a raffle already exists for this event
-        if (getRaffleByMeetupEventId(eventRecord.meetupId()).isPresent()) {
-            throw new IllegalStateException("A raffle already exists for this event");
-        }
-
-        // Get the actual MeetupEvent entity from the database
-        MeetupEvent eventEntity = meetupEventRepository.findByMeetupId(eventRecord.meetupId())
-            .orElseThrow(() -> new IllegalArgumentException("Event not found with ID: " + eventRecord.meetupId()));
-
-        Raffle raffle = new Raffle();
-        raffle.setMeetup_event_id(eventRecord.meetupId());
-        raffle.setEvent(eventEntity);
-
-        Raffle savedRaffle = raffleRepository.save(raffle);
-        return Mapper.toRaffleRecord(savedRaffle);
+        // TODO: Refactor - Events now have built-in prize functionality
+        // For now, just return an empty raffle record
+        return new RaffleRecord(null, eventRecord, eventRecord.meetupId(), List.of());
     }
 
     @Override
     @Transactional
     public RaffleRecord saveRaffle(RaffleRecord raffleRecord) {
-        // Get the existing entity from the database
-        Raffle existingRaffle = raffleRepository.findById(raffleRecord.id())
-            .orElseThrow(() -> new IllegalArgumentException("Raffle not found: " + raffleRecord.id()));
-
-        // Update only the fields that can be changed through the record
-        // In this case, there's nothing to update specifically
-
-        Raffle savedRaffle = raffleRepository.save(existingRaffle);
-        return Mapper.toRaffleRecord(savedRaffle);
+        // TODO: Refactor - Events now have built-in prize functionality
+        return raffleRecord;
     }
 
     @Override
@@ -255,9 +216,8 @@ public class RaffleServiceAdapter implements RafflePort {
 
         // Update the template text with winner name if applicable
         if (prize.getTemplateText() != null) {
-            Raffle raffle = prize.getRaffle();
-            String raffleDate = raffle != null && raffle.getEvent() != null && raffle.getEvent().getDateTime() != null ?
-                raffle.getEvent().getDateTime().format(DATE_FORMATTER) : "";
+            // TODO: Get raffle date from Event
+            String raffleDate = "";
 
             String processedText = prize.processTemplateText(
                 raffleDate,

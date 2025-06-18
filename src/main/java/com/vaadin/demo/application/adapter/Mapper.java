@@ -4,12 +4,10 @@ import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient.Meet
 import com.vaadin.demo.application.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper;
 import com.vaadin.demo.application.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper.RSVPMember;
 import com.vaadin.demo.application.adapter.out.persistence.data.Event;
-import com.vaadin.demo.application.adapter.out.persistence.data.MeetupMember;
 import com.vaadin.demo.application.adapter.out.persistence.data.Member;
 import com.vaadin.demo.application.adapter.out.persistence.data.Participant;
 import com.vaadin.demo.application.adapter.out.persistence.data.Prize;
 import com.vaadin.demo.application.adapter.out.persistence.data.PrizeTemplate;
-import com.vaadin.demo.application.adapter.out.persistence.data.Raffle;
 import com.vaadin.demo.application.adapter.out.persistence.data.Speaker;
 import com.vaadin.demo.application.adapter.out.persistence.data.Talk;
 // Import Java class for API models
@@ -183,36 +181,16 @@ public class Mapper {
     );
   }
 
-  /**
-   * Convert JPA Raffle to domain RaffleRecord
-   *
-   * @param includePrizes whether to include the prizes (to avoid recursion)
-   */
+  // TODO: Remove these methods after updating all callers
+  /*
   public static RaffleRecord toRaffleRecord(Raffle entity, boolean includePrizes) {
-      if (entity == null) {
-          return null;
-      }
-
-    List<PrizeRecord> prizes = includePrizes && entity.getPrizes() != null ?
-        entity.getPrizes().stream()
-            .map(Mapper::toPrizeRecord)
-            .collect(Collectors.toList()) :
-        List.of();
-
-    return new RaffleRecord(
-        entity.getId(),
-        null, // TODO: Remove raffle dependency
-        entity.getMeetup_event_id(),
-        prizes
-    );
+      return null;
   }
 
-  /**
-   * Convert JPA Raffle to domain RaffleRecord including prizes
-   */
   public static RaffleRecord toRaffleRecord(Raffle entity) {
-    return toRaffleRecord(entity, true);
+    return null;
   }
+  */
 
   /**
    * Convert JPA AttendanceStatus to domain model AttendanceStatus
@@ -302,9 +280,8 @@ public class Mapper {
     };
   }
 
-  /**
-   * Updates the member data from a Meetup API response
-   */
+  // TODO: Remove after refactoring complete
+  /*
   public static void updateFromApiResponse(MeetupMember meetupMember,
       MeetupAPIClient.Member apiMember) {
     meetupMember.setMeetupId(apiMember.id());
@@ -316,6 +293,7 @@ public class Mapper {
     // Don't update RSVP status or attendance info as they might have been manually set
     meetupMember.setLastUpdated(OffsetDateTime.now());
   }
+  */
 
   /**
    * Updates the member data from a Meetup API response
