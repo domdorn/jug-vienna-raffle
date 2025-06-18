@@ -1,0 +1,335 @@
+package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
+
+import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
+import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
+import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.GridVariant;
+import com.vaadin.flow.component.grid.dnd.GridDropLocation;
+import com.vaadin.flow.component.grid.dnd.GridDropMode;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.data.renderer.ComponentRenderer;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+public class TalkListComponent extends VerticalLayout {
+
+    private final Grid<TalkRecord> talkGrid = new Grid<>(TalkRecord.class);
+    private final List<TalkRecord> talks = new ArrayList<>();
+    private final Map<Long, List<SpeakerRecord>> speakerCache = new HashMap<>();
+    
+    private final Long eventDraftId;
+    private final SpeakerPort speakerPort;
+    private final TalkPort talkPort;
+    
+    private TalkRecord draggedItem;
+
+    public TalkListComponent(Long eventDraftId, SpeakerPort speakerPort, TalkPort talkPort) {
+        this.eventDraftId = eventDraftId;
+        this.speakerPort = speakerPort;
+        this.talkPort = talkPort;
+        
+        setSizeFull();
+        setPadding(false);
+        
+        configureGrid();
+        
+        Button addButton = new Button("Add Talk", VaadinIcon.PLUS.create());
+        addButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        addButton.addClickListener(e -> openTalkDialog(null));
+        
+        HorizontalLayout toolbar = new HorizontalLayout(addButton);
+        toolbar.setWidthFull();
+        toolbar.setJustifyContentMode(JustifyContentMode.END);
+        
+        add(toolbar, talkGrid);
+    }
+    
+    private void configureGrid() {
+        talkGrid.removeAllColumns();
+        talkGrid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
+        
+        // Drag handle column
+        talkGrid.addComponentColumn(talk -> {
+            Icon dragHandle = VaadinIcon.MENU.create();
+            dragHandle.getStyle().set("cursor", "move");
+            return dragHandle;
+        }).setWidth("50px").setFlexGrow(0);
+        
+        // Order column
+        talkGrid.addColumn(talk -> talks.indexOf(talk) + 1)
+            .setHeader("#")
+            .setWidth("50px")
+            .setFlexGrow(0);
+        
+        // Title column
+        talkGrid.addColumn(TalkRecord::title)
+            .setHeader("Title")
+            .setAutoWidth(true);
+        
+        // Duration column
+        talkGrid.addColumn(talk -> talk.durationMinutes() + " min")
+            .setHeader("Duration")
+            .setWidth("100px")
+            .setFlexGrow(0);
+        
+        // Speakers column
+        talkGrid.addColumn(new ComponentRenderer<>(talk -> {
+            List<SpeakerRecord> speakers = getSpeakersForTalk(talk);
+            if (speakers.isEmpty()) {
+                Span noSpeakers = new Span("No speakers");
+                noSpeakers.getStyle().set("color", "var(--lumo-secondary-text-color)");
+                return noSpeakers;
+            }
+            
+            HorizontalLayout speakerLayout = new HorizontalLayout();
+            speakerLayout.setSpacing(false);
+            speakers.forEach(speaker -> {
+                Span badge = new Span(speaker.getDisplayName());
+                badge.getElement().getThemeList().add("badge");
+                badge.getElement().getThemeList().add("pill");
+                speakerLayout.add(badge);
+            });
+            return speakerLayout;
+        })).setHeader("Speakers").setAutoWidth(true);
+        
+        // Actions column
+        talkGrid.addComponentColumn(talk -> {
+            Button editButton = new Button(VaadinIcon.EDIT.create());
+            editButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            editButton.setTooltipText("Edit");
+            editButton.addClickListener(e -> openTalkDialog(talk));
+            
+            Button deleteButton = new Button(VaadinIcon.TRASH.create());
+            deleteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
+            deleteButton.setTooltipText("Delete");
+            deleteButton.addClickListener(e -> confirmDelete(talk));
+            
+            return new HorizontalLayout(editButton, deleteButton);
+        }).setHeader("Actions").setAutoWidth(true).setFlexGrow(0);
+        
+        // Configure drag and drop
+        talkGrid.setDropMode(GridDropMode.BETWEEN);
+        talkGrid.setRowsDraggable(true);
+        
+        talkGrid.addDragStartListener(e -> {
+            draggedItem = e.getDraggedItems().get(0);
+        });
+        
+        talkGrid.addDropListener(e -> {
+            TalkRecord targetTalk = e.getDropTargetItem().orElse(null);
+            GridDropLocation dropLocation = e.getDropLocation();
+            
+            if (targetTalk == null || draggedItem == null) {
+                return;
+            }
+            
+            int draggedIndex = talks.indexOf(draggedItem);
+            int targetIndex = talks.indexOf(targetTalk);
+            
+            if (draggedIndex < 0 || targetIndex < 0) {
+                return;
+            }
+            
+            // Remove dragged item
+            talks.remove(draggedIndex);
+            
+            // Calculate new position
+            int newIndex = targetIndex;
+            if (dropLocation == GridDropLocation.BELOW) {
+                newIndex = draggedIndex < targetIndex ? targetIndex : targetIndex + 1;
+            } else if (dropLocation == GridDropLocation.ABOVE) {
+                newIndex = draggedIndex < targetIndex ? targetIndex - 1 : targetIndex;
+            }
+            
+            // Insert at new position
+            talks.add(newIndex, draggedItem);
+            
+            // Update grid
+            talkGrid.setItems(talks);
+        });
+        
+        talkGrid.addDragEndListener(e -> {
+            draggedItem = null;
+        });
+        
+        talkGrid.setSizeFull();
+        
+        // Set initial items
+        talkGrid.setItems(talks);
+    }
+    
+    private List<SpeakerRecord> getSpeakersForTalk(TalkRecord talk) {
+        if (talk.speakerIds() == null || talk.speakerIds().isEmpty()) {
+            return List.of();
+        }
+        
+        // Check cache first
+        if (talk.id() != null && speakerCache.containsKey(talk.id())) {
+            return speakerCache.get(talk.id());
+        }
+        
+        // Load speakers
+        List<SpeakerRecord> speakers = talk.speakerIds().stream()
+            .map(speakerPort::findById)
+            .filter(opt -> opt.isPresent())
+            .map(opt -> opt.get())
+            .collect(Collectors.toList());
+        
+        // Cache if talk has ID
+        if (talk.id() != null) {
+            speakerCache.put(talk.id(), speakers);
+        }
+        
+        return speakers;
+    }
+    
+    private void openTalkDialog(TalkRecord talk) {
+        TalkDialog dialog = new TalkDialog(
+            talk,
+            speakerPort,
+            updatedTalk -> {
+                if (talk == null) {
+                    // New talk
+                    System.out.println("Adding new talk to list: " + updatedTalk.title());
+                    talks.add(updatedTalk);
+                    System.out.println("Total talks in list: " + talks.size());
+                } else {
+                    // Update existing
+                    int index = talks.indexOf(talk);
+                    if (index >= 0) {
+                        System.out.println("Updating existing talk at index " + index + ": " + updatedTalk.title());
+                        talks.set(index, updatedTalk);
+                    }
+                }
+                // Clear cache for this talk
+                if (updatedTalk.id() != null) {
+                    speakerCache.remove(updatedTalk.id());
+                }
+                // Refresh grid by setting items again
+                talkGrid.setItems(talks);
+                System.out.println("Grid refreshed, total talks: " + talks.size());
+            }
+        );
+        dialog.open();
+    }
+    
+    private void confirmDelete(TalkRecord talk) {
+        ConfirmDialog dialog = new ConfirmDialog(
+            "Delete Talk",
+            "Are you sure you want to delete \"" + talk.title() + "\"?",
+            "Delete",
+            e -> deleteTalk(talk),
+            "Cancel",
+            e -> {}
+        );
+        dialog.setConfirmButtonTheme("error primary");
+        dialog.open();
+    }
+    
+    private void deleteTalk(TalkRecord talk) {
+        talks.remove(talk);
+        talkGrid.setItems(talks);
+        
+        // If talk has ID, delete from database
+        if (talk.id() != null && eventDraftId != null) {
+            try {
+                talkPort.deleteById(talk.id());
+                Notification.show("Talk deleted", 3000, Notification.Position.BOTTOM_CENTER);
+            } catch (Exception e) {
+                Notification.show("Error deleting talk: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            }
+        }
+    }
+    
+    public void setTalks(List<TalkRecord> talks) {
+        this.talks.clear();
+        if (talks != null) {
+            this.talks.addAll(talks);
+            // Preload speakers for all talks
+            talks.forEach(this::getSpeakersForTalk);
+        }
+        talkGrid.setItems(this.talks);
+    }
+    
+    public List<TalkRecord> getTalks() {
+        return new ArrayList<>(talks);
+    }
+    
+    public void saveTalks(Long eventId) {
+        if (eventId == null) {
+            Notification.show("Cannot save talks: Event ID is null", 5000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            return;
+        }
+        
+        try {
+            // Log for debugging
+            System.out.println("Saving " + talks.size() + " talks for event ID: " + eventId);
+            
+            // Get current talk IDs from database
+            List<Long> existingTalkIds = talkPort.findByEventId(eventId).stream()
+                .map(TalkRecord::id)
+                .collect(Collectors.toList());
+            
+            // Save or update talks
+            for (int i = 0; i < talks.size(); i++) {
+                TalkRecord talk = talks.get(i);
+                System.out.println("Saving talk: " + talk.title() + " (ID: " + talk.id() + ")");
+                
+                TalkRecord updatedTalk = new TalkRecord(
+                    talk.id(),
+                    talk.title(),
+                    talk.description(),
+                    talk.durationMinutes(),
+                    i + 1, // Update order index
+                    talk.speakerIds(),
+                    talk.createdAt(),
+                    talk.updatedAt()
+                );
+                
+                TalkRecord saved = talkPort.save(updatedTalk, eventId);
+                System.out.println("Saved talk with ID: " + saved.id());
+                talks.set(i, saved);
+                
+                // Remove from existing list if present
+                if (saved.id() != null) {
+                    existingTalkIds.remove(saved.id());
+                }
+            }
+            
+            // Delete any talks that were removed
+            for (Long talkId : existingTalkIds) {
+                System.out.println("Deleting removed talk with ID: " + talkId);
+                talkPort.deleteById(talkId);
+            }
+            
+            if (talks.isEmpty()) {
+                System.out.println("No talks to save for event ID: " + eventId);
+            } else {
+                Notification.show("Successfully saved " + talks.size() + " talk(s)", 3000, Notification.Position.BOTTOM_CENTER)
+                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            }
+            
+        } catch (Exception e) {
+            e.printStackTrace();
+            Notification.show("Error saving talks: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        }
+    }
+}

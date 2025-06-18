@@ -4,7 +4,7 @@
     xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <!-- Project from https://start.vaadin.com/project/af22a725-5324-4204-8aa4-27e8aac67970 -->
-    <groupId>com.vaadin.demo.application</groupId>
+    <groupId>com.dominikdorn.javavienna.portal</groupId>
     <artifactId>jug-vienna-raffle</artifactId>
     <name>jug-vienna-raffle</name>
     <version>1.0-SNAPSHOT</version>
