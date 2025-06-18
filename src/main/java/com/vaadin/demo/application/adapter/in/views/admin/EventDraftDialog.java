@@ -446,11 +446,17 @@ public class EventDraftDialog extends Dialog {
             
             // Save the event first
             EventDraftRecord event = createEventRecord(bean);
+            System.out.println("Saving event: " + event.title() + " (ID: " + event.id() + ")");
             EventDraftRecord savedEvent = eventDraftPort.saveEventDraft(event);
+            System.out.println("Event saved with ID: " + savedEvent.id());
             
-            // Save talks if this is an existing event
+            // Save talks if this is an existing event or new event with talks
             if (talkListComponent != null && savedEvent.id() != null) {
+                System.out.println("TalkListComponent exists, saving talks...");
                 talkListComponent.saveTalks(savedEvent.id());
+            } else {
+                System.out.println("TalkListComponent is " + (talkListComponent == null ? "null" : "not null") + 
+                                   ", savedEvent.id() is " + savedEvent.id());
             }
             
             Notification.show("Event saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
@@ -462,6 +468,7 @@ public class EventDraftDialog extends Dialog {
             Notification.show("Please fix the validation errors", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
         } catch (Exception e) {
+            e.printStackTrace();
             Notification.show("Error saving event: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
         }

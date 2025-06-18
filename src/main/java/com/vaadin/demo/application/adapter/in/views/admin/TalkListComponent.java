@@ -160,7 +160,7 @@ public class TalkListComponent extends VerticalLayout {
             talks.add(newIndex, draggedItem);
             
             // Update grid
-            talkGrid.getDataProvider().refreshAll();
+            talkGrid.setItems(talks);
         });
         
         talkGrid.addDragEndListener(e -> {
@@ -168,6 +168,9 @@ public class TalkListComponent extends VerticalLayout {
         });
         
         talkGrid.setSizeFull();
+        
+        // Set initial items
+        talkGrid.setItems(talks);
     }
     
     private List<SpeakerRecord> getSpeakersForTalk(TalkRecord talk) {
@@ -202,11 +205,14 @@ public class TalkListComponent extends VerticalLayout {
             updatedTalk -> {
                 if (talk == null) {
                     // New talk
+                    System.out.println("Adding new talk to list: " + updatedTalk.title());
                     talks.add(updatedTalk);
+                    System.out.println("Total talks in list: " + talks.size());
                 } else {
                     // Update existing
                     int index = talks.indexOf(talk);
                     if (index >= 0) {
+                        System.out.println("Updating existing talk at index " + index + ": " + updatedTalk.title());
                         talks.set(index, updatedTalk);
                     }
                 }
@@ -214,7 +220,9 @@ public class TalkListComponent extends VerticalLayout {
                 if (updatedTalk.id() != null) {
                     speakerCache.remove(updatedTalk.id());
                 }
-                talkGrid.getDataProvider().refreshAll();
+                // Refresh grid by setting items again
+                talkGrid.setItems(talks);
+                System.out.println("Grid refreshed, total talks: " + talks.size());
             }
         );
         dialog.open();
@@ -235,7 +243,7 @@ public class TalkListComponent extends VerticalLayout {
     
     private void deleteTalk(TalkRecord talk) {
         talks.remove(talk);
-        talkGrid.getDataProvider().refreshAll();
+        talkGrid.setItems(talks);
         
         // If talk has ID, delete from database
         if (talk.id() != null && eventDraftId != null) {
@@ -265,10 +273,15 @@ public class TalkListComponent extends VerticalLayout {
     
     public void saveTalks(Long eventId) {
         if (eventId == null) {
+            Notification.show("Cannot save talks: Event ID is null", 5000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
             return;
         }
         
         try {
+            // Log for debugging
+            System.out.println("Saving " + talks.size() + " talks for event ID: " + eventId);
+            
             // Get current talk IDs from database
             List<Long> existingTalkIds = talkPort.findByEventId(eventId).stream()
                 .map(TalkRecord::id)
@@ -277,6 +290,8 @@ public class TalkListComponent extends VerticalLayout {
             // Save or update talks
             for (int i = 0; i < talks.size(); i++) {
                 TalkRecord talk = talks.get(i);
+                System.out.println("Saving talk: " + talk.title() + " (ID: " + talk.id() + ")");
+                
                 TalkRecord updatedTalk = new TalkRecord(
                     talk.id(),
                     talk.title(),
@@ -289,6 +304,7 @@ public class TalkListComponent extends VerticalLayout {
                 );
                 
                 TalkRecord saved = talkPort.save(updatedTalk, eventId);
+                System.out.println("Saved talk with ID: " + saved.id());
                 talks.set(i, saved);
                 
                 // Remove from existing list if present
@@ -299,10 +315,19 @@ public class TalkListComponent extends VerticalLayout {
             
             // Delete any talks that were removed
             for (Long talkId : existingTalkIds) {
+                System.out.println("Deleting removed talk with ID: " + talkId);
                 talkPort.deleteById(talkId);
             }
             
+            if (talks.isEmpty()) {
+                System.out.println("No talks to save for event ID: " + eventId);
+            } else {
+                Notification.show("Successfully saved " + talks.size() + " talk(s)", 3000, Notification.Position.BOTTOM_CENTER)
+                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            }
+            
         } catch (Exception e) {
+            e.printStackTrace();
             Notification.show("Error saving talks: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
         }
