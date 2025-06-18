@@ -47,13 +47,16 @@ public class MeetupApiAdapter implements MeetupApiPort {
             mutation.append(", duration: \"").append(event.duration()).append("\"");
         }
         
+        // For online events, we'll use the howToFindUs field to specify the online meeting link
+        // For physical events, we'd need to specify a venueId from available venues
         if ("online".equals(event.venueId())) {
-            mutation.append(", eventType: ONLINE");
+            mutation.append(", isOnline: true");
             if (event.howToFindUs() != null) {
                 mutation.append(", howToFindUs: \"").append(escapeGraphQLString(event.howToFindUs())).append("\"");
             }
         } else {
-            mutation.append(", eventType: PHYSICAL");
+            // For physical events, we'd need a valid venueId
+            // For now, we'll leave this unspecified which might default to TBD
         }
         
         if (event.question() != null) {
@@ -107,7 +110,7 @@ public class MeetupApiAdapter implements MeetupApiPort {
         }
         
         if ("online".equals(event.venueId())) {
-            mutation.append(", eventType: ONLINE");
+            mutation.append(", isOnline: true");
             if (event.howToFindUs() != null) {
                 mutation.append(", howToFindUs: \"").append(escapeGraphQLString(event.howToFindUs())).append("\"");
             }
