@@ -2,7 +2,8 @@ package com.vaadin.demo.application.adapter.out.meetup;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient;
-import com.vaadin.demo.application.application.port.out.MeetupApiPort;
+import com.vaadin.demo.application.port.out.MeetupApiPort;
+import com.vaadin.demo.application.common.exception.MeetupApiException;
 import com.vaadin.demo.application.domain.model.EventDraftRecord;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

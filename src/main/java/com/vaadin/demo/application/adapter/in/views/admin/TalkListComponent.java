@@ -1,7 +1,7 @@
 package com.vaadin.demo.application.adapter.in.views.admin;
 
-import com.vaadin.demo.application.application.port.out.SpeakerPort;
-import com.vaadin.demo.application.application.port.out.TalkPort;
+import com.vaadin.demo.application.port.out.SpeakerPort;
+import com.vaadin.demo.application.port.out.TalkPort;
 import com.vaadin.demo.application.domain.model.SpeakerRecord;
 import com.vaadin.demo.application.domain.model.TalkRecord;
 import com.vaadin.flow.component.button.Button;

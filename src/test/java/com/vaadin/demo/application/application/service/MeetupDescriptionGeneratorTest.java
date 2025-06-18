@@ -1,4 +1,4 @@
-package com.vaadin.demo.application.application.service;
+package com.vaadin.demo.application.service;
 
 import com.vaadin.demo.application.domain.model.EventDraftRecord;
 import com.vaadin.demo.application.domain.model.SpeakerRecord;

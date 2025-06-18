@@ -1,6 +1,6 @@
 package com.vaadin.demo.application.adapter.in.views.masterdetail;
 
-import com.vaadin.demo.application.application.port.in.MemberApplicationService;
+import com.vaadin.demo.application.port.in.MemberApplicationService;
 import com.vaadin.demo.application.domain.model.MemberFormRecord;
 import com.vaadin.demo.application.adapter.in.views.admin.components.PrivacyToggle;
 import com.vaadin.demo.application.adapter.in.views.util.PrivacyUtil;

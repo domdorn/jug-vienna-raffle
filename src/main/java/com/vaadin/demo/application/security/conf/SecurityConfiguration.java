@@ -2,7 +2,7 @@ package com.vaadin.demo.application.security.conf;
 
 
 import com.vaadin.demo.application.security.properties.KeycloakProperties;
-import com.vaadin.demo.application.security.service.KeycloakOAuth2UserService;
+import com.vaadin.demo.application.service.KeycloakOAuth2UserService;
 import com.vaadin.flow.spring.security.VaadinSavedRequestAwareAuthenticationSuccessHandler;
 import com.vaadin.flow.spring.security.VaadinWebSecurity;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

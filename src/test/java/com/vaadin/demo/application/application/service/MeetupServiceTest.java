@@ -1,10 +1,10 @@
-package com.vaadin.demo.application.application.service;
+package com.vaadin.demo.application.service;
 
-import com.vaadin.demo.application.application.port.out.EventDraftPort;
-import com.vaadin.demo.application.application.port.out.MeetupApiPort;
-import com.vaadin.demo.application.application.port.out.MeetupApiPort.MeetupApiException;
-import com.vaadin.demo.application.application.port.out.SpeakerPort;
-import com.vaadin.demo.application.application.port.out.TalkPort;
+import com.vaadin.demo.application.port.out.EventDraftPort;
+import com.vaadin.demo.application.port.out.MeetupApiPort;
+import com.vaadin.demo.application.port.out.SpeakerPort;
+import com.vaadin.demo.application.port.out.TalkPort;
+import com.vaadin.demo.application.common.exception.MeetupApiException;
 import com.vaadin.demo.application.domain.model.EventDraftRecord;
 import com.vaadin.demo.application.domain.model.SpeakerRecord;
 import com.vaadin.demo.application.domain.model.TalkRecord;

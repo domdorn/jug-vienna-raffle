@@ -1,11 +1,11 @@
 package com.vaadin.demo.application.adapter.in.views.admin;
 
 import com.vaadin.demo.application.adapter.in.views.MainLayout;
-import com.vaadin.demo.application.application.port.out.EventDraftPort;
-import com.vaadin.demo.application.application.port.out.SpeakerPort;
-import com.vaadin.demo.application.application.port.out.TalkPort;
-import com.vaadin.demo.application.application.service.MeetupDescriptionGenerator;
-import com.vaadin.demo.application.application.service.MeetupService;
+import com.vaadin.demo.application.port.out.EventDraftPort;
+import com.vaadin.demo.application.port.out.SpeakerPort;
+import com.vaadin.demo.application.port.out.TalkPort;
+import com.vaadin.demo.application.service.MeetupDescriptionGenerator;
+import com.vaadin.demo.application.service.MeetupService;
 import com.vaadin.demo.application.domain.model.EventDraftRecord;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;

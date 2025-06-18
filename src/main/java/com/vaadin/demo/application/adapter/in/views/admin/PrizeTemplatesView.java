@@ -1,6 +1,6 @@
 package com.vaadin.demo.application.adapter.in.views.admin;
 
-import com.vaadin.demo.application.application.port.in.RaffleApplicationService;
+import com.vaadin.demo.application.port.in.RaffleApplicationService;
 import com.vaadin.demo.application.domain.model.PrizeDialogFormRecord;
 import com.vaadin.demo.application.domain.model.PrizeTemplateRecord;
 import com.vaadin.demo.application.adapter.in.views.MainLayout;

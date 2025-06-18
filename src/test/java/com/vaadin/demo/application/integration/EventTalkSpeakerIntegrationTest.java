@@ -1,8 +1,8 @@
 package com.vaadin.demo.application.integration;
 
-import com.vaadin.demo.application.adapter.EventDraftServiceAdapter;
-import com.vaadin.demo.application.adapter.SpeakerServiceAdapter;
-import com.vaadin.demo.application.adapter.TalkServiceAdapter;
+import com.vaadin.demo.application.service.EventDraftService;
+import com.vaadin.demo.application.service.SpeakerService;
+import com.vaadin.demo.application.service.TalkService;
 import com.vaadin.demo.application.domain.model.EventDraftRecord;
 import com.vaadin.demo.application.domain.model.SpeakerRecord;
 import com.vaadin.demo.application.domain.model.TalkRecord;
@@ -26,13 +26,13 @@ import static org.junit.jupiter.api.Assertions.*;
 class EventTalkSpeakerIntegrationTest {
 
     @Autowired
-    private EventDraftServiceAdapter eventDraftService;
+    private EventDraftService eventDraftService;
 
     @Autowired
-    private SpeakerServiceAdapter speakerService;
+    private SpeakerService speakerService;
 
     @Autowired
-    private TalkServiceAdapter talkService;
+    private TalkService talkService;
 
     private EventDraftRecord testEvent;
     private SpeakerRecord speaker1;

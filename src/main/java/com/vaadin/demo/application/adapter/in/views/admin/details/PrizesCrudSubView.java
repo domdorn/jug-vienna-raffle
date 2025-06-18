@@ -5,7 +5,7 @@ import com.vaadin.demo.application.domain.model.PrizeFormRecord;
 import com.vaadin.demo.application.domain.model.PrizeRecord;
 import com.vaadin.demo.application.domain.model.PrizeTemplateRecord;
 import com.vaadin.demo.application.domain.model.RaffleRecord;
-import com.vaadin.demo.application.application.port.in.RaffleApplicationService;
+import com.vaadin.demo.application.port.in.RaffleApplicationService;
 import com.vaadin.demo.application.adapter.in.views.admin.components.IconButton;
 import com.vaadin.demo.application.adapter.in.views.admin.components.PrizeFormDialog;
 import com.vaadin.demo.application.adapter.in.views.admin.components.PrivacyToggle;

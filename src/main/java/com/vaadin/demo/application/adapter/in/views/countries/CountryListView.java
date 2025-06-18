@@ -1,7 +1,7 @@
 package com.vaadin.demo.application.adapter.in.views.countries;
 
 import com.vaadin.demo.application.domain.model.CountryRecord;
-import com.vaadin.demo.application.services.CountryService;
+import com.vaadin.demo.application.service.CountryService;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;

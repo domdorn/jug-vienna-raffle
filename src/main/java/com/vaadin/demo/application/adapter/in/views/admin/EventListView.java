@@ -2,9 +2,9 @@ package com.vaadin.demo.application.adapter.in.views.admin;
 
 import com.vaadin.demo.application.domain.model.EventRecord;
 import com.vaadin.demo.application.domain.model.RaffleRecord;
-import com.vaadin.demo.application.application.port.in.MeetupApplicationService;
-import com.vaadin.demo.application.application.port.in.MeetupAPIService;
-import com.vaadin.demo.application.application.port.in.RaffleApplicationService;
+import com.vaadin.demo.application.port.in.MeetupApplicationService;
+import com.vaadin.demo.application.port.in.MeetupAPIService;
+import com.vaadin.demo.application.port.in.RaffleApplicationService;
 import com.vaadin.demo.application.adapter.in.views.MainLayout;
 import com.vaadin.demo.application.adapter.in.views.admin.components.MeetupImportDialog;
 import com.vaadin.demo.application.adapter.in.views.admin.components.SyncMembersButton;

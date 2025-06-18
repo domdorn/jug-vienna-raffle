@@ -1,7 +1,7 @@
 package com.vaadin.demo.application.adapter.in.views.admin.components;
 
-import com.vaadin.demo.application.application.port.in.MeetupApplicationService;
-import com.vaadin.demo.application.application.port.in.MeetupAPIService;
+import com.vaadin.demo.application.port.in.MeetupApplicationService;
+import com.vaadin.demo.application.port.in.MeetupAPIService;
 import com.vaadin.demo.application.domain.model.EventRecord;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;

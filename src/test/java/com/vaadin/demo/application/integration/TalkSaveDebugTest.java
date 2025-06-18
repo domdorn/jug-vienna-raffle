@@ -6,7 +6,7 @@ import com.vaadin.demo.application.adapter.out.persistence.data.Talk;
 import com.vaadin.demo.application.adapter.out.persistence.repository.EventRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.SpeakerRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.TalkRepository;
-import com.vaadin.demo.application.application.port.out.TalkPort;
+import com.vaadin.demo.application.port.out.TalkPort;
 import com.vaadin.demo.application.domain.model.EventDraftRecord;
 import com.vaadin.demo.application.domain.model.TalkRecord;
 import org.junit.jupiter.api.Test;

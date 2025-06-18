@@ -1,9 +1,9 @@
-package com.vaadin.demo.application.application.service;
+package com.vaadin.demo.application.service;
 
 import com.vaadin.demo.application.adapter.out.persistence.data.Member;
 import com.vaadin.demo.application.domain.model.MemberFormRecord;
 import com.vaadin.demo.application.domain.model.MemberRecord;
-import com.vaadin.demo.application.application.port.out.MemberPort;
+import com.vaadin.demo.application.port.out.MemberPort;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

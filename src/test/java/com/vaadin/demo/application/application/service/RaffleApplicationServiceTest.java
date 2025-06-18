@@ -1,9 +1,9 @@
-package com.vaadin.demo.application.application.service;
+package com.vaadin.demo.application.service;
 
 import com.vaadin.demo.application.domain.model.*;
-import com.vaadin.demo.application.application.port.out.MeetupPort;
-import com.vaadin.demo.application.application.port.out.RafflePort;
-import com.vaadin.demo.application.application.port.in.RaffleApplicationService;
+import com.vaadin.demo.application.port.out.MeetupPort;
+import com.vaadin.demo.application.port.out.RafflePort;
+import com.vaadin.demo.application.port.in.RaffleApplicationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

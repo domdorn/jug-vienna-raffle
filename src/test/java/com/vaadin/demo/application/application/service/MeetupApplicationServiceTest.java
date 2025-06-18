@@ -1,10 +1,10 @@
-package com.vaadin.demo.application.application.service;
+package com.vaadin.demo.application.service;
 
 import com.vaadin.demo.application.domain.model.EventRecord;
 import com.vaadin.demo.application.domain.model.MemberRecord;
 import com.vaadin.demo.application.domain.model.ParticipantRecord;
-import com.vaadin.demo.application.application.port.out.MeetupPort;
-import com.vaadin.demo.application.application.port.in.MeetupApplicationService;
+import com.vaadin.demo.application.port.out.MeetupPort;
+import com.vaadin.demo.application.port.in.MeetupApplicationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;

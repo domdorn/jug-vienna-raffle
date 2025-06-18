@@ -1,8 +1,8 @@
 package com.vaadin.demo.application.adapter.in.views.events;
 
 import com.vaadin.demo.application.adapter.in.views.MainLayout;
-import com.vaadin.demo.application.application.port.out.EventDraftPort;
-import com.vaadin.demo.application.application.port.out.TalkPort;
+import com.vaadin.demo.application.port.out.EventDraftPort;
+import com.vaadin.demo.application.port.out.TalkPort;
 import com.vaadin.demo.application.domain.model.EventDraftRecord;
 import com.vaadin.demo.application.domain.model.TalkRecord;
 import com.vaadin.flow.component.html.H2;
