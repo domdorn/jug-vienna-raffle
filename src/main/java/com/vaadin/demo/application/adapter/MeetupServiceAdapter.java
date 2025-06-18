@@ -1,16 +1,16 @@
 package com.vaadin.demo.application.adapter;
 
 import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClientAdapter;
-import com.vaadin.demo.application.adapter.out.persistence.data.MeetupEvent;
+import com.vaadin.demo.application.adapter.out.persistence.data.Event;
 import com.vaadin.demo.application.adapter.out.persistence.data.Member;
 import com.vaadin.demo.application.adapter.out.persistence.data.Participant;
 import com.vaadin.demo.application.domain.model.*;
 import com.vaadin.demo.application.application.port.out.MeetupPort;
-import com.vaadin.demo.application.adapter.out.persistence.repository.MeetupEventRepository;
+import com.vaadin.demo.application.adapter.out.persistence.repository.EventRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.MemberRepository;
 import com.vaadin.demo.application.adapter.out.persistence.repository.ParticipantRepository;
 import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient;
-import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient.MeetupEventWithRSVPs;
+import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient.EventWithRSVPs;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -37,21 +37,21 @@ public class MeetupServiceAdapter implements MeetupPort {
     private final MeetupAPIClientAdapter meetupApiClientAdapter;
 
     // Repositories
-    private final MeetupEventRepository meetupEventRepository;
+    private final EventRepository eventRepository;
     private final MemberRepository memberRepository;
     private final ParticipantRepository participantRepository;
 
     @Override
     @Transactional(readOnly = true)
     public Optional<EventRecord> getEventByMeetupId(String meetupId) {
-        return meetupEventRepository.findByMeetupId(meetupId)
+        return eventRepository.findByMeetupId(meetupId)
             .map(Mapper::toEventRecord);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<EventRecord> getAllEvents() {
-        return meetupEventRepository.findAll().stream()
+        return eventRepository.findAll().stream()
             .map(Mapper::toEventRecord)
             .collect(Collectors.toList());
     }
@@ -59,10 +59,10 @@ public class MeetupServiceAdapter implements MeetupPort {
     @Override
     @Transactional(readOnly = true)
     public List<ParticipantRecord> getParticipantsForEvent(EventRecord event) {
-        MeetupEvent entityEvent = meetupEventRepository.findById(event.id())
+        Event entityEvent = eventRepository.findById(event.id())
             .orElseThrow(() -> new IllegalArgumentException("Event not found: " + event.id()));
 
-        return participantRepository.findByMeetupEvent(entityEvent).stream()
+        return participantRepository.findByEvent(entityEvent).stream()
             .map(Mapper::toParticipantRecord)
             .collect(Collectors.toList());
     }
@@ -70,10 +70,10 @@ public class MeetupServiceAdapter implements MeetupPort {
     @Override
     @Transactional(readOnly = true)
     public List<ParticipantRecord> getRaffleEligibleParticipants(EventRecord event) {
-        MeetupEvent entityEvent = meetupEventRepository.findById(event.id())
+        Event entityEvent = eventRepository.findById(event.id())
             .orElseThrow(() -> new IllegalArgumentException("Event not found: " + event.id()));
 
-        return participantRepository.findByMeetupEventAndRsvpStatus(
+        return participantRepository.findByEventAndRsvpStatus(
                 entityEvent,
                 Participant.RSVPStatus.YES).stream()
             .filter(p -> !p.getIsOrganizer())
@@ -95,16 +95,16 @@ public class MeetupServiceAdapter implements MeetupPort {
         EventRecord apiEvent = apiEventOpt.get();
 
         // Find or create the event in our database
-        MeetupEvent event = meetupEventRepository.findByMeetupId(meetupEventId)
+        Event event = eventRepository.findByMeetupId(meetupEventId)
                 .orElseGet(() -> {
-                    MeetupEvent newEvent = new MeetupEvent();
+                    Event newEvent = new Event();
                     newEvent.setMeetupId(meetupEventId);
                     return newEvent;
                 });
 
         // Update the event with data from the API
         Mapper.updateFromApiResponse(event, apiEvent);
-        MeetupEvent savedEvent = meetupEventRepository.save(event);
+        Event savedEvent = eventRepository.save(event);
 
         // Sync members for the event
         syncEventMembersByMeetupId(meetupEventId);
@@ -115,7 +115,7 @@ public class MeetupServiceAdapter implements MeetupPort {
     @Override
     @Transactional
     public int syncEventMembers(Long eventId) {
-        MeetupEvent event = meetupEventRepository.findById(eventId)
+        Event event = eventRepository.findById(eventId)
                 .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
 
         return syncMembersForEvent(event);
@@ -124,7 +124,7 @@ public class MeetupServiceAdapter implements MeetupPort {
     @Override
     @Transactional
     public int syncEventMembersByMeetupId(String meetupEventId) {
-        MeetupEvent event = meetupEventRepository.findByMeetupId(meetupEventId)
+        Event event = eventRepository.findByMeetupId(meetupEventId)
                 .orElseThrow(() -> new IllegalArgumentException("Event not found: " + meetupEventId));
 
         return syncMembersForEvent(event);
@@ -174,10 +174,10 @@ public class MeetupServiceAdapter implements MeetupPort {
     @Override
     @Transactional
     public void resetRaffleEntryForEvent(EventRecord event) {
-        MeetupEvent entityEvent = meetupEventRepository.findById(event.id())
+        Event entityEvent = eventRepository.findById(event.id())
             .orElseThrow(() -> new IllegalArgumentException("Event not found: " + event.id()));
 
-        List<Participant> participants = participantRepository.findByMeetupEvent(entityEvent);
+        List<Participant> participants = participantRepository.findByEvent(entityEvent);
         for (Participant participant : participants) {
             participant.setHasEnteredRaffle(false);
             participant.setLastUpdated(OffsetDateTime.now());
@@ -188,7 +188,7 @@ public class MeetupServiceAdapter implements MeetupPort {
     @Override
     @Transactional(readOnly = true)
     public Optional<EventRecord> getEventById(Long id) {
-        return meetupEventRepository.findById(id)
+        return eventRepository.findById(id)
             .map(Mapper::toEventRecord);
     }
 
@@ -196,10 +196,10 @@ public class MeetupServiceAdapter implements MeetupPort {
     @Transactional
     public EventRecord saveEvent(EventRecord event) {
         // Convert from domain record to JPA entity
-        MeetupEvent entityToSave = event.id() != null ?
-            meetupEventRepository.findById(event.id())
-                .orElse(new MeetupEvent()) :
-            new MeetupEvent();
+        Event entityToSave = event.id() != null ?
+            eventRepository.findById(event.id())
+                .orElse(new Event()) :
+            new Event();
 
         // Update fields from domain record
         entityToSave.setMeetupId(event.meetupId());
@@ -209,7 +209,7 @@ public class MeetupServiceAdapter implements MeetupPort {
         entityToSave.setEventUrl(event.link());
 
         // Save entity and convert back to domain record
-        MeetupEvent savedEntity = meetupEventRepository.save(entityToSave);
+        Event savedEntity = eventRepository.save(entityToSave);
         return Mapper.toEventRecord(savedEntity);
     }
 
@@ -277,7 +277,7 @@ public class MeetupServiceAdapter implements MeetupPort {
      * @param event The event to sync members for
      * @return The number of members synced
      */
-    private int syncMembersForEvent(MeetupEvent event) {
+    private int syncMembersForEvent(Event event) {
         // Get the event details with RSVPs from the Meetup.com API
         Optional<EventRecordWithRSVPs> apiEventOpt = meetupApiClientAdapter.getEventWithRSVPs(event.getMeetupId());
 
@@ -295,7 +295,7 @@ public class MeetupServiceAdapter implements MeetupPort {
      * @return Number of participants updated or created
      */
     @Deprecated
-    private int updateParticipantsFromRSVPs(MeetupEvent event, MeetupEventWithRSVPs apiEvent) {
+    private int updateParticipantsFromRSVPs(Event event, EventWithRSVPs apiEvent) {
         if (apiEvent.rsvps() == null) {
             return 0;
         }
@@ -303,7 +303,7 @@ public class MeetupServiceAdapter implements MeetupPort {
         int count = 0;
 
         // Get all existing participants for this event
-        List<Participant> existingParticipants = participantRepository.findByMeetupEvent(event);
+        List<Participant> existingParticipants = participantRepository.findByEvent(event);
         Set<String> rsvpMemberIds = new HashSet<>();
 
         // Process RSVPs from API
@@ -334,10 +334,10 @@ public class MeetupServiceAdapter implements MeetupPort {
             memberRepository.save(member);
 
             // Find or create Participant
-            Participant participant = participantRepository.findByMeetupEventAndMember(event, member)
+            Participant participant = participantRepository.findByEventAndMember(event, member)
                     .orElseGet(() -> {
                         Participant newParticipant = new Participant();
-                        newParticipant.setMeetupEvent(event);
+                        newParticipant.setEvent(event);
                         newParticipant.setMember(member);
                         return newParticipant;
                     });
@@ -369,7 +369,7 @@ public class MeetupServiceAdapter implements MeetupPort {
         return count;
     }
 
-    private int updateParticipantsFromRSVPs(MeetupEvent event, EventRecordWithRSVPs apiEvent) {
+    private int updateParticipantsFromRSVPs(Event event, EventRecordWithRSVPs apiEvent) {
         if (apiEvent.members() == null) {
             return 0;
         }
@@ -377,7 +377,7 @@ public class MeetupServiceAdapter implements MeetupPort {
         int count = 0;
 
         // Get all existing participants for this event
-        List<Participant> existingParticipants = participantRepository.findByMeetupEvent(event);
+        List<Participant> existingParticipants = participantRepository.findByEvent(event);
         Set<String> rsvpMemberIds = new HashSet<>();
 
         // Process RSVPs from API
@@ -408,10 +408,10 @@ public class MeetupServiceAdapter implements MeetupPort {
             memberRepository.save(member);
 
             // Find or create Participant
-            Participant participant = participantRepository.findByMeetupEventAndMember(event, member)
+            Participant participant = participantRepository.findByEventAndMember(event, member)
                     .orElseGet(() -> {
                         Participant newParticipant = new Participant();
-                        newParticipant.setMeetupEvent(event);
+                        newParticipant.setEvent(event);
                         newParticipant.setMember(member);
                         newParticipant.setSource(Participant.ParticipantSource.MEETUP);
                         return newParticipant;
@@ -456,7 +456,7 @@ public class MeetupServiceAdapter implements MeetupPort {
     public int importParticipantsFromCsv(EventRecord event, List<Map<String, String>> csvData, 
         String idColumn, String nameColumn, String emailColumn, boolean skipDuplicates) {
         
-        MeetupEvent meetupEvent = meetupEventRepository.findById(event.id())
+        Event meetupEvent = eventRepository.findById(event.id())
             .orElseThrow(() -> new IllegalArgumentException("Event not found with ID: " + event.id()));
         
         int importedCount = 0;
@@ -464,7 +464,7 @@ public class MeetupServiceAdapter implements MeetupPort {
         
         if (skipDuplicates) {
             // Get existing meetup IDs for this event
-            existingMeetupIds = participantRepository.findByMeetupEvent(meetupEvent)
+            existingMeetupIds = participantRepository.findByEvent(meetupEvent)
                 .stream()
                 .map(p -> p.getMember().getMeetupId())
                 .collect(Collectors.toSet());
@@ -505,10 +505,10 @@ public class MeetupServiceAdapter implements MeetupPort {
             memberRepository.save(member);
             
             // Find or create Participant
-            Participant participant = participantRepository.findByMeetupEventAndMember(meetupEvent, member)
+            Participant participant = participantRepository.findByEventAndMember(meetupEvent, member)
                 .orElseGet(() -> {
                     Participant newParticipant = new Participant();
-                    newParticipant.setMeetupEvent(meetupEvent);
+                    newParticipant.setEvent(meetupEvent);
                     newParticipant.setMember(member);
                     newParticipant.setSource(Participant.ParticipantSource.CSV);
                     return newParticipant;

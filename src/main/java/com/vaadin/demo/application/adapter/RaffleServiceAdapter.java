@@ -204,7 +204,8 @@ public class RaffleServiceAdapter implements RafflePort {
         if (prizeRecord.raffle() != null && prizeRecord.raffle().id() != null) {
             Raffle raffle = raffleRepository.findById(prizeRecord.raffle().id())
                 .orElseThrow(() -> new IllegalArgumentException("Raffle not found: " + prizeRecord.raffle().id()));
-            prize.setRaffle(raffle);
+            // TODO: Update to use Event instead of Raffle
+            // prize.setRaffle(raffle);
         }
 
         // Winner is handled separately in awardPrize method

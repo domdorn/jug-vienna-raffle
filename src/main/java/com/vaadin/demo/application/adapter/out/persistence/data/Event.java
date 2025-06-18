@@ -164,6 +164,40 @@ public class Event extends AbstractEntity {
     private String meetupEventUrl;
     
     /**
+     * @deprecated Use startDateTime instead
+     */
+    @Deprecated
+    @Transient
+    public OffsetDateTime getDateTime() {
+        return startDateTime;
+    }
+    
+    /**
+     * @deprecated Use setStartDateTime instead
+     */
+    @Deprecated
+    public void setDateTime(OffsetDateTime dateTime) {
+        this.startDateTime = dateTime;
+    }
+    
+    /**
+     * @deprecated Use meetupEventUrl instead
+     */
+    @Deprecated
+    @Transient
+    public String getEventUrl() {
+        return meetupEventUrl;
+    }
+    
+    /**
+     * @deprecated Use setMeetupEventUrl instead
+     */
+    @Deprecated
+    public void setEventUrl(String eventUrl) {
+        this.meetupEventUrl = eventUrl;
+    }
+    
+    /**
      * @deprecated Use meetupId instead
      */
     @Deprecated

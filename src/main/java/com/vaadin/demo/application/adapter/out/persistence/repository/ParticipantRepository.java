@@ -1,6 +1,6 @@
 package com.vaadin.demo.application.adapter.out.persistence.repository;
 
-import com.vaadin.demo.application.adapter.out.persistence.data.MeetupEvent;
+import com.vaadin.demo.application.adapter.out.persistence.data.Event;
 import com.vaadin.demo.application.adapter.out.persistence.data.Member;
 import com.vaadin.demo.application.adapter.out.persistence.data.Participant;
 import com.vaadin.demo.application.adapter.out.persistence.data.Participant.AttendanceStatus;
@@ -15,30 +15,30 @@ import java.util.Optional;
 public interface ParticipantRepository extends JpaRepository<Participant, Long> {
 
     /**
-     * Find a participant by meetup event and member
+     * Find a participant by event and member
      */
-    Optional<Participant> findByMeetupEventAndMember(MeetupEvent meetupEvent, Member member);
+    Optional<Participant> findByEventAndMember(Event event, Member member);
 
     /**
-     * Find all participants for a specific meetup event
+     * Find all participants for a specific event
      */
-    List<Participant> findByMeetupEvent(MeetupEvent meetupEvent);
+    List<Participant> findByEvent(Event event);
 
     /**
-     * Find all participants for a specific meetup event with a specific RSVP status
+     * Find all participants for a specific event with a specific RSVP status
      */
-    List<Participant> findByMeetupEventAndRsvpStatus(MeetupEvent meetupEvent, RSVPStatus rsvpStatus);
+    List<Participant> findByEventAndRsvpStatus(Event event, RSVPStatus rsvpStatus);
 
     /**
-     * Find all participants for a specific meetup event with a specific attendance status
+     * Find all participants for a specific event with a specific attendance status
      */
-    List<Participant> findByMeetupEventAndAttendanceStatus(MeetupEvent meetupEvent, AttendanceStatus attendanceStatus);
+    List<Participant> findByEventAndAttendanceStatus(Event event, AttendanceStatus attendanceStatus);
 
     /**
      * Find all participants eligible for a raffle (RSVP=YES, not organizers, and attended)
      */
-    List<Participant> findByMeetupEventAndRsvpStatusAndIsOrganizerAndAttendanceStatus(
-            MeetupEvent meetupEvent,
+    List<Participant> findByEventAndRsvpStatusAndIsOrganizerAndAttendanceStatus(
+            Event event,
             RSVPStatus rsvpStatus,
             Boolean isOrganizer,
             AttendanceStatus attendanceStatus);

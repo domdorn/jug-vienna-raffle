@@ -4,7 +4,6 @@ import com.vaadin.demo.application.adapter.out.meetupclient.MeetupAPIClient.Meet
 import com.vaadin.demo.application.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper;
 import com.vaadin.demo.application.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper.RSVPMember;
 import com.vaadin.demo.application.adapter.out.persistence.data.Event;
-import com.vaadin.demo.application.adapter.out.persistence.data.MeetupEvent;
 import com.vaadin.demo.application.adapter.out.persistence.data.MeetupMember;
 import com.vaadin.demo.application.adapter.out.persistence.data.Member;
 import com.vaadin.demo.application.adapter.out.persistence.data.Participant;
@@ -74,9 +73,9 @@ public class Mapper {
   }
 
   /**
-   * Convert JPA MeetupEvent to domain EventRecord
+   * Convert JPA Event to domain EventRecord
    */
-  public static EventRecord toEventRecord(MeetupEvent entity) {
+  public static EventRecord toEventRecord(Event entity) {
       if (entity == null) {
           return null;
       }
@@ -86,10 +85,22 @@ public class Mapper {
         entity.getMeetupId(),
         entity.getTitle(),
         entity.getDescription(),
-        entity.getDateTime(),
+        entity.getStartDateTime(),
         null, // venue is not in the entity
-        entity.getEventUrl()
+        entity.getMeetupEventUrl()
     );
+  }
+  
+  /**
+   * Update Event entity from API response
+   */
+  public static void updateFromApiResponse(Event entity, EventRecord apiEvent) {
+      entity.setTitle(apiEvent.title());
+      entity.setDescription(apiEvent.description());
+      entity.setStartDateTime(apiEvent.eventDate());
+      entity.setMeetupEventUrl(apiEvent.link());
+      entity.setSyncStatus(Event.SyncStatus.SYNCED);
+      entity.setLastSyncedAt(OffsetDateTime.now());
   }
 
   /**
@@ -190,7 +201,7 @@ public class Mapper {
 
     return new RaffleRecord(
         entity.getId(),
-        toEventRecord(entity.getEvent()),
+        null, // TODO: Remove raffle dependency
         entity.getMeetup_event_id(),
         prizes
     );
@@ -315,32 +326,6 @@ public class Mapper {
     member.setLastUpdated(OffsetDateTime.now());
   }
 
-  /**
-   * Updates the event data from a Meetup API response
-   */
-  public static void updateFromApiResponse(MeetupEvent meetupEvent,
-      MeetupAPIClient.MeetupEvent apiEvent) {
-    meetupEvent.setMeetupId(apiEvent.id());
-    meetupEvent.setToken(apiEvent.token());
-    meetupEvent.setTitle(apiEvent.title());
-    meetupEvent.setDescription(apiEvent.description());
-    meetupEvent.setDateTime(apiEvent.dateTime());
-    meetupEvent.setEventUrl(apiEvent.eventUrl());
-    meetupEvent.setStatus(apiEvent.status());
-    meetupEvent.setLastUpdated(OffsetDateTime.now());
-  }
-
-  public static void updateFromApiResponse(MeetupEvent meetupEvent,
-      EventRecord apiEvent) {
-    meetupEvent.setMeetupId(apiEvent.meetupId());
-    meetupEvent.setToken(apiEvent.meetupId());
-    meetupEvent.setTitle(apiEvent.title());
-    meetupEvent.setDescription(apiEvent.description());
-    meetupEvent.setDateTime(apiEvent.eventDate());
-    meetupEvent.setEventUrl(apiEvent.link());
-    meetupEvent.setStatus(null); // TODO
-    meetupEvent.setLastUpdated(OffsetDateTime.now());
-  }
 
   public static EventRecordWithRSVPs toEventRecordWithRSVPs(MeetupEventWithRSVPs v) {
 
