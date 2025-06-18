@@ -68,6 +68,11 @@ public class EventDraftDialog extends Dialog {
     private TalkListComponent talkListComponent;
     private final Tabs tabs = new Tabs();
     private final VerticalLayout contentLayout = new VerticalLayout();
+    private Tab basicTab;
+    private Tab talksTab;
+    private Tab settingsTab;
+    private Tab previewTab;
+    private Button saveButton;
     
     private final EventDraftPort eventDraftPort;
     private final SpeakerPort speakerPort;
@@ -89,7 +94,11 @@ public class EventDraftDialog extends Dialog {
         this.descriptionGenerator = descriptionGenerator;
         this.refreshCallback = refreshCallback;
         
-        setHeaderTitle(event == null ? "Create Event" : "Edit Event");
+        if (event == null) {
+            setHeaderTitle("Create Event - Step 1: Basic Information");
+        } else {
+            setHeaderTitle("Edit Event");
+        }
         setModal(true);
         setDraggable(false);
         setResizable(true);
@@ -104,7 +113,10 @@ public class EventDraftDialog extends Dialog {
         
         add(tabs, contentLayout);
         
-        Button saveButton = new Button("Save", e -> save());
+        saveButton = new Button(
+            originalEvent == null ? "Save & Continue" : "Save", 
+            e -> save()
+        );
         saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         
         Button cancelButton = new Button("Cancel", e -> close());
@@ -146,12 +158,25 @@ public class EventDraftDialog extends Dialog {
     }
     
     private void createTabs() {
-        Tab basicTab = new Tab("Basic Info");
-        Tab talksTab = new Tab("Talks & Speakers");
-        Tab settingsTab = new Tab("Settings");
-        Tab previewTab = new Tab("Preview");
+        basicTab = new Tab("Basic Info");
+        talksTab = new Tab("Talks & Speakers");
+        settingsTab = new Tab("Settings");
+        previewTab = new Tab("Preview");
         
         tabs.add(basicTab, talksTab, settingsTab, previewTab);
+        
+        // Disable tabs for new events until saved
+        if (originalEvent == null || originalEvent.id() == null) {
+            talksTab.setEnabled(false);
+            settingsTab.setEnabled(false);
+            previewTab.setEnabled(false);
+            
+            // Add tooltips to explain why tabs are disabled
+            talksTab.setTooltipText("Save the event first to add talks");
+            settingsTab.setTooltipText("Save the event first to configure settings");
+            previewTab.setTooltipText("Save the event first to preview");
+        }
+        
         tabs.addSelectedChangeListener(event -> {
             int selectedIndex = tabs.getSelectedIndex();
             showTab(selectedIndex);
@@ -231,23 +256,19 @@ public class EventDraftDialog extends Dialog {
         layout.setSizeFull();
         layout.setPadding(false);
         
-        if (originalEvent == null || originalEvent.id() == null) {
-            // Show message for new events
-            layout.add(new com.vaadin.flow.component.html.Paragraph(
-                "Please save the event first before adding talks."
-            ));
-        } else {
-            if (talkListComponent == null) {
-                talkListComponent = new TalkListComponent(
-                    originalEvent.id(),
-                    speakerPort,
-                    talkPort
-                );
-                
-                if (eventTalks != null) {
-                    talkListComponent.setTalks(eventTalks);
-                }
+        if (talkListComponent == null && originalEvent != null && originalEvent.id() != null) {
+            talkListComponent = new TalkListComponent(
+                originalEvent.id(),
+                speakerPort,
+                talkPort
+            );
+            
+            if (eventTalks != null) {
+                talkListComponent.setTalks(eventTalks);
             }
+        }
+        
+        if (talkListComponent != null) {
             layout.add(talkListComponent);
         }
         
@@ -460,6 +481,30 @@ public class EventDraftDialog extends Dialog {
             // Update originalEvent if this was a new event
             if (originalEvent == null && savedEvent != null) {
                 originalEvent = savedEvent;
+                
+                // Enable other tabs now that the event is saved
+                talksTab.setEnabled(true);
+                settingsTab.setEnabled(true);
+                previewTab.setEnabled(true);
+                
+                // Remove tooltips
+                talksTab.setTooltipText(null);
+                settingsTab.setTooltipText(null);
+                previewTab.setTooltipText(null);
+                
+                // Update header to show next step
+                setHeaderTitle("Edit Event - Complete Your Setup");
+                
+                // Update save button text
+                saveButton.setText("Save");
+                
+                // Show success notification
+                Notification.show("Event saved! You can now add talks and configure settings.", 
+                    3000, Notification.Position.BOTTOM_CENTER)
+                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    
+                // Automatically switch to talks tab
+                tabs.setSelectedTab(talksTab);
             }
             
             // Save talks if this is an existing event or new event with talks
