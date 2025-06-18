@@ -28,6 +28,7 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 
 import java.time.format.DateTimeFormatter;
+import java.time.ZoneId;
 import java.util.List;
 
 @Route(value = "events-admin", layout = MainLayout.class)
@@ -107,7 +108,8 @@ public class EventsAdminView extends VerticalLayout {
             
         Grid.Column<EventDraftRecord> dateColumn = eventGrid.addColumn(event -> 
             event.startDateTime() != null 
-                ? event.startDateTime().format(DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm"))
+                ? event.startDateTime()
+                    .format(DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm"))
                 : "")
             .setHeader("Date & Time")
             .setAutoWidth(true)
