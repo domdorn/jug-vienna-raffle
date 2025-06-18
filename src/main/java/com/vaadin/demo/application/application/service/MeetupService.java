@@ -60,45 +60,61 @@ public class MeetupService {
         // Validate required fields
         validateEventForPublishing(event);
         
+        String meetupEventId = null;
+        String meetupEventUrl = null;
+        
         try {
             // Generate description
             String description = generateDescription(event);
             
             // Create event on Meetup
-            String meetupEventId = meetupApiPort.createEvent(event, description);
-            String meetupEventUrl = meetupApiPort.getEventUrl(meetupEventId);
+            meetupEventId = meetupApiPort.createEvent(event, description);
+            meetupEventUrl = meetupApiPort.getEventUrl(meetupEventId);
+            
+        } catch (Exception e) {
+            // Mark as failed only if Meetup API call failed
+            markEventAsFailed(event);
+            logger.error("Failed to create event on Meetup", e);
+            throw new MeetupApiException("Failed to create event on Meetup: " + e.getMessage(), e);
+        }
+        
+        // If we get here, the Meetup event was created successfully
+        try {
+            // Refresh the event from database to get the latest version
+            EventDraftRecord currentEvent = eventDraftPort.findById(eventId)
+                .orElseThrow(() -> new IllegalStateException("Event not found after Meetup creation: " + eventId));
             
             // Update local event with Meetup information
             EventDraftRecord publishedEvent = new EventDraftRecord(
-                event.id(),
-                event.title(),
-                event.description(),
-                event.startDateTime(),
-                event.duration(),
-                event.venueId(),
-                event.howToFindUs(),
-                event.latitude(),
-                event.longitude(),
+                currentEvent.id(),
+                currentEvent.title(),
+                currentEvent.description(),
+                currentEvent.startDateTime(),
+                currentEvent.duration(),
+                currentEvent.venueId(),
+                currentEvent.howToFindUs(),
+                currentEvent.latitude(),
+                currentEvent.longitude(),
                 EventDraftRecord.EventDraftStatus.PUBLISHED,
                 "PUBLISHED",
-                event.question(),
-                event.selfRsvp(),
-                event.featuredPhotoId(),
-                event.eventHosts(),
-                event.topics(),
-                event.attributes(),
-                event.speakerName(),
-                event.speakerBio(),
-                event.speakerCompany(),
-                event.isPaidEvent(),
-                event.feeAmount(),
-                event.feeCurrency(),
-                event.feeDescription(),
-                event.rsvpOpenTime(),
-                event.rsvpCloseTime(),
-                event.guestLimit(),
-                event.allowGuests(),
-                event.createdAt(),
+                currentEvent.question(),
+                currentEvent.selfRsvp(),
+                currentEvent.featuredPhotoId(),
+                currentEvent.eventHosts(),
+                currentEvent.topics(),
+                currentEvent.attributes(),
+                currentEvent.speakerName(),
+                currentEvent.speakerBio(),
+                currentEvent.speakerCompany(),
+                currentEvent.isPaidEvent(),
+                currentEvent.feeAmount(),
+                currentEvent.feeCurrency(),
+                currentEvent.feeDescription(),
+                currentEvent.rsvpOpenTime(),
+                currentEvent.rsvpCloseTime(),
+                currentEvent.guestLimit(),
+                currentEvent.allowGuests(),
+                currentEvent.createdAt(),
                 OffsetDateTime.now(),
                 meetupEventId,
                 meetupEventUrl
@@ -108,45 +124,11 @@ public class MeetupService {
             logger.info("Successfully published event {} to Meetup with ID: {}", eventId, meetupEventId);
             
         } catch (Exception e) {
-            // Mark as failed
-            EventDraftRecord failedEvent = new EventDraftRecord(
-                event.id(),
-                event.title(),
-                event.description(),
-                event.startDateTime(),
-                event.duration(),
-                event.venueId(),
-                event.howToFindUs(),
-                event.latitude(),
-                event.longitude(),
-                EventDraftRecord.EventDraftStatus.PUBLISH_FAILED,
-                event.publishStatus(),
-                event.question(),
-                event.selfRsvp(),
-                event.featuredPhotoId(),
-                event.eventHosts(),
-                event.topics(),
-                event.attributes(),
-                event.speakerName(),
-                event.speakerBio(),
-                event.speakerCompany(),
-                event.isPaidEvent(),
-                event.feeAmount(),
-                event.feeCurrency(),
-                event.feeDescription(),
-                event.rsvpOpenTime(),
-                event.rsvpCloseTime(),
-                event.guestLimit(),
-                event.allowGuests(),
-                event.createdAt(),
-                OffsetDateTime.now(),
-                event.meetupEventId(),
-                event.meetupEventUrl()
-            );
-            
-            eventDraftPort.saveEventDraft(failedEvent);
-            logger.error("Failed to publish event {} to Meetup", eventId, e);
-            throw new MeetupApiException("Failed to publish event to Meetup: " + e.getMessage(), e);
+            // Log the error but don't throw - the Meetup event was created successfully
+            logger.error("Failed to update local event status after successful Meetup creation. Event ID: {}, Meetup ID: {}", 
+                        eventId, meetupEventId, e);
+            throw new MeetupApiException("Event was created on Meetup (ID: " + meetupEventId + 
+                                       ") but failed to update local status: " + e.getMessage(), e);
         }
     }
     
@@ -231,6 +213,48 @@ public class MeetupService {
             .collect(Collectors.toMap(SpeakerRecord::id, speaker -> speaker, (s1, s2) -> s1));
             
         return descriptionGenerator.generateDescription(event, talks, speakers);
+    }
+    
+    /**
+     * Mark an event as failed to publish
+     */
+    private void markEventAsFailed(EventDraftRecord event) {
+        EventDraftRecord failedEvent = new EventDraftRecord(
+            event.id(),
+            event.title(),
+            event.description(),
+            event.startDateTime(),
+            event.duration(),
+            event.venueId(),
+            event.howToFindUs(),
+            event.latitude(),
+            event.longitude(),
+            EventDraftRecord.EventDraftStatus.PUBLISH_FAILED,
+            event.publishStatus(),
+            event.question(),
+            event.selfRsvp(),
+            event.featuredPhotoId(),
+            event.eventHosts(),
+            event.topics(),
+            event.attributes(),
+            event.speakerName(),
+            event.speakerBio(),
+            event.speakerCompany(),
+            event.isPaidEvent(),
+            event.feeAmount(),
+            event.feeCurrency(),
+            event.feeDescription(),
+            event.rsvpOpenTime(),
+            event.rsvpCloseTime(),
+            event.guestLimit(),
+            event.allowGuests(),
+            event.createdAt(),
+            OffsetDateTime.now(),
+            event.meetupEventId(),
+            event.meetupEventUrl()
+        );
+        
+        eventDraftPort.saveEventDraft(failedEvent);
     }
     
     /**
