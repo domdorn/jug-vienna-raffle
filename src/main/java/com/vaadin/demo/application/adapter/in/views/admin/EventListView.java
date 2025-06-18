@@ -35,7 +35,7 @@ import java.util.Optional;
  */
 @AnonymousAllowed
 @PageTitle("All Events")
-@Route(value = "events", layout = MainLayout.class)
+@Route(value = "admin/events", layout = MainLayout.class)
 @Menu(order = 4, icon = LineAwesomeIconUrl.CALENDAR_ALT_SOLID, title = "All Events")
 @SuppressWarnings("serial")
 public class EventListView extends VerticalLayout {
@@ -110,7 +110,7 @@ public class EventListView extends VerticalLayout {
             Optional<RaffleRecord> raffle = raffleService.getRaffleByMeetupEventId(event.meetupId());
             if (raffle.isPresent()) {
                 Button viewButton = new Button("View Raffle", e -> {
-                    getUI().ifPresent(ui -> ui.navigate("raffle-admin/" + raffle.get().id() + "/details"));
+                    getUI().ifPresent(ui -> ui.navigate("admin/raffle-admin/" + raffle.get().id() + "/details"));
                 });
                 viewButton.addThemeVariants(ButtonVariant.LUMO_SUCCESS);
                 buttonLayout.add(viewButton);
@@ -165,7 +165,7 @@ public class EventListView extends VerticalLayout {
             refreshEvents();
 
             // Navigate to raffle details
-            getUI().ifPresent(ui -> ui.navigate("raffle-admin/" + raffle.id() + "/details"));
+            getUI().ifPresent(ui -> ui.navigate("admin/raffle-admin/" + raffle.id() + "/details"));
 
         } catch (Exception e) {
             Notification.show("Error creating raffle: " + e.getMessage(),

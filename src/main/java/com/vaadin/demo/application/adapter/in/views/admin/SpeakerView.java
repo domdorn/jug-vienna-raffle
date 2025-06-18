@@ -26,7 +26,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility;
 
 import java.util.List;
 
-@Route(value = "speakers", layout = MainLayout.class)
+@Route(value = "admin/speakers", layout = MainLayout.class)
 @PageTitle("Speakers")
 @AnonymousAllowed
 public class SpeakerView extends VerticalLayout {

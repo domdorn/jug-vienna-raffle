@@ -29,7 +29,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @PageTitle("JUG Vienna Raffle Spin Wheel")
-@Route("raffle-admin/spin-wheel/:prizeId([0-9]+)")
+@Route("admin/raffle-admin/spin-wheel/:prizeId([0-9]+)")
 @com.vaadin.flow.server.auth.AnonymousAllowed
 public class SpinWheelView extends Div implements BeforeEnterObserver {
 
@@ -225,7 +225,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
         if (prizeIdParam.isEmpty()) {
             // If no prize ID is provided, show an error and redirect back
             Notification.show("No prize selected for raffle", 3000, Notification.Position.MIDDLE);
-            event.forwardTo("raffle-admin");
+            event.forwardTo("admin/raffle-admin");
             return;
         }
 
@@ -236,7 +236,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
             Optional<PrizeRecord> optionalPrize = raffleService.getPrizeById(prizeId);
             if (optionalPrize.isEmpty()) {
                 Notification.show("Prize not found: " + prizeId, 3000, Notification.Position.MIDDLE);
-                event.forwardTo("raffle-admin");
+                event.forwardTo("admin/raffle-admin");
                 return;
             }
 
@@ -301,7 +301,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
         } catch (NumberFormatException e) {
             Notification.show("Invalid prize ID: " + prizeIdParam.get(), 3000, Notification.Position.MIDDLE);
-            event.forwardTo("raffle-admin");
+            event.forwardTo("admin/raffle-admin");
         }
     }
 }

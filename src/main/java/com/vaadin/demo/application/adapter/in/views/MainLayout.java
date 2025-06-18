@@ -25,6 +25,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.apache.commons.io.IOUtils;
 import org.apache.commons.logging.Log;
 import org.apache.commons.logging.LogFactory;
+import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
@@ -80,26 +81,42 @@ public class MainLayout extends AppLayout {
     private SideNav createNavigation() {
         SideNav nav = new SideNav();
 
+        // Public Views
+        SideNavItem events = new SideNavItem("Events", "events",
+            new SvgIcon(LineAwesomeIconUrl.CALENDAR_SOLID));
+        nav.addItem(events);
+        
+        SideNavItem speakers = new SideNavItem("Speakers", "speakers",
+            new SvgIcon(LineAwesomeIconUrl.USERS_SOLID));
+        nav.addItem(speakers);
+
+        // Admin Section
+        SideNavItem adminSection = new SideNavItem("Admin");
+        adminSection.setPrefixComponent(new SvgIcon(LineAwesomeIconUrl.USER_SHIELD_SOLID));
+        
+        // Get auto-generated menu entries and filter/add admin ones
         List<MenuEntry> menuEntries = MenuConfiguration.getMenuEntries();
         menuEntries.forEach(entry -> {
-            SideNavItem sideNavItem = createSideNavItem(entry);
-            nav.addItem(sideNavItem);
+            if (entry.path() != null && entry.path().startsWith("admin/")) {
+                SideNavItem sideNavItem = createSideNavItem(entry);
+                adminSection.addItem(sideNavItem);
+            }
         });
 
-        // Add PrizeTemplatesView manually
-        SideNavItem prizeTemplates = new SideNavItem("Prize Templates", "prize-templates", 
-            new SvgIcon(LineAwesomeIconUrl.GIFT_SOLID));
-        nav.addItem(prizeTemplates);
-        
-        // Add Speaker management
-        SideNavItem speakers = new SideNavItem("Speakers", "speakers",
-            new SvgIcon(LineAwesomeIconUrl.USER_TIE_SOLID));
-        nav.addItem(speakers);
-        
-        // Add Events Administration
-        SideNavItem eventsAdmin = new SideNavItem("Events Administration", "events-admin",
+        // Add manually configured admin views
+        SideNavItem eventsAdmin = new SideNavItem("Events Administration", "admin/events",
             new SvgIcon(LineAwesomeIconUrl.CALENDAR_PLUS_SOLID));
-        nav.addItem(eventsAdmin);
+        adminSection.addItem(eventsAdmin);
+        
+        SideNavItem speakersAdmin = new SideNavItem("Speakers Management", "admin/speakers",
+            new SvgIcon(LineAwesomeIconUrl.USER_TIE_SOLID));
+        adminSection.addItem(speakersAdmin);
+        
+        SideNavItem prizeTemplates = new SideNavItem("Prize Templates", "admin/prize-templates", 
+            new SvgIcon(LineAwesomeIconUrl.GIFT_SOLID));
+        adminSection.addItem(prizeTemplates);
+        
+        nav.addItem(adminSection);
 
         return nav;
     }

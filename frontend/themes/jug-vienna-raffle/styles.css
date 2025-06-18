@@ -1,0 +1,42 @@
+/* Existing styles */
+@import url('./main-layout.css');
+
+/* Event tile styles */
+.event-tile {
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.event-tile:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--lumo-box-shadow-m);
+}
+
+/* Responsive grid for event tiles */
+@media (max-width: 768px) {
+    .event-row {
+        flex-direction: column;
+    }
+    
+    .event-tile {
+        max-width: 100% !important;
+        margin-bottom: var(--lumo-space-m);
+    }
+}
+
+@media (min-width: 769px) and (max-width: 1024px) {
+    .event-tile {
+        flex: 0 0 calc(50% - var(--lumo-space-m));
+    }
+}
+
+@media (min-width: 1025px) and (max-width: 1440px) {
+    .event-tile {
+        flex: 0 0 calc(33.333% - var(--lumo-space-m));
+    }
+}
+
+@media (min-width: 1441px) {
+    .event-tile {
+        flex: 0 0 calc(25% - var(--lumo-space-m));
+    }
+}

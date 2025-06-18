@@ -21,7 +21,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility;
 
 import java.time.format.DateTimeFormatter;
 
-@Route(value = "prize-templates", layout = MainLayout.class)
+@Route(value = "admin/prize-templates", layout = MainLayout.class)
 @PageTitle("Prize Templates")
 @com.vaadin.flow.server.auth.AnonymousAllowed
 public class PrizeTemplatesView extends VerticalLayout {

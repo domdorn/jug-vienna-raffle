@@ -38,7 +38,7 @@ import java.util.List;
 @Menu(order = 5, icon = LineAwesomeIconUrl.TOOLS_SOLID, title = "Raffle Admin")
 @AnonymousAllowed
 @PageTitle("Raffle Admin")
-@Route("raffle-admin")
+@Route("admin/raffle-admin")
 @SuppressWarnings("serial")
 public class RaffleAdminView extends VerticalLayout {
 
@@ -59,7 +59,7 @@ public class RaffleAdminView extends VerticalLayout {
 
         // Add "All Events" link
         Button viewAllEventsButton = new Button("View All Events", VaadinIcon.LIST.create());
-        viewAllEventsButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("events")));
+        viewAllEventsButton.addClickListener(e -> getUI().ifPresent(ui -> ui.navigate("admin/events")));
         add(viewAllEventsButton);
 
         // Create grid showing raffle domain records
@@ -121,7 +121,7 @@ public class RaffleAdminView extends VerticalLayout {
     private void raffleItemSelected(AbstractField.ComponentValueChangeEvent<Grid<RaffleRecord>, RaffleRecord> event) {
         RaffleRecord raffle = event.getValue();
         if (raffle != null && raffle.id() != null) {
-            UI.getCurrent().navigate(String.format("raffle-admin/%s/details", raffle.id()));
+            UI.getCurrent().navigate(String.format("admin/raffle-admin/%s/details", raffle.id()));
         }
     }
 

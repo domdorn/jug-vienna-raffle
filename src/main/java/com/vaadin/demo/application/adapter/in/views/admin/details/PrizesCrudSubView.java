@@ -74,7 +74,7 @@ public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObse
 
         Button manageTemplatesButton = new Button("Manage Templates", VaadinIcon.LIST.create());
         manageTemplatesButton.addClickListener(e -> {
-            getUI().ifPresent(ui -> ui.navigate("prize-templates"));
+            getUI().ifPresent(ui -> ui.navigate("admin/prize-templates"));
         });
 
         // Create general raffle button
@@ -92,7 +92,7 @@ public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObse
         var button = new Button("Start Raffle", VaadinIcon.SPINNER.create());
         button.addClickListener(event -> {
             if (prize != null && prize.id() != null) {
-                String url = "raffle-admin/spin-wheel/" + prize.id();
+                String url = "admin/raffle-admin/spin-wheel/" + prize.id();
                 event.getSource().getUI().ifPresent(ui -> ui.navigate(url));
             } else {
                 Notification.show("Prize ID is missing or invalid", 3000, Notification.Position.MIDDLE);
@@ -107,7 +107,7 @@ public class PrizesCrudSubView extends VerticalLayout implements BeforeEnterObse
         var button = new Button("Start General Raffle", VaadinIcon.RANDOM.create());
         button.addClickListener(event -> {
             if (raffle != null && raffle.id() != null) {
-                String url = "raffle-admin/general-raffle/" + raffle.id();
+                String url = "admin/raffle-admin/general-raffle/" + raffle.id();
                 event.getSource().getUI().ifPresent(ui -> ui.navigate(url));
             } else {
                 Notification.show("Raffle ID is missing or invalid", 3000, Notification.Position.MIDDLE);

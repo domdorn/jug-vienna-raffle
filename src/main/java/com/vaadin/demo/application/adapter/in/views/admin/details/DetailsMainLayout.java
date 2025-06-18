@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Optional;
 
 @PageTitle("Raffle Details")
-@RoutePrefix("raffle-admin/:" + DetailsMainLayout.RAFFLE_ID_PARAMETER)
+@RoutePrefix("admin/raffle-admin/:" + DetailsMainLayout.RAFFLE_ID_PARAMETER)
 @ParentLayout(MainLayout.class)
 @com.vaadin.flow.server.auth.AnonymousAllowed
 public class DetailsMainLayout extends VerticalLayout implements RouterLayout, BeforeEnterObserver {

@@ -33,7 +33,7 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 @PageTitle("JUG Vienna General Raffle")
-@Route("raffle-admin/general-raffle/:raffleId([0-9]+)")
+@Route("admin/raffle-admin/general-raffle/:raffleId([0-9]+)")
 @com.vaadin.flow.server.auth.AnonymousAllowed
 public class GeneralRaffleView extends Div implements BeforeEnterObserver {
 
@@ -232,7 +232,7 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
 
         if (raffleIdParam.isEmpty()) {
             Notification.show("No raffle selected", 3000, Notification.Position.MIDDLE);
-            event.forwardTo("raffle-admin");
+            event.forwardTo("admin/raffle-admin");
             return;
         }
 
@@ -243,7 +243,7 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
             Optional<RaffleRecord> optionalRaffle = raffleService.getRaffleById(raffleId);
             if (optionalRaffle.isEmpty()) {
                 Notification.show("Raffle not found: " + raffleId, 3000, Notification.Position.MIDDLE);
-                event.forwardTo("raffle-admin");
+                event.forwardTo("admin/raffle-admin");
                 return;
             }
 
@@ -290,7 +290,7 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
 
         } catch (NumberFormatException e) {
             Notification.show("Invalid raffle ID: " + raffleIdParam.get(), 3000, Notification.Position.MIDDLE);
-            event.forwardTo("raffle-admin");
+            event.forwardTo("admin/raffle-admin");
         }
     }
 }
