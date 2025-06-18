@@ -11,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -82,8 +83,12 @@ public class MeetupApiAdapter implements MeetupApiPort {
             
             Map<String, Object> createEvent = (Map<String, Object>) data.get("createEvent");
             
+            // Check if there are actual errors (not just an empty array)
             if (createEvent.containsKey("errors") && createEvent.get("errors") != null) {
-                throw new MeetupApiException("Meetup API returned errors: " + createEvent.get("errors"));
+                List<Object> errors = (List<Object>) createEvent.get("errors");
+                if (!errors.isEmpty()) {
+                    throw new MeetupApiException("Meetup API returned errors: " + errors);
+                }
             }
             
             Map<String, Object> eventData = (Map<String, Object>) createEvent.get("event");
@@ -138,8 +143,12 @@ public class MeetupApiAdapter implements MeetupApiPort {
             
             Map<String, Object> updateEvent = (Map<String, Object>) data.get("updateEvent");
             
+            // Check if there are actual errors (not just an empty array)
             if (updateEvent.containsKey("errors") && updateEvent.get("errors") != null) {
-                throw new MeetupApiException("Meetup API returned errors: " + updateEvent.get("errors"));
+                List<Object> errors = (List<Object>) updateEvent.get("errors");
+                if (!errors.isEmpty()) {
+                    throw new MeetupApiException("Meetup API returned errors: " + errors);
+                }
             }
             
         } catch (Exception e) {
