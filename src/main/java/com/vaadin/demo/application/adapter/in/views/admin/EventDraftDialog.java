@@ -227,22 +227,29 @@ public class EventDraftDialog extends Dialog {
     }
     
     private VerticalLayout createTalksForm() {
-        if (talkListComponent == null) {
-            talkListComponent = new TalkListComponent(
-                originalEvent != null ? originalEvent.id() : null,
-                speakerPort,
-                talkPort
-            );
-            
-            if (eventTalks != null) {
-                talkListComponent.setTalks(eventTalks);
-            }
-        }
-        
         VerticalLayout layout = new VerticalLayout();
         layout.setSizeFull();
         layout.setPadding(false);
-        layout.add(talkListComponent);
+        
+        if (originalEvent == null || originalEvent.id() == null) {
+            // Show message for new events
+            layout.add(new com.vaadin.flow.component.html.Paragraph(
+                "Please save the event first before adding talks."
+            ));
+        } else {
+            if (talkListComponent == null) {
+                talkListComponent = new TalkListComponent(
+                    originalEvent.id(),
+                    speakerPort,
+                    talkPort
+                );
+                
+                if (eventTalks != null) {
+                    talkListComponent.setTalks(eventTalks);
+                }
+            }
+            layout.add(talkListComponent);
+        }
         
         return layout;
     }
@@ -449,6 +456,11 @@ public class EventDraftDialog extends Dialog {
             System.out.println("Saving event: " + event.title() + " (ID: " + event.id() + ")");
             EventDraftRecord savedEvent = eventDraftPort.saveEventDraft(event);
             System.out.println("Event saved with ID: " + savedEvent.id());
+            
+            // Update originalEvent if this was a new event
+            if (originalEvent == null && savedEvent != null) {
+                originalEvent = savedEvent;
+            }
             
             // Save talks if this is an existing event or new event with talks
             if (talkListComponent != null && savedEvent.id() != null) {
