@@ -1,8 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.adapter.in.views.admin.details.ParticipantsSubView;
-import com.dominikdorn.javavienna.portal.adapter.in.views.admin.details.PrizesCrudSubView;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
@@ -17,6 +15,7 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Hr;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
@@ -56,9 +55,6 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
     private final TalkApplicationService talkApplicationService;
     private final SpeakerApplicationService speakerApplicationService;
     private final DescriptionGeneratorService descriptionGenerator;
-    private final RaffleApplicationService raffleApplicationService;
-    private final ParticipantApplicationService participantApplicationService;
-    private final MemberApplicationService memberApplicationService;
 
     private Long eventId;
     private EventDraftRecord currentEvent;
@@ -93,8 +89,6 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
     private final Tabs tabs = new Tabs();
     private final VerticalLayout contentLayout = new VerticalLayout();
     private TalkListComponent talkListComponent;
-    private Component prizesComponent;
-    private Component participantsComponent;
     
     // Tabs
     private Tab basicTab;
@@ -107,18 +101,12 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             EventDraftApplicationService eventDraftApplicationService,
             TalkApplicationService talkApplicationService,
             SpeakerApplicationService speakerApplicationService,
-            DescriptionGeneratorService descriptionGenerator,
-            RaffleApplicationService raffleApplicationService,
-            ParticipantApplicationService participantApplicationService,
-            MemberApplicationService memberApplicationService) {
+            DescriptionGeneratorService descriptionGenerator) {
         
         this.eventDraftApplicationService = eventDraftApplicationService;
         this.talkApplicationService = talkApplicationService;
         this.speakerApplicationService = speakerApplicationService;
         this.descriptionGenerator = descriptionGenerator;
-        this.raffleApplicationService = raffleApplicationService;
-        this.participantApplicationService = participantApplicationService;
-        this.memberApplicationService = memberApplicationService;
 
         setSizeFull();
         setSpacing(false);
@@ -317,23 +305,48 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
     }
 
     private void showPrizes() {
-        if (prizesComponent == null && eventId != null) {
-            prizesComponent = new PrizesCrudSubView(raffleApplicationService);
-        }
-        if (prizesComponent != null) {
-            contentLayout.add(prizesComponent);
+        if (eventId != null && currentEvent != null) {
+            VerticalLayout prizesLayout = new VerticalLayout();
+            prizesLayout.setSizeFull();
+            
+            // Add a simple message for now - this would be replaced with actual prize management UI
+            H3 title = new H3("Prize Management");
+            prizesLayout.add(title);
+            
+            if (currentEvent.prizes() != null && !currentEvent.prizes().isEmpty()) {
+                prizesLayout.add(new Span("This event has " + currentEvent.prizes().size() + " prizes configured."));
+            } else {
+                prizesLayout.add(new Span("No prizes configured for this event yet."));
+            }
+            
+            Button addPrizeButton = new Button("Add Prize", new Icon(VaadinIcon.PLUS));
+            addPrizeButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            prizesLayout.add(addPrizeButton);
+            
+            contentLayout.add(prizesLayout);
         }
     }
 
     private void showParticipants() {
-        if (participantsComponent == null && eventId != null) {
-            participantsComponent = new ParticipantsSubView(
-                raffleApplicationService,
-                participantApplicationService
-            );
-        }
-        if (participantsComponent != null) {
-            contentLayout.add(participantsComponent);
+        if (eventId != null && currentEvent != null) {
+            VerticalLayout participantsLayout = new VerticalLayout();
+            participantsLayout.setSizeFull();
+            
+            // Add a simple message for now - this would be replaced with actual participant management UI
+            H3 title = new H3("Participant Management");
+            participantsLayout.add(title);
+            
+            if (currentEvent.participants() != null && !currentEvent.participants().isEmpty()) {
+                participantsLayout.add(new Span("This event has " + currentEvent.participants().size() + " participants."));
+            } else {
+                participantsLayout.add(new Span("No participants synchronized yet."));
+            }
+            
+            Button syncButton = new Button("Sync Participants", new Icon(VaadinIcon.REFRESH));
+            syncButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            participantsLayout.add(syncButton);
+            
+            contentLayout.add(participantsLayout);
         }
     }
 

@@ -10,8 +10,6 @@ import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.RaffleRecord;
 import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.RaffleApplicationService;
-import com.dominikdorn.javavienna.portal.adapter.in.views.admin.details.DetailsMainLayout;
-import com.dominikdorn.javavienna.portal.adapter.in.views.admin.details.PrizesCrudSubView;
 import com.dominikdorn.javavienna.portal.adapter.in.views.spinwheel.component.ReactSpinWheel;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -124,8 +122,9 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
                     playConfettiAnimation();
                     close();
                     currentRaffle.ifPresent(raffle -> {
-                        RouteParam routeParam = new RouteParam(DetailsMainLayout.RAFFLE_ID_PARAMETER, raffle.id());
-                        UI.getCurrent().navigate(PrizesCrudSubView.class, routeParam);
+                        if (raffle.event() != null && raffle.event().id() != null) {
+                            UI.getCurrent().navigate(EventDetailView.class, raffle.event().id());
+                        }
                     });
                 } catch (Exception ex) {
                     System.err.println("ERROR when accepting prize: " + ex.getMessage());

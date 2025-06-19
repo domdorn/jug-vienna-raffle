@@ -9,8 +9,6 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.Attendan
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.RaffleApplicationService;
-import com.dominikdorn.javavienna.portal.adapter.in.views.admin.details.DetailsMainLayout;
-import com.dominikdorn.javavienna.portal.adapter.in.views.admin.details.PrizesCrudSubView;
 import com.dominikdorn.javavienna.portal.adapter.in.views.spinwheel.component.ReactSpinWheel;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -111,8 +109,12 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
                     playConfettiAnimation();
                     close();
-                    RouteParam routeParam = new RouteParam(DetailsMainLayout.RAFFLE_ID_PARAMETER, currentPrize.get().raffle().id());
-                    UI.getCurrent().navigate(PrizesCrudSubView.class, routeParam);
+                    // Navigate back to event details on the prizes tab
+                    if (currentPrize.isPresent() && currentPrize.get().raffle() != null && 
+                        currentPrize.get().raffle().event() != null) {
+                        Long eventId = currentPrize.get().raffle().event().id();
+                        UI.getCurrent().navigate(EventDetailView.class, eventId);
+                    }
                 } catch (Exception ex) {
                     System.err.println("ERROR when accepting prize: " + ex.getMessage());
                     ex.printStackTrace();
