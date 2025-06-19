@@ -4,7 +4,7 @@ import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
-import com.dominikdorn.javavienna.portal.port.in.MeetupApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,19 +19,19 @@ import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class MeetupApplicationServiceTest {
+class ParticipantApplicationServiceTest {
 
     @Mock
     private MeetupPort meetupPort;
 
-    private MeetupApplicationService meetupApplicationService;
+    private ParticipantApplicationService participantApplicationService;
 
     private EventRecord sampleEvent;
     private ParticipantRecord sampleParticipant;
 
     @BeforeEach
     void setUp() {
-        meetupApplicationService = new MeetupApplicationServiceImpl(meetupPort);
+        participantApplicationService = new ParticipantApplicationServiceImpl(meetupPort);
 
         // Create sample test data
         sampleEvent = new EventRecord(
@@ -73,7 +73,7 @@ class MeetupApplicationServiceTest {
         when(meetupPort.getEventByMeetupId(meetupId)).thenReturn(Optional.of(sampleEvent));
 
         // When
-        Optional<EventRecord> result = meetupApplicationService.getEventByMeetupId(meetupId);
+        Optional<EventRecord> result = participantApplicationService.getEventByMeetupId(meetupId);
 
         // Then
         assertTrue(result.isPresent());
@@ -88,7 +88,7 @@ class MeetupApplicationServiceTest {
         when(meetupPort.getAllEvents()).thenReturn(events);
 
         // When
-        List<EventRecord> result = meetupApplicationService.getAllEvents();
+        List<EventRecord> result = participantApplicationService.getAllEvents();
 
         // Then
         assertEquals(events, result);
@@ -102,7 +102,7 @@ class MeetupApplicationServiceTest {
         when(meetupPort.getParticipantsForEvent(sampleEvent)).thenReturn(participants);
 
         // When
-        List<ParticipantRecord> result = meetupApplicationService.getParticipantsForEvent(sampleEvent);
+        List<ParticipantRecord> result = participantApplicationService.getParticipantsForEvent(sampleEvent);
 
         // Then
         assertEquals(participants, result);
@@ -116,7 +116,7 @@ class MeetupApplicationServiceTest {
         when(meetupPort.getRaffleEligibleParticipants(sampleEvent)).thenReturn(participants);
 
         // When
-        List<ParticipantRecord> result = meetupApplicationService.getRaffleEligibleParticipants(sampleEvent);
+        List<ParticipantRecord> result = participantApplicationService.getRaffleEligibleParticipants(sampleEvent);
 
         // Then
         assertEquals(participants, result);
@@ -130,7 +130,7 @@ class MeetupApplicationServiceTest {
         when(meetupPort.importEvent(meetupId)).thenReturn(sampleEvent);
 
         // When
-        EventRecord result = meetupApplicationService.importEvent(meetupId);
+        EventRecord result = participantApplicationService.importEvent(meetupId);
 
         // Then
         assertEquals(sampleEvent, result);
@@ -145,7 +145,7 @@ class MeetupApplicationServiceTest {
         when(meetupPort.syncEventMembers(eventId)).thenReturn(expectedCount);
 
         // When
-        int result = meetupApplicationService.syncEventMembers(eventId);
+        int result = participantApplicationService.syncEventMembers(eventId);
 
         // Then
         assertEquals(expectedCount, result);
@@ -160,7 +160,7 @@ class MeetupApplicationServiceTest {
         when(meetupPort.syncEventMembersByMeetupId(meetupId)).thenReturn(expectedCount);
 
         // When
-        int result = meetupApplicationService.syncEventMembersByMeetupId(meetupId);
+        int result = participantApplicationService.syncEventMembersByMeetupId(meetupId);
 
         // Then
         assertEquals(expectedCount, result);
@@ -174,7 +174,7 @@ class MeetupApplicationServiceTest {
         when(meetupPort.markParticipantEnteredRaffle(participantId)).thenReturn(sampleParticipant);
 
         // When
-        ParticipantRecord result = meetupApplicationService.markParticipantEnteredRaffle(participantId);
+        ParticipantRecord result = participantApplicationService.markParticipantEnteredRaffle(participantId);
 
         // Then
         assertEquals(sampleParticipant, result);
@@ -188,7 +188,7 @@ class MeetupApplicationServiceTest {
         when(meetupPort.markParticipantAttendedAndEnteredRaffle(participantId)).thenReturn(sampleParticipant);
 
         // When
-        ParticipantRecord result = meetupApplicationService.markParticipantAttendedAndEnteredRaffle(participantId);
+        ParticipantRecord result = participantApplicationService.markParticipantAttendedAndEnteredRaffle(participantId);
 
         // Then
         assertEquals(sampleParticipant, result);
@@ -202,7 +202,7 @@ class MeetupApplicationServiceTest {
         when(meetupPort.markParticipantNoShowAndEnteredRaffle(participantId)).thenReturn(sampleParticipant);
 
         // When
-        ParticipantRecord result = meetupApplicationService.markParticipantNoShowAndEnteredRaffle(participantId);
+        ParticipantRecord result = participantApplicationService.markParticipantNoShowAndEnteredRaffle(participantId);
 
         // Then
         assertEquals(sampleParticipant, result);
@@ -215,7 +215,7 @@ class MeetupApplicationServiceTest {
         doNothing().when(meetupPort).resetRaffleEntryForEvent(sampleEvent);
 
         // When
-        meetupApplicationService.resetRaffleEntryForEvent(sampleEvent);
+        participantApplicationService.resetRaffleEntryForEvent(sampleEvent);
 
         // Then
         verify(meetupPort).resetRaffleEntryForEvent(sampleEvent);

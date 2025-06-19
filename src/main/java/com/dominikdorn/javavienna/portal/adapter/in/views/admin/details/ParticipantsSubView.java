@@ -3,7 +3,7 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin.details;
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
-import com.dominikdorn.javavienna.portal.port.in.MeetupApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.RaffleApplicationService;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.SyncMembersButton;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.CsvImportDialog;
@@ -29,7 +29,7 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
 
     private final Grid<ParticipantViewModel> grid;
     private final RaffleApplicationService raffleService;
-    private final MeetupApplicationService meetupService;
+    private final ParticipantApplicationService meetupService;
     private final PrivacyToggle privacyToggle;
     private String currentMeetupEventId;
     private Long currentRaffleId;
@@ -81,9 +81,9 @@ public class ParticipantsSubView extends VerticalLayout implements BeforeEnterOb
 
 
 
-    public ParticipantsSubView(RaffleApplicationService raffleService, MeetupApplicationService meetupService) {
+    public ParticipantsSubView(RaffleApplicationService raffleService, ParticipantApplicationService participantService) {
         this.raffleService = raffleService;
-        this.meetupService = meetupService;
+        this.meetupService = participantService;
 
         // Create privacy toggle
         this.privacyToggle = new PrivacyToggle("Hide Sensitive Data", true);

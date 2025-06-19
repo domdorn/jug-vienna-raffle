@@ -8,7 +8,7 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStat
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.AttendanceStatus;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.RaffleRecord;
-import com.dominikdorn.javavienna.portal.port.in.MeetupApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.RaffleApplicationService;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.details.DetailsMainLayout;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.details.PrizesCrudSubView;
@@ -38,7 +38,7 @@ import java.util.stream.Collectors;
 public class GeneralRaffleView extends Div implements BeforeEnterObserver {
 
     private final RaffleApplicationService raffleService;
-    private final MeetupApplicationService meetupService;
+    private final ParticipantApplicationService meetupService;
     private final ReactSpinWheel reactSpinWheel;
     private final PrivacyToggle privacyToggle;
 
@@ -46,7 +46,7 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
     private Optional<RaffleRecord> currentRaffle = Optional.empty();
     private boolean privacyMode = true; // Default to privacy mode enabled
 
-    public GeneralRaffleView(RaffleApplicationService raffleService, MeetupApplicationService meetupService) {
+    public GeneralRaffleView(RaffleApplicationService raffleService, ParticipantApplicationService meetupService) {
         this.raffleService = raffleService;
         this.meetupService = meetupService;
 

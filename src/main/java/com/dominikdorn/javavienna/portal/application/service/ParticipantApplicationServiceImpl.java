@@ -2,8 +2,9 @@ package com.dominikdorn.javavienna.portal.application.service;
 
 import com.dominikdorn.javavienna.portal.domain.model.*;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
-import com.dominikdorn.javavienna.portal.port.in.MeetupApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Map;
@@ -11,15 +12,16 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Application service that uses the MeetupPort
+ * Application service for participant management
  * This service acts as a façade between the UI layer and the domain layer
  */
 @Service
-public class MeetupApplicationServiceImpl implements MeetupApplicationService {
+@Transactional(readOnly = true)
+public class ParticipantApplicationServiceImpl implements ParticipantApplicationService {
 
     private final MeetupPort meetupPort;
 
-    public MeetupApplicationServiceImpl(MeetupPort meetupPort) {
+    public ParticipantApplicationServiceImpl(MeetupPort meetupPort) {
         this.meetupPort = meetupPort;
     }
 
@@ -60,6 +62,7 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
      * This will fetch event data from external service and store it locally
      */
     @Override
+    @Transactional
     public EventRecord importEvent(String meetupId) {
         return meetupPort.importEvent(meetupId);
     }
@@ -68,6 +71,7 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
      * Sync members for an event from external service to local database
      */
     @Override
+    @Transactional
     public int syncEventMembers(Long eventId) {
         return meetupPort.syncEventMembers(eventId);
     }
@@ -76,6 +80,7 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
      * Sync members for an event by Meetup ID
      */
     @Override
+    @Transactional
     public int syncEventMembersByMeetupId(String meetupId) {
         return meetupPort.syncEventMembersByMeetupId(meetupId);
     }
@@ -84,6 +89,7 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
      * Mark a participant as having entered the raffle
      */
     @Override
+    @Transactional
     public ParticipantRecord markParticipantEnteredRaffle(Long participantId) {
         return meetupPort.markParticipantEnteredRaffle(participantId);
     }
@@ -92,6 +98,7 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
      * Mark a participant as attended and having entered the raffle
      */
     @Override
+    @Transactional
     public ParticipantRecord markParticipantAttendedAndEnteredRaffle(Long participantId) {
         return meetupPort.markParticipantAttendedAndEnteredRaffle(participantId);
     }
@@ -100,6 +107,7 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
      * Mark a participant as no-show and having entered the raffle
      */
     @Override
+    @Transactional
     public ParticipantRecord markParticipantNoShowAndEnteredRaffle(Long participantId) {
         return meetupPort.markParticipantNoShowAndEnteredRaffle(participantId);
     }
@@ -108,6 +116,7 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
      * Reset raffle entry status for all participants of an event
      */
     @Override
+    @Transactional
     public void resetRaffleEntryForEvent(EventRecord event) {
         meetupPort.resetRaffleEntryForEvent(event);
     }
@@ -137,6 +146,7 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
      * Save an event form
      */
     @Override
+    @Transactional
     public EventFormRecord saveEventForm(EventFormRecord eventForm) {
         EventRecord eventRecord = eventForm.toEventRecord();
         EventRecord savedEvent = meetupPort.saveEvent(eventRecord);
@@ -168,6 +178,7 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
      * Update participant raffle status
      */
     @Override
+    @Transactional
     public ParticipantFormRecord updateParticipantRaffleStatus(Long participantId,
         boolean hasEnteredRaffle) {
         ParticipantRecord updatedParticipant = hasEnteredRaffle ?
@@ -180,6 +191,7 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
      * Update participant attendance status
      */
     @Override
+    @Transactional
     public ParticipantFormRecord updateParticipantAttendanceStatus(Long participantId,
         String attendanceStatus) {
         ParticipantRecord updatedParticipant;
@@ -197,6 +209,7 @@ public class MeetupApplicationServiceImpl implements MeetupApplicationService {
      * Import participants from CSV data
      */
     @Override
+    @Transactional
     public int importParticipantsFromCsv(EventRecord event, List<Map<String, String>> csvData, 
         String idColumn, String nameColumn, String emailColumn, boolean skipDuplicates) {
         return meetupPort.importParticipantsFromCsv(event, csvData, idColumn, nameColumn, emailColumn, skipDuplicates);

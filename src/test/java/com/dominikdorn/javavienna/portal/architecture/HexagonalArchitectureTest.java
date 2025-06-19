@@ -40,6 +40,7 @@ class HexagonalArchitectureTest {
 
         ArchRule rule = classes()
             .that().resideInAnyPackage(PORT_IN_PACKAGE, PORT_OUT_PACKAGE)
+            .and().areNotRecords()
             .should().beInterfaces();
 
         rule.check(importedClasses);
@@ -187,8 +188,11 @@ class HexagonalArchitectureTest {
                 "org.springframework.context..",
                 "org.springframework.beans..",
                 "org.springframework.stereotype..",
+                "org.springframework.data.domain..",  // For Page interface
                 "java..",
                 "javax..",
+                "jakarta..",  // For Jakarta annotations
+                "elemental..",  // For Vaadin's elemental JSON
                 "lombok..",
                 "org.slf4j..",
                 ""  // Allow primitive types

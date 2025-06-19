@@ -4,8 +4,8 @@ import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.port.in.EventDraftApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
-import com.dominikdorn.javavienna.portal.application.service.MeetupDescriptionGenerator;
-import com.dominikdorn.javavienna.portal.application.service.MeetupService;
+import com.dominikdorn.javavienna.portal.port.in.DescriptionGeneratorService;
+import com.dominikdorn.javavienna.portal.port.in.MeetupApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -45,16 +45,16 @@ public class EventsAdminView extends VerticalLayout implements BeforeEnterObserv
     private final EventDraftApplicationService eventDraftApplicationService;
     private final TalkApplicationService talkApplicationService;
     private final SpeakerApplicationService speakerApplicationService;
-    private final MeetupDescriptionGenerator descriptionGenerator;
-    private final MeetupService meetupService;
+    private final DescriptionGeneratorService descriptionGenerator;
+    private final MeetupApplicationService meetupService;
     
     private List<EventDraftRecord> allEvents;
 
     public EventsAdminView(EventDraftApplicationService eventDraftApplicationService, 
                          TalkApplicationService talkApplicationService,
                          SpeakerApplicationService speakerApplicationService,
-                         MeetupDescriptionGenerator descriptionGenerator, 
-                         MeetupService meetupService) {
+                         DescriptionGeneratorService descriptionGenerator, 
+                         MeetupApplicationService meetupService) {
         this.eventDraftApplicationService = eventDraftApplicationService;
         this.talkApplicationService = talkApplicationService;
         this.speakerApplicationService = speakerApplicationService;

@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.port.in.MeetupApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.MeetupAPIService;
 import com.dominikdorn.javavienna.portal.port.in.RaffleApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
@@ -45,12 +45,12 @@ public class RaffleAdminView extends VerticalLayout {
     private final RaffleApplicationService raffleService;
     private final MeetupAPIService meetupAPIService;
     private final Grid<RaffleRecord> raffleGrid;
-    private final MeetupApplicationService meetupApplicationService;
+    private final ParticipantApplicationService meetupApplicationService;
 
     public RaffleAdminView(
             RaffleApplicationService raffleService,
             MeetupAPIService meetupAPIService,
-            MeetupApplicationService meetupApplicationService) {
+            ParticipantApplicationService meetupApplicationService) {
         this.raffleService = raffleService;
         this.meetupAPIService = meetupAPIService;
         this.meetupApplicationService = meetupApplicationService;

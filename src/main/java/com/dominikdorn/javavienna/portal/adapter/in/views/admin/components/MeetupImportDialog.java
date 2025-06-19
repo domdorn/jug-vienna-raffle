@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin.components;
 
-import com.dominikdorn.javavienna.portal.port.in.MeetupApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.MeetupAPIService;
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.vaadin.flow.component.button.Button;
@@ -33,7 +33,7 @@ import java.util.List;
 public class MeetupImportDialog extends Dialog {
 
     private final MeetupAPIService meetupAPIService;
-    private final MeetupApplicationService meetupApplicationService;
+    private final ParticipantApplicationService meetupApplicationService;
     private final Runnable onImportComplete;
 
     private final Grid<EventRecord> meetupGrid = new Grid<>();
@@ -49,7 +49,7 @@ public class MeetupImportDialog extends Dialog {
      * @param onImportComplete Callback to run when import is complete
      */
     public MeetupImportDialog(MeetupAPIService meetupAPIService,
-                             MeetupApplicationService meetupApplicationService,
+                             ParticipantApplicationService meetupApplicationService,
                              Runnable onImportComplete) {
         this.meetupAPIService = meetupAPIService;
         this.meetupApplicationService = meetupApplicationService;

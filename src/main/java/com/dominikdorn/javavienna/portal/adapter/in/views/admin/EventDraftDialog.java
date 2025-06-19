@@ -3,7 +3,7 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 import com.dominikdorn.javavienna.portal.port.in.EventDraftApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
-import com.dominikdorn.javavienna.portal.application.service.MeetupDescriptionGenerator;
+import com.dominikdorn.javavienna.portal.port.in.DescriptionGeneratorService;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
@@ -77,7 +77,7 @@ public class EventDraftDialog extends Dialog {
     private final EventDraftApplicationService eventDraftApplicationService;
     private final TalkApplicationService talkApplicationService;
     private final SpeakerApplicationService speakerApplicationService;
-    private final MeetupDescriptionGenerator descriptionGenerator;
+    private final DescriptionGeneratorService descriptionGenerator;
     private final Runnable refreshCallback;
     
     private EventDraftRecord originalEvent;
@@ -87,7 +87,7 @@ public class EventDraftDialog extends Dialog {
     public EventDraftDialog(EventDraftRecord event, EventDraftApplicationService eventDraftApplicationService, 
                            TalkApplicationService talkApplicationService,
                            SpeakerApplicationService speakerApplicationService,
-                           MeetupDescriptionGenerator descriptionGenerator, Runnable refreshCallback) {
+                           DescriptionGeneratorService descriptionGenerator, Runnable refreshCallback) {
         this.originalEvent = event;
         this.eventDraftApplicationService = eventDraftApplicationService;
         this.talkApplicationService = talkApplicationService;
@@ -403,21 +403,14 @@ public class EventDraftDialog extends Dialog {
                 : (eventTalks != null ? eventTalks : List.of());
             
             // Get all speakers for the talks
-            Map<Long, SpeakerRecord> speakerMap = talks.stream()
+            List<Long> speakerIds = talks.stream()
                 .flatMap(talk -> talk.speakerIds().stream())
-                .distinct()
                 .distinct()
                 .collect(Collectors.toList());
             
-            List<SpeakerRecord> speakerList = speakerApplicationService.getSpeakersByIds(
-                talks.stream()
-                    .flatMap(talk -> talk.speakerIds().stream())
-                    .distinct()
-                    .collect(Collectors.toList())
-            );
+            List<SpeakerRecord> speakerList = speakerApplicationService.getSpeakersByIds(speakerIds);
             
             Map<Long, SpeakerRecord> speakerMap = speakerList.stream()
-                .collect(Collectors.toMap(SpeakerRecord::id, speaker -> speaker, (s1, s2) -> s1))
                 .collect(Collectors.toMap(SpeakerRecord::id, speaker -> speaker, (s1, s2) -> s1));
             
             // Generate description
@@ -480,7 +473,7 @@ public class EventDraftDialog extends Dialog {
     
     private void loadTalks() {
         if (originalEvent != null && originalEvent.id() != null) {
-            eventTalks = talkPort.findByEventId(originalEvent.id());
+            eventTalks = talkApplicationService.getTalksByEventId(originalEvent.id());
             if (talkListComponent != null) {
                 talkListComponent.setTalks(eventTalks);
             }

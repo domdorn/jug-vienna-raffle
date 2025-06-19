@@ -2,7 +2,7 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.dominikdorn.javavienna.portal.domain.model.RaffleRecord;
-import com.dominikdorn.javavienna.portal.port.in.MeetupApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.MeetupAPIService;
 import com.dominikdorn.javavienna.portal.port.in.RaffleApplicationService;
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
@@ -40,7 +40,7 @@ import java.util.Optional;
 @SuppressWarnings("serial")
 public class EventListView extends VerticalLayout {
 
-    private final MeetupApplicationService meetupApplicationService;
+    private final ParticipantApplicationService meetupApplicationService;
     private final RaffleApplicationService raffleService;
     private final MeetupAPIService meetupAPIService;
 
@@ -48,7 +48,7 @@ public class EventListView extends VerticalLayout {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
-    public EventListView(MeetupApplicationService meetupApplicationService,
+    public EventListView(ParticipantApplicationService meetupApplicationService,
                         RaffleApplicationService raffleService,
                         MeetupAPIService meetupAPIService) {
         this.meetupApplicationService = meetupApplicationService;

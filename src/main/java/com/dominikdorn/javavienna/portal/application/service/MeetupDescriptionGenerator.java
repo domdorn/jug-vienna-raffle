@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.application.service;
 
+import com.dominikdorn.javavienna.portal.port.in.DescriptionGeneratorService;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
@@ -11,10 +12,11 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
-public class MeetupDescriptionGenerator {
+public class MeetupDescriptionGenerator implements DescriptionGeneratorService {
 
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
     
+    @Override
     public String generateDescription(EventDraftRecord event, List<TalkRecord> talks, Map<Long, SpeakerRecord> speakers) {
         StringBuilder description = new StringBuilder();
         

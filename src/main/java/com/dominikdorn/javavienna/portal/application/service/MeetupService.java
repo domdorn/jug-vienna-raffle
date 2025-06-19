@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.application.service;
 
+import com.dominikdorn.javavienna.portal.port.in.MeetupApplicationService;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
 import com.dominikdorn.javavienna.portal.port.out.MeetupApiPort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
@@ -23,7 +24,7 @@ import java.util.stream.Collectors;
  * Service for managing the integration between local events and Meetup
  */
 @Service
-public class MeetupService {
+public class MeetupService implements MeetupApplicationService {
 
     private static final Logger logger = LoggerFactory.getLogger(MeetupService.class);
 
@@ -49,6 +50,7 @@ public class MeetupService {
      * @throws MeetupApiException if the API call fails
      */
     @Transactional
+    @Override
     public void publishToMeetup(Long eventId) throws MeetupApiException {
         EventDraftRecord event = eventDraftPort.findById(eventId)
             .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
@@ -107,6 +109,7 @@ public class MeetupService {
      * @throws MeetupApiException if the API call fails
      */
     @Transactional
+    @Override
     public void syncWithMeetup(Long eventId) throws MeetupApiException {
         EventDraftRecord event = eventDraftPort.findById(eventId)
             .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));

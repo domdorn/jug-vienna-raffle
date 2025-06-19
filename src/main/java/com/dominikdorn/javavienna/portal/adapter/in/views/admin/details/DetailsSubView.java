@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin.details;
 
 import com.dominikdorn.javavienna.portal.port.in.MeetupAPIService;
-import com.dominikdorn.javavienna.portal.port.in.MeetupApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.RaffleApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.SyncMembersButton;
@@ -30,10 +30,10 @@ public class DetailsSubView extends VerticalLayout implements BeforeEnterObserve
     private final TextField tokenField = new TextField("Token");
     private final RaffleApplicationService raffleService;
     private final MeetupAPIService meetupAPIService;
-    private final MeetupApplicationService meetupService2;
+    private final ParticipantApplicationService meetupService2;
     private String currentMeetupEventId;
 
-    public DetailsSubView(RaffleApplicationService raffleService, MeetupAPIService meetupAPIService, MeetupApplicationService meetupService2) {
+    public DetailsSubView(RaffleApplicationService raffleService, MeetupAPIService meetupAPIService, ParticipantApplicationService meetupService2) {
         this.raffleService = raffleService;
         this.meetupAPIService = meetupAPIService;
         this.meetupService2 = meetupService2;
