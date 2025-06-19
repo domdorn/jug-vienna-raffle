@@ -104,6 +104,10 @@ public class MainLayout extends AppLayout {
         });
 
         // Add manually configured admin views
+        SideNavItem eventsAdmin = new SideNavItem("Events", "admin/events",
+            new SvgIcon(LineAwesomeIconUrl.CALENDAR_ALT_SOLID));
+        adminSection.addItem(eventsAdmin);
+        
         SideNavItem speakersAdmin = new SideNavItem("Speakers Management", "admin/speakers",
             new SvgIcon(LineAwesomeIconUrl.USER_TIE_SOLID));
         adminSection.addItem(speakersAdmin);
