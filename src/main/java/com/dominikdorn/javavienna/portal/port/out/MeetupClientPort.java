@@ -25,4 +25,29 @@ public interface MeetupClientPort {
      * Get an event with RSVP information
      */
     Optional<EventRecordWithRSVPs> getEventWithRSVPs(String meetupId);
+    
+    /**
+     * Get current user information
+     */
+    String getCurrentUser();
+    
+    /**
+     * Get current user in group context
+     */
+    String getCurrentUserInGroup();
+    
+    /**
+     * Get current user's groups
+     */
+    String getCurrentUserGroups();
+    
+    /**
+     * Execute legacy query
+     */
+    String executeLegacyQuery(String query);
+    
+    /**
+     * Execute new query
+     */
+    String executeNewQuery(String query);
 }

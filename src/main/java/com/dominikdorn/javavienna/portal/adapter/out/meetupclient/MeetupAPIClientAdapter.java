@@ -35,4 +35,29 @@ public class MeetupAPIClientAdapter implements MeetupClientPort {
   public Optional<EventRecordWithRSVPs> getEventWithRSVPs(String meetupId) {
     return client.getEventWithRSVPs(meetupId).map(v -> MeetupApiToDomainMapper.toEventRecordWithRSVPs(v));
   }
+  
+  @Override
+  public String getCurrentUser() {
+    return client.getMe().toString();
+  }
+  
+  @Override
+  public String getCurrentUserInGroup() {
+    return client.getMeInGroup();
+  }
+  
+  @Override
+  public String getCurrentUserGroups() {
+    return client.getMyGroups();
+  }
+  
+  @Override
+  public String executeLegacyQuery(String query) {
+    return client.legacyQuery(query);
+  }
+  
+  @Override
+  public String executeNewQuery(String query) {
+    return client.queryNew(query);
+  }
 }

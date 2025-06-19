@@ -30,4 +30,36 @@ public interface MeetupAPIService {
      * @return The event details with RSVPs, or empty if not found
      */
     Optional<EventRecord> getExternalEventWithRSVPs(String meetupId);
+    
+    /**
+     * Get current user information from Meetup API
+     * @return User information as a string (for sample view)
+     */
+    String getCurrentUser();
+    
+    /**
+     * Get current user information in group context
+     * @return User in group information as a string (for sample view)
+     */
+    String getCurrentUserInGroup();
+    
+    /**
+     * Get groups for current user
+     * @return Groups information as a string (for sample view)
+     */
+    String getCurrentUserGroups();
+    
+    /**
+     * Execute a legacy query against Meetup API
+     * @param query The query string
+     * @return Query result as a string (for sample view)
+     */
+    String executeLegacyQuery(String query);
+    
+    /**
+     * Execute a new query against Meetup API
+     * @param query The query string
+     * @return Query result as a string (for sample view)
+     */
+    String executeNewQuery(String query);
 }

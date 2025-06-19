@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.meetupsample;
 
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient;
+import com.dominikdorn.javavienna.portal.port.in.MeetupAPIService;
 import com.vaadin.flow.component.Unit;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
@@ -22,7 +22,7 @@ import org.vaadin.lineawesome.LineAwesomeIconUrl;
 public class MeetupSampleView extends HorizontalLayout {
 
     @Autowired
-    MeetupAPIClient service;
+    MeetupAPIService service;
 
     private Div content;
 
@@ -34,26 +34,26 @@ public class MeetupSampleView extends HorizontalLayout {
         content = new Div();
 
         getMe.addClickListener(e -> {
-            content.add(service.getMe().toString());
+            content.add(service.getCurrentUser());
         });
 
         getMeInGroups.addClickListener(e -> {
-            content.add(service.getMeInGroup().toString());
+            content.add(service.getCurrentUserInGroup());
         });
 
         getMyGroups.addClickListener(e -> {
-            content.add(service.getMyGroups().toString());
+            content.add(service.getCurrentUserGroups());
         });
 
         var query = new TextField("Query");
         query.setWidth(500, Unit.PIXELS);
         var legacyQueryButton = new Button("Query absenden (legacy)");
         legacyQueryButton.addClickListener(e -> {
-            content.add(service.legacyQuery(query.getValue()));
+            content.add(service.executeLegacyQuery(query.getValue()));
         });
         var queryButton = new Button("Query absenden (new)");
         queryButton.addClickListener(e -> {
-            content.add(service.queryNew(query.getValue()));
+            content.add(service.executeNewQuery(query.getValue()));
         });
 
 
@@ -61,18 +61,18 @@ public class MeetupSampleView extends HorizontalLayout {
 
         var getEventsButton = new Button("Get events");
         getEventsButton.addClickListener(e -> {
-                content.add(service.getEvents().toString());
+                content.add(service.getExternalEvents().toString());
         });
 
         var eventId = new TextField("Event ID");
         var getEventButton = new Button("Get event");
         getEventButton.addClickListener(e -> {
-            content.add(service.getEvent(eventId.getValue()).toString());
+            content.add(service.getExternalEvent(eventId.getValue()).toString());
         });
 
         var getEventWithRSVPsButton = new Button("Get event with RSVPs");
         getEventWithRSVPsButton.addClickListener(e -> {
-            content.add(service.getEventWithRSVPs(eventId.getValue()).toString());
+            content.add(service.getExternalEventWithRSVPs(eventId.getValue()).toString());
         });
 
         var commands = new VerticalLayout();

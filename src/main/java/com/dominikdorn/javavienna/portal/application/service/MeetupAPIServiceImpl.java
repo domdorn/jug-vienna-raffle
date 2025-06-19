@@ -50,4 +50,29 @@ public class MeetupAPIServiceImpl implements MeetupAPIService {
                     return baseEvent;
                 });
     }
+    
+    @Override
+    public String getCurrentUser() {
+        return meetupClientPort.getCurrentUser();
+    }
+    
+    @Override
+    public String getCurrentUserInGroup() {
+        return meetupClientPort.getCurrentUserInGroup();
+    }
+    
+    @Override
+    public String getCurrentUserGroups() {
+        return meetupClientPort.getCurrentUserGroups();
+    }
+    
+    @Override
+    public String executeLegacyQuery(String query) {
+        return meetupClientPort.executeLegacyQuery(query);
+    }
+    
+    @Override
+    public String executeNewQuery(String query) {
+        return meetupClientPort.executeNewQuery(query);
+    }
 }

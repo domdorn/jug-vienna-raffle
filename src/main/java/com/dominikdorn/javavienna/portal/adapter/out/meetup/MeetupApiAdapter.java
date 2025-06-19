@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.out.meetup;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient;
+import com.dominikdorn.javavienna.portal.port.out.MeetupClientPort;
 import com.dominikdorn.javavienna.portal.port.out.MeetupApiPort;
 import com.dominikdorn.javavienna.portal.common.exception.MeetupApiException;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
@@ -24,13 +24,13 @@ public class MeetupApiAdapter implements MeetupApiPort {
     private static final Logger logger = LoggerFactory.getLogger(MeetupApiAdapter.class);
     private static final DateTimeFormatter ISO_FORMATTER = DateTimeFormatter.ISO_OFFSET_DATE_TIME;
 
-    private final MeetupAPIClient meetupAPIClient;
+    private final MeetupClientPort meetupClientPort;
     private final String groupUrlname;
     private final ObjectMapper objectMapper;
 
-    public MeetupApiAdapter(MeetupAPIClient meetupAPIClient,
+    public MeetupApiAdapter(MeetupClientPort meetupClientPort,
                            @Value("${meetup.group.urlname:java-vienna}") String groupUrlname) {
-        this.meetupAPIClient = meetupAPIClient;
+        this.meetupClientPort = meetupClientPort;
         this.groupUrlname = groupUrlname;
         this.objectMapper = new ObjectMapper();
     }
@@ -73,7 +73,7 @@ public class MeetupApiAdapter implements MeetupApiPort {
         mutation.append("}) { event { id eventUrl } errors { code message field } } }");
 
         try {
-            String response = meetupAPIClient.queryNew(mutation.toString());
+            String response = meetupClientPort.executeNewQuery(mutation.toString());
             System.out.println("response = " + response);
             Map<String, Object> responseMap = objectMapper.readValue(response, Map.class);
             Map<String, Object> data = (Map<String, Object>) responseMap.get("data");
@@ -133,7 +133,7 @@ public class MeetupApiAdapter implements MeetupApiPort {
         mutation.append("}) { event { id eventUrl } errors { code message field } } }");
 
         try {
-            String response = meetupAPIClient.queryNew(mutation.toString());
+            String response = meetupClientPort.executeNewQuery(mutation.toString());
 
             Map<String, Object> responseMap = objectMapper.readValue(response, Map.class);
             Map<String, Object> data = (Map<String, Object>) responseMap.get("data");
