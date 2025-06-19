@@ -4,8 +4,6 @@ import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.MeetupImportDialog;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.SyncMembersButton;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
-import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
-import com.dominikdorn.javavienna.portal.domain.model.RaffleRecord;
 import com.dominikdorn.javavienna.portal.port.in.*;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -17,7 +15,6 @@ import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
@@ -35,7 +32,6 @@ import org.vaadin.lineawesome.LineAwesomeIconUrl;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Route(value = "admin/events", layout = MainLayout.class)
 @PageTitle("Events Administration")
@@ -54,7 +50,6 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
     private final MeetupApplicationService meetupService;
     private final MeetupAPIService meetupAPIService;
     private final ParticipantApplicationService participantApplicationService;
-    private final RaffleApplicationService raffleService;
     
     private List<EventDraftRecord> allEvents;
 
@@ -65,8 +60,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
             DescriptionGeneratorService descriptionGenerator, 
             MeetupApplicationService meetupService,
             MeetupAPIService meetupAPIService,
-            ParticipantApplicationService participantApplicationService,
-            RaffleApplicationService raffleService) {
+            ParticipantApplicationService participantApplicationService) {
         this.eventDraftApplicationService = eventDraftApplicationService;
         this.talkApplicationService = talkApplicationService;
         this.speakerApplicationService = speakerApplicationService;
@@ -74,7 +68,6 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         this.meetupService = meetupService;
         this.meetupAPIService = meetupAPIService;
         this.participantApplicationService = participantApplicationService;
-        this.raffleService = raffleService;
 
         H2 header = new H2("Events Administration");
         header.addClassNames(LumoUtility.Margin.Top.MEDIUM, LumoUtility.Margin.Bottom.MEDIUM);
@@ -210,21 +203,17 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
             }
         })).setHeader("Meetup").setAutoWidth(true);
 
-        // Raffle status column
+        // Prize status column - show if event has prizes
         eventGrid.addColumn(new ComponentRenderer<>(event -> {
-            if (event.meetupEventId() != null) {
-                Optional<RaffleRecord> raffle = raffleService.getRaffleByMeetupEventId(event.meetupEventId());
-                if (raffle.isPresent()) {
-                    Span badge = new Span("Has Raffle");
-                    badge.getElement().getThemeList().add("badge");
-                    badge.getElement().getThemeList().add("success");
-                    return badge;
-                } else {
-                    return new Span("-");
-                }
+            if (event.prizes() != null && !event.prizes().isEmpty()) {
+                Span badge = new Span(event.prizes().size() + " Prizes");
+                badge.getElement().getThemeList().add("badge");
+                badge.getElement().getThemeList().add("success");
+                return badge;
+            } else {
+                return new Span("No prizes");
             }
-            return new Span("-");
-        })).setHeader("Raffle").setAutoWidth(true);
+        })).setHeader("Prizes").setAutoWidth(true);
 
         // Actions column
         eventGrid.addComponentColumn(event -> createActionButtons(event))
@@ -283,22 +272,14 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
             actions.add(syncButton);
         }
         
-        // Raffle button
-        if (event.meetupEventId() != null) {
-            Optional<RaffleRecord> raffle = raffleService.getRaffleByMeetupEventId(event.meetupEventId());
-            if (raffle.isPresent()) {
-                Button viewButton = new Button("View Raffle");
-                viewButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-                viewButton.addClickListener(e -> {
-                    getUI().ifPresent(ui -> ui.navigate("admin/raffle-admin/" + raffle.get().id() + "/details"));
-                });
-                actions.add(viewButton);
-            } else {
-                Button createButton = new Button("Create Raffle");
-                createButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
-                createButton.addClickListener(e -> createRaffle(event));
-                actions.add(createButton);
-            }
+        // Raffle management button - always show for events with an ID
+        if (event.id() != null) {
+            Button manageRaffleButton = new Button("Manage Raffle");
+            manageRaffleButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
+            manageRaffleButton.addClickListener(e -> {
+                getUI().ifPresent(ui -> ui.navigate("admin/raffle-admin/" + event.id() + "/details"));
+            });
+            actions.add(manageRaffleButton);
         }
         
         return actions;
@@ -482,47 +463,6 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         }
     }
 
-    private void createRaffle(EventDraftRecord eventDraft) {
-        try {
-            // Convert EventDraftRecord to EventRecord for raffle creation
-            EventRecord eventRecord = new EventRecord(
-                eventDraft.id(),
-                eventDraft.meetupEventId(),
-                eventDraft.title(),
-                eventDraft.description(),
-                eventDraft.startDateTime(),
-                eventDraft.venueId(),
-                eventDraft.meetupEventUrl()
-            );
-            
-            // Check if raffle already exists
-            if (raffleService.getRaffleByMeetupEventId(eventDraft.meetupEventId()).isPresent()) {
-                Notification.show("Raffle already exists for this event",
-                        3000, Notification.Position.MIDDLE)
-                        .addThemeVariants(NotificationVariant.LUMO_WARNING);
-                return;
-            }
-
-            // Create new raffle using the service
-            RaffleRecord raffle = raffleService.createRaffle(eventRecord);
-
-            // Show success notification
-            Notification.show("Raffle created for " + eventDraft.title(),
-                    3000, Notification.Position.MIDDLE)
-                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-
-            // Refresh grid to update status
-            refreshEvents();
-
-            // Navigate to raffle details
-            getUI().ifPresent(ui -> ui.navigate("admin/raffle-admin/" + raffle.id() + "/details"));
-
-        } catch (Exception e) {
-            Notification.show("Error creating raffle: " + e.getMessage(),
-                    5000, Notification.Position.MIDDLE)
-                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
-        }
-    }
 
     private void refreshEvents() {
         List<EventDraftRecord> events = eventDraftApplicationService.getAllEventDrafts();
