@@ -1,0 +1,702 @@
+{
+  "data": {
+    "event": {
+      "id": "305897200",
+      "dateTime": "2025-05-05T18:00:00+02:00",
+      "title": "\"JVMTI: what's the JVM Tool Interface\" + \"Fun with Flags: OpenFeature\"",
+      "description": "Agenda\n\n18:00 doors Open\n18:20 Welcome\n18:30 **JVMTI: Introduction and use cases for the JVM Tool Interface** - *Kevin Watzal*\n19:30 Break/Networking\n19:55 Raffle: IntelliJ + OrbStack.dev Licenses\n20:00 **Fun with Flags: Bringing the Fun Back into Feature Flagging with OpenFeature** - *Simon Schrottner*\n21:15 Networking\n\n**JVMTI: Introduction and use cases for the JVM Tool Interface**\nEver wondered how profilers track memory allocations or how they can measure the methods that use most of the CPU resources without knowing your code?\n\nMeet JVMTI — the Java Virtual Machine Tool Interface, that allows tracking, inspection and modification of JVM applications. Track the states of your threads, trace objects as they follow the flow of your application or modify instance values at runtime. Learn how JVMTI works, how profilers, debuggers and other tools rely on it and find interesting ways to solve issues of your application. Lastly, see how security researchers monitor JVM applications to help protect users and organizations.\n\n**About the Speaker**\nKevin Watzal is a Software Developer with a passion for the JVM for nearly 10 years. He currently works in the e-mobility sector, specializing in fleet management and electric vehicle charging solutions.\n\nHis motto, “Knowledge is power,” reflects his enthusiasm for exploring new libraries and frameworks to continuously discover innovative problem-solving techniques. Alongside his professional work, Kevin pursued part-time studies in IT Security, with a master’s thesis that focused on the security analysis of JVM applications using JVMTI.\n\nIn addition to his expertise in software development, Kevin is also passionate about sustainability and nutrition.\n\n**Fun with Flags: Bringing the Fun Back into Feature Flagging with OpenFeature**\nFeature flags have revolutionized the software delivery lifecycle, enabling teams to decouple releases from deployments and create a more agile development process. They're often hailed as one of the key practices in modern software development—at least in theory.\n\nHowever, as systems grow in complexity, so do the challenges associated with feature flagging. From supporting multiple languages and managing targeted evaluations to avoiding vendor lock-in and safely decommissioning obsolete code, what initially seems like a straightforward problem can quickly become daunting.\n\nThe OpenFeature community is tackling these challenges head-on by providing vendor-agnostic SDKs and a suite of powerful tools designed to simplify the feature flagging experience. Join me as we explore the common pitfalls of feature flagging and discover how OpenFeature can help bring the fun back into this critical aspect of software development.\n\n**About the Speaker**\nTBA",
+      "eventType": "PHYSICAL",
+      "eventUrl": "https://www.meetup.com/java-vienna/events/305897200/",
+      "status": "ACTIVE",
+      "token": "305897200",
+      "rsvps": {
+        "edges": [
+          {
+            "node": {
+              "id": "2023086946",
+              "isFirstEvent": false,
+              "isHost": true,
+              "member": {
+                "id": "36867052",
+                "email": "dominik@dominikdorn.com",
+                "gender": "MALE",
+                "memberUrl": "https://www.meetup.com/members/36867052/",
+                "name": "Dominik Dorn",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 36867052",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/6/1/d/7/highres_244645047.jpeg",
+                  "id": "244645047",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/6/1/d/7/member_244645047.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/6/1/d/7/thumb_244645047.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023088140",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "186402137",
+                "email": "dev@bschlapsi.at",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/186402137/",
+                "name": "Bernd Schlapsi",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 186402137",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/8/d/f/e/highres_277416350.jpeg",
+                  "id": "277416350",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/8/d/f/e/member_277416350.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/8/d/f/e/thumb_277416350.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023088463",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "53534052",
+                "email": "martin.prebio@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/53534052/",
+                "name": "Martin Prebio",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 53534052",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/3/a/c/2/highres_185775042.jpeg",
+                  "id": "185775042",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/3/a/c/2/member_185775042.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/3/a/c/2/thumb_185775042.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023088575",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "215109765",
+                "email": "akmaekki@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/215109765/",
+                "name": "Andreas",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 215109765",
+                "memberPhoto": null
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023089302",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "187870655",
+                "email": "rilo1992@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/187870655/",
+                "name": "Richard Lorenz",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 187870655",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/c/c/3/8/highres_310372280.jpeg",
+                  "id": "310372280",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/c/c/3/8/member_310372280.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/c/c/3/8/thumb_310372280.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023095700",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "415151973",
+                "email": "ioan.marian.dan@gmail.con",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/415151973/",
+                "name": "Marian Dan",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 415151973",
+                "memberPhoto": null
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023185072",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "182602605",
+                "email": "brstwu@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/182602605/",
+                "name": "Marcin Wrona",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 182602605",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/6/6/c/0/highres_311306304.jpeg",
+                  "id": "311306304",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/6/6/c/0/member_311306304.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/6/6/c/0/thumb_311306304.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023266630",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "40217612",
+                "email": "ik@sjmulder.nl",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/40217612/",
+                "name": "Sijmen Mulder",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "Sijmen",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/1/c/4/0/highres_216007232.jpeg",
+                  "id": "216007232",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/1/c/4/0/member_216007232.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/1/c/4/0/thumb_216007232.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023301590",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "420753112",
+                "email": "thomas.scheibelhofer@live.at",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/420753112/",
+                "name": "Thomas Scheibelhofer",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 420753112",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/3/8/6/4/highres_319694436.jpeg",
+                  "id": "319694436",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/3/8/6/4/member_319694436.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/3/8/6/4/thumb_319694436.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023429637",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "235611385",
+                "email": "damjan.gjurovski@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/235611385/",
+                "name": "Damjan Gjurovski",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 235611385",
+                "memberPhoto": null
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023568308",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "440238155",
+                "email": "andehofer+meetup@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/440238155/",
+                "name": "Ande Hofer",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 440238155",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/b/d/d/8/highres_321348600.jpeg",
+                  "id": "321348600",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/b/d/d/8/member_321348600.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/b/d/d/8/thumb_321348600.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023575238",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "387769736",
+                "email": "gerhard.keplinger@twinformatics.at",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/387769736/",
+                "name": "Gerhard Keplinger",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 387769736",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/b/4/c/7/highres_320266279.jpeg",
+                  "id": "320266279",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/b/4/c/7/member_320266279.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/b/4/c/7/thumb_320266279.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023639981",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "262196500",
+                "email": "pundito7@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/262196500/",
+                "name": "Birgit L.",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 262196500",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/8/5/8/1/highres_307234177.jpeg",
+                  "id": "307234177",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/8/5/8/1/member_307234177.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/8/5/8/1/thumb_307234177.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023739602",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "386144620",
+                "email": "thomas.mertes@gmx.at",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/386144620/",
+                "name": "Thomas Mertes",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 386144620",
+                "memberPhoto": null
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2025105115",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "186994062",
+                "email": "meetup@maosmurf.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/186994062/",
+                "name": "Adam Zielinski",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 186994062",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/4/f/e/2/highres_249200450.jpeg",
+                  "id": "249200450",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/4/f/e/2/member_249200450.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/4/f/e/2/thumb_249200450.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2027636204",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "418337212",
+                "email": "zeitwesen08_15@gmx.net",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/418337212/",
+                "name": "Johannes Spr",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 418337212",
+                "memberPhoto": null
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2028662063",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "224063795",
+                "email": "napster2202@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/224063795/",
+                "name": "Martin Weber",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 224063795",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/5/4/d/3/highres_319641715.jpeg",
+                  "id": "319641715",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/5/4/d/3/member_319641715.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/5/4/d/3/thumb_319641715.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2029085373",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "448592783",
+                "email": "jeetgupta499@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/448592783/",
+                "name": "Jeet Gupta ",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 448592783",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/2/1/d/5/highres_322508661.jpeg",
+                  "id": "322508661",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/2/1/d/5/member_322508661.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/2/1/d/5/thumb_322508661.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2029128002",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "314947719",
+                "email": "blerton141@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/314947719/",
+                "name": "Notrelb Anallo",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 314947719",
+                "memberPhoto": null
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2029184577",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "281066234",
+                "email": "lezsakdomi1@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/281066234/",
+                "name": "Domonkos Lezsák",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 281066234",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/3/e/b/7/highres_288196055.jpeg",
+                  "id": "288196055",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/3/e/b/7/member_288196055.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/3/e/b/7/thumb_288196055.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2029992418",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "203834316",
+                "email": "kwatzal@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/203834316/",
+                "name": "Kevin Watzal",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 203834316",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/e/6/6/a/highres_313378986.jpeg",
+                  "id": "313378986",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/e/6/6/a/member_313378986.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/e/6/6/a/thumb_313378986.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2030671661",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "205824963",
+                "email": "peter.haussl@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/205824963/",
+                "name": "Peter Haussl",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "pha1978",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/a/a/f/5/highres_318883765.jpeg",
+                  "id": "318883765",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/a/a/f/5/member_318883765.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/a/a/f/5/thumb_318883765.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2030695092",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "251718952",
+                "email": "schuetzroland@outlook.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/251718952/",
+                "name": "Roland Schütz",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 251718952",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/2/d/3/1/highres_276131569.jpeg",
+                  "id": "276131569",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/2/d/3/1/member_276131569.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/2/d/3/1/thumb_276131569.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2030696527",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "271613619",
+                "email": "rptrxx@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/271613619/",
+                "name": "Gyula Molnar",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 271613619",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/e/4/b/a/highres_288298554.jpeg",
+                  "id": "288298554",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/e/4/b/a/member_288298554.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/e/4/b/a/thumb_288298554.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2030699702",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "390149114",
+                "email": "sj06122022@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/390149114/",
+                "name": "Swapnil",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 390149114",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/1/9/7/b/highres_322566523.jpeg",
+                  "id": "322566523",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/1/9/7/b/member_322566523.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/1/9/7/b/thumb_322566523.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2030742527",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "193669804",
+                "email": "bernhard.palt@gmx.at",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/193669804/",
+                "name": "Bernhard Palt",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 193669804",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/4/e/f/b/highres_250280219.jpeg",
+                  "id": "250280219",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/4/e/f/b/member_250280219.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/4/e/f/b/thumb_250280219.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2030790657",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "372004748",
+                "email": "niki.kasyan@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/372004748/",
+                "name": "Nikolaus Kasyan",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 372004748",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/9/2/7/9/highres_315277497.jpeg",
+                  "id": "315277497",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/9/2/7/9/member_315277497.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/9/2/7/9/thumb_315277497.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2030800450",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "376535823",
+                "email": "stefan.mo.co@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/376535823/",
+                "name": "Stefan Mogeritsch",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 376535823",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/9/3/2/2/highres_313297666.jpeg",
+                  "id": "313297666",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/9/3/2/2/member_313297666.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/9/3/2/2/thumb_313297666.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2030849775",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "213482973",
+                "email": "vrablik@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/213482973/",
+                "name": "Zdenek Henek",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 213482973",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/8/0/7/e/highres_260372894.jpeg",
+                  "id": "260372894",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/8/0/7/e/member_260372894.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/8/0/7/e/thumb_260372894.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2030902798",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "230645693",
+                "email": "michael@pazourek.at",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/230645693/",
+                "name": "Michael Pazourek",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 230645693",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/d/0/3/f/highres_307613311.jpeg",
+                  "id": "307613311",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/d/0/3/f/member_307613311.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/d/0/3/f/thumb_307613311.jpeg"
+                }
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}

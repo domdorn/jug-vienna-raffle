@@ -1,0 +1,11 @@
+com/dominikdorn/javavienna/portal/adapter/out/meetupclient/impl/MeetupEventWithRsvpWrapperTest.class
+com/dominikdorn/javavienna/portal/adapter/SpeakerPersistenceAdapterTest.class
+com/dominikdorn/javavienna/portal/adapter/out/meetupclient/impl/GetEventWrapperTest.class
+com/dominikdorn/javavienna/portal/adapter/out/persistence/mapper/ParticipantRecordTest.class
+com/dominikdorn/javavienna/portal/adapter/RafflePersistenceAdapterTest.class
+com/dominikdorn/javavienna/portal/adapter/out/meetupclient/impl/MeetupEventsWrapperTest.class
+com/dominikdorn/javavienna/portal/adapter/out/meetupclient/MeetupAPIClientAdapterTest.class
+com/dominikdorn/javavienna/portal/adapter/MemberPersistenceAdapterTest.class
+com/dominikdorn/javavienna/portal/adapter/TalkPersistenceAdapterTest.class
+com/dominikdorn/javavienna/portal/adapter/in/views/util/PrivacyUtilTest.class
+com/dominikdorn/javavienna/portal/adapter/out/persistence/mapper/MapperTest.class

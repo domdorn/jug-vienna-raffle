@@ -122,11 +122,12 @@ Target:  UI Adapter → Port In → Application Service → Port Out → Externa
 - ✅ Review and validate current hexagonal architecture implementation
 - ✅ Identify and document any remaining architectural violations
 - ✅ Create detailed refactoring plan for improvements
+- ✅ Fix cross-adapter dependencies in MeetupSampleView and MeetupApiAdapter
+- ✅ Move MeetupDescriptionGenerator business logic to domain layer
+- ✅ Complete CountryPort implementation (skipped - file doesn't exist)
 
 ### In Progress
-- ⏳ Fix cross-adapter dependencies in MeetupSampleView and MeetupApiAdapter
-- ⏳ Move MeetupDescriptionGenerator business logic to domain layer
-- ⏳ Complete CountryPort implementation
+- ⏳ None currently
 
 ### Pending
 - ⏹️ Standardize service naming conventions

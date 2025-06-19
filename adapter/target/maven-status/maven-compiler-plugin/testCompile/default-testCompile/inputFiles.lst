@@ -1,0 +1,11 @@
+/Users/domdorn/work/jug-vienna-raffle/adapter/src/test/java/com/dominikdorn/javavienna/portal/adapter/MemberPersistenceAdapterTest.java
+/Users/domdorn/work/jug-vienna-raffle/adapter/src/test/java/com/dominikdorn/javavienna/portal/adapter/RafflePersistenceAdapterTest.java
+/Users/domdorn/work/jug-vienna-raffle/adapter/src/test/java/com/dominikdorn/javavienna/portal/adapter/SpeakerPersistenceAdapterTest.java
+/Users/domdorn/work/jug-vienna-raffle/adapter/src/test/java/com/dominikdorn/javavienna/portal/adapter/TalkPersistenceAdapterTest.java
+/Users/domdorn/work/jug-vienna-raffle/adapter/src/test/java/com/dominikdorn/javavienna/portal/adapter/in/views/util/PrivacyUtilTest.java
+/Users/domdorn/work/jug-vienna-raffle/adapter/src/test/java/com/dominikdorn/javavienna/portal/adapter/out/meetupclient/MeetupAPIClientAdapterTest.java
+/Users/domdorn/work/jug-vienna-raffle/adapter/src/test/java/com/dominikdorn/javavienna/portal/adapter/out/persistence/mapper/MapperTest.java
+/Users/domdorn/work/jug-vienna-raffle/adapter/src/test/java/com/dominikdorn/javavienna/portal/adapter/out/persistence/mapper/ParticipantRecordTest.java
+/Users/domdorn/work/jug-vienna-raffle/adapter/src/test/java/com/dominikdorn/javavienna/portal/services/meetupclient/impl/GetEventWrapperTest.java
+/Users/domdorn/work/jug-vienna-raffle/adapter/src/test/java/com/dominikdorn/javavienna/portal/services/meetupclient/impl/MeetupEventWithRsvpWrapperTest.java
+/Users/domdorn/work/jug-vienna-raffle/adapter/src/test/java/com/dominikdorn/javavienna/portal/services/meetupclient/impl/MeetupEventsWrapperTest.java

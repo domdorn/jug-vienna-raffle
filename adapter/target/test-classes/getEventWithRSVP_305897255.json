@@ -1,0 +1,168 @@
+{
+  "data": {
+    "event": {
+      "id": "305897255",
+      "dateTime": "2025-06-02T18:00:00+02:00",
+      "title": "\"OpenRewrite in a Nutshell\" + \"how John started to like TDD (w/ spring boot)\"",
+      "description": "save the date!\n\nAgenda:\n18:00 doors open\n18:20 welcome\n18:30 OpenRewrite in a Nutshell: Scaling Upgrades with Practical Insights - Simon Gartner\n19:30 break + networking\n19:55 raffle\n20:00 how John started to like TDD (instead of hating it) - Nacho Cougil\n21:15 networking\n\n**OpenRewrite in a Nutshell: Scaling Upgrades with Practical Insights**\nSchnelle Upgrades, einfache Rezepte:\n\n* **Was ist OpenRewrite?** Kurz & knackig.\n* **Rezepte anwenden:** Composite Recipes, dryRun vs. run\n* **Tech-Upgrades:** Wenig Downtime, klare Nachvollziehbarkeit (z.B. EAP-8)\n* **Lesende Rezepte:** Code-Analyse leicht gemacht\n* **Rezepte schreiben:** LSTs, Visitors, Praxisbeispiel\n* **Rezepte wiederverwenden:** EAP-8, Quarkus, Spring Microservices\n\nIdeal für effiziente, transparente Software-Upgrades.\n\n**About the Speaker:**\n**Simon Gartner - Softwareentwickler @ [Gepardec IT Services GmbH](https://www.gepardec.com/).**\nSimon ist Softwareentwickler mit viel Erfahrung mit Legacy-Code. Er beschäftigt sich in seinen Projekten intensiv mit der Anwendung von OpenRewrite in der Praxis. Sein Fokus liegt bei der automatisierten und reproduzierbaren Durchführung von Migrationen. Simon konnte mehrere Modernisierungsprojekte, wie Frameworkupgrades, effizient und innovativ meisten.\n\n**how John started to like TDD (instead of hating it)**\nLet me share a story about how John (a developer like any other) started to understand (and enjoy) writing Tests before the Production code.\n\nWe've all felt an inevitable \"tedium\" when writing tests, haven't we? If it's boring, if it's complicated or unnecessary? Isn't it? John thought so too, and, as much as he had heard about writing tests before production code, he had never managed to put it into practice, and even when he had tried, John had become even more frustrated at not understanding how to put it into practice outside of a few examples katas 🤷‍♂️\n\nListen to this story in which I will explain how John went from not understanding Test Driven Development (TDD) to being passionate about it... so much that now he doesn't want to work any other way 😅 ! He must have found some benefits in practising it, right? He says he has more advantages than working in any other way (e.g., you'll find defects earlier, you'll have a faster feedback loop or your code will be easier to refactor), but I'd better explain it to you in the session, right? Ah! And if you think everything will be theoretical, no! **Get ready to see code examples with Spring Boot**.\n\nPS: Think of John as a random person, as if he was even the speaker of this talk 😉 !\n\n**About the Speaker**\n**[Nacho Cougil](https://github.com/icougil)** is a software engineer from Barcelona, fan of TDD and XP practices. He has been working with Java and other web technologies before the effect 2000 and had experience in different roles in the IT world now working at Dynatrace writing code to monitor applications. You may probably meet him before as founder of the Barcelona Java Users Group & the Java & JVM Barcelona Conference ( JBCNConf ). He enjoys spending time with his family, playing sports & improving his eXtreme Programming skills.\nNacho is the founder of the [Barcelona Java User Group](https://github.com/barcelonajug) and a Java Champion.",
+      "eventType": "PHYSICAL",
+      "eventUrl": "https://www.meetup.com/java-vienna/events/305897255/",
+      "status": "ACTIVE",
+      "token": "305897255",
+      "rsvps": {
+        "edges": [
+          {
+            "node": {
+              "id": "2023087024",
+              "isFirstEvent": false,
+              "isHost": true,
+              "member": {
+                "id": "36867052",
+                "email": "dominik@dominikdorn.com",
+                "gender": "MALE",
+                "memberUrl": "https://www.meetup.com/members/36867052/",
+                "name": "Dominik Dorn",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 36867052",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/6/1/d/7/highres_244645047.jpeg",
+                  "id": "244645047",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/6/1/d/7/member_244645047.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/6/1/d/7/thumb_244645047.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023095713",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "415151973",
+                "email": "ioan.marian.dan@gmail.con",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/415151973/",
+                "name": "Marian Dan",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 415151973",
+                "memberPhoto": null
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023301613",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "420753112",
+                "email": "thomas.scheibelhofer@live.at",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/420753112/",
+                "name": "Thomas Scheibelhofer",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 420753112",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/3/8/6/4/highres_319694436.jpeg",
+                  "id": "319694436",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/3/8/6/4/member_319694436.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/3/8/6/4/thumb_319694436.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023429646",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "235611385",
+                "email": "damjan.gjurovski@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/235611385/",
+                "name": "Damjan Gjurovski",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 235611385",
+                "memberPhoto": null
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2023568416",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "440238155",
+                "email": "andehofer+meetup@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/440238155/",
+                "name": "Ande Hofer",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 440238155",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/b/d/d/8/highres_321348600.jpeg",
+                  "id": "321348600",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/b/d/d/8/member_321348600.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/b/d/d/8/thumb_321348600.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2024211726",
+              "isFirstEvent": false,
+              "isHost": false,
+              "member": {
+                "id": "182294052",
+                "email": "meetup@anz.at",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/182294052/",
+                "name": "Görge Albrecht",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 182294052",
+                "memberPhoto": {
+                  "baseUrl": "https://secure-content.meetupstatic.com/images/classic-member/",
+                  "highResUrl": "https://secure.meetupstatic.com/photos/member/1/b/c/d/highres_241627117.jpeg",
+                  "id": "241627117",
+                  "standardUrl": "https://secure.meetupstatic.com/photos/member/1/b/c/d/member_241627117.jpeg",
+                  "thumbUrl": "https://secure.meetupstatic.com/photos/member/1/b/c/d/thumb_241627117.jpeg"
+                }
+              }
+            }
+          },
+          {
+            "node": {
+              "id": "2030154008",
+              "isFirstEvent": true,
+              "isHost": false,
+              "member": {
+                "id": "415201136",
+                "email": "haselmm@gmail.com",
+                "gender": null,
+                "memberUrl": "https://www.meetup.com/members/415201136/",
+                "name": "Mira Haselberger",
+                "state": "",
+                "status": "ACTIVE",
+                "username": "user 415201136",
+                "memberPhoto": null
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
