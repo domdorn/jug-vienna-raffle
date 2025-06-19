@@ -153,4 +153,48 @@ class HexagonalArchitectureTest {
         rule.check(importedClasses);
     }
 
+    @Test
+    @DisplayName("Incoming Ports Should Not Depend On Outgoing Ports")
+    void incomingPortsShouldNotDependOnOutgoingPorts() {
+        JavaClasses importedClasses = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages(BASE_PACKAGE);
+
+        ArchRule rule = noClasses()
+            .that().resideInAPackage(PORT_IN_PACKAGE)
+            .should().dependOnClassesThat().resideInAPackage(PORT_OUT_PACKAGE);
+
+        rule.check(importedClasses);
+    }
+
+    @Test
+    @DisplayName("UI Should Only Use Incoming Ports and Domain Models")
+    void uiShouldOnlyUseIncomingPortsAndDomainModels() {
+        JavaClasses importedClasses = new ClassFileImporter()
+            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
+            .importPackages(BASE_PACKAGE);
+
+        ArchRule rule = classes()
+            .that().resideInAPackage(ADAPTER_IN_VAADIN_PACKAGE)
+            .and().haveSimpleNameNotContaining("Sample")
+            .and().haveSimpleNameNotContaining("MainLayout")
+            .should().onlyDependOnClassesThat().resideInAnyPackage(
+                ADAPTER_IN_VAADIN_PACKAGE,
+                PORT_IN_PACKAGE,
+                DOMAIN_PACKAGE,
+                "com.vaadin..",
+                "org.vaadin..",
+                "org.springframework.context..",
+                "org.springframework.beans..",
+                "org.springframework.stereotype..",
+                "java..",
+                "javax..",
+                "lombok..",
+                "org.slf4j..",
+                ""  // Allow primitive types
+            );
+
+        rule.check(importedClasses);
+    }
+
 }

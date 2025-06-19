@@ -1,10 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.events;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
-import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.EventRepository;
-import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
+import com.dominikdorn.javavienna.portal.port.in.EventApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.vaadin.flow.component.html.H2;
@@ -25,14 +22,10 @@ import java.util.stream.Collectors;
 @AnonymousAllowed
 public class EventsView extends VerticalLayout {
 
-    private final EventDraftPort eventDraftPort;
-    private final TalkPort talkPort;
-    private final EventRepository eventRepository;
+    private final EventApplicationService eventApplicationService;
 
-    public EventsView(EventDraftPort eventDraftPort, TalkPort talkPort, EventRepository eventRepository) {
-        this.eventDraftPort = eventDraftPort;
-        this.talkPort = talkPort;
-        this.eventRepository = eventRepository;
+    public EventsView(EventApplicationService eventApplicationService) {
+        this.eventApplicationService = eventApplicationService;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -45,13 +38,9 @@ public class EventsView extends VerticalLayout {
         loadAndDisplayEvents();
     }
 
-    private void loadAndDisplayEvents() {
-        // Get all events from the database (both imported and created)
-        List<EventDraftRecord> allEvents = eventRepository.findAll().stream()
-            .map(EntityToDomainMapper::toEventDraftRecord)
-            .filter(event -> event.startDateTime() != null)
-            .sorted((a, b) -> b.startDateTime().compareTo(a.startDateTime())) // Newest first
-            .collect(Collectors.toList());
+    protected void loadAndDisplayEvents() {
+        // Get all events from the application service
+        List<EventDraftRecord> allEvents = eventApplicationService.getAllEventsSortedByDate();
         
         // Group events by year
         TreeMap<Integer, List<EventDraftRecord>> eventsByYear = allEvents.stream()
@@ -101,7 +90,9 @@ public class EventsView extends VerticalLayout {
             }
             
             // Get talks for this event
-            List<TalkRecord> talks = event.id() != null ? talkPort.findByEventId(event.id()) : List.of();
+            List<TalkRecord> talks = event.id() != null ? 
+                eventApplicationService.getTalksForEvents(List.of(event.id())).getOrDefault(event.id(), List.of()) : 
+                List.of();
             
             EventTileComponent tile = new EventTileComponent(event, talks);
             currentRow.add(tile);

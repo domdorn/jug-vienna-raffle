@@ -1,13 +1,11 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.events;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.EventRepository;
-import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
+import com.dominikdorn.javavienna.portal.port.in.EventApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.EventApplicationService.EventWithDetails;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -35,17 +33,13 @@ import java.util.stream.Collectors;
 @AnonymousAllowed
 public class EventDetailView extends VerticalLayout implements HasUrlParameter<Long> {
 
-    private final EventRepository eventRepository;
-    private final TalkPort talkPort;
-    private final SpeakerPort speakerPort;
+    private final EventApplicationService eventApplicationService;
     
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("h:mm a");
 
-    public EventDetailView(EventRepository eventRepository, TalkPort talkPort, SpeakerPort speakerPort) {
-        this.eventRepository = eventRepository;
-        this.talkPort = talkPort;
-        this.speakerPort = speakerPort;
+    public EventDetailView(EventApplicationService eventApplicationService) {
+        this.eventApplicationService = eventApplicationService;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -54,8 +48,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
 
     @Override
     public void setParameter(BeforeEvent event, Long eventId) {
-        eventRepository.findById(eventId).ifPresentOrElse(
-            eventEntity -> displayEvent(EntityToDomainMapper.toEventDraftRecord(eventEntity)),
+        eventApplicationService.getEventWithDetails(eventId).ifPresentOrElse(
+            this::displayEventWithDetails,
             () -> {
                 add(new H1("Event not found"));
                 add(new Paragraph("The requested event could not be found."));
@@ -64,7 +58,11 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         );
     }
 
-    private void displayEvent(EventDraftRecord event) {
+    private void displayEventWithDetails(EventWithDetails eventWithDetails) {
+        EventDraftRecord event = eventWithDetails.event();
+        List<TalkRecord> talks = eventWithDetails.talks();
+        Map<Long, SpeakerRecord> speakersById = eventWithDetails.speakersById();
+        
         // Header with back button
         HorizontalLayout header = new HorizontalLayout();
         Button backButton = new Button("Back to Events", new Icon(VaadinIcon.ARROW_LEFT));
@@ -115,21 +113,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         }
 
         // Talks and Speakers section
-        List<TalkRecord> talks = event.id() != null ? talkPort.findByEventId(event.id()) : List.of();
-        
         if (!talks.isEmpty()) {
             H2 talksHeader = new H2("Talks & Speakers");
             talksHeader.addClassName(LumoUtility.Margin.Top.LARGE);
             add(talksHeader);
-
-            // Group speakers by ID for efficient lookup
-            List<Long> allSpeakerIds = talks.stream()
-                .flatMap(talk -> talk.speakerIds().stream())
-                .distinct()
-                .collect(Collectors.toList());
-            
-            Map<Long, SpeakerRecord> speakersById = speakerPort.findByIds(allSpeakerIds).stream()
-                .collect(Collectors.toMap(SpeakerRecord::id, speaker -> speaker));
 
             // Display each talk
             VerticalLayout talksContainer = new VerticalLayout();
