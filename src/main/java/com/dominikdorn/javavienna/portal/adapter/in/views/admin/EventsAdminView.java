@@ -1,9 +1,9 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.in.EventDraftApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.application.service.MeetupDescriptionGenerator;
 import com.dominikdorn.javavienna.portal.application.service.MeetupService;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
@@ -42,19 +42,22 @@ public class EventsAdminView extends VerticalLayout implements BeforeEnterObserv
     private final TextField searchField = new TextField();
     private final ComboBox<String> statusFilter = new ComboBox<>();
     
-    private final EventDraftPort eventDraftPort;
-    private final SpeakerPort speakerPort;
-    private final TalkPort talkPort;
+    private final EventDraftApplicationService eventDraftApplicationService;
+    private final TalkApplicationService talkApplicationService;
+    private final SpeakerApplicationService speakerApplicationService;
     private final MeetupDescriptionGenerator descriptionGenerator;
     private final MeetupService meetupService;
     
     private List<EventDraftRecord> allEvents;
 
-    public EventsAdminView(EventDraftPort eventDraftPort, SpeakerPort speakerPort, TalkPort talkPort,
-                         MeetupDescriptionGenerator descriptionGenerator, MeetupService meetupService) {
-        this.eventDraftPort = eventDraftPort;
-        this.speakerPort = speakerPort;
-        this.talkPort = talkPort;
+    public EventsAdminView(EventDraftApplicationService eventDraftApplicationService, 
+                         TalkApplicationService talkApplicationService,
+                         SpeakerApplicationService speakerApplicationService,
+                         MeetupDescriptionGenerator descriptionGenerator, 
+                         MeetupService meetupService) {
+        this.eventDraftApplicationService = eventDraftApplicationService;
+        this.talkApplicationService = talkApplicationService;
+        this.speakerApplicationService = speakerApplicationService;
         this.descriptionGenerator = descriptionGenerator;
         this.meetupService = meetupService;
 
@@ -85,7 +88,7 @@ public class EventsAdminView extends VerticalLayout implements BeforeEnterObserv
             if ("meetupId".equals(key) && !values.isEmpty()) {
                 String meetupId = values.get(0);
                 // Check if we already have an EventDraft for this meetupId
-                eventDraftPort.getEventDraftByMeetupEventId(meetupId).ifPresentOrElse(
+                eventDraftApplicationService.getEventDraftByMeetupEventId(meetupId).ifPresentOrElse(
                     eventDraft -> {
                         // Open the existing event draft for editing
                         openEventDialog(eventDraft);
@@ -101,7 +104,7 @@ public class EventsAdminView extends VerticalLayout implements BeforeEnterObserv
     
     private void createEventDraftFromMeetupId(String meetupId) {
         // Find the event entity by meetupId and convert it to EventDraftRecord
-        eventDraftPort.getEventDraftByMeetupEventId(meetupId).ifPresent(this::openEventDialog);
+        eventDraftApplicationService.getEventDraftByMeetupEventId(meetupId).ifPresent(this::openEventDialog);
     }
 
     private void configureGrid() {
@@ -159,7 +162,7 @@ public class EventsAdminView extends VerticalLayout implements BeforeEnterObserv
         // Talks count column
         eventGrid.addColumn(event -> {
             List<com.dominikdorn.javavienna.portal.domain.model.TalkRecord> talks = 
-                talkPort.findByEventId(event.id());
+                talkApplicationService.getTalksByEventId(event.id());
             return talks.size();
         }).setHeader("Talks").setAutoWidth(true);
 
@@ -285,9 +288,9 @@ public class EventsAdminView extends VerticalLayout implements BeforeEnterObserv
     private void openEventDialog(EventDraftRecord event) {
         EventDraftDialog dialog = new EventDraftDialog(
             event,
-            eventDraftPort,
-            speakerPort,
-            talkPort,
+            eventDraftApplicationService,
+            talkApplicationService,
+            speakerApplicationService,
             descriptionGenerator,
             this::refreshEvents
         );
@@ -341,11 +344,11 @@ public class EventsAdminView extends VerticalLayout implements BeforeEnterObserv
                 List.of() // No participants
             );
             
-            EventDraftRecord saved = eventDraftPort.saveEventDraft(duplicate);
+            EventDraftRecord saved = eventDraftApplicationService.saveEventDraft(duplicate);
             
             // Copy talks if any
             List<com.dominikdorn.javavienna.portal.domain.model.TalkRecord> talks = 
-                talkPort.findByEventId(event.id());
+                talkApplicationService.getTalksByEventId(event.id());
             for (var talk : talks) {
                 var newTalk = com.dominikdorn.javavienna.portal.domain.model.TalkRecord.createNew(
                     talk.title(),
@@ -354,7 +357,7 @@ public class EventsAdminView extends VerticalLayout implements BeforeEnterObserv
                     talk.orderIndex(),
                     talk.speakerIds()
                 );
-                talkPort.save(newTalk, saved.id());
+                talkApplicationService.saveTalk(newTalk, saved.id());
             }
             
             Notification.show("Event duplicated successfully", 3000, Notification.Position.BOTTOM_CENTER)
@@ -391,7 +394,7 @@ public class EventsAdminView extends VerticalLayout implements BeforeEnterObserv
     }
 
     private void refreshEvents() {
-        List<EventDraftRecord> events = eventDraftPort.getAllEventDrafts();
+        List<EventDraftRecord> events = eventDraftApplicationService.getAllEventDrafts();
         // Sort by start date descending (newest/future events first)
         allEvents = new java.util.ArrayList<>(events);
         allEvents.sort((a, b) -> {

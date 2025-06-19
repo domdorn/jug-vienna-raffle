@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -33,11 +33,11 @@ public class SpeakerView extends VerticalLayout {
 
     private final Grid<SpeakerRecord> speakerGrid = new Grid<>(SpeakerRecord.class);
     private final TextField searchField = new TextField();
-    private final SpeakerPort speakerPort;
+    private final SpeakerApplicationService speakerApplicationService;
     private List<SpeakerRecord> allSpeakers;
 
-    public SpeakerView(SpeakerPort speakerPort) {
-        this.speakerPort = speakerPort;
+    public SpeakerView(SpeakerApplicationService speakerApplicationService) {
+        this.speakerApplicationService = speakerApplicationService;
 
         H2 header = new H2("Speakers");
         header.addClassNames(LumoUtility.Margin.Top.MEDIUM, LumoUtility.Margin.Bottom.MEDIUM);
@@ -166,7 +166,7 @@ public class SpeakerView extends VerticalLayout {
         if (searchTerm == null || searchTerm.isEmpty()) {
             speakerGrid.setItems(allSpeakers);
         } else {
-            List<SpeakerRecord> filtered = speakerPort.searchActive(searchTerm);
+            List<SpeakerRecord> filtered = speakerApplicationService.searchActiveSpeakers(searchTerm);
             speakerGrid.setItems(filtered);
         }
     }
@@ -175,14 +175,14 @@ public class SpeakerView extends VerticalLayout {
         SpeakerDialog dialog = new SpeakerDialog(
             speaker,
             this::saveSpeaker,
-            speakerPort
+            speakerApplicationService
         );
         dialog.open();
     }
 
     private void saveSpeaker(SpeakerRecord speaker) {
         try {
-            speakerPort.save(speaker);
+            speakerApplicationService.saveSpeaker(speaker);
             Notification.show("Speaker saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             refreshSpeakers();
@@ -195,7 +195,7 @@ public class SpeakerView extends VerticalLayout {
     private void toggleSpeakerStatus(SpeakerRecord speaker) {
         try {
             if (speaker.active()) {
-                speakerPort.deactivate(speaker.id());
+                speakerApplicationService.deactivateSpeaker(speaker.id());
                 Notification.show("Speaker deactivated", 3000, Notification.Position.BOTTOM_CENTER);
             } else {
                 // Reactivate by saving with active = true
@@ -205,7 +205,7 @@ public class SpeakerView extends VerticalLayout {
                     speaker.twitterHandle(), speaker.githubHandle(), speaker.websiteUrl(),
                     true, speaker.createdAt(), speaker.updatedAt()
                 );
-                speakerPort.save(activated);
+                speakerApplicationService.saveSpeaker(activated);
                 Notification.show("Speaker activated", 3000, Notification.Position.BOTTOM_CENTER)
                     .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             }
@@ -217,7 +217,7 @@ public class SpeakerView extends VerticalLayout {
     }
 
     private void refreshSpeakers() {
-        allSpeakers = speakerPort.findAll();
+        allSpeakers = speakerApplicationService.getAllSpeakers();
         speakerGrid.setItems(allSpeakers);
     }
 }

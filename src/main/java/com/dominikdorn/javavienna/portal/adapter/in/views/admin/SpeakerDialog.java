@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -33,12 +33,12 @@ public class SpeakerDialog extends Dialog {
     
     private final Binder<SpeakerFormBean> binder = new Binder<>(SpeakerFormBean.class);
     private final Consumer<SpeakerRecord> saveHandler;
-    private final SpeakerPort speakerPort;
+    private final SpeakerApplicationService speakerApplicationService;
     private SpeakerRecord originalSpeaker;
 
-    public SpeakerDialog(SpeakerRecord speaker, Consumer<SpeakerRecord> saveHandler, SpeakerPort speakerPort) {
+    public SpeakerDialog(SpeakerRecord speaker, Consumer<SpeakerRecord> saveHandler, SpeakerApplicationService speakerApplicationService) {
         this.saveHandler = saveHandler;
-        this.speakerPort = speakerPort;
+        this.speakerApplicationService = speakerApplicationService;
         this.originalSpeaker = speaker;
         
         setHeaderTitle(speaker == null ? "Add Speaker" : "Edit Speaker");
@@ -129,7 +129,7 @@ public class SpeakerDialog extends Dialog {
                 if (originalSpeaker != null && originalSpeaker.name().equals(name)) {
                     return true; // Same name as original is OK
                 }
-                return !speakerPort.existsByNameAndNotId(name, 
+                return !speakerApplicationService.existsByNameAndNotId(name, 
                     originalSpeaker != null ? originalSpeaker.id() : null);
             }, "A speaker with this name already exists")
             .bind(SpeakerFormBean::getName, SpeakerFormBean::setName);

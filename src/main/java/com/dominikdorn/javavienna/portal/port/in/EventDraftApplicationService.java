@@ -2,7 +2,6 @@ package com.dominikdorn.javavienna.portal.port.in;
 
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
-import com.dominikdorn.javavienna.portal.domain.model.VenueRecord;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -40,11 +39,6 @@ public interface EventDraftApplicationService {
     void deleteEventDraft(Long id);
     
     /**
-     * Get all venues
-     */
-    List<VenueRecord> getAllVenues();
-    
-    /**
      * Import an event from Meetup
      */
     EventDraftRecord importEventFromMeetup(String meetupEventId);
@@ -63,4 +57,9 @@ public interface EventDraftApplicationService {
      * Update event with talks and speakers
      */
     EventDraftRecord updateEventWithTalksAndSpeakers(Long eventId, List<Long> talkIds);
+    
+    /**
+     * Mark event draft as ready to publish
+     */
+    EventDraftRecord markReadyToPublish(Long id);
 }

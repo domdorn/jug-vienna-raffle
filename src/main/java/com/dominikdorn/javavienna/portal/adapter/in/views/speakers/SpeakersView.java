@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.speakers;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.html.H2;
@@ -24,10 +24,10 @@ import java.util.stream.Collectors;
 @AnonymousAllowed
 public class SpeakersView extends VerticalLayout {
 
-    private final SpeakerPort speakerPort;
+    private final SpeakerApplicationService speakerApplicationService;
 
-    public SpeakersView(SpeakerPort speakerPort) {
-        this.speakerPort = speakerPort;
+    public SpeakersView(SpeakerApplicationService speakerApplicationService) {
+        this.speakerApplicationService = speakerApplicationService;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -42,7 +42,7 @@ public class SpeakersView extends VerticalLayout {
 
     private void loadAndDisplaySpeakers() {
         // Get all active speakers sorted by name
-        List<SpeakerRecord> speakers = speakerPort.findAllActive().stream()
+        List<SpeakerRecord> speakers = speakerApplicationService.getAllActiveSpeakers().stream()
             .sorted(Comparator.comparing(SpeakerRecord::name))
             .collect(Collectors.toList());
         

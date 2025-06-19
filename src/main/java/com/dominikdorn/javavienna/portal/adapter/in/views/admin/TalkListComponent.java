@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.vaadin.flow.component.button.Button;
@@ -33,15 +33,15 @@ public class TalkListComponent extends VerticalLayout {
     private final Map<Long, List<SpeakerRecord>> speakerCache = new HashMap<>();
     
     private final Long eventDraftId;
-    private final SpeakerPort speakerPort;
-    private final TalkPort talkPort;
+    private final SpeakerApplicationService speakerApplicationService;
+    private final TalkApplicationService talkApplicationService;
     
     private TalkRecord draggedItem;
 
-    public TalkListComponent(Long eventDraftId, SpeakerPort speakerPort, TalkPort talkPort) {
+    public TalkListComponent(Long eventDraftId, SpeakerApplicationService speakerApplicationService, TalkApplicationService talkApplicationService) {
         this.eventDraftId = eventDraftId;
-        this.speakerPort = speakerPort;
-        this.talkPort = talkPort;
+        this.speakerApplicationService = speakerApplicationService;
+        this.talkApplicationService = talkApplicationService;
         
         setSizeFull();
         setPadding(false);
@@ -184,11 +184,7 @@ public class TalkListComponent extends VerticalLayout {
         }
         
         // Load speakers
-        List<SpeakerRecord> speakers = talk.speakerIds().stream()
-            .map(speakerPort::findById)
-            .filter(opt -> opt.isPresent())
-            .map(opt -> opt.get())
-            .collect(Collectors.toList());
+        List<SpeakerRecord> speakers = speakerApplicationService.getSpeakersByIds(talk.speakerIds());
         
         // Cache if talk has ID
         if (talk.id() != null) {
@@ -201,7 +197,7 @@ public class TalkListComponent extends VerticalLayout {
     private void openTalkDialog(TalkRecord talk) {
         TalkDialog dialog = new TalkDialog(
             talk,
-            speakerPort,
+            speakerApplicationService,
             updatedTalk -> {
                 if (talk == null) {
                     // New talk
@@ -248,7 +244,7 @@ public class TalkListComponent extends VerticalLayout {
         // If talk has ID, delete from database
         if (talk.id() != null && eventDraftId != null) {
             try {
-                talkPort.deleteById(talk.id());
+                talkApplicationService.deleteTalk(talk.id());
                 Notification.show("Talk deleted", 3000, Notification.Position.BOTTOM_CENTER);
             } catch (Exception e) {
                 Notification.show("Error deleting talk: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
@@ -283,7 +279,7 @@ public class TalkListComponent extends VerticalLayout {
             System.out.println("Saving " + talks.size() + " talks for event ID: " + eventId);
             
             // Get current talk IDs from database
-            List<Long> existingTalkIds = talkPort.findByEventId(eventId).stream()
+            List<Long> existingTalkIds = talkApplicationService.getTalksByEventId(eventId).stream()
                 .map(TalkRecord::id)
                 .collect(Collectors.toList());
             
@@ -303,7 +299,7 @@ public class TalkListComponent extends VerticalLayout {
                     talk.updatedAt()
                 );
                 
-                TalkRecord saved = talkPort.save(updatedTalk, eventId);
+                TalkRecord saved = talkApplicationService.saveTalk(updatedTalk, eventId);
                 System.out.println("Saved talk with ID: " + saved.id());
                 talks.set(i, saved);
                 
@@ -316,7 +312,7 @@ public class TalkListComponent extends VerticalLayout {
             // Delete any talks that were removed
             for (Long talkId : existingTalkIds) {
                 System.out.println("Deleting removed talk with ID: " + talkId);
-                talkPort.deleteById(talkId);
+                talkApplicationService.deleteTalk(talkId);
             }
             
             if (talks.isEmpty()) {

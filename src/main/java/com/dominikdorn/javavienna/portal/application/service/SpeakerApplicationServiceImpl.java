@@ -71,12 +71,14 @@ public class SpeakerApplicationServiceImpl implements SpeakerApplicationService 
         SpeakerRecord updatedSpeaker = new SpeakerRecord(
             speaker.id(),
             speaker.name(),
-            speaker.company(),
             speaker.bio(),
-            speaker.website(),
+            speaker.profilePicUrl(),
+            speaker.company(),
+            speaker.title(),
+            speaker.linkedinUrl(),
             speaker.twitterHandle(),
-            speaker.linkedInUrl(),
-            speaker.profilePictureUrl(),
+            speaker.githubHandle(),
+            speaker.websiteUrl(),
             !speaker.active(), // Toggle active status
             speaker.createdAt(),
             speaker.updatedAt()
@@ -92,5 +94,26 @@ public class SpeakerApplicationServiceImpl implements SpeakerApplicationService 
         return speakerPort.findAll().stream()
             .filter(speaker -> speaker.name().toLowerCase().contains(name.toLowerCase()))
             .toList();
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public boolean existsByNameAndNotId(String name, Long excludeId) {
+        log.debug("Checking if speaker exists with name {} excluding id {}", name, excludeId);
+        return speakerPort.existsByNameAndNotId(name, excludeId);
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<SpeakerRecord> searchActiveSpeakers(String searchTerm) {
+        log.debug("Searching active speakers with term: {}", searchTerm);
+        return speakerPort.searchActive(searchTerm);
+    }
+    
+    @Override
+    @Transactional
+    public SpeakerRecord deactivateSpeaker(Long id) {
+        log.debug("Deactivating speaker with id: {}", id);
+        return speakerPort.deactivate(id);
     }
 }

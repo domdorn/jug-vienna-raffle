@@ -50,4 +50,19 @@ public interface SpeakerApplicationService {
      * Search speakers by name
      */
     List<SpeakerRecord> searchSpeakersByName(String name);
+    
+    /**
+     * Check if a speaker exists with the given name (excluding a specific ID)
+     */
+    boolean existsByNameAndNotId(String name, Long excludeId);
+    
+    /**
+     * Search active speakers by search term
+     */
+    List<SpeakerRecord> searchActiveSpeakers(String searchTerm);
+    
+    /**
+     * Deactivate a speaker
+     */
+    SpeakerRecord deactivateSpeaker(Long id);
 }

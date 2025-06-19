@@ -1,8 +1,8 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.in.EventDraftApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.application.service.MeetupDescriptionGenerator;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
@@ -74,9 +74,9 @@ public class EventDraftDialog extends Dialog {
     private Tab previewTab;
     private Button saveButton;
     
-    private final EventDraftPort eventDraftPort;
-    private final SpeakerPort speakerPort;
-    private final TalkPort talkPort;
+    private final EventDraftApplicationService eventDraftApplicationService;
+    private final TalkApplicationService talkApplicationService;
+    private final SpeakerApplicationService speakerApplicationService;
     private final MeetupDescriptionGenerator descriptionGenerator;
     private final Runnable refreshCallback;
     
@@ -84,13 +84,14 @@ public class EventDraftDialog extends Dialog {
     private List<TalkRecord> eventTalks;
     private TextArea descriptionPreview;
 
-    public EventDraftDialog(EventDraftRecord event, EventDraftPort eventDraftPort, 
-                           SpeakerPort speakerPort, TalkPort talkPort, 
+    public EventDraftDialog(EventDraftRecord event, EventDraftApplicationService eventDraftApplicationService, 
+                           TalkApplicationService talkApplicationService,
+                           SpeakerApplicationService speakerApplicationService,
                            MeetupDescriptionGenerator descriptionGenerator, Runnable refreshCallback) {
         this.originalEvent = event;
-        this.eventDraftPort = eventDraftPort;
-        this.speakerPort = speakerPort;
-        this.talkPort = talkPort;
+        this.eventDraftApplicationService = eventDraftApplicationService;
+        this.talkApplicationService = talkApplicationService;
+        this.speakerApplicationService = speakerApplicationService;
         this.descriptionGenerator = descriptionGenerator;
         this.refreshCallback = refreshCallback;
         
@@ -269,8 +270,8 @@ public class EventDraftDialog extends Dialog {
         if (talkListComponent == null && originalEvent != null && originalEvent.id() != null) {
             talkListComponent = new TalkListComponent(
                 originalEvent.id(),
-                speakerPort,
-                talkPort
+                speakerApplicationService,
+                talkApplicationService
             );
             
             if (eventTalks != null) {
@@ -405,9 +406,18 @@ public class EventDraftDialog extends Dialog {
             Map<Long, SpeakerRecord> speakerMap = talks.stream()
                 .flatMap(talk -> talk.speakerIds().stream())
                 .distinct()
-                .map(speakerPort::findById)
-                .filter(opt -> opt.isPresent())
-                .map(opt -> opt.get())
+                .distinct()
+                .collect(Collectors.toList());
+            
+            List<SpeakerRecord> speakerList = speakerApplicationService.getSpeakersByIds(
+                talks.stream()
+                    .flatMap(talk -> talk.speakerIds().stream())
+                    .distinct()
+                    .collect(Collectors.toList())
+            );
+            
+            Map<Long, SpeakerRecord> speakerMap = speakerList.stream()
+                .collect(Collectors.toMap(SpeakerRecord::id, speaker -> speaker, (s1, s2) -> s1))
                 .collect(Collectors.toMap(SpeakerRecord::id, speaker -> speaker, (s1, s2) -> s1));
             
             // Generate description
@@ -481,8 +491,8 @@ public class EventDraftDialog extends Dialog {
         if (talkListComponent == null && originalEvent != null && originalEvent.id() != null) {
             talkListComponent = new TalkListComponent(
                 originalEvent.id(),
-                speakerPort,
-                talkPort
+                speakerApplicationService,
+                talkApplicationService
             );
             
             if (eventTalks != null) {
@@ -499,7 +509,7 @@ public class EventDraftDialog extends Dialog {
             // Save the event first
             EventDraftRecord event = createEventRecord(bean);
             System.out.println("Saving event: " + event.title() + " (ID: " + event.id() + ")");
-            EventDraftRecord savedEvent = eventDraftPort.saveEventDraft(event);
+            EventDraftRecord savedEvent = eventDraftApplicationService.saveEventDraft(event);
             System.out.println("Event saved with ID: " + savedEvent.id());
             
             // Check if this was a new event
@@ -571,7 +581,7 @@ public class EventDraftDialog extends Dialog {
     private void markReadyToPublish() {
         try {
             if (originalEvent != null && originalEvent.id() != null) {
-                eventDraftPort.markReadyToPublish(originalEvent.id());
+                eventDraftApplicationService.markReadyToPublish(originalEvent.id());
                 Notification.show("Event marked as ready to publish", 3000, Notification.Position.BOTTOM_CENTER)
                     .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                 refreshCallback.run();

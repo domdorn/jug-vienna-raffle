@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.vaadin.flow.component.avatar.Avatar;
@@ -38,12 +38,12 @@ public class TalkDialog extends Dialog {
     
     private final Binder<TalkFormBean> binder = new Binder<>(TalkFormBean.class);
     private final Consumer<TalkRecord> saveHandler;
-    private final SpeakerPort speakerPort;
+    private final SpeakerApplicationService speakerApplicationService;
     private TalkRecord originalTalk;
 
-    public TalkDialog(TalkRecord talk, SpeakerPort speakerPort, Consumer<TalkRecord> saveHandler) {
+    public TalkDialog(TalkRecord talk, SpeakerApplicationService speakerApplicationService, Consumer<TalkRecord> saveHandler) {
         this.originalTalk = talk;
-        this.speakerPort = speakerPort;
+        this.speakerApplicationService = speakerApplicationService;
         this.saveHandler = saveHandler;
         
         setHeaderTitle(talk == null ? "Add Talk" : "Edit Talk");
@@ -108,7 +108,7 @@ public class TalkDialog extends Dialog {
     }
     
     private void configureSpeakersField() {
-        List<SpeakerRecord> speakers = speakerPort.findAllActive();
+        List<SpeakerRecord> speakers = speakerApplicationService.getAllActiveSpeakers();
         speakersField.setItems(speakers);
         speakersField.setItemLabelGenerator(SpeakerRecord::getDisplayName);
         
@@ -160,9 +160,8 @@ public class TalkDialog extends Dialog {
         // Load speakers
         if (talk.speakerIds() != null && !talk.speakerIds().isEmpty()) {
             Set<SpeakerRecord> selectedSpeakers = talk.speakerIds().stream()
-                .map(speakerPort::findById)
-                .filter(opt -> opt.isPresent())
-                .map(opt -> opt.get())
+                .map(id -> speakerApplicationService.getSpeakerById(id).orElse(null))
+                .filter(speaker -> speaker != null)
                 .collect(Collectors.toSet());
             bean.setSpeakers(selectedSpeakers);
         }
@@ -216,12 +215,12 @@ public class TalkDialog extends Dialog {
             null,
             speaker -> {
                 try {
-                    SpeakerRecord saved = speakerPort.save(speaker);
+                    SpeakerRecord saved = speakerApplicationService.saveSpeaker(speaker);
                     Notification.show("Speaker created successfully", 3000, Notification.Position.BOTTOM_CENTER)
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                     
                     // Refresh speakers list and select the new speaker
-                    List<SpeakerRecord> speakers = speakerPort.findAllActive();
+                    List<SpeakerRecord> speakers = speakerApplicationService.getAllActiveSpeakers();
                     speakersField.setItems(speakers);
                     
                     Set<SpeakerRecord> currentSelection = speakersField.getValue();
@@ -232,7 +231,7 @@ public class TalkDialog extends Dialog {
                         .addThemeVariants(NotificationVariant.LUMO_ERROR);
                 }
             },
-            speakerPort
+            speakerApplicationService
         );
         dialog.open();
     }

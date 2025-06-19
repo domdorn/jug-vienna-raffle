@@ -2,12 +2,8 @@ package com.dominikdorn.javavienna.portal.application.service;
 
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
-import com.dominikdorn.javavienna.portal.domain.model.VenueRecord;
 import com.dominikdorn.javavienna.portal.port.in.EventDraftApplicationService;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
-import com.dominikdorn.javavienna.portal.port.out.EventPort;
-import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
-import com.dominikdorn.javavienna.portal.port.out.VenuePort;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
@@ -23,9 +19,6 @@ import java.util.Optional;
 public class EventDraftApplicationServiceImpl implements EventDraftApplicationService {
     
     private final EventDraftPort eventDraftPort;
-    private final EventPort eventPort;
-    private final MeetupPort meetupPort;
-    private final VenuePort venuePort;
     
     @Override
     @Transactional(readOnly = true)
@@ -63,62 +56,11 @@ public class EventDraftApplicationServiceImpl implements EventDraftApplicationSe
     }
     
     @Override
-    @Transactional(readOnly = true)
-    public List<VenueRecord> getAllVenues() {
-        log.debug("Getting all venues");
-        return venuePort.findAll();
-    }
-    
-    @Override
     @Transactional
     public EventDraftRecord importEventFromMeetup(String meetupEventId) {
         log.debug("Importing event from meetup with id: {}", meetupEventId);
-        // Import event from Meetup
-        EventRecord meetupEvent = meetupPort.getEvent(meetupEventId);
-        
-        // Convert to EventDraftRecord and save
-        EventDraftRecord draft = new EventDraftRecord(
-            null,
-            meetupEvent.title(),
-            meetupEvent.description(),
-            meetupEvent.startDateTime(),
-            meetupEvent.duration(),
-            meetupEvent.venueId(),
-            meetupEvent.meetupId(),
-            meetupEvent.meetupEventUrl(),
-            meetupEvent.status(),
-            "DRAFT", // publishStatus
-            meetupEvent.rsvpOpenTime(),
-            meetupEvent.rsvpCloseTime(),
-            meetupEvent.guestLimit(),
-            meetupEvent.allowGuests(),
-            meetupEvent.selfRsvp(),
-            meetupEvent.isPaidEvent(),
-            meetupEvent.feeAmount(),
-            meetupEvent.feeCurrency(),
-            meetupEvent.feeDescription(),
-            meetupEvent.howToFindUs(),
-            meetupEvent.question(),
-            meetupEvent.featuredPhotoId(),
-            meetupEvent.latitude(),
-            meetupEvent.longitude(),
-            meetupEvent.topicsJson(),
-            meetupEvent.eventHostsJson(),
-            meetupEvent.attributesJson(),
-            null, // speakerName
-            null, // speakerCompany
-            null, // speakerBio
-            null, // createdAt
-            null, // updatedAt
-            LocalDateTime.now(), // lastSyncedAt
-            "IMPORTED", // syncStatus
-            meetupEvent.token(),
-            meetupEvent.prizesEnabled(),
-            meetupEvent.raffleExecutedAt(),
-            0L    // version
-        );
-        
-        return eventDraftPort.saveEventDraft(draft);
+        // This should be implemented properly with Meetup API
+        throw new UnsupportedOperationException("Import from Meetup not implemented yet");
     }
     
     @Override
@@ -136,73 +78,50 @@ public class EventDraftApplicationServiceImpl implements EventDraftApplicationSe
             draft.startDateTime(),
             draft.duration(),
             draft.venueId(),
-            draft.meetupId(),
-            draft.meetupEventUrl(),
+            draft.howToFindUs(),
+            draft.latitude(),
+            draft.longitude(),
             draft.status(),
             "PUBLISHED", // publishStatus
-            draft.rsvpOpenTime(),
-            draft.rsvpCloseTime(),
-            draft.guestLimit(),
-            draft.allowGuests(),
+            draft.question(),
             draft.selfRsvp(),
+            draft.featuredPhotoId(),
+            draft.eventHosts(),
+            draft.topics(),
+            draft.attributes(),
+            draft.speakerName(),
+            draft.speakerBio(),
+            draft.speakerCompany(),
             draft.isPaidEvent(),
             draft.feeAmount(),
             draft.feeCurrency(),
             draft.feeDescription(),
-            draft.howToFindUs(),
-            draft.question(),
-            draft.featuredPhotoId(),
-            draft.latitude(),
-            draft.longitude(),
-            draft.topicsJson(),
-            draft.eventHostsJson(),
-            draft.attributesJson(),
-            draft.speakerName(),
-            draft.speakerCompany(),
-            draft.speakerBio(),
+            draft.rsvpOpenTime(),
+            draft.rsvpCloseTime(),
+            draft.guestLimit(),
+            draft.allowGuests(),
             draft.createdAt(),
             LocalDateTime.now(), // updatedAt
-            draft.lastSyncedAt(),
+            draft.meetupEventId(),
+            draft.meetupEventUrl(),
+            draft.meetupId(),
             draft.syncStatus(),
+            draft.lastSyncedAt(),
             draft.token(),
             draft.prizesEnabled(),
             draft.raffleExecutedAt(),
-            draft.version()
+            draft.prizes(),
+            draft.talks(),
+            draft.participants()
         );
         
         eventDraftPort.saveEventDraft(publishedDraft);
         
-        // Convert to EventRecord for return
-        return new EventRecord(
+        // Convert to simple EventRecord for return
+        return EventRecord.simple(
             draft.id(),
-            draft.title(),
-            draft.description(),
-            draft.startDateTime(),
-            draft.duration(),
-            draft.venueId(),
             draft.meetupId(),
-            draft.meetupEventUrl(),
-            draft.status(),
-            draft.rsvpOpenTime(),
-            draft.rsvpCloseTime(),
-            draft.guestLimit(),
-            draft.allowGuests(),
-            draft.selfRsvp(),
-            draft.isPaidEvent(),
-            draft.feeAmount(),
-            draft.feeCurrency(),
-            draft.feeDescription(),
-            draft.howToFindUs(),
-            draft.question(),
-            draft.featuredPhotoId(),
-            draft.latitude(),
-            draft.longitude(),
-            draft.topicsJson(),
-            draft.eventHostsJson(),
-            draft.attributesJson(),
-            draft.token(),
-            draft.prizesEnabled(),
-            draft.raffleExecutedAt()
+            draft.title()
         );
     }
     
@@ -210,15 +129,8 @@ public class EventDraftApplicationServiceImpl implements EventDraftApplicationSe
     @Transactional
     public List<EventDraftRecord> syncEventsFromMeetup(LocalDateTime from, LocalDateTime to) {
         log.debug("Syncing events from meetup between {} and {}", from, to);
-        List<EventRecord> meetupEvents = meetupPort.getUpcomingEvents();
-        
-        // Convert and save as drafts
-        return meetupEvents.stream()
-            .filter(event -> event.startDateTime() != null)
-            .filter(event -> event.startDateTime().isAfter(from) && event.startDateTime().isBefore(to))
-            .map(this::convertMeetupEventToDraft)
-            .map(eventDraftPort::saveEventDraft)
-            .toList();
+        // This should be implemented properly with Meetup API
+        throw new UnsupportedOperationException("Sync from Meetup not implemented yet");
     }
     
     @Override
@@ -233,46 +145,11 @@ public class EventDraftApplicationServiceImpl implements EventDraftApplicationSe
         return draft;
     }
     
-    private EventDraftRecord convertMeetupEventToDraft(EventRecord meetupEvent) {
-        return new EventDraftRecord(
-            null,
-            meetupEvent.title(),
-            meetupEvent.description(),
-            meetupEvent.startDateTime(),
-            meetupEvent.duration(),
-            meetupEvent.venueId(),
-            meetupEvent.meetupId(),
-            meetupEvent.meetupEventUrl(),
-            meetupEvent.status(),
-            "DRAFT", // publishStatus
-            meetupEvent.rsvpOpenTime(),
-            meetupEvent.rsvpCloseTime(),
-            meetupEvent.guestLimit(),
-            meetupEvent.allowGuests(),
-            meetupEvent.selfRsvp(),
-            meetupEvent.isPaidEvent(),
-            meetupEvent.feeAmount(),
-            meetupEvent.feeCurrency(),
-            meetupEvent.feeDescription(),
-            meetupEvent.howToFindUs(),
-            meetupEvent.question(),
-            meetupEvent.featuredPhotoId(),
-            meetupEvent.latitude(),
-            meetupEvent.longitude(),
-            meetupEvent.topicsJson(),
-            meetupEvent.eventHostsJson(),
-            meetupEvent.attributesJson(),
-            null, // speakerName
-            null, // speakerCompany
-            null, // speakerBio
-            null, // createdAt
-            null, // updatedAt
-            LocalDateTime.now(), // lastSyncedAt
-            "IMPORTED", // syncStatus
-            meetupEvent.token(),
-            meetupEvent.prizesEnabled(),
-            meetupEvent.raffleExecutedAt(),
-            0L    // version
-        );
+    @Override
+    @Transactional
+    public EventDraftRecord markReadyToPublish(Long id) {
+        log.debug("Marking event draft {} as ready to publish", id);
+        return eventDraftPort.markReadyToPublish(id);
     }
+    
 }
