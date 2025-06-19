@@ -1,8 +1,9 @@
 package com.dominikdorn.javavienna.portal.adapter;
 
-import com.dominikdorn.javavienna.portal.application.service.MemberService;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter.MemberPersistenceAdapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Member;
+import com.dominikdorn.javavienna.portal.domain.model.MemberFilter;
 import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.MemberRepository;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,13 +27,13 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class MemberServiceTest {
+class MemberPersistenceAdapterTest {
 
     @Mock
     private MemberRepository memberRepository;
 
     @InjectMocks
-    private MemberService memberService;
+    private MemberPersistenceAdapter memberPersistenceAdapter;
 
     private Member testMember;
     private MemberRecord testMemberRecord;
@@ -64,7 +65,7 @@ class MemberServiceTest {
         when(memberRepository.findById(1L)).thenReturn(Optional.of(testMember));
 
         // When
-        Optional<MemberRecord> result = memberService.getMemberById(1L);
+        Optional<MemberRecord> result = memberPersistenceAdapter.getMemberById(1L);
 
         // Then
         assertTrue(result.isPresent());
@@ -78,7 +79,7 @@ class MemberServiceTest {
         when(memberRepository.findById(999L)).thenReturn(Optional.empty());
 
         // When
-        Optional<MemberRecord> result = memberService.getMemberById(999L);
+        Optional<MemberRecord> result = memberPersistenceAdapter.getMemberById(999L);
 
         // Then
         assertFalse(result.isPresent());
@@ -91,7 +92,7 @@ class MemberServiceTest {
         when(memberRepository.findByMeetupId("member123")).thenReturn(Optional.of(testMember));
 
         // When
-        Optional<MemberRecord> result = memberService.getMemberByMeetupId("member123");
+        Optional<MemberRecord> result = memberPersistenceAdapter.getMemberByMeetupId("member123");
 
         // Then
         assertTrue(result.isPresent());
@@ -107,7 +108,7 @@ class MemberServiceTest {
         when(memberRepository.findAll(pageable)).thenReturn(memberPage);
 
         // When
-        Page<MemberRecord> result = memberService.getAllMembers(pageable);
+        Page<MemberRecord> result = memberPersistenceAdapter.getAllMembers(pageable);
 
         // Then
         assertEquals(1, result.getTotalElements());
@@ -119,12 +120,12 @@ class MemberServiceTest {
     void getMembers_shouldReturnFilteredMembers() {
         // Given
         Pageable pageable = PageRequest.of(0, 10);
-        Specification<Member> specification = (root, query, cb) -> cb.equal(root.get("meetupId"), "member123");
+        MemberFilter filter = new MemberFilter(null, null, "member123");
         Page<Member> memberPage = new PageImpl<>(List.of(testMember), pageable, 1);
         when(memberRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(memberPage);
 
         // When
-        Page<MemberRecord> result = memberService.getMembers(pageable, specification);
+        Page<MemberRecord> result = memberPersistenceAdapter.getMembers(pageable, filter);
 
         // Then
         assertEquals(1, result.getTotalElements());
@@ -158,7 +159,7 @@ class MemberServiceTest {
         when(memberRepository.save(any(Member.class))).thenReturn(savedMember);
 
         // When
-        MemberRecord result = memberService.saveMember(newMemberRecord);
+        MemberRecord result = memberPersistenceAdapter.saveMember(newMemberRecord);
 
         // Then
         assertNotNull(result);
@@ -194,7 +195,7 @@ class MemberServiceTest {
         when(memberRepository.save(any(Member.class))).thenReturn(updatedMember);
 
         // When
-        MemberRecord result = memberService.saveMember(updatedMemberRecord);
+        MemberRecord result = memberPersistenceAdapter.saveMember(updatedMemberRecord);
 
         // Then
         assertNotNull(result);
@@ -229,7 +230,7 @@ class MemberServiceTest {
         when(memberRepository.save(any(Member.class))).thenReturn(savedMember);
 
         // When
-        MemberRecord result = memberService.saveMember(memberRecord);
+        MemberRecord result = memberPersistenceAdapter.saveMember(memberRecord);
 
         // Then
         assertNotNull(result);
@@ -245,7 +246,7 @@ class MemberServiceTest {
         doNothing().when(memberRepository).deleteById(1L);
 
         // When
-        memberService.deleteMember(1L);
+        memberPersistenceAdapter.deleteMember(1L);
 
         // Then
         verify(memberRepository).deleteById(1L);
@@ -257,7 +258,7 @@ class MemberServiceTest {
         when(memberRepository.count()).thenReturn(10L);
 
         // When
-        int result = memberService.countMembers();
+        int result = memberPersistenceAdapter.countMembers();
 
         // Then
         assertEquals(10, result);

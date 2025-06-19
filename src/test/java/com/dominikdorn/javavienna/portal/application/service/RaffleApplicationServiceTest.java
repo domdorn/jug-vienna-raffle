@@ -1,4 +1,4 @@
-package com.dominikdorn.javavienna.portal.service;
+package com.dominikdorn.javavienna.portal.application.service;
 
 import com.dominikdorn.javavienna.portal.domain.model.*;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;

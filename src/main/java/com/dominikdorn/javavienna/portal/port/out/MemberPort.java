@@ -1,9 +1,9 @@
 package com.dominikdorn.javavienna.portal.port.out;
 
+import com.dominikdorn.javavienna.portal.domain.model.MemberFilter;
 import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 
 import java.util.Optional;
 
@@ -29,9 +29,9 @@ public interface MemberPort {
     Page<MemberRecord> getAllMembers(Pageable pageable);
 
     /**
-     * Get members matching a specification with pagination
+     * Get members matching a filter with pagination
      */
-    Page<MemberRecord> getMembers(Pageable pageable, Specification<?> specification);
+    Page<MemberRecord> getMembers(Pageable pageable, MemberFilter filter);
 
     /**
      * Save a member

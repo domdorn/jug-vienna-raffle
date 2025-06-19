@@ -113,4 +113,14 @@ public interface EventRepository extends JpaRepository<Event, Long> {
      * Find events with prizes enabled
      */
     List<Event> findByPrizesEnabledTrueOrderByStartDateTimeDesc();
+    
+    /**
+     * Find upcoming events after a specific date/time
+     */
+    List<Event> findByStartDateTimeAfterOrderByStartDateTimeAsc(OffsetDateTime afterDateTime);
+    
+    /**
+     * Find past events before a specific date/time
+     */
+    List<Event> findByStartDateTimeBeforeOrderByStartDateTimeDesc(OffsetDateTime beforeDateTime);
 }

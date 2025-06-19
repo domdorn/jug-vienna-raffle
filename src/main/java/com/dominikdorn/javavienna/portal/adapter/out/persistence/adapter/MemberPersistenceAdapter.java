@@ -1,7 +1,8 @@
-package com.dominikdorn.javavienna.portal.application.service;
+package com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Member;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
+import com.dominikdorn.javavienna.portal.domain.model.MemberFilter;
 import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import com.dominikdorn.javavienna.portal.port.out.MemberPort;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.MemberRepository;
@@ -10,8 +11,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.domain.Specification;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
+import jakarta.persistence.criteria.Predicate;
 
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -20,10 +22,10 @@ import java.util.Optional;
  * Adapter implementation of the MemberPort interface
  * This service is responsible for all Member-related operations
  */
-@Service
+@Component
 @RequiredArgsConstructor
 @Slf4j
-public class MemberService implements MemberPort {
+public class MemberPersistenceAdapter implements MemberPort {
 
     private final MemberRepository memberRepository;
 
@@ -50,11 +52,30 @@ public class MemberService implements MemberPort {
 
     @Override
     @Transactional(readOnly = true)
-    public Page<MemberRecord> getMembers(Pageable pageable, Specification<?> specification) {
-        @SuppressWarnings("unchecked")
-        Specification<Member> memberSpec = (Specification<Member>) specification;
-        return memberRepository.findAll(memberSpec, pageable)
+    public Page<MemberRecord> getMembers(Pageable pageable, MemberFilter filter) {
+        Specification<Member> spec = toSpecification(filter);
+        return memberRepository.findAll(spec, pageable)
                 .map(EntityToDomainMapper::toMemberRecord);
+    }
+    
+    private Specification<Member> toSpecification(MemberFilter filter) {
+        return (root, query, cb) -> {
+            var predicates = new java.util.ArrayList<Predicate>();
+            
+            if (filter.name() != null && !filter.name().isEmpty()) {
+                predicates.add(cb.like(cb.lower(root.get("name")), "%" + filter.name().toLowerCase() + "%"));
+            }
+            
+            if (filter.email() != null && !filter.email().isEmpty()) {
+                predicates.add(cb.like(cb.lower(root.get("email")), "%" + filter.email().toLowerCase() + "%"));
+            }
+            
+            if (filter.meetupId() != null && !filter.meetupId().isEmpty()) {
+                predicates.add(cb.equal(root.get("meetupId"), filter.meetupId()));
+            }
+            
+            return predicates.isEmpty() ? null : cb.and(predicates.toArray(new Predicate[0]));
+        };
     }
 
     @Override

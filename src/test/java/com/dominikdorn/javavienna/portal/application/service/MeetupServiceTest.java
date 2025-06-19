@@ -1,5 +1,7 @@
-package com.dominikdorn.javavienna.portal.service;
+package com.dominikdorn.javavienna.portal.application.service;
 
+import com.dominikdorn.javavienna.portal.application.service.MeetupDescriptionGenerator;
+import com.dominikdorn.javavienna.portal.application.service.MeetupService;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
 import com.dominikdorn.javavienna.portal.port.out.MeetupApiPort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
@@ -85,13 +87,7 @@ class MeetupServiceTest {
         meetupService.publishToMeetup(eventId);
         
         // Then
-        ArgumentCaptor<EventDraftRecord> eventCaptor = ArgumentCaptor.forClass(EventDraftRecord.class);
-        verify(eventDraftPort).saveEventDraft(eventCaptor.capture());
-        
-        EventDraftRecord savedEvent = eventCaptor.getValue();
-        assertThat(savedEvent.status()).isEqualTo(EventDraftRecord.EventDraftStatus.PUBLISHED);
-        assertThat(savedEvent.meetupEventId()).isEqualTo("meetup123");
-        assertThat(savedEvent.meetupEventUrl()).isEqualTo("https://meetup.com/event/meetup123");
+        verify(eventDraftPort).markAsPublished(eventId, "meetup123", "https://meetup.com/event/meetup123");
     }
     
     @Test
@@ -158,14 +154,10 @@ class MeetupServiceTest {
         // When/Then
         assertThatThrownBy(() -> meetupService.publishToMeetup(eventId))
             .isInstanceOf(MeetupApiException.class)
-            .hasMessageContaining("Failed to publish event to Meetup");
+            .hasMessageContaining("Failed to create event on Meetup");
         
         // Verify event was marked as failed
-        ArgumentCaptor<EventDraftRecord> eventCaptor = ArgumentCaptor.forClass(EventDraftRecord.class);
-        verify(eventDraftPort).saveEventDraft(eventCaptor.capture());
-        
-        EventDraftRecord savedEvent = eventCaptor.getValue();
-        assertThat(savedEvent.status()).isEqualTo(EventDraftRecord.EventDraftStatus.PUBLISH_FAILED);
+        verify(eventDraftPort).markPublishFailed(eventId);
     }
     
     @Test

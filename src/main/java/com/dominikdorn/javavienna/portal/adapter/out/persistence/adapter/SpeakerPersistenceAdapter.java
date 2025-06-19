@@ -1,4 +1,4 @@
-package com.dominikdorn.javavienna.portal.application.service;
+package com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.SpeakerRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
@@ -6,18 +6,18 @@ import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-@Service
+@Component
 @RequiredArgsConstructor
 @Slf4j
 @Transactional
-public class SpeakerService implements SpeakerPort {
+public class SpeakerPersistenceAdapter implements SpeakerPort {
     
     private final SpeakerRepository speakerRepository;
     

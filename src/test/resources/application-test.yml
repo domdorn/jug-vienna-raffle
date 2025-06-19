@@ -1,0 +1,46 @@
+# Disable security for tests
+app:
+  security:
+    enabled: false
+
+spring:
+  # Disable OAuth2 auto-configuration
+  autoconfigure:
+    exclude:
+      - org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration
+      - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+
+  # Test database configuration
+  datasource:
+    url: jdbc:postgresql://localhost:5432/jugviennaraffle?currentSchema=test
+    username: juguser
+    password: jugpassword
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+        format_sql: true
+        default_schema: test
+    show-sql: false
+
+  flyway:
+    enabled: true
+    baseline-on-migrate: false
+    out-of-order: false
+    schemas: test
+    default-schema: test
+    clean-disabled: true
+    clean-on-validation-error: false
+    locations: classpath:db/migration
+
+# Disable Vaadin production mode for tests
+vaadin:
+  productionMode: false
+
+logging:
+  level:
+    com.dominikdorn.javavienna.portal: DEBUG

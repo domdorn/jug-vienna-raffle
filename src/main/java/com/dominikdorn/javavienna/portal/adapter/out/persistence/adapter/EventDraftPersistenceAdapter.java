@@ -1,4 +1,4 @@
-package com.dominikdorn.javavienna.portal.application.service;
+package com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.EventRepository;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
@@ -6,7 +6,7 @@ import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityTo
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.OffsetDateTime;
@@ -17,10 +17,10 @@ import java.util.Optional;
  * Service implementation of the EventDraftPort interface
  * This service handles all EventDraft-related business logic
  */
-@Service
+@Component
 @RequiredArgsConstructor
 @Slf4j
-public class EventDraftService implements EventDraftPort {
+public class EventDraftPersistenceAdapter implements EventDraftPort {
 
     private final EventRepository eventRepository;
 

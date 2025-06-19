@@ -2,7 +2,7 @@ package com.dominikdorn.javavienna.portal.security.conf;
 
 
 import com.dominikdorn.javavienna.portal.security.properties.KeycloakProperties;
-import com.dominikdorn.javavienna.portal.application.service.KeycloakOAuth2UserService;
+import com.dominikdorn.javavienna.portal.security.service.KeycloakOAuth2UserService;
 import com.vaadin.flow.spring.security.VaadinSavedRequestAwareAuthenticationSuccessHandler;
 import com.vaadin.flow.spring.security.VaadinWebSecurity;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;

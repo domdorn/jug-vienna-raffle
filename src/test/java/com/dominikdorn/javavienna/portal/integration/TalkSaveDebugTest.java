@@ -7,11 +7,13 @@ import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.Even
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.SpeakerRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.TalkRepository;
 import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.config.IntegrationTestConfiguration;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,6 +24,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@Import(IntegrationTestConfiguration.class)
 @Transactional
 public class TalkSaveDebugTest {
 

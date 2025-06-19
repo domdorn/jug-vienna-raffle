@@ -1,6 +1,7 @@
-package com.dominikdorn.javavienna.portal.service;
+package com.dominikdorn.javavienna.portal.application.service;
 
-import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Member;
+import com.dominikdorn.javavienna.portal.application.service.MemberApplicationServiceImpl;
+import com.dominikdorn.javavienna.portal.domain.model.MemberFilter;
 import com.dominikdorn.javavienna.portal.domain.model.MemberFormRecord;
 import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import com.dominikdorn.javavienna.portal.port.out.MemberPort;
@@ -14,7 +15,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -116,20 +116,20 @@ class MemberApplicationServiceTest {
     }
 
     @Test
-    void listMemberForms_withSpecification_shouldReturnFilteredMembers() {
+    void listMemberForms_withFilter_shouldReturnFilteredMembers() {
         // Given
         Pageable pageable = PageRequest.of(0, 10);
-        Specification<Member> specification = (root, query, cb) -> cb.equal(root.get("meetupId"), "member123");
+        MemberFilter filter = new MemberFilter(null, null, "member123");
         Page<MemberRecord> memberRecordPage = new PageImpl<>(List.of(testMemberRecord), pageable, 1);
-        when(memberPort.getMembers(eq(pageable), any())).thenReturn(memberRecordPage);
+        when(memberPort.getMembers(eq(pageable), any(MemberFilter.class))).thenReturn(memberRecordPage);
 
         // When
-        Page<MemberFormRecord> result = memberApplicationService.listMemberForms(pageable, specification);
+        Page<MemberFormRecord> result = memberApplicationService.listMemberForms(pageable, filter);
 
         // Then
         assertEquals(1, result.getTotalElements());
         assertEquals(testMemberFormRecord, result.getContent().get(0));
-        verify(memberPort).getMembers(eq(pageable), any());
+        verify(memberPort).getMembers(eq(pageable), any(MemberFilter.class));
     }
 
     @Test

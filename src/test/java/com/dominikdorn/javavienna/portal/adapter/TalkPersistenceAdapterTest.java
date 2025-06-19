@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter;
 
-import com.dominikdorn.javavienna.portal.application.service.TalkService;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter.TalkPersistenceAdapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Event;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Speaker;
@@ -26,7 +26,7 @@ import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class TalkServiceTest {
+class TalkPersistenceAdapterTest {
 
     @Mock
     private TalkRepository talkRepository;
@@ -38,7 +38,7 @@ class TalkServiceTest {
     private SpeakerRepository speakerRepository;
 
     @InjectMocks
-    private TalkService talkService;
+    private TalkPersistenceAdapter talkPersistenceAdapter;
 
     private Talk testTalk;
     private Event testEvent;
@@ -110,7 +110,7 @@ class TalkServiceTest {
         when(talkRepository.save(any(Talk.class))).thenReturn(savedTalk);
 
         // When
-        TalkRecord result = talkService.save(newTalk, eventId);
+        TalkRecord result = talkPersistenceAdapter.save(newTalk, eventId);
 
         // Then
         assertNotNull(result);
@@ -144,7 +144,7 @@ class TalkServiceTest {
         when(talkRepository.save(any(Talk.class))).thenReturn(savedTalk);
 
         // When
-        TalkRecord result = talkService.save(newTalk, eventId);
+        TalkRecord result = talkPersistenceAdapter.save(newTalk, eventId);
 
         // Then
         assertNotNull(result);
@@ -162,7 +162,7 @@ class TalkServiceTest {
         when(talkRepository.save(any(Talk.class))).thenReturn(testTalk);
 
         // When
-        TalkRecord result = talkService.save(testTalkRecord, eventId);
+        TalkRecord result = talkPersistenceAdapter.save(testTalkRecord, eventId);
 
         // Then
         assertNotNull(result);
@@ -181,7 +181,7 @@ class TalkServiceTest {
 
         // When & Then
         assertThrows(IllegalArgumentException.class, () -> {
-            talkService.save(newTalk, invalidEventDraftId);
+            talkPersistenceAdapter.save(newTalk, invalidEventDraftId);
         });
         verify(eventRepository, times(1)).findById(invalidEventDraftId);
         verify(talkRepository, never()).save(any());
@@ -193,7 +193,7 @@ class TalkServiceTest {
         when(talkRepository.findById(1L)).thenReturn(Optional.of(testTalk));
 
         // When
-        Optional<TalkRecord> result = talkService.findById(1L);
+        Optional<TalkRecord> result = talkPersistenceAdapter.findById(1L);
 
         // Then
         assertTrue(result.isPresent());
@@ -217,7 +217,7 @@ class TalkServiceTest {
             .thenReturn(Arrays.asList(testTalk, talk2));
 
         // When
-        List<TalkRecord> result = talkService.findByEventId(1L);
+        List<TalkRecord> result = talkPersistenceAdapter.findByEventId(1L);
 
         // Then
         assertEquals(2, result.size());
@@ -232,7 +232,7 @@ class TalkServiceTest {
         when(talkRepository.findBySpeakerId(1L)).thenReturn(Arrays.asList(testTalk));
 
         // When
-        List<TalkRecord> result = talkService.findBySpeakerId(1L);
+        List<TalkRecord> result = talkPersistenceAdapter.findBySpeakerId(1L);
 
         // Then
         assertEquals(1, result.size());
@@ -243,7 +243,7 @@ class TalkServiceTest {
     @Test
     void testDeleteById() {
         // When
-        talkService.deleteById(1L);
+        talkPersistenceAdapter.deleteById(1L);
 
         // Then
         verify(talkRepository, times(1)).deleteById(1L);
@@ -271,7 +271,7 @@ class TalkServiceTest {
             .thenReturn(Arrays.asList(talk1, talk2, talk3));
 
         // When
-        talkService.reorderTalks(eventId, newOrder);
+        talkPersistenceAdapter.reorderTalks(eventId, newOrder);
 
         // Then
         verify(talkRepository, times(3)).save(any(Talk.class));
@@ -291,7 +291,7 @@ class TalkServiceTest {
         when(talkRepository.save(any(Talk.class))).thenReturn(testTalk);
 
         // When
-        TalkRecord result = talkService.updateSpeakers(talkId, newSpeakerIds);
+        TalkRecord result = talkPersistenceAdapter.updateSpeakers(talkId, newSpeakerIds);
 
         // Then
         assertNotNull(result);
@@ -312,7 +312,7 @@ class TalkServiceTest {
         when(talkRepository.save(any(Talk.class))).thenReturn(testTalk);
 
         // When
-        TalkRecord result = talkService.updateSpeakers(talkId, Collections.emptyList());
+        TalkRecord result = talkPersistenceAdapter.updateSpeakers(talkId, Collections.emptyList());
 
         // Then
         assertNotNull(result);
@@ -328,7 +328,7 @@ class TalkServiceTest {
 
         // When & Then
         assertThrows(IllegalArgumentException.class, () -> {
-            talkService.updateSpeakers(invalidTalkId, Arrays.asList(1L));
+            talkPersistenceAdapter.updateSpeakers(invalidTalkId, Arrays.asList(1L));
         });
         verify(talkRepository, times(1)).findById(invalidTalkId);
         verify(talkRepository, never()).save(any());

@@ -1,12 +1,11 @@
 package com.dominikdorn.javavienna.portal.port.in;
 
-import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Member;
+import com.dominikdorn.javavienna.portal.domain.model.MemberFilter;
 import com.dominikdorn.javavienna.portal.domain.model.MemberFormRecord;
 import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import java.util.Optional;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 
 public interface MemberApplicationService {
 
@@ -16,7 +15,7 @@ public interface MemberApplicationService {
 
   Page<MemberFormRecord> listMemberForms(Pageable pageable);
 
-  Page<MemberFormRecord> listMemberForms(Pageable pageable, Specification<Member> filter);
+  Page<MemberFormRecord> listMemberForms(Pageable pageable, MemberFilter filter);
 
   MemberFormRecord saveMemberForm(MemberFormRecord memberForm);
 

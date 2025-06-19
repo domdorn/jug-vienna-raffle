@@ -42,4 +42,17 @@ public interface ParticipantRepository extends JpaRepository<Participant, Long> 
             RSVPStatus rsvpStatus,
             Boolean isOrganizer,
             AttendanceStatus attendanceStatus);
+    
+    /**
+     * Find all participants for a specific event by event ID
+     */
+    List<Participant> findByEventId(Long eventId);
+    
+    /**
+     * Find all participants who are eligible for raffle by event ID
+     */
+    List<Participant> findByEventIdAndAttendanceStatusAndHasEnteredRaffle(
+            Long eventId,
+            String attendanceStatus,
+            Boolean hasEnteredRaffle);
 }

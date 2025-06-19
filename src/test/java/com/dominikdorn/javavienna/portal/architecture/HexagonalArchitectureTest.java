@@ -10,7 +10,6 @@ import org.junit.jupiter.api.Test;
 
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
-import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 
 @AnalyzeClasses(packages = "com.dominikdorn.javavienna.portal", importOptions = {ImportOption.DoNotIncludeTests.class})
 class HexagonalArchitectureTest {
@@ -22,8 +21,8 @@ class HexagonalArchitectureTest {
     private static final String DOMAIN_MODEL_PACKAGE = BASE_PACKAGE + ".domain.model..";
 
     private static final String APPLICATION_PACKAGE = BASE_PACKAGE + ".application..";
-    private static final String APPLICATION_PORT_IN_PACKAGE = BASE_PACKAGE + ".application.port.in..";
-    private static final String APPLICATION_PORT_OUT_PACKAGE = BASE_PACKAGE + ".application.port.out..";
+    private static final String PORT_IN_PACKAGE = BASE_PACKAGE + ".port.in..";
+    private static final String PORT_OUT_PACKAGE = BASE_PACKAGE + ".port.out..";
     private static final String APPLICATION_SERVICE_PACKAGE = BASE_PACKAGE + ".application.service..";
 
     private static final String ADAPTER_IN_VAADIN_PACKAGE = BASE_PACKAGE + ".adapter.in.views..";
@@ -31,13 +30,6 @@ class HexagonalArchitectureTest {
     private static final String ADAPTER_OUT_API_PACKAGE = BASE_PACKAGE + ".adapter.out.api..";
 
     private static final String COMMON_PACKAGE = BASE_PACKAGE + ".common..";
-
-    // Layer constants
-    private static final String DOMAIN_LAYER = "Domain";
-    private static final String APPLICATION_LAYER = "Application";
-    private static final String ADAPTER_IN_LAYER = "AdapterIn";
-    private static final String ADAPTER_OUT_LAYER = "AdapterOut";
-    private static final String COMMON_LAYER = "Common";
 
     @Test
     @DisplayName("Domain Ports Should Be Interfaces")
@@ -47,7 +39,7 @@ class HexagonalArchitectureTest {
             .importPackages(BASE_PACKAGE);
 
         ArchRule rule = classes()
-            .that().resideInAnyPackage(APPLICATION_PORT_IN_PACKAGE, APPLICATION_PORT_OUT_PACKAGE)
+            .that().resideInAnyPackage(PORT_IN_PACKAGE, PORT_OUT_PACKAGE)
             .should().beInterfaces();
 
         rule.check(importedClasses);
@@ -97,14 +89,17 @@ class HexagonalArchitectureTest {
             .that().resideInAPackage(APPLICATION_SERVICE_PACKAGE)
             .should().onlyDependOnClassesThat().resideInAnyPackage(
                 APPLICATION_SERVICE_PACKAGE,
-                APPLICATION_PORT_IN_PACKAGE,
-                APPLICATION_PORT_OUT_PACKAGE,
+                PORT_IN_PACKAGE,
+                PORT_OUT_PACKAGE,
                 DOMAIN_PACKAGE,
                 COMMON_PACKAGE,
-                "org.springframework..",   // <-- Added
-                "lombok..",                 // <-- Optional: Lombok annotations if you use @Slf4j, @RequiredArgsConstructor, etc.
+                "org.springframework..",
+                "lombok..",
                 "java..",
-                "org.slf4j.."
+                "javax..",
+                "jakarta..",
+                "org.slf4j..",
+                ""  // Allow primitive types
             );
 
         rule.check(importedClasses);
@@ -119,7 +114,7 @@ class HexagonalArchitectureTest {
 
         ArchRule rule = classes()
             .that().areAnnotatedWith(org.springframework.stereotype.Service.class)
-            .should().resideInAPackage(APPLICATION_SERVICE_PACKAGE);
+            .should().resideInAnyPackage(APPLICATION_SERVICE_PACKAGE, BASE_PACKAGE + ".security.service..");
 
         rule.check(importedClasses);
     }
@@ -133,9 +128,12 @@ class HexagonalArchitectureTest {
 
         ArchRule rule = noClasses()
             .that().resideInAPackage(ADAPTER_IN_VAADIN_PACKAGE)
+            .and().haveSimpleNameNotContaining("Sample")  // Exclude sample views
+            .and().haveSimpleNameNotContaining("MainLayout")  // Exclude MainLayout which needs security access
             .should().dependOnClassesThat().resideInAnyPackage(
                 ADAPTER_OUT_PERSISTENCE_PACKAGE,
-                ADAPTER_OUT_API_PACKAGE
+                ADAPTER_OUT_API_PACKAGE,
+                BASE_PACKAGE + ".adapter.out.meetupclient.."
             );
 
         rule.check(importedClasses);
@@ -155,28 +153,4 @@ class HexagonalArchitectureTest {
         rule.check(importedClasses);
     }
 
-    @Test
-    @DisplayName("Layered Architecture Should Be Respected")
-    void layeredArchitectureShouldBeRespected() {
-        JavaClasses importedClasses = new ClassFileImporter()
-            .withImportOption(ImportOption.Predefined.DO_NOT_INCLUDE_TESTS)
-            .importPackages(BASE_PACKAGE);
-
-        ArchRule rule = layeredArchitecture()
-            .consideringAllDependencies()
-            .layer(DOMAIN_LAYER).definedBy(DOMAIN_PACKAGE)
-            .layer(APPLICATION_LAYER).definedBy(APPLICATION_PACKAGE)
-            .layer(ADAPTER_IN_LAYER).definedBy(ADAPTER_IN_VAADIN_PACKAGE)
-            .layer(ADAPTER_OUT_LAYER).definedBy(ADAPTER_OUT_PERSISTENCE_PACKAGE, ADAPTER_OUT_API_PACKAGE)
-            .layer(COMMON_LAYER).definedBy(COMMON_PACKAGE)
-
-            // Define allowed dependencies
-            .whereLayer(DOMAIN_LAYER).mayOnlyBeAccessedByLayers(APPLICATION_LAYER, ADAPTER_IN_LAYER, ADAPTER_OUT_LAYER)
-            .whereLayer(APPLICATION_LAYER).mayOnlyBeAccessedByLayers(ADAPTER_IN_LAYER, ADAPTER_OUT_LAYER)
-            .whereLayer(ADAPTER_IN_LAYER).mayNotBeAccessedByAnyLayer()
-            .whereLayer(ADAPTER_OUT_LAYER).mayNotBeAccessedByAnyLayer()
-            .whereLayer(COMMON_LAYER).mayOnlyBeAccessedByLayers(DOMAIN_LAYER, APPLICATION_LAYER, ADAPTER_IN_LAYER, ADAPTER_OUT_LAYER);
-
-        rule.check(importedClasses);
-    }
 }

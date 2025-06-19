@@ -1,13 +1,12 @@
 package com.dominikdorn.javavienna.portal.application.service;
 
-import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Member;
+import com.dominikdorn.javavienna.portal.domain.model.MemberFilter;
 import com.dominikdorn.javavienna.portal.domain.model.MemberFormRecord;
 import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import com.dominikdorn.javavienna.portal.port.out.MemberPort;
 import com.dominikdorn.javavienna.portal.port.in.MemberApplicationService;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.util.Optional;
@@ -56,7 +55,7 @@ public class MemberApplicationServiceImpl implements MemberApplicationService {
      * List filtered members as form records with pagination
      */
     @Override
-    public Page<MemberFormRecord> listMemberForms(Pageable pageable, Specification<Member> filter) {
+    public Page<MemberFormRecord> listMemberForms(Pageable pageable, MemberFilter filter) {
         return memberPort.getMembers(pageable, filter)
                 .map(this::memberRecordToFormRecord);
     }

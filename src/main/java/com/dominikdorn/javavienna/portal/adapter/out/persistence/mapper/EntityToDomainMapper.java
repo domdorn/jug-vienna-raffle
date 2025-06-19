@@ -1,8 +1,5 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper;
 
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MeetupEventWithRSVPs;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper.RSVPMember;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Event;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Member;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Participant;
@@ -13,17 +10,14 @@ import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Talk;
 // Import Java class for API models
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
-import com.dominikdorn.javavienna.portal.domain.model.EventRecordWithRSVPs;
 import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.AttendanceStatus;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStatus;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
-import com.dominikdorn.javavienna.portal.domain.model.RaffleRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -34,24 +28,6 @@ import java.util.stream.Collectors;
  */
 public class EntityToDomainMapper {
 
-  /**
-   * Convert from API MeetupEvent to domain EventRecord
-   */
-  public static EventRecord toEventRecord(MeetupAPIClient.MeetupEvent apiEvent) {
-      if (apiEvent == null) {
-          return null;
-      }
-
-    return new EventRecord(
-        null, // No ID since this is coming from API
-        apiEvent.id(),
-        apiEvent.title(),
-        apiEvent.description(),
-        apiEvent.dateTime(),
-        null, // No venue in API model
-        apiEvent.eventUrl()
-    );
-  }
 
   /**
    * Convert JPA Member to domain MemberRecord
@@ -295,32 +271,8 @@ public class EntityToDomainMapper {
   }
   */
 
-  /**
-   * Updates the member data from a Meetup API response
-   */
-  public static void updateFromApiResponse(Member member, MeetupAPIClient.RSVP apiMember) {
-    member.setName(apiMember.name());
-    member.setEmail(apiMember.email());
-    member.setLastUpdated(OffsetDateTime.now());
-  }
 
 
-  public static EventRecordWithRSVPs toEventRecordWithRSVPs(MeetupEventWithRSVPs v) {
-
-    return new EventRecordWithRSVPs(
-        null, // The database ID is not available from Meetup API
-        v.id(),
-        v.title(),
-        v.description(),
-        v.dateTime(),
-        "",
-        "",
-        v.rsvps().stream().map(r -> new EventRecordWithRSVPs.RSVPMember(
-            r.id(), r.name(), r.email(), r.id(), false, false
-
-        )).toList()
-    );
-  }
 
   // Event mapping methods
   

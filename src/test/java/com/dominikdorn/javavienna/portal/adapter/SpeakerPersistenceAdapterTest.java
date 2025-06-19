@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter;
 
-import com.dominikdorn.javavienna.portal.application.service.SpeakerService;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter.SpeakerPersistenceAdapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Speaker;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.SpeakerRepository;
@@ -24,13 +24,13 @@ import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class SpeakerServiceTest {
+class SpeakerPersistenceAdapterTest {
 
     @Mock
     private SpeakerRepository speakerRepository;
 
     @InjectMocks
-    private SpeakerService speakerService;
+    private SpeakerPersistenceAdapter speakerPersistenceAdapter;
 
     private Speaker testSpeaker;
     private SpeakerRecord testSpeakerRecord;
@@ -80,7 +80,7 @@ class SpeakerServiceTest {
         when(speakerRepository.save(any(Speaker.class))).thenReturn(savedEntity);
 
         // When
-        SpeakerRecord result = speakerService.save(newSpeaker);
+        SpeakerRecord result = speakerPersistenceAdapter.save(newSpeaker);
 
         // Then
         assertNotNull(result);
@@ -98,7 +98,7 @@ class SpeakerServiceTest {
         when(speakerRepository.save(any(Speaker.class))).thenReturn(testSpeaker);
 
         // When
-        SpeakerRecord result = speakerService.save(testSpeakerRecord);
+        SpeakerRecord result = speakerPersistenceAdapter.save(testSpeakerRecord);
 
         // Then
         assertNotNull(result);
@@ -114,7 +114,7 @@ class SpeakerServiceTest {
         when(speakerRepository.findById(1L)).thenReturn(Optional.of(testSpeaker));
 
         // When
-        Optional<SpeakerRecord> result = speakerService.findById(1L);
+        Optional<SpeakerRecord> result = speakerPersistenceAdapter.findById(1L);
 
         // Then
         assertTrue(result.isPresent());
@@ -129,7 +129,7 @@ class SpeakerServiceTest {
         when(speakerRepository.findById(999L)).thenReturn(Optional.empty());
 
         // When
-        Optional<SpeakerRecord> result = speakerService.findById(999L);
+        Optional<SpeakerRecord> result = speakerPersistenceAdapter.findById(999L);
 
         // Then
         assertFalse(result.isPresent());
@@ -149,7 +149,7 @@ class SpeakerServiceTest {
         when(speakerRepository.findAll()).thenReturn(Arrays.asList(testSpeaker, speaker2));
 
         // When
-        List<SpeakerRecord> result = speakerService.findAll();
+        List<SpeakerRecord> result = speakerPersistenceAdapter.findAll();
 
         // Then
         assertEquals(2, result.size());
@@ -164,7 +164,7 @@ class SpeakerServiceTest {
         when(speakerRepository.findByActiveTrue()).thenReturn(Arrays.asList(testSpeaker));
 
         // When
-        List<SpeakerRecord> result = speakerService.findAllActive();
+        List<SpeakerRecord> result = speakerPersistenceAdapter.findAllActive();
 
         // Then
         assertEquals(1, result.size());
@@ -179,7 +179,7 @@ class SpeakerServiceTest {
         when(speakerRepository.searchActive(searchTerm)).thenReturn(Arrays.asList(testSpeaker));
 
         // When
-        List<SpeakerRecord> result = speakerService.searchActive(searchTerm);
+        List<SpeakerRecord> result = speakerPersistenceAdapter.searchActive(searchTerm);
 
         // Then
         assertEquals(1, result.size());
@@ -193,7 +193,7 @@ class SpeakerServiceTest {
         when(speakerRepository.findByNameIgnoreCase("Jane Smith")).thenReturn(Optional.of(testSpeaker));
 
         // When
-        Optional<SpeakerRecord> result = speakerService.findByName("Jane Smith");
+        Optional<SpeakerRecord> result = speakerPersistenceAdapter.findByName("Jane Smith");
 
         // Then
         assertTrue(result.isPresent());
@@ -207,7 +207,7 @@ class SpeakerServiceTest {
         when(speakerRepository.existsByNameIgnoreCaseAndIdNot("Jane Smith", 2L)).thenReturn(true);
 
         // When
-        boolean result = speakerService.existsByNameAndNotId("Jane Smith", 2L);
+        boolean result = speakerPersistenceAdapter.existsByNameAndNotId("Jane Smith", 2L);
 
         // Then
         assertTrue(result);
@@ -220,7 +220,7 @@ class SpeakerServiceTest {
         when(speakerRepository.findByNameIgnoreCase("New Speaker")).thenReturn(Optional.empty());
 
         // When
-        boolean result = speakerService.existsByNameAndNotId("New Speaker", null);
+        boolean result = speakerPersistenceAdapter.existsByNameAndNotId("New Speaker", null);
 
         // Then
         assertFalse(result);
@@ -231,7 +231,7 @@ class SpeakerServiceTest {
     @Test
     void testDeleteById() {
         // When
-        speakerService.deleteById(1L);
+        speakerPersistenceAdapter.deleteById(1L);
 
         // Then
         verify(speakerRepository, times(1)).deleteById(1L);
@@ -247,7 +247,7 @@ class SpeakerServiceTest {
         });
 
         // When
-        SpeakerRecord result = speakerService.deactivate(1L);
+        SpeakerRecord result = speakerPersistenceAdapter.deactivate(1L);
 
         // Then
         assertNotNull(result);
@@ -265,7 +265,7 @@ class SpeakerServiceTest {
 
         // When & Then
         assertThrows(IllegalArgumentException.class, () -> {
-            speakerService.deactivate(999L);
+            speakerPersistenceAdapter.deactivate(999L);
         });
         verify(speakerRepository, times(1)).findById(999L);
         verify(speakerRepository, never()).save(any());

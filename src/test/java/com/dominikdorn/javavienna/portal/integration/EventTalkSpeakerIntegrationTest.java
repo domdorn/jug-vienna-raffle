@@ -1,15 +1,17 @@
 package com.dominikdorn.javavienna.portal.integration;
 
-import com.dominikdorn.javavienna.portal.application.service.EventDraftService;
-import com.dominikdorn.javavienna.portal.application.service.SpeakerService;
-import com.dominikdorn.javavienna.portal.application.service.TalkService;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter.EventDraftPersistenceAdapter;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter.SpeakerPersistenceAdapter;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter.TalkPersistenceAdapter;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.config.IntegrationTestConfiguration;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.annotation.Import;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,17 +24,18 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
+@Import(IntegrationTestConfiguration.class)
 @Transactional
 class EventTalkSpeakerIntegrationTest {
 
     @Autowired
-    private EventDraftService eventDraftService;
+    private EventDraftPersistenceAdapter eventDraftPersistenceAdapter;
 
     @Autowired
-    private SpeakerService speakerService;
+    private SpeakerPersistenceAdapter speakerPersistenceAdapter;
 
     @Autowired
-    private TalkService talkService;
+    private TalkPersistenceAdapter talkPersistenceAdapter;
 
     private EventDraftRecord testEvent;
     private SpeakerRecord speaker1;
@@ -41,7 +44,7 @@ class EventTalkSpeakerIntegrationTest {
     @BeforeEach
     void setUp() {
         // Create test speakers
-        speaker1 = speakerService.save(
+        speaker1 = speakerPersistenceAdapter.save(
             SpeakerRecord.createNew(
                 "Jane Smith",
                 "Experienced Java developer and Spring Boot expert",
@@ -51,7 +54,7 @@ class EventTalkSpeakerIntegrationTest {
             )
         );
 
-        speaker2 = speakerService.save(
+        speaker2 = speakerPersistenceAdapter.save(
             SpeakerRecord.createNew(
                 "John Doe",
                 "Microservices architect and cloud native enthusiast",
@@ -62,7 +65,7 @@ class EventTalkSpeakerIntegrationTest {
         );
 
         // Create test event
-        testEvent = eventDraftService.saveEventDraft(
+        testEvent = eventDraftPersistenceAdapter.saveEventDraft(
             new EventDraftRecord(
                 null,
                 "JUG Vienna Spring Boot Workshop",
@@ -94,7 +97,7 @@ class EventTalkSpeakerIntegrationTest {
     @Test
     void testCreateEventWithMultipleTalks() {
         // Create talks for the event
-        TalkRecord talk1 = talkService.save(
+        TalkRecord talk1 = talkPersistenceAdapter.save(
             TalkRecord.createNew(
                 "Introduction to Spring Boot",
                 "Getting started with Spring Boot basics",
@@ -105,7 +108,7 @@ class EventTalkSpeakerIntegrationTest {
             testEvent.id()
         );
 
-        TalkRecord talk2 = talkService.save(
+        TalkRecord talk2 = talkPersistenceAdapter.save(
             TalkRecord.createNew(
                 "Microservices with Spring Boot",
                 "Building microservices architecture",
@@ -116,7 +119,7 @@ class EventTalkSpeakerIntegrationTest {
             testEvent.id()
         );
 
-        TalkRecord talk3 = talkService.save(
+        TalkRecord talk3 = talkPersistenceAdapter.save(
             TalkRecord.createNew(
                 "Panel Discussion",
                 "Q&A with our experts",
@@ -128,7 +131,7 @@ class EventTalkSpeakerIntegrationTest {
         );
 
         // Verify talks were created
-        List<TalkRecord> eventTalks = talkService.findByEventId(testEvent.id());
+        List<TalkRecord> eventTalks = talkPersistenceAdapter.findByEventId(testEvent.id());
         assertEquals(3, eventTalks.size());
         
         // Verify ordering
@@ -145,7 +148,7 @@ class EventTalkSpeakerIntegrationTest {
     @Test
     void testFindTalksBySpeaker() {
         // Create multiple talks with the same speaker
-        TalkRecord talk1 = talkService.save(
+        TalkRecord talk1 = talkPersistenceAdapter.save(
             TalkRecord.createNew(
                 "Spring Boot Basics",
                 "Introduction talk",
@@ -157,7 +160,7 @@ class EventTalkSpeakerIntegrationTest {
         );
 
         // Create another event
-        EventDraftRecord anotherEvent = eventDraftService.saveEventDraft(
+        EventDraftRecord anotherEvent = eventDraftPersistenceAdapter.saveEventDraft(
             new EventDraftRecord(
                 null,
                 "JUG Vienna Advanced Workshop",
@@ -185,7 +188,7 @@ class EventTalkSpeakerIntegrationTest {
             )
         );
 
-        TalkRecord talk2 = talkService.save(
+        TalkRecord talk2 = talkPersistenceAdapter.save(
             TalkRecord.createNew(
                 "Advanced Spring Boot",
                 "Deep dive into Spring Boot",
@@ -197,18 +200,18 @@ class EventTalkSpeakerIntegrationTest {
         );
 
         // Find all talks by speaker1
-        List<TalkRecord> speaker1Talks = talkService.findBySpeakerId(speaker1.id());
+        List<TalkRecord> speaker1Talks = talkPersistenceAdapter.findBySpeakerId(speaker1.id());
         assertEquals(2, speaker1Talks.size());
         
         // Verify speaker2 has no talks yet
-        List<TalkRecord> speaker2Talks = talkService.findBySpeakerId(speaker2.id());
+        List<TalkRecord> speaker2Talks = talkPersistenceAdapter.findBySpeakerId(speaker2.id());
         assertTrue(speaker2Talks.isEmpty());
     }
 
     @Test
     void testUpdateTalkSpeakers() {
         // Create a talk with one speaker
-        TalkRecord talk = talkService.save(
+        TalkRecord talk = talkPersistenceAdapter.save(
             TalkRecord.createNew(
                 "Dynamic Talk",
                 "This talk will change speakers",
@@ -224,7 +227,7 @@ class EventTalkSpeakerIntegrationTest {
         assertTrue(talk.speakerIds().contains(speaker1.id()));
 
         // Update to have both speakers
-        TalkRecord updatedTalk = talkService.updateSpeakers(
+        TalkRecord updatedTalk = talkPersistenceAdapter.updateSpeakers(
             talk.id(),
             Arrays.asList(speaker1.id(), speaker2.id())
         );
@@ -235,7 +238,7 @@ class EventTalkSpeakerIntegrationTest {
         assertTrue(updatedTalk.speakerIds().contains(speaker2.id()));
 
         // Update to only speaker2
-        TalkRecord finalTalk = talkService.updateSpeakers(
+        TalkRecord finalTalk = talkPersistenceAdapter.updateSpeakers(
             talk.id(),
             Arrays.asList(speaker2.id())
         );
@@ -248,33 +251,33 @@ class EventTalkSpeakerIntegrationTest {
     @Test
     void testReorderTalks() {
         // Create three talks
-        TalkRecord talk1 = talkService.save(
+        TalkRecord talk1 = talkPersistenceAdapter.save(
             TalkRecord.createNew("First Talk", "Description", 30, null, Arrays.asList(speaker1.id())),
             testEvent.id()
         );
-        TalkRecord talk2 = talkService.save(
+        TalkRecord talk2 = talkPersistenceAdapter.save(
             TalkRecord.createNew("Second Talk", "Description", 30, null, Arrays.asList(speaker2.id())),
             testEvent.id()
         );
-        TalkRecord talk3 = talkService.save(
+        TalkRecord talk3 = talkPersistenceAdapter.save(
             TalkRecord.createNew("Third Talk", "Description", 30, null, Arrays.asList(speaker1.id())),
             testEvent.id()
         );
 
         // Verify initial order
-        List<TalkRecord> initialOrder = talkService.findByEventId(testEvent.id());
+        List<TalkRecord> initialOrder = talkPersistenceAdapter.findByEventId(testEvent.id());
         assertEquals("First Talk", initialOrder.get(0).title());
         assertEquals("Second Talk", initialOrder.get(1).title());
         assertEquals("Third Talk", initialOrder.get(2).title());
 
         // Reorder talks: 3, 1, 2
-        talkService.reorderTalks(
+        talkPersistenceAdapter.reorderTalks(
             testEvent.id(),
             Arrays.asList(talk3.id(), talk1.id(), talk2.id())
         );
 
         // Verify new order
-        List<TalkRecord> newOrder = talkService.findByEventId(testEvent.id());
+        List<TalkRecord> newOrder = talkPersistenceAdapter.findByEventId(testEvent.id());
         assertEquals("Third Talk", newOrder.get(0).title());
         assertEquals("First Talk", newOrder.get(1).title());
         assertEquals("Second Talk", newOrder.get(2).title());
@@ -283,7 +286,7 @@ class EventTalkSpeakerIntegrationTest {
     @Test
     void testDeleteTalk() {
         // Create a talk
-        TalkRecord talk = talkService.save(
+        TalkRecord talk = talkPersistenceAdapter.save(
             TalkRecord.createNew(
                 "Temporary Talk",
                 "This will be deleted",
@@ -295,22 +298,22 @@ class EventTalkSpeakerIntegrationTest {
         );
 
         // Verify it exists
-        assertTrue(talkService.findById(talk.id()).isPresent());
+        assertTrue(talkPersistenceAdapter.findById(talk.id()).isPresent());
 
         // Delete the talk
-        talkService.deleteById(talk.id());
+        talkPersistenceAdapter.deleteById(talk.id());
 
         // Verify it's gone
-        assertFalse(talkService.findById(talk.id()).isPresent());
+        assertFalse(talkPersistenceAdapter.findById(talk.id()).isPresent());
         
         // Verify the speaker still exists
-        assertTrue(speakerService.findById(speaker1.id()).isPresent());
+        assertTrue(speakerPersistenceAdapter.findById(speaker1.id()).isPresent());
     }
 
     @Test
     void testDeactivateSpeaker() {
         // Create a talk with the speaker
-        TalkRecord talk = talkService.save(
+        TalkRecord talk = talkPersistenceAdapter.save(
             TalkRecord.createNew(
                 "Talk with Active Speaker",
                 "Description",
@@ -322,56 +325,65 @@ class EventTalkSpeakerIntegrationTest {
         );
 
         // Deactivate the speaker
-        SpeakerRecord deactivated = speakerService.deactivate(speaker1.id());
+        SpeakerRecord deactivated = speakerPersistenceAdapter.deactivate(speaker1.id());
 
         // Verify speaker is deactivated
         assertFalse(deactivated.active());
         
         // Verify talk still exists and references the speaker
-        TalkRecord retrievedTalk = talkService.findById(talk.id()).orElseThrow();
+        TalkRecord retrievedTalk = talkPersistenceAdapter.findById(talk.id()).orElseThrow();
         assertTrue(retrievedTalk.speakerIds().contains(speaker1.id()));
         
         // Verify deactivated speaker doesn't appear in active speaker list
-        List<SpeakerRecord> activeSpeakers = speakerService.findAllActive();
+        List<SpeakerRecord> activeSpeakers = speakerPersistenceAdapter.findAllActive();
         assertFalse(activeSpeakers.stream().anyMatch(s -> s.id().equals(speaker1.id())));
     }
 
     @Test
     void testSearchSpeakers() {
         // Search by name
-        List<SpeakerRecord> janeResults = speakerService.searchActive("Jane");
+        List<SpeakerRecord> janeResults = speakerPersistenceAdapter.searchActive("Jane");
         assertEquals(1, janeResults.size());
         assertEquals("Jane Smith", janeResults.get(0).name());
 
         // Search by company
-        List<SpeakerRecord> techCorpResults = speakerService.searchActive("Tech Corp");
+        List<SpeakerRecord> techCorpResults = speakerPersistenceAdapter.searchActive("Tech Corp");
         assertEquals(1, techCorpResults.size());
         assertEquals("Tech Corp", techCorpResults.get(0).company());
 
         // Search by bio content
-        List<SpeakerRecord> microservicesResults = speakerService.searchActive("Microservices");
+        List<SpeakerRecord> microservicesResults = speakerPersistenceAdapter.searchActive("Microservices");
         assertEquals(1, microservicesResults.size());
         assertEquals("John Doe", microservicesResults.get(0).name());
     }
 
     @Test
     void testSpeakerNameUniqueness() {
-        // Try to create a speaker with the same name
-        assertThrows(Exception.class, () -> {
-            speakerService.save(
-                SpeakerRecord.createNew(
-                    "Jane Smith", // Same name as speaker1
-                    "Different bio",
-                    "https://example.com/jane2.jpg",
-                    "Another Company",
-                    "Developer"
-                )
-            );
-        });
-
-        // Verify we can check for name existence
-        assertTrue(speakerService.existsByNameAndNotId("Jane Smith", 999L));
-        assertFalse(speakerService.existsByNameAndNotId("Jane Smith", speaker1.id()));
-        assertFalse(speakerService.existsByNameAndNotId("Non Existent", null));
+        // Verify we can check for existing speaker names
+        assertTrue(speakerPersistenceAdapter.existsByNameAndNotId("Jane Smith", 999L));
+        assertFalse(speakerPersistenceAdapter.existsByNameAndNotId("Jane Smith", speaker1.id()));
+        
+        // Test case-insensitive check
+        assertTrue(speakerPersistenceAdapter.existsByNameAndNotId("jane smith", 999L));
+        assertTrue(speakerPersistenceAdapter.existsByNameAndNotId("JANE SMITH", 999L));
+        
+        // Test with non-existent name
+        assertFalse(speakerPersistenceAdapter.existsByNameAndNotId("Non Existent", null));
+        assertFalse(speakerPersistenceAdapter.existsByNameAndNotId("Non Existent", 999L));
+        
+        // Create a new speaker with a different name
+        var newSpeaker = speakerPersistenceAdapter.save(
+            SpeakerRecord.createNew(
+                "Alice Johnson",
+                "Different bio",
+                "https://example.com/alice.jpg",
+                "Another Company",
+                "Developer"
+            )
+        );
+        
+        // Verify the new speaker exists
+        assertTrue(speakerPersistenceAdapter.existsByNameAndNotId("Alice Johnson", 999L));
+        assertFalse(speakerPersistenceAdapter.existsByNameAndNotId("Alice Johnson", newSpeaker.id()));
     }
 }

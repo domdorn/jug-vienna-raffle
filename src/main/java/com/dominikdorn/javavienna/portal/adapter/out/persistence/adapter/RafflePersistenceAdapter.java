@@ -1,4 +1,4 @@
-package com.dominikdorn.javavienna.portal.application.service;
+package com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Event;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Participant;
@@ -13,7 +13,7 @@ import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.Priz
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.PrizeTemplateRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.format.DateTimeFormatter;
@@ -25,10 +25,10 @@ import java.util.stream.Collectors;
  * Adapter implementation of the RafflePort interface
  * This service is responsible for all Raffle-related operations
  */
-@Service
+@Component
 @RequiredArgsConstructor
 @Slf4j
-public class RaffleService implements RafflePort {
+public class RafflePersistenceAdapter implements RafflePort {
 
     private final EventRepository eventRepository;
     private final PrizeRepository prizeRepository;

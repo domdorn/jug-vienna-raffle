@@ -1,4 +1,4 @@
-package com.dominikdorn.javavienna.portal.application.service;
+package com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Talk;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.EventRepository;
@@ -9,17 +9,17 @@ import com.dominikdorn.javavienna.portal.port.out.TalkPort;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
-@Service
+@Component
 @RequiredArgsConstructor
 @Slf4j
 @Transactional
-public class TalkService implements TalkPort {
+public class TalkPersistenceAdapter implements TalkPort {
     
     private final TalkRepository talkRepository;
     private final EventRepository eventRepository;

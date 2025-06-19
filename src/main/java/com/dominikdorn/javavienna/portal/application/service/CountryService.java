@@ -1,61 +1,23 @@
 package com.dominikdorn.javavienna.portal.application.service;
 
 import com.dominikdorn.javavienna.portal.domain.model.CountryRecord;
-import org.springframework.core.ParameterizedTypeReference;
-import org.springframework.graphql.client.HttpSyncGraphQlClient;
+import com.dominikdorn.javavienna.portal.port.out.CountryPort;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestClient;
 
 import java.util.List;
-import java.util.Map;
-import java.util.Objects;
 
 @Service
+@RequiredArgsConstructor
 public class CountryService {
 
-    private final HttpSyncGraphQlClient httpSyncGraphQlClient;
-    private RestClient restClient;
-
-    public CountryService() {
-        restClient = RestClient.create("https://countries.trevorblades.com/");
-        httpSyncGraphQlClient = HttpSyncGraphQlClient.create(restClient);
-    }
+    private final CountryPort countryPort;
 
     public List<CountryRecord> fetchCountryList() {
-        var document = """
-                    {
-                        countries{
-                            name,
-                            capital, 
-                            code
-                          }
-                }
-                """;
-
-        List<CountryRecord> countries =
-                httpSyncGraphQlClient.document(document)
-                .retrieveSync("countries")
-                .toEntity(new ParameterizedTypeReference<>() {});
-
-        return countries ;
+        return countryPort.fetchCountryList();
     }
 
     public List<CountryRecord> searchCountriesByPrefix(String prefix) {
-        String queryDocument = """
-                query($prefix: String!) {
-                    countries(filter: {name: {regex: $prefix}}) {
-                        name
-                        capital,
-                        code
-                    }
-                }
-                """;
-
-         return Objects.requireNonNull(httpSyncGraphQlClient.document(queryDocument)
-                 .variables(Map.of("prefix", "^" + prefix))
-                 .retrieve("countries")
-                 .toEntityList(CountryRecord.class).block());
-
-
+        return countryPort.searchCountriesByPrefix(prefix);
     }
 }

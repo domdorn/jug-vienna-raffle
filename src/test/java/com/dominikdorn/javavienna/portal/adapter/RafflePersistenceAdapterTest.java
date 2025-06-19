@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter;
 
-import com.dominikdorn.javavienna.portal.application.service.RaffleService;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter.RafflePersistenceAdapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Event;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Member;
@@ -31,7 +31,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class RaffleServiceTest {
+class RafflePersistenceAdapterTest {
 
     @Mock
     private EventRepository eventRepository;
@@ -45,7 +45,7 @@ class RaffleServiceTest {
     @Mock
     private MeetupPort meetupPort;
 
-    private RaffleService raffleService;
+    private RafflePersistenceAdapter rafflePersistenceAdapter;
 
     private Event testEvent;
     private Prize testPrize;
@@ -55,7 +55,7 @@ class RaffleServiceTest {
 
     @BeforeEach
     void setUp() {
-        raffleService = new RaffleService(
+        rafflePersistenceAdapter = new RafflePersistenceAdapter(
                 eventRepository,
                 prizeRepository,
                 prizeTemplateRepository,
@@ -108,7 +108,7 @@ class RaffleServiceTest {
         when(prizeRepository.findById(prizeId)).thenReturn(Optional.of(testPrize));
 
         // When
-        Optional<PrizeRecord> result = raffleService.getPrizeById(prizeId);
+        Optional<PrizeRecord> result = rafflePersistenceAdapter.getPrizeById(prizeId);
 
         // Then
         assertTrue(result.isPresent());
@@ -123,7 +123,7 @@ class RaffleServiceTest {
         when(prizeTemplateRepository.findAll()).thenReturn(List.of(testPrizeTemplate));
 
         // When
-        List<PrizeTemplateRecord> result = raffleService.getAllPrizeTemplateRecords();
+        List<PrizeTemplateRecord> result = rafflePersistenceAdapter.getAllPrizeTemplateRecords();
 
         // Then
         assertEquals(1, result.size());
@@ -140,7 +140,7 @@ class RaffleServiceTest {
                 .thenReturn(List.of(testPrizeTemplate));
 
         // When
-        List<PrizeTemplateRecord> result = raffleService.getPrizeTemplateRecordsByName(namePattern);
+        List<PrizeTemplateRecord> result = rafflePersistenceAdapter.getPrizeTemplateRecordsByName(namePattern);
 
         // Then
         assertEquals(1, result.size());
@@ -155,7 +155,7 @@ class RaffleServiceTest {
         when(prizeTemplateRepository.findById(templateId)).thenReturn(Optional.of(testPrizeTemplate));
 
         // When
-        Optional<PrizeTemplateRecord> result = raffleService.getPrizeTemplateRecordById(templateId);
+        Optional<PrizeTemplateRecord> result = rafflePersistenceAdapter.getPrizeTemplateRecordById(templateId);
 
         // Then
         assertTrue(result.isPresent());
@@ -180,7 +180,7 @@ class RaffleServiceTest {
         when(prizeRepository.save(any(Prize.class))).thenReturn(testPrize);
 
         // When
-        PrizeRecord result = raffleService.savePrize(prizeRecord);
+        PrizeRecord result = rafflePersistenceAdapter.savePrize(prizeRecord);
 
         // Then
         assertNotNull(result);
@@ -202,7 +202,7 @@ class RaffleServiceTest {
         when(prizeRepository.save(any(Prize.class))).thenReturn(testPrize);
 
         // When
-        PrizeRecord result = raffleService.awardPrize(prizeRecord, participantRecord);
+        PrizeRecord result = rafflePersistenceAdapter.awardPrize(prizeRecord, participantRecord);
 
         // Then
         assertNotNull(result);
@@ -219,7 +219,7 @@ class RaffleServiceTest {
         when(prizeRepository.findById(prizeId)).thenReturn(Optional.of(testPrize));
 
         // When
-        raffleService.deletePrize(prizeId);
+        rafflePersistenceAdapter.deletePrize(prizeId);
 
         // Then
         verify(prizeRepository).findById(prizeId);
@@ -236,7 +236,7 @@ class RaffleServiceTest {
         when(prizeRepository.save(any(Prize.class))).thenReturn(testPrize);
 
         // When
-        raffleService.deletePrize(prizeId);
+        rafflePersistenceAdapter.deletePrize(prizeId);
 
         // Then
         verify(prizeRepository).findById(prizeId);
@@ -261,7 +261,7 @@ class RaffleServiceTest {
         when(prizeTemplateRepository.save(any(PrizeTemplate.class))).thenReturn(testPrizeTemplate);
 
         // When
-        PrizeTemplateRecord result = raffleService.savePrizeTemplateRecord(templateRecord);
+        PrizeTemplateRecord result = rafflePersistenceAdapter.savePrizeTemplateRecord(templateRecord);
 
         // Then
         assertNotNull(result);

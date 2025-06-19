@@ -1,4 +1,4 @@
-package com.dominikdorn.javavienna.portal.application.service;
+package com.dominikdorn.javavienna.portal.security.service;
 
 import com.dominikdorn.javavienna.portal.security.data.KeycloakUser;
 import org.springframework.security.core.GrantedAuthority;
