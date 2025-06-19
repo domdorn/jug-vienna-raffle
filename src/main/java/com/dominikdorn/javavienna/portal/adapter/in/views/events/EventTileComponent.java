@@ -46,7 +46,7 @@ public class EventTileComponent extends VerticalLayout {
         
         // Navigate to detail view on click
         addClickListener(e -> {
-            UI.getCurrent().navigate("events/" + event.id());
+            UI.getCurrent().navigate("event/" + event.id());
         });
         
         setSpacing(true);

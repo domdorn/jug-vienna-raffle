@@ -3,6 +3,8 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.events;
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
 import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.EventRepository;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.vaadin.flow.component.html.H2;
@@ -25,10 +27,12 @@ public class EventsView extends VerticalLayout {
 
     private final EventDraftPort eventDraftPort;
     private final TalkPort talkPort;
+    private final EventRepository eventRepository;
 
-    public EventsView(EventDraftPort eventDraftPort, TalkPort talkPort) {
+    public EventsView(EventDraftPort eventDraftPort, TalkPort talkPort, EventRepository eventRepository) {
         this.eventDraftPort = eventDraftPort;
         this.talkPort = talkPort;
+        this.eventRepository = eventRepository;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -42,9 +46,9 @@ public class EventsView extends VerticalLayout {
     }
 
     private void loadAndDisplayEvents() {
-        // Get all published events
-        List<EventDraftRecord> allEvents = eventDraftPort.getAllEventDrafts().stream()
-            .filter(event -> event.status() == EventDraftRecord.EventDraftStatus.PUBLISHED)
+        // Get all events from the database (both imported and created)
+        List<EventDraftRecord> allEvents = eventRepository.findAll().stream()
+            .map(EntityToDomainMapper::toEventDraftRecord)
             .filter(event -> event.startDateTime() != null)
             .sorted((a, b) -> b.startDateTime().compareTo(a.startDateTime())) // Newest first
             .collect(Collectors.toList());

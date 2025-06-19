@@ -24,6 +24,8 @@ import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 
@@ -34,7 +36,7 @@ import java.util.List;
 @Route(value = "admin/event-drafts", layout = MainLayout.class)
 @PageTitle("Events Administration")
 @AnonymousAllowed
-public class EventsAdminView extends VerticalLayout {
+public class EventsAdminView extends VerticalLayout implements BeforeEnterObserver {
 
     private final Grid<EventDraftRecord> eventGrid = new Grid<>(EventDraftRecord.class);
     private final TextField searchField = new TextField();
@@ -74,6 +76,32 @@ public class EventsAdminView extends VerticalLayout {
         setSizeFull();
 
         refreshEvents();
+    }
+    
+    @Override
+    public void beforeEnter(BeforeEnterEvent event) {
+        // Check if we're coming from the EventListView with a meetupId parameter
+        event.getLocation().getQueryParameters().getParameters().forEach((key, values) -> {
+            if ("meetupId".equals(key) && !values.isEmpty()) {
+                String meetupId = values.get(0);
+                // Check if we already have an EventDraft for this meetupId
+                eventDraftPort.getEventDraftByMeetupEventId(meetupId).ifPresentOrElse(
+                    eventDraft -> {
+                        // Open the existing event draft for editing
+                        openEventDialog(eventDraft);
+                    },
+                    () -> {
+                        // Create a new event draft from the imported event
+                        createEventDraftFromMeetupId(meetupId);
+                    }
+                );
+            }
+        });
+    }
+    
+    private void createEventDraftFromMeetupId(String meetupId) {
+        // Find the event entity by meetupId and convert it to EventDraftRecord
+        eventDraftPort.getEventDraftByMeetupEventId(meetupId).ifPresent(this::openEventDialog);
     }
 
     private void configureGrid() {

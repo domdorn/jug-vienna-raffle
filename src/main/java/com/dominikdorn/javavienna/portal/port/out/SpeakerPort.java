@@ -24,4 +24,6 @@ public interface SpeakerPort {
     void deleteById(Long id);
     
     SpeakerRecord deactivate(Long id);
+    
+    List<SpeakerRecord> findByIds(List<Long> ids);
 }

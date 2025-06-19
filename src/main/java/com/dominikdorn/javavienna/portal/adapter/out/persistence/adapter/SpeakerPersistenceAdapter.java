@@ -105,4 +105,16 @@ public class SpeakerPersistenceAdapter implements SpeakerPort {
         
         return EntityToDomainMapper.toSpeakerRecord(saved);
     }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<SpeakerRecord> findByIds(List<Long> ids) {
+        log.debug("Finding speakers by ids: {}", ids);
+        if (ids == null || ids.isEmpty()) {
+            return List.of();
+        }
+        return speakerRepository.findAllById(ids).stream()
+            .map(EntityToDomainMapper::toSpeakerRecord)
+            .toList();
+    }
 }
