@@ -190,7 +190,7 @@ CREATE TABLE application_user (
 );
 
 -- User roles table
-CREATE TABLE user_roles (
+CREATE TABLE application_user_roles (
     user_id BIGINT NOT NULL,
     roles VARCHAR(255),
     CONSTRAINT fk_user_roles_user FOREIGN KEY (user_id) REFERENCES application_user(id) ON DELETE CASCADE

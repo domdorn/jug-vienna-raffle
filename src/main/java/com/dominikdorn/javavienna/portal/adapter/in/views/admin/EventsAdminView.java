@@ -31,7 +31,7 @@ import java.time.format.DateTimeFormatter;
 import java.time.ZoneId;
 import java.util.List;
 
-@Route(value = "admin/events", layout = MainLayout.class)
+@Route(value = "admin/event-drafts", layout = MainLayout.class)
 @PageTitle("Events Administration")
 @AnonymousAllowed
 public class EventsAdminView extends VerticalLayout {

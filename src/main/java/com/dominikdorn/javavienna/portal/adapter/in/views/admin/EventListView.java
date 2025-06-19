@@ -102,6 +102,14 @@ public class EventListView extends VerticalLayout {
         eventGrid.addComponentColumn(event -> {
             HorizontalLayout buttonLayout = new HorizontalLayout();
 
+            // Edit button - navigate to event draft editor
+            Button editButton = new Button("Edit", new Icon(VaadinIcon.EDIT));
+            editButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
+            editButton.addClickListener(e -> {
+                getUI().ifPresent(ui -> ui.navigate("admin/event-drafts?meetupId=" + event.meetupId()));
+            });
+            buttonLayout.add(editButton);
+
             // Sync Members button
             SyncMembersButton syncButton = new SyncMembersButton(meetupApplicationService, event.meetupId());
             buttonLayout.add(syncButton);
