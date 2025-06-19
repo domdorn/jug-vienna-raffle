@@ -45,8 +45,6 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
     
     private final EventDraftApplicationService eventDraftApplicationService;
     private final TalkApplicationService talkApplicationService;
-    private final SpeakerApplicationService speakerApplicationService;
-    private final DescriptionGeneratorService descriptionGenerator;
     private final MeetupApplicationService meetupService;
     private final MeetupAPIService meetupAPIService;
     private final ParticipantApplicationService participantApplicationService;
@@ -63,8 +61,6 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
             ParticipantApplicationService participantApplicationService) {
         this.eventDraftApplicationService = eventDraftApplicationService;
         this.talkApplicationService = talkApplicationService;
-        this.speakerApplicationService = speakerApplicationService;
-        this.descriptionGenerator = descriptionGenerator;
         this.meetupService = meetupService;
         this.meetupAPIService = meetupAPIService;
         this.participantApplicationService = participantApplicationService;
@@ -91,14 +87,10 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
             if ("meetupId".equals(key) && !values.isEmpty()) {
                 String meetupId = values.get(0);
                 // Check if we already have an EventDraft for this meetupId
-                eventDraftApplicationService.getEventDraftByMeetupEventId(meetupId).ifPresentOrElse(
+                eventDraftApplicationService.getEventDraftByMeetupEventId(meetupId).ifPresent(
                     eventDraft -> {
-                        // Open the existing event draft for editing
-                        openEventDialog(eventDraft);
-                    },
-                    () -> {
-                        // Create a new event draft from the imported event
-                        createEventDraftFromMeetupId(meetupId);
+                        // Navigate to the existing event draft for editing
+                        getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, eventDraft.id()));
                     }
                 );
             }
@@ -108,7 +100,9 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
     private HorizontalLayout createToolbar() {
         Button addButton = new Button("Create Event", VaadinIcon.PLUS.create());
         addButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        addButton.addClickListener(e -> openEventDialog(null));
+        addButton.addClickListener(e -> {
+            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, 0L));
+        });
 
         Button importMeetupButton = new Button("Import from Meetup", VaadinIcon.DOWNLOAD.create());
         importMeetupButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
@@ -123,11 +117,6 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         toolbar.setWidthFull();
 
         return toolbar;
-    }
-    
-    private void createEventDraftFromMeetupId(String meetupId) {
-        // Find the event entity by meetupId and convert it to EventDraftRecord
-        eventDraftApplicationService.getEventDraftByMeetupEventId(meetupId).ifPresent(this::openEventDialog);
     }
 
     private void configureGrid() {
@@ -237,7 +226,9 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         Button editButton = new Button(VaadinIcon.EDIT.create());
         editButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         editButton.setTooltipText("Edit");
-        editButton.addClickListener(e -> openEventDialog(event));
+        editButton.addClickListener(e -> {
+            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, event.id()));
+        });
         actions.add(editButton);
         
         // Duplicate button
@@ -272,12 +263,12 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
             actions.add(syncButton);
         }
         
-        // Raffle management button - always show for events with an ID
+        // Raffle management button - navigate to the event detail view prizes tab
         if (event.id() != null) {
             Button manageRaffleButton = new Button("Manage Raffle");
             manageRaffleButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
             manageRaffleButton.addClickListener(e -> {
-                getUI().ifPresent(ui -> ui.navigate("admin/raffle-admin/" + event.id() + "/details"));
+                getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, event.id()));
             });
             actions.add(manageRaffleButton);
         }
@@ -346,17 +337,6 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         };
     }
 
-    private void openEventDialog(EventDraftRecord event) {
-        EventDraftDialog dialog = new EventDraftDialog(
-            event,
-            eventDraftApplicationService,
-            talkApplicationService,
-            speakerApplicationService,
-            descriptionGenerator,
-            this::refreshEvents
-        );
-        dialog.open();
-    }
 
     private void openImportDialog() {
         MeetupImportDialog importDialog = new MeetupImportDialog(
@@ -433,6 +413,9 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
             Notification.show("Event duplicated successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             refreshEvents();
+            
+            // Navigate to the new duplicated event
+            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, saved.id()));
         } catch (Exception e) {
             Notification.show("Error duplicating event: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
