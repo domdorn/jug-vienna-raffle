@@ -16,14 +16,14 @@ public record PrizeTemplateRecord(
     /**
      * Create a prize record from this template
      */
-    public PrizeRecord toPrizeRecord(RaffleRecord raffle) {
+    public PrizeRecord toPrizeRecord(Long eventId) {
         return new PrizeRecord(
             null,
             this.name,
             this.description,
             this.templateText,
             null,
-            raffle,
+            eventId,
             this.voucherCode,
             this.validUntil
         );

@@ -35,4 +35,6 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Regularly create commits for significant changes
 - Each commit should represent a logical unit of work
 - Include descriptive commit messages
-- Run tests before committing to ensure code is working correctly
+- Do not mention claude in commit messages, comments in files or anywhere else
+- Run tests (`mvn verify`) before committing to ensure code is working correctly
+- run `mvn compile test-compile` before claiming your work is done. fix all compile errors

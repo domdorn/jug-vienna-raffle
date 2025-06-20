@@ -1,9 +1,9 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.ParticipantListComponent;
+import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.PrizeListComponent;
+import com.dominikdorn.javavienna.portal.domain.model.*;
 import com.dominikdorn.javavienna.portal.port.in.*;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
@@ -39,11 +39,12 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
-@Route(value = "admin/events/:eventId", layout = MainLayout.class)
+@Route(value = "admin/events/detail", layout = MainLayout.class)
 @PageTitle("Event Details")
 @AnonymousAllowed
-public class EventDetailView extends VerticalLayout implements HasUrlParameter<Long>, BeforeEnterObserver {
+public class EventDetailView extends VerticalLayout implements HasUrlParameter<String>, BeforeEnterObserver {
 
     private static final String TAB_BASIC = "basic";
     private static final String TAB_TALKS = "talks";
@@ -55,6 +56,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
     private final TalkApplicationService talkApplicationService;
     private final SpeakerApplicationService speakerApplicationService;
     private final DescriptionGeneratorService descriptionGenerator;
+    private final PrizeApplicationService prizeApplicationService;
+    private final ParticipantApplicationService participantApplicationService;
 
     private Long eventId;
     private EventDraftRecord currentEvent;
@@ -101,12 +104,16 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             EventDraftApplicationService eventDraftApplicationService,
             TalkApplicationService talkApplicationService,
             SpeakerApplicationService speakerApplicationService,
-            DescriptionGeneratorService descriptionGenerator) {
+            DescriptionGeneratorService descriptionGenerator,
+            PrizeApplicationService prizeApplicationService,
+            ParticipantApplicationService participantApplicationService) {
         
         this.eventDraftApplicationService = eventDraftApplicationService;
         this.talkApplicationService = talkApplicationService;
         this.speakerApplicationService = speakerApplicationService;
         this.descriptionGenerator = descriptionGenerator;
+        this.prizeApplicationService = prizeApplicationService;
+        this.participantApplicationService = participantApplicationService;
 
         setSizeFull();
         setSpacing(false);
@@ -124,17 +131,47 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
     }
 
     @Override
-    public void setParameter(BeforeEvent event, @WildcardParameter Long parameter) {
-        this.eventId = parameter;
+    public void setParameter(BeforeEvent event, @WildcardParameter String parameter) {
+        if (parameter == null || parameter.isEmpty()) {
+            this.eventId = null;
+            return;
+        }
+        
+        // Parse parameter as "eventId/tab" or just "eventId"
+        String[] parts = parameter.split("/");
+        try {
+            this.eventId = Long.parseLong(parts[0]);
+        } catch (NumberFormatException e) {
+            this.eventId = null;
+        }
     }
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
+        String parameter = event.getLocation()
+            .getSegments()
+            .stream()
+            .skip(3) // Skip "admin/events/detail"
+            .collect(Collectors.joining("/"));
+            
+        String requestedTab = null;
+        if (parameter.contains("/")) {
+            String[] parts = parameter.split("/");
+            if (parts.length > 1) {
+                requestedTab = parts[1];
+            }
+        }
+        
         if (eventId != null && eventId > 0) {
             loadEvent();
+            // Set the requested tab if provided
+            if (requestedTab != null) {
+                selectTabByName(requestedTab);
+            }
         } else {
             // New event
             currentEvent = null;
+            eventId = null; // Ensure eventId is null for new events
             tabs.setSelectedTab(basicTab);
             showBasicInfo();
         }
@@ -151,18 +188,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         
         H2 title = new H2(eventId == null ? "Create New Event" : "Edit Event");
         
-        HorizontalLayout buttons = new HorizontalLayout();
-        buttons.setSpacing(true);
+        Button backButton = new Button("Back to Events", new Icon(VaadinIcon.ARROW_LEFT));
+        backButton.addClickListener(e -> navigateBack());
         
-        Button saveButton = new Button("Save", new Icon(VaadinIcon.CHECK));
-        saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        saveButton.addClickListener(e -> saveEvent());
-        
-        Button cancelButton = new Button("Cancel");
-        cancelButton.addClickListener(e -> navigateBack());
-        
-        buttons.add(saveButton, cancelButton);
-        header.add(title, buttons);
+        header.add(title, backButton);
         
         add(header);
     }
@@ -186,12 +215,41 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         tabs.addSelectedChangeListener(event -> {
             String selectedTab = tabToName.get(event.getSelectedTab());
             showContent(selectedTab);
+            // Update URL when tab changes (only for user interactions)
+            if (eventId != null && selectedTab != null && event.isFromClient()) {
+                getUI().ifPresent(ui -> {
+                    String newUrl = "admin/events/detail/" + eventId + "/" + selectedTab;
+                    ui.getPage().getHistory().replaceState(null, newUrl);
+                });
+            }
         });
         
         // Disable raffle-related tabs for new events
         if (eventId == null) {
             prizesTab.setEnabled(false);
             participantsTab.setEnabled(false);
+        }
+    }
+    
+    private void selectTabByName(String tabName) {
+        switch (tabName) {
+            case TAB_BASIC:
+                tabs.setSelectedTab(basicTab);
+                break;
+            case TAB_TALKS:
+                tabs.setSelectedTab(talksTab);
+                break;
+            case TAB_SETTINGS:
+                tabs.setSelectedTab(settingsTab);
+                break;
+            case TAB_PRIZES:
+                tabs.setSelectedTab(prizesTab);
+                break;
+            case TAB_PARTICIPANTS:
+                tabs.setSelectedTab(participantsTab);
+                break;
+            default:
+                tabs.setSelectedTab(basicTab);
         }
     }
 
@@ -244,12 +302,24 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         
         contentLayout.add(form);
         
+        // Action buttons
+        HorizontalLayout actions = new HorizontalLayout();
+        actions.setSpacing(true);
+        
+        Button saveButton = new Button("Save", new Icon(VaadinIcon.CHECK));
+        saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        saveButton.addClickListener(e -> saveEvent());
+        
         if (currentEvent != null && currentEvent.status() == EventDraftRecord.EventDraftStatus.DRAFT) {
             Button generateDescButton = new Button("Generate Description from Talks", 
                 new Icon(VaadinIcon.MAGIC));
             generateDescButton.addClickListener(e -> generateDescription());
-            contentLayout.add(generateDescButton);
+            actions.add(saveButton, generateDescButton);
+        } else {
+            actions.add(saveButton);
         }
+        
+        contentLayout.add(actions);
     }
 
     private void showTalks() {
@@ -260,7 +330,31 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                 talkApplicationService
             );
         }
+        
+        // Load existing talks if we have an event ID
+        if (eventId != null && eventId > 0) {
+            List<TalkRecord> talks = talkApplicationService.getTalksByEventId(eventId);
+            talkListComponent.setTalks(talks);
+        }
+        
         contentLayout.add(talkListComponent);
+        
+        // Add save button for talks
+        if (eventId != null && eventId > 0) {
+            HorizontalLayout actions = new HorizontalLayout();
+            actions.setSpacing(true);
+            
+            Button saveButton = new Button("Save Talks", new Icon(VaadinIcon.CHECK));
+            saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+            saveButton.addClickListener(e -> {
+                talkListComponent.saveTalks(eventId);
+                Notification.show("Talks saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
+                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            });
+            
+            actions.add(saveButton);
+            contentLayout.add(actions);
+        }
     }
 
     private void showSettings() {
@@ -302,51 +396,84 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         feeDescriptionField.setVisible(isPaid);
         
         contentLayout.add(form);
+        
+        // Add save button
+        HorizontalLayout actions = new HorizontalLayout();
+        actions.setSpacing(true);
+        
+        Button saveButton = new Button("Save Settings", new Icon(VaadinIcon.CHECK));
+        saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        saveButton.addClickListener(e -> saveEvent());
+        
+        actions.add(saveButton);
+        contentLayout.add(actions);
     }
 
     private void showPrizes() {
         if (eventId != null && currentEvent != null) {
-            VerticalLayout prizesLayout = new VerticalLayout();
-            prizesLayout.setSizeFull();
+            contentLayout.removeAll();
+            contentLayout.setSizeFull();
+            contentLayout.setPadding(false);
             
-            // Add a simple message for now - this would be replaced with actual prize management UI
-            H3 title = new H3("Prize Management");
-            prizesLayout.add(title);
-            
-            if (currentEvent.prizes() != null && !currentEvent.prizes().isEmpty()) {
-                prizesLayout.add(new Span("This event has " + currentEvent.prizes().size() + " prizes configured."));
-            } else {
-                prizesLayout.add(new Span("No prizes configured for this event yet."));
-            }
-            
-            Button addPrizeButton = new Button("Add Prize", new Icon(VaadinIcon.PLUS));
-            addPrizeButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-            prizesLayout.add(addPrizeButton);
-            
-            contentLayout.add(prizesLayout);
+            // Use the comprehensive PrizeListComponent with Event ID directly
+            PrizeListComponent prizeListComponent = new PrizeListComponent(
+                prizeApplicationService,
+                eventId,
+                () -> {
+                    // Only reload the event data, don't refresh the UI content
+                    Optional<EventDraftRecord> eventOpt = eventDraftApplicationService.getEventDraftById(eventId);
+                    if (eventOpt.isPresent()) {
+                        currentEvent = eventOpt.get();
+                    }
+                }
+            );
+            contentLayout.add(prizeListComponent);
         }
     }
 
     private void showParticipants() {
         if (eventId != null && currentEvent != null) {
-            VerticalLayout participantsLayout = new VerticalLayout();
-            participantsLayout.setSizeFull();
+            contentLayout.removeAll();
+            contentLayout.setSizeFull();
+            contentLayout.setPadding(false);
             
-            // Add a simple message for now - this would be replaced with actual participant management UI
-            H3 title = new H3("Participant Management");
-            participantsLayout.add(title);
-            
-            if (currentEvent.participants() != null && !currentEvent.participants().isEmpty()) {
-                participantsLayout.add(new Span("This event has " + currentEvent.participants().size() + " participants."));
+            // Get participants for this event
+            List<ParticipantRecord> participants = List.of();
+            if (currentEvent.meetupEventId() != null) {
+                Optional<EventRecord> eventOpt = participantApplicationService.getEventByMeetupId(currentEvent.meetupEventId());
+                if (eventOpt.isPresent()) {
+                    participants = participantApplicationService.getParticipantsForEvent(eventOpt.get());
+                }
+                
+                // Use the comprehensive ParticipantListComponent
+                ParticipantListComponent participantListComponent = new ParticipantListComponent(
+                    participantApplicationService,
+                    currentEvent.meetupEventId(),
+                    participants,
+                    () -> {
+                        // Only reload the event data, don't refresh the UI content
+                        Optional<EventDraftRecord> refreshedEventOpt = eventDraftApplicationService.getEventDraftById(eventId);
+                        if (refreshedEventOpt.isPresent()) {
+                            currentEvent = refreshedEventOpt.get();
+                        }
+                    }
+                );
+                contentLayout.add(participantListComponent);
             } else {
-                participantsLayout.add(new Span("No participants synchronized yet."));
+                // No meetup event ID yet
+                VerticalLayout emptyState = new VerticalLayout();
+                emptyState.setAlignItems(Alignment.CENTER);
+                emptyState.add(
+                    new H3("No Participants Yet"),
+                    new Span("Please publish the event to Meetup first to manage participants.")
+                );
+                
+                Button publishButton = new Button("Go to Event Details", e -> tabs.setSelectedTab(basicTab));
+                publishButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+                emptyState.add(publishButton);
+                
+                contentLayout.add(emptyState);
             }
-            
-            Button syncButton = new Button("Sync Participants", new Icon(VaadinIcon.REFRESH));
-            syncButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-            participantsLayout.add(syncButton);
-            
-            contentLayout.add(participantsLayout);
         }
     }
 
@@ -363,6 +490,11 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         selfRsvpField.setValue(true);
         allowGuestsField.setValue(true);
         durationField.setValue("PT2H");
+        
+        // Set up combo box items
+        venueTypeField.setItems("online", "physical");
+        statusField.setItems(EventDraftRecord.EventDraftStatus.values());
+        statusField.setItemLabelGenerator(this::getStatusLabel);
     }
 
     private void bindFormFields() {
@@ -454,8 +586,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             
             binder.setBean(formBean);
             
-            // Show basic info by default
-            showBasicInfo();
+            // Don't show basic info - let the current tab remain active
+            // showBasicInfo(); // Removed to prevent content override
         } else {
             Notification.show("Event not found", 3000, Notification.Position.MIDDLE)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
@@ -463,6 +595,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         }
     }
 
+    
     private void saveEvent() {
         try {
             EventFormBean formBean = new EventFormBean();
@@ -573,12 +706,16 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             Notification.show("Event saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             
-            // If it was a new event, navigate to the saved event
+            // Update the current event and eventId
             if (currentEvent == null && savedEvent.id() != null) {
-                getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, savedEvent.id()));
+                // New event was saved, update our eventId
+                eventId = savedEvent.id();
+                currentEvent = savedEvent;
+                // Enable tabs that were disabled for new events
+                prizesTab.setEnabled(true);
+                participantsTab.setEnabled(true);
             } else {
                 currentEvent = savedEvent;
-                loadEvent(); // Reload to get updated data
             }
             
         } catch (ValidationException e) {
@@ -621,7 +758,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
     }
 
     private void navigateBack() {
-        getUI().ifPresent(ui -> ui.navigate("admin/events"));
+        getUI().ifPresent(ui -> ui.navigate(EventsConsolidatedView.class));
     }
 
     private String getStatusLabel(EventDraftRecord.EventDraftStatus status) {

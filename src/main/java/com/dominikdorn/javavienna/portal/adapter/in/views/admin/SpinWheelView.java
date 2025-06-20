@@ -3,12 +3,13 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.ConfettiComponent;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.PrivacyToggle;
 import com.dominikdorn.javavienna.portal.adapter.in.views.util.PrivacyUtil;
+import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStatus;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.AttendanceStatus;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.RaffleApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.PrizeApplicationService;
 import com.dominikdorn.javavienna.portal.adapter.in.views.spinwheel.component.ReactSpinWheel;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -31,7 +32,7 @@ import java.util.stream.Collectors;
 @com.vaadin.flow.server.auth.AnonymousAllowed
 public class SpinWheelView extends Div implements BeforeEnterObserver {
 
-    private final RaffleApplicationService raffleService;
+    private final PrizeApplicationService prizeService;
     private final ParticipantApplicationService meetupService;
     private final ReactSpinWheel reactSpinWheel;
     private final PrivacyToggle privacyToggle;
@@ -40,8 +41,8 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
     private Optional<PrizeRecord> currentPrize;
     private boolean privacyMode = true; // Default to privacy mode enabled
 
-    public SpinWheelView(RaffleApplicationService raffleService, ParticipantApplicationService meetupService) {
-        this.raffleService = raffleService;
+    public SpinWheelView(PrizeApplicationService prizeService, ParticipantApplicationService meetupService) {
+        this.prizeService = prizeService;
         this.meetupService = meetupService;
 
         // Create privacy toggle
@@ -100,7 +101,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
                     // Award prize - this should also save the participant
                     currentPrize.ifPresent(prize -> {
                         System.out.println("DEBUG: Awarding prize ID " + prize.id() + " to participant");
-                        PrizeRecord updatedPrize = raffleService.awardPrize(prize, winner);
+                        PrizeRecord updatedPrize = prizeService.awardPrize(prize, winner);
                         System.out.println("DEBUG: Prize updated, winner attendance status: " +
                                 (updatedPrize.winner() != null ? updatedPrize.winner().attendanceStatus() : "null"));
                     });
@@ -110,10 +111,9 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
                     playConfettiAnimation();
                     close();
                     // Navigate back to event details on the prizes tab
-                    if (currentPrize.isPresent() && currentPrize.get().raffle() != null && 
-                        currentPrize.get().raffle().event() != null) {
-                        Long eventId = currentPrize.get().raffle().event().id();
-                        UI.getCurrent().navigate(EventDetailView.class, eventId);
+                    if (currentPrize.isPresent() && currentPrize.get().eventId() != null) {
+                        Long eventId = currentPrize.get().eventId();
+                        UI.getCurrent().navigate("admin/events/detail/" + eventId + "/prizes");
                     }
                 } catch (Exception ex) {
                     System.err.println("ERROR when accepting prize: " + ex.getMessage());
@@ -235,7 +235,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
             Long prizeId = Long.parseLong(prizeIdParam.get());
 
             // Get the prize from the database
-            Optional<PrizeRecord> optionalPrize = raffleService.getPrizeById(prizeId);
+            Optional<PrizeRecord> optionalPrize = prizeService.getPrizeById(prizeId);
             if (optionalPrize.isEmpty()) {
                 Notification.show("Prize not found: " + prizeId, 3000, Notification.Position.MIDDLE);
                 event.forwardTo("admin/raffle-admin");
@@ -245,26 +245,23 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
             this.currentPrize = optionalPrize;
 
             // Load raffle participants from the database
-            optionalPrize.flatMap(prize -> {
-                if (prize.raffle() == null) {
-                    System.out.println("DEBUG: Prize has no raffle associated with it: " + prize.id());
-                    return Optional.empty();
-                }
-                System.out.println("DEBUG: Found raffle: " + prize.raffle().id());
-                return Optional.of(prize.raffle());
-            })
-            .ifPresent(raffle -> {
-                // Get eligible participants for the raffle
-                if (raffle.event() != null) {
-                    System.out.println("DEBUG: Raffle has event: " + raffle.event().id() + " / " + raffle.event().meetupId());
+            optionalPrize
+            .filter(prize -> prize.eventId() != null)
+            .ifPresent(prize -> {
+                // Get event for the prize
+                Long eventId = prize.eventId();
+                System.out.println("DEBUG: Prize has event ID: " + eventId);
 
-                    // For testing, let's get all participants first regardless of eligibility
-                    List<ParticipantRecord> allParticipants = meetupService.getParticipantsForEvent(raffle.event());
-                    System.out.println("DEBUG: Total participants for event: " + allParticipants.size());
+                // Get event record
+                EventRecord eventRecord = EventRecord.simple(eventId, null, null);
 
-                    // Now get eligible participants
-                    List<ParticipantRecord> eligibleParticipants = meetupService.getRaffleEligibleParticipants(raffle.event());
-                    System.out.println("DEBUG: Eligible participants: " + eligibleParticipants.size());
+                // For testing, let's get all participants first regardless of eligibility
+                List<ParticipantRecord> allParticipants = meetupService.getParticipantsForEvent(eventRecord);
+                System.out.println("DEBUG: Total participants for event: " + allParticipants.size());
+
+                // Now get eligible participants
+                List<ParticipantRecord> eligibleParticipants = meetupService.getRaffleEligibleParticipants(eventRecord);
+                System.out.println("DEBUG: Eligible participants: " + eligibleParticipants.size());
 
                     // Clear previous participants
                     this.participants.clear();
@@ -296,9 +293,6 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
                     // Set the wheel with our eligible participants
                     reactSpinWheel.setItems(eligibleMemberIds);
-                } else {
-                    System.out.println("DEBUG: Raffle has no event associated with it: " + raffle.id());
-                }
             });
 
         } catch (NumberFormatException e) {

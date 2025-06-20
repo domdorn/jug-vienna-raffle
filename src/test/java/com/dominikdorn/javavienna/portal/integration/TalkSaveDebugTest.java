@@ -144,6 +144,9 @@ public class TalkSaveDebugTest {
             45,
             1,
             List.of(),
+            null,
+            null,
+            null,
             savedTalk.createdAt(),
             savedTalk.updatedAt()
         );

@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter;
 
-import com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter.RafflePersistenceAdapter;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter.PrizePersistenceAdapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Event;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Member;
@@ -31,7 +31,7 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class RafflePersistenceAdapterTest {
+class PrizePersistenceAdapterTest {
 
     @Mock
     private EventRepository eventRepository;
@@ -45,7 +45,7 @@ class RafflePersistenceAdapterTest {
     @Mock
     private MeetupPort meetupPort;
 
-    private RafflePersistenceAdapter rafflePersistenceAdapter;
+    private PrizePersistenceAdapter prizePersistenceAdapter;
 
     private Event testEvent;
     private Prize testPrize;
@@ -55,7 +55,7 @@ class RafflePersistenceAdapterTest {
 
     @BeforeEach
     void setUp() {
-        rafflePersistenceAdapter = new RafflePersistenceAdapter(
+        prizePersistenceAdapter = new PrizePersistenceAdapter(
                 eventRepository,
                 prizeRepository,
                 prizeTemplateRepository,
@@ -108,7 +108,7 @@ class RafflePersistenceAdapterTest {
         when(prizeRepository.findById(prizeId)).thenReturn(Optional.of(testPrize));
 
         // When
-        Optional<PrizeRecord> result = rafflePersistenceAdapter.getPrizeById(prizeId);
+        Optional<PrizeRecord> result = prizePersistenceAdapter.getPrizeById(prizeId);
 
         // Then
         assertTrue(result.isPresent());
@@ -123,7 +123,7 @@ class RafflePersistenceAdapterTest {
         when(prizeTemplateRepository.findAll()).thenReturn(List.of(testPrizeTemplate));
 
         // When
-        List<PrizeTemplateRecord> result = rafflePersistenceAdapter.getAllPrizeTemplateRecords();
+        List<PrizeTemplateRecord> result = prizePersistenceAdapter.getAllPrizeTemplateRecords();
 
         // Then
         assertEquals(1, result.size());
@@ -140,7 +140,7 @@ class RafflePersistenceAdapterTest {
                 .thenReturn(List.of(testPrizeTemplate));
 
         // When
-        List<PrizeTemplateRecord> result = rafflePersistenceAdapter.getPrizeTemplateRecordsByName(namePattern);
+        List<PrizeTemplateRecord> result = prizePersistenceAdapter.getPrizeTemplateRecordsByName(namePattern);
 
         // Then
         assertEquals(1, result.size());
@@ -155,7 +155,7 @@ class RafflePersistenceAdapterTest {
         when(prizeTemplateRepository.findById(templateId)).thenReturn(Optional.of(testPrizeTemplate));
 
         // When
-        Optional<PrizeTemplateRecord> result = rafflePersistenceAdapter.getPrizeTemplateRecordById(templateId);
+        Optional<PrizeTemplateRecord> result = prizePersistenceAdapter.getPrizeTemplateRecordById(templateId);
 
         // Then
         assertTrue(result.isPresent());
@@ -172,15 +172,16 @@ class RafflePersistenceAdapterTest {
                 "Updated Description",
                 "Template Text",
                 null, // winner
-                null, // raffle (no longer used)
+                1L, // eventId
                 "VOUCHER123",
                 LocalDate.now().plusDays(30)
         );
         when(prizeRepository.findById(1L)).thenReturn(Optional.of(testPrize));
+        when(eventRepository.findById(1L)).thenReturn(Optional.of(testEvent));
         when(prizeRepository.save(any(Prize.class))).thenReturn(testPrize);
 
         // When
-        PrizeRecord result = rafflePersistenceAdapter.savePrize(prizeRecord);
+        PrizeRecord result = prizePersistenceAdapter.savePrize(prizeRecord);
 
         // Then
         assertNotNull(result);
@@ -202,7 +203,7 @@ class RafflePersistenceAdapterTest {
         when(prizeRepository.save(any(Prize.class))).thenReturn(testPrize);
 
         // When
-        PrizeRecord result = rafflePersistenceAdapter.awardPrize(prizeRecord, participantRecord);
+        PrizeRecord result = prizePersistenceAdapter.awardPrize(prizeRecord, participantRecord);
 
         // Then
         assertNotNull(result);
@@ -219,7 +220,7 @@ class RafflePersistenceAdapterTest {
         when(prizeRepository.findById(prizeId)).thenReturn(Optional.of(testPrize));
 
         // When
-        rafflePersistenceAdapter.deletePrize(prizeId);
+        prizePersistenceAdapter.deletePrize(prizeId);
 
         // Then
         verify(prizeRepository).findById(prizeId);
@@ -236,7 +237,7 @@ class RafflePersistenceAdapterTest {
         when(prizeRepository.save(any(Prize.class))).thenReturn(testPrize);
 
         // When
-        rafflePersistenceAdapter.deletePrize(prizeId);
+        prizePersistenceAdapter.deletePrize(prizeId);
 
         // Then
         verify(prizeRepository).findById(prizeId);
@@ -261,12 +262,64 @@ class RafflePersistenceAdapterTest {
         when(prizeTemplateRepository.save(any(PrizeTemplate.class))).thenReturn(testPrizeTemplate);
 
         // When
-        PrizeTemplateRecord result = rafflePersistenceAdapter.savePrizeTemplateRecord(templateRecord);
+        PrizeTemplateRecord result = prizePersistenceAdapter.savePrizeTemplateRecord(templateRecord);
 
         // Then
         assertNotNull(result);
         verify(prizeTemplateRepository).findById(1L);
         verify(prizeTemplateRepository).save(any(PrizeTemplate.class));
         assertEquals("Updated Template", testPrizeTemplate.getName());
+    }
+    
+    @Test
+    void duplicatePrizeShouldCreateNewPrizeWithoutWinner() {
+        // Given
+        Prize originalPrize = new Prize();
+        originalPrize.setId(1L);
+        originalPrize.setName("Original Prize");
+        originalPrize.setDescription("Original Description");
+        originalPrize.setTemplateText("Original Template");
+        originalPrize.setVoucherCode("ORIGINAL123");
+        originalPrize.setValidUntil(LocalDate.now().plusDays(30));
+        originalPrize.setEvent(testEvent);
+        originalPrize.setWinner(testParticipant); // Original has a winner
+        
+        PrizeRecord duplicateRecord = new PrizeRecord(
+            null, // New ID
+            "Original Prize (Copy)",
+            "Original Description",
+            "Original Template",
+            null, // No winner for duplicate
+            1L, // Same event
+            "ORIGINAL123",
+            LocalDate.now().plusDays(30)
+        );
+        
+        Prize savedDuplicate = new Prize();
+        savedDuplicate.setId(2L); // New ID assigned
+        savedDuplicate.setName("Original Prize (Copy)");
+        savedDuplicate.setDescription("Original Description");
+        savedDuplicate.setTemplateText("Original Template");
+        savedDuplicate.setVoucherCode("ORIGINAL123");
+        savedDuplicate.setValidUntil(LocalDate.now().plusDays(30));
+        savedDuplicate.setEvent(testEvent);
+        savedDuplicate.setWinner(null); // No winner
+        
+        when(eventRepository.findById(1L)).thenReturn(Optional.of(testEvent));
+        when(prizeRepository.save(any(Prize.class))).thenReturn(savedDuplicate);
+        
+        // When
+        PrizeRecord result = prizePersistenceAdapter.savePrize(duplicateRecord);
+        
+        // Then
+        assertNotNull(result);
+        assertEquals(2L, result.id());
+        assertEquals("Original Prize (Copy)", result.name());
+        assertNull(result.winner()); // Ensure no winner in duplicate
+        assertEquals(1L, result.eventId());
+        verify(prizeRepository).save(argThat(prize -> 
+            prize.getWinner() == null && 
+            "Original Prize (Copy)".equals(prize.getName())
+        ));
     }
 }

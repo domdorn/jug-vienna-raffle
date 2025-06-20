@@ -26,7 +26,7 @@ class TalkRecordTest {
         // When
         TalkRecord talk = new TalkRecord(
             id, title, description, durationMinutes, orderIndex,
-            speakerIds, createdAt, updatedAt
+            speakerIds, null, null, null, createdAt, updatedAt
         );
 
         // Then
@@ -130,7 +130,7 @@ class TalkRecordTest {
         LocalDateTime createdAt = LocalDateTime.now().minusHours(2);
         TalkRecord original = new TalkRecord(
             1L, "Test Talk", "Description", 30, 1,
-            Arrays.asList(1L), createdAt, createdAt
+            Arrays.asList(1L), null, null, null, createdAt, createdAt
         );
         Integer newOrderIndex = 5;
 
@@ -153,13 +153,13 @@ class TalkRecordTest {
         List<Long> speakers = Arrays.asList(1L, 2L);
         
         TalkRecord talk1 = new TalkRecord(
-            1L, "Talk", "Description", 45, 1, speakers, now, now
+            1L, "Talk", "Description", 45, 1, speakers, null, null, null, now, now
         );
         TalkRecord talk2 = new TalkRecord(
-            1L, "Talk", "Description", 45, 1, speakers, now, now
+            1L, "Talk", "Description", 45, 1, speakers, null, null, null, now, now
         );
         TalkRecord talk3 = new TalkRecord(
-            2L, "Talk", "Description", 45, 1, speakers, now, now
+            2L, "Talk", "Description", 45, 1, speakers, null, null, null, now, now
         );
 
         // Then
@@ -172,7 +172,7 @@ class TalkRecordTest {
         // Given
         TalkRecord talk = new TalkRecord(
             1L, "Minimal Talk", null, null, 0,
-            Collections.emptyList(), LocalDateTime.now(), LocalDateTime.now()
+            Collections.emptyList(), null, null, null, LocalDateTime.now(), LocalDateTime.now()
         );
 
         // Then

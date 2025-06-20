@@ -6,35 +6,20 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Port for Raffle service operations
- * This defines the interface for interacting with Raffle-related functionality
+ * Port for Prize service operations
+ * This defines the interface for interacting with Prize-related functionality
  */
-public interface RafflePort {
-
-    /**
-     * Get a raffle by ID
-     */
-    Optional<RaffleRecord> getRaffleById(Long id);
-
-    /**
-     * Get all raffles
-     */
-    List<RaffleRecord> getAllRaffles();
+public interface PrizePort {
 
     /**
      * Get a prize by ID
      */
     Optional<PrizeRecord> getPrizeById(Long id);
-
+    
     /**
-     * Get a raffle by Meetup event ID
+     * Get prizes for an event
      */
-    Optional<RaffleRecord> getRaffleByMeetupEventId(String meetupEventId);
-
-    /**
-     * Get prizes for a raffle
-     */
-    List<PrizeRecord> getPrizesForRaffle(RaffleRecord raffle);
+    List<PrizeRecord> getPrizesForEvent(Long eventId);
 
 
     /**
@@ -57,24 +42,9 @@ public interface RafflePort {
 
 
     /**
-     * Create a new prize from a template record
+     * Create a new prize from a template for an event
      */
-    PrizeRecord createPrizeFromTemplateRecord(Long templateId, RaffleRecord raffle, String voucherCode);
-
-    /**
-     * Get eligible participants for a raffle
-     */
-    List<ParticipantRecord> getEligibleParticipants(RaffleRecord raffle);
-
-    /**
-     * Create a new raffle for an event
-     */
-    RaffleRecord createRaffle(EventRecord event);
-
-    /**
-     * Save a raffle
-     */
-    RaffleRecord saveRaffle(RaffleRecord raffle);
+    PrizeRecord createPrizeFromTemplateForEvent(Long templateId, Long eventId, String voucherCode);
 
     /**
      * Save a prize

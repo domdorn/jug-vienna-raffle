@@ -113,7 +113,7 @@ public class EntityToDomainMapper {
         entity.getDescription(),
         entity.getTemplateText(),
         toParticipantRecord(entity.getWinner()),
-        null, // TODO: Remove raffle dependency
+        entity.getEvent() != null ? entity.getEvent().getId() : null,
         entity.getVoucherCode(),
         entity.getValidUntil()
     );
@@ -133,7 +133,7 @@ public class EntityToDomainMapper {
         entity.getDescription(),
         entity.getTemplateText(),
         null, // No winner to avoid circular dependency
-        null, // TODO: Remove raffle dependency
+        entity.getEvent() != null ? entity.getEvent().getId() : null,
         entity.getVoucherCode(),
         entity.getValidUntil()
     );
@@ -515,6 +515,9 @@ public class EntityToDomainMapper {
         entity.getDurationMinutes(),
         entity.getOrderIndex(),
         speakerIds,
+        entity.getSlidesUrl(),
+        entity.getSourceCodeUrl(),
+        entity.getVideoUrl(),
         entity.getCreatedAt(),
         entity.getUpdatedAt()
     );
@@ -532,6 +535,9 @@ public class EntityToDomainMapper {
     entity.setDescription(record.description());
     entity.setDurationMinutes(record.durationMinutes());
     entity.setOrderIndex(record.orderIndex());
+    entity.setSlidesUrl(record.slidesUrl());
+    entity.setSourceCodeUrl(record.sourceCodeUrl());
+    entity.setVideoUrl(record.videoUrl());
     entity.setCreatedAt(record.createdAt());
     entity.setUpdatedAt(record.updatedAt());
     
@@ -548,6 +554,9 @@ public class EntityToDomainMapper {
     entity.setDescription(record.description());
     entity.setDurationMinutes(record.durationMinutes());
     entity.setOrderIndex(record.orderIndex());
+    entity.setSlidesUrl(record.slidesUrl());
+    entity.setSourceCodeUrl(record.sourceCodeUrl());
+    entity.setVideoUrl(record.videoUrl());
     
     return entity;
   }

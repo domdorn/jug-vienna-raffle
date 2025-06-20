@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.port.in.RaffleApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.PrizeApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeDialogFormRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
@@ -27,10 +27,10 @@ import java.time.format.DateTimeFormatter;
 public class PrizeTemplatesView extends VerticalLayout {
 
     private final Grid<PrizeTemplateRecord> templateGrid = new Grid<>(PrizeTemplateRecord.class);
-    private final RaffleApplicationService raffleService;
+    private final PrizeApplicationService prizeService;
 
-    public PrizeTemplatesView(RaffleApplicationService raffleService) {
-        this.raffleService = raffleService;
+    public PrizeTemplatesView(PrizeApplicationService prizeService) {
+        this.prizeService = prizeService;
 
         H2 header = new H2("Prize Templates");
         header.addClassNames(LumoUtility.Margin.Top.MEDIUM, LumoUtility.Margin.Bottom.MEDIUM);
@@ -126,17 +126,20 @@ public class PrizeTemplatesView extends VerticalLayout {
     }
 
     private void saveTemplate(PrizeDialogFormRecord formRecord) {
-        // Save directly using the application service
-        raffleService.savePrizeDialogForm(formRecord, null);
+        // Convert to PrizeTemplateRecord and save
+        PrizeTemplateRecord templateRecord = formRecord.toPrizeTemplateRecord();
+        prizeService.savePrizeTemplateRecord(templateRecord);
         refreshTemplates();
     }
 
     private void deleteTemplate(PrizeDialogFormRecord formRecord) {
-        raffleService.deletePrizeDialogForm(formRecord);
+        if (formRecord.id() != null) {
+            prizeService.deletePrizeTemplate(formRecord.id());
+        }
         refreshTemplates();
     }
 
     private void refreshTemplates() {
-        templateGrid.setItems(raffleService.getAllPrizeTemplateRecords());
+        templateGrid.setItems(prizeService.getAllPrizeTemplateRecords());
     }
 }

@@ -42,6 +42,18 @@ public class Talk extends AbstractEntity {
     )
     private Set<Speaker> speakers = new HashSet<>();
 
+    @Size(max = 500)
+    @Column(name = "slides_url")
+    private String slidesUrl;
+
+    @Size(max = 500)
+    @Column(name = "source_code_url")
+    private String sourceCodeUrl;
+
+    @Size(max = 500)
+    @Column(name = "video_url")
+    private String videoUrl;
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

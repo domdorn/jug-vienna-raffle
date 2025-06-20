@@ -12,5 +12,7 @@ public interface PrizeRepository extends
         JpaSpecificationExecutor<Prize> {
 
     List<Prize> findByEvent(Event event);
+    
+    List<Prize> findByEventId(Long eventId);
 
 }

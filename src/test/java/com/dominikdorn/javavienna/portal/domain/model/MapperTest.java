@@ -134,7 +134,7 @@ class MapperTest {
         assertEquals(prize.getVoucherCode(), prizeRecord.voucherCode());
         assertEquals(prize.getValidUntil(), prizeRecord.validUntil());
         assertNull(prizeRecord.winner());
-        assertNull(prizeRecord.raffle()); // Raffle no longer exists
+        assertEquals(1L, prizeRecord.eventId()); // Event ID from the associated event
     }
 
     @Test

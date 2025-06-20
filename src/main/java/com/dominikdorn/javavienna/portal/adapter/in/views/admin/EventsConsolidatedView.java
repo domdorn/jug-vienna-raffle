@@ -90,7 +90,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
                 eventDraftApplicationService.getEventDraftByMeetupEventId(meetupId).ifPresent(
                     eventDraft -> {
                         // Navigate to the existing event draft for editing
-                        getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, eventDraft.id()));
+                        getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, eventDraft.id().toString()));
                     }
                 );
             }
@@ -101,7 +101,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         Button addButton = new Button("Create Event", VaadinIcon.PLUS.create());
         addButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         addButton.addClickListener(e -> {
-            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, 0L));
+            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, "0"));
         });
 
         Button importMeetupButton = new Button("Import from Meetup", VaadinIcon.DOWNLOAD.create());
@@ -227,7 +227,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         editButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
         editButton.setTooltipText("Edit");
         editButton.addClickListener(e -> {
-            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, event.id()));
+            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, event.id().toString()));
         });
         actions.add(editButton);
         
@@ -268,7 +268,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
             Button manageRaffleButton = new Button("Manage Raffle");
             manageRaffleButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
             manageRaffleButton.addClickListener(e -> {
-                getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, event.id()));
+                getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, event.id().toString()));
             });
             actions.add(manageRaffleButton);
         }
@@ -415,7 +415,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
             refreshEvents();
             
             // Navigate to the new duplicated event
-            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, saved.id()));
+            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, saved.id().toString()));
         } catch (Exception e) {
             Notification.show("Error duplicating event: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);

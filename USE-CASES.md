@@ -2,6 +2,16 @@
 
 This document provides a comprehensive overview of all use cases in the JUG Vienna Raffle application, following a structured format that includes actors, preconditions, flows, and monitoring aspects.
 
+## Recent Updates (v2.0)
+
+The following enhanced features have been added to improve user experience and functionality:
+
+- **Resource Links for Talks**: Speakers can now share slides, source code, and video recordings
+- **Enhanced Prize Management**: Full template support with grid view and comprehensive CRUD operations
+- **Participant Attendance Management**: Complete list view with bulk operations and privacy mode
+- **Public Event Details**: Rich public view with talk resources and speaker social links
+- **Speaker Social Media Integration**: LinkedIn, Twitter, GitHub, and website links for speakers
+
 ## Table of Contents
 
 1. [Event Management Use Cases](#event-management-use-cases)
@@ -9,7 +19,8 @@ This document provides a comprehensive overview of all use cases in the JUG Vien
 3. [Talk Management Use Cases](#talk-management-use-cases)
 4. [Raffle Management Use Cases](#raffle-management-use-cases)
 5. [Member Management Use Cases](#member-management-use-cases)
-6. [Meetup Integration Use Cases](#meetup-integration-use-cases)
+6. [Enhanced Features Use Cases](#enhanced-features-use-cases)
+7. [Meetup Integration Use Cases](#meetup-integration-use-cases)
 
 ---
 
@@ -941,6 +952,252 @@ This document provides a comprehensive overview of all use cases in the JUG Vien
 
 ---
 
+## Enhanced Features Use Cases
+
+### UC023: Add Resource Links to Talks
+
+**Short Description**: Admin adds resource links (slides, source code, video) to talks for attendee access.
+
+**Actors**:
+- Primary: Event Administrator
+- Secondary: System
+
+**Trigger**: Admin edits a talk to add resource links.
+
+**Preconditions**:
+- Talk must exist
+- User must have admin role
+- Event can be in any status
+
+**Normal Flow**:
+1. Admin navigates to event detail view
+2. Admin goes to "Talks & Speakers" tab
+3. Admin clicks edit on a specific talk
+4. Admin enters resource URLs:
+   - Slides URL (optional)
+   - Source Code URL (optional)
+   - Video URL (optional)
+5. Admin saves talk
+6. System validates URLs format
+7. System updates talk with resource links
+8. Links become visible in public event view
+
+**Alternative Flows**:
+- A1: Invalid URL format
+  - System shows validation error
+  - Admin corrects URL format
+- A2: Adding links after event
+  - Links can be added even after event has occurred
+  - Useful for post-event resources
+
+**Result**: Resource links stored and accessible to event attendees.
+
+**Extensions**:
+- UC024: View Event Details (public)
+
+**KPIs and Monitoring**:
+- Resource link coverage (% of talks with resources)
+- Click-through rate on resource links
+- Most popular resource types
+
+---
+
+### UC024: View Public Event Details
+
+**Short Description**: Public users view detailed event information including talks, speakers, and resources.
+
+**Actors**:
+- Primary: Event Attendee / Public User
+- Secondary: System
+
+**Trigger**: User clicks on an event from the events list.
+
+**Preconditions**:
+- Event must be published
+- No authentication required
+
+**Normal Flow**:
+1. User navigates to events page
+2. User clicks on event tile
+3. System displays event detail page:
+   - Event title and description
+   - Date, time, and venue
+   - Talk list with descriptions
+   - Speaker information with social links
+   - Resource links for each talk
+4. User can click resource links to access:
+   - Presentation slides
+   - Source code repositories
+   - Video recordings
+5. User can click speaker social links
+
+**Alternative Flows**:
+- A1: Event not found
+  - System displays error message
+  - Offers link back to events list
+- A2: No talks available
+  - System displays event info without talks section
+
+**Result**: Public users can access comprehensive event information.
+
+**Extensions**:
+- UC025: Navigate to Speaker Social Profiles
+
+**KPIs and Monitoring**:
+- Page views per event
+- Resource link clicks
+- Average time on page
+- Social link engagement
+
+---
+
+### UC025: Manage Speaker Social Links
+
+**Short Description**: Admin adds and manages social media links for speakers.
+
+**Actors**:
+- Primary: Event Administrator
+- Secondary: System
+
+**Trigger**: Admin edits speaker profile.
+
+**Preconditions**:
+- Speaker must exist
+- User must have admin role
+
+**Normal Flow**:
+1. Admin navigates to Speakers section
+2. Admin clicks on speaker to edit
+3. Admin enters social links:
+   - LinkedIn URL
+   - Twitter handle
+   - GitHub username
+   - Personal website URL
+4. Admin saves speaker profile
+5. System validates URL formats
+6. System updates speaker with social links
+7. Links appear in public event views
+
+**Alternative Flows**:
+- A1: Invalid URL format
+  - System shows validation error
+  - Admin corrects format
+- A2: Partial information
+  - Admin can save with only some links filled
+  - Empty fields are ignored in display
+
+**Result**: Speaker social links stored and displayed in public views.
+
+**Extensions**:
+- UC024: View Public Event Details
+
+**KPIs and Monitoring**:
+- Speaker profile completeness
+- Social link click rates
+- Most popular social platforms
+
+---
+
+### UC026: Manage Participant Attendance
+
+**Short Description**: Admin manages participant attendance status with comprehensive list view.
+
+**Actors**:
+- Primary: Event Administrator
+- Secondary: System
+
+**Trigger**: Admin opens participant management during/after event.
+
+**Preconditions**:
+- Event must have participants
+- User must have admin role
+
+**Normal Flow**:
+1. Admin navigates to event detail
+2. Admin clicks "Participants" tab
+3. System displays participant grid:
+   - Name and email (with privacy mode)
+   - RSVP status
+   - Attendance status
+   - Source (Meetup/CSV)
+   - Prize winner indicator
+4. Admin marks attendance:
+   - Individual: Click action buttons
+   - Bulk: Select multiple and update
+5. System updates attendance status
+6. Participants marked as attended become raffle-eligible
+
+**Alternative Flows**:
+- A1: Privacy mode enabled
+  - Names/emails are obfuscated
+  - Admin can still manage attendance
+- A2: Bulk operations
+  - Select all/deselect all
+  - Update multiple participants at once
+
+**Result**: Accurate attendance tracking for raffle eligibility.
+
+**Extensions**:
+- UC019: Run Prize Draw (only attended participants)
+
+**KPIs and Monitoring**:
+- Attendance rate (attended/RSVP yes)
+- Check-in time distribution
+- No-show rate
+
+---
+
+### UC027: Create Prize from Template
+
+**Short Description**: Admin creates prizes using predefined templates with full management capabilities.
+
+**Actors**:
+- Primary: Raffle Administrator
+- Secondary: System
+
+**Trigger**: Admin clicks "Add Prize" and selects template option.
+
+**Preconditions**:
+- Raffle must exist
+- Prize templates must be defined
+- User must have admin role
+
+**Normal Flow**:
+1. Admin opens prize management
+2. Admin clicks "Add Prize"
+3. System shows options:
+   - Create from template
+   - Create custom prize
+4. Admin selects "Create from template"
+5. System displays available templates
+6. Admin selects template
+7. Admin optionally adds:
+   - Voucher code
+   - Validity date
+8. System creates prize from template
+9. Prize appears in management grid
+
+**Alternative Flows**:
+- A1: No templates available
+  - System prompts to create templates first
+  - Links to template management
+- A2: Template selection preview
+  - System shows template details before creation
+  - Admin can change selection
+
+**Result**: Prize created efficiently from template with customization.
+
+**Extensions**:
+- UC017: Create Prize Template
+- UC019: Run Prize Draw
+
+**KPIs and Monitoring**:
+- Template usage rate
+- Most used templates
+- Custom vs template prize ratio
+
+---
+
 ## Meetup Integration Use Cases
 
 ### UC022: Sync Event with Meetup
@@ -1024,8 +1281,10 @@ This document provides a comprehensive overview of all use cases in the JUG Vien
 
 ### Critical Paths
 1. **Event Creation Flow**: UC001 → UC011 → UC012 → UC004 → UC005
-2. **Raffle Execution Flow**: UC014 → UC015/UC016 → UC017 → UC018 → UC020 → UC019
-3. **Speaker Management Flow**: UC006 → UC007 → UC008 → UC012
+2. **Raffle Execution Flow**: UC014 → UC015/UC016 → UC017/UC027 → UC018 → UC026 → UC020 → UC019
+3. **Speaker Management Flow**: UC006 → UC025 → UC007 → UC008 → UC012
+4. **Enhanced Event Flow**: UC023 → UC024
+5. **Participant Management Flow**: UC015/UC016 → UC026 → UC019
 
 ### Integration Points
 - Meetup API: UC002, UC005, UC015, UC022

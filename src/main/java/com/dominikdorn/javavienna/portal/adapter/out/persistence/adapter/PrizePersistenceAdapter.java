@@ -7,7 +7,7 @@ import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.PrizeTempl
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
 import com.dominikdorn.javavienna.portal.domain.model.*;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
-import com.dominikdorn.javavienna.portal.port.out.RafflePort;
+import com.dominikdorn.javavienna.portal.port.out.PrizePort;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.EventRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.PrizeRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.PrizeTemplateRepository;
@@ -22,13 +22,13 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Adapter implementation of the RafflePort interface
- * This service is responsible for all Raffle-related operations
+ * Adapter implementation of the PrizePort interface
+ * This service is responsible for all Prize-related operations
  */
 @Component
 @RequiredArgsConstructor
 @Slf4j
-public class RafflePersistenceAdapter implements RafflePort {
+public class PrizePersistenceAdapter implements PrizePort {
 
     private final EventRepository eventRepository;
     private final PrizeRepository prizeRepository;
@@ -37,12 +37,6 @@ public class RafflePersistenceAdapter implements RafflePort {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<RaffleRecord> getRaffleById(Long id) {
-        // TODO: Refactor to use Event instead of Raffle
-        return Optional.empty();
-    }
 
     @Override
     @Transactional(readOnly = true)
@@ -50,25 +44,18 @@ public class RafflePersistenceAdapter implements RafflePort {
         return prizeRepository.findById(id).map(EntityToDomainMapper::toPrizeRecord);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<RaffleRecord> getRaffleByMeetupEventId(String meetupEventId) {
-        // TODO: Refactor to use Event instead of Raffle
-        return Optional.empty();
-    }
+
 
     @Override
     @Transactional(readOnly = true)
-    public List<RaffleRecord> getAllRaffles() {
-        // TODO: Refactor to use Event instead of Raffle
-        return List.of();
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<PrizeRecord> getPrizesForRaffle(RaffleRecord raffle) {
-        // TODO: Refactor to use Event instead of Raffle
-        return List.of();
+    public List<PrizeRecord> getPrizesForEvent(Long eventId) {
+        if (eventId == null) {
+            return List.of();
+        }
+        
+        return prizeRepository.findByEventId(eventId).stream()
+            .map(EntityToDomainMapper::toPrizeRecord)
+            .collect(Collectors.toList());
     }
 
 
@@ -104,14 +91,18 @@ public class RafflePersistenceAdapter implements RafflePort {
 
     @Override
     @Transactional
-    public PrizeRecord createPrizeFromTemplateRecord(Long templateId, RaffleRecord raffle, String voucherCode) {
-        // TODO: Refactor to use Event instead of Raffle
+    public PrizeRecord createPrizeFromTemplateForEvent(Long templateId, Long eventId, String voucherCode) {
         // Get the template
         PrizeTemplate template = prizeTemplateRepository.findById(templateId)
             .orElseThrow(() -> new IllegalArgumentException("Prize template not found: " + templateId));
 
+        // Get the event
+        Event event = eventRepository.findById(eventId)
+            .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
+
         // Create a new prize from the template
         Prize prize = template.createPrize();
+        prize.setEvent(event);
         if (voucherCode != null && !voucherCode.trim().isEmpty()) {
             prize.setVoucherCode(voucherCode);
         }
@@ -121,30 +112,6 @@ public class RafflePersistenceAdapter implements RafflePort {
         return EntityToDomainMapper.toPrizeRecord(savedPrize);
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<ParticipantRecord> getEligibleParticipants(RaffleRecord raffle) {
-        if (raffle.event() == null) {
-            return List.of();
-        }
-
-        return meetupPort.getRaffleEligibleParticipants(raffle.event());
-    }
-
-    @Override
-    @Transactional
-    public RaffleRecord createRaffle(EventRecord eventRecord) {
-        // TODO: Refactor - Events now have built-in prize functionality
-        // For now, just return an empty raffle record
-        return new RaffleRecord(null, eventRecord, eventRecord.meetupId(), List.of());
-    }
-
-    @Override
-    @Transactional
-    public RaffleRecord saveRaffle(RaffleRecord raffleRecord) {
-        // TODO: Refactor - Events now have built-in prize functionality
-        return raffleRecord;
-    }
 
     @Override
     @Transactional
@@ -162,7 +129,16 @@ public class RafflePersistenceAdapter implements RafflePort {
         prize.setVoucherCode(prizeRecord.voucherCode());
         prize.setValidUntil(prizeRecord.validUntil());
 
-        // Note: Raffle is now integrated into Event, no separate raffle entity needed
+        // Set the event from the eventId
+        if (prizeRecord.eventId() != null) {
+            // Find the event entity
+            Event event = eventRepository.findById(prizeRecord.eventId())
+                .orElseThrow(() -> new IllegalArgumentException("Event not found: " + prizeRecord.eventId()));
+            prize.setEvent(event);
+        } else {
+            // This is a critical error - prizes must be associated with an event
+            throw new IllegalArgumentException("Prize must be associated with an event");
+        }
 
         // Winner is handled separately in awardPrize method
 

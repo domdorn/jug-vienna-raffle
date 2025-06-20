@@ -107,6 +107,44 @@ public class TalkListComponent extends VerticalLayout {
             return speakerLayout;
         })).setHeader("Speakers").setAutoWidth(true);
         
+        // Resources column
+        talkGrid.addColumn(new ComponentRenderer<>(talk -> {
+            HorizontalLayout resourceLayout = new HorizontalLayout();
+            resourceLayout.setSpacing(false);
+            
+            if (talk.slidesUrl() != null && !talk.slidesUrl().isEmpty()) {
+                Icon slidesIcon = VaadinIcon.PRESENTATION.create();
+                slidesIcon.setSize("16px");
+                slidesIcon.setTooltipText("Has slides");
+                slidesIcon.getStyle().set("color", "var(--lumo-primary-color)");
+                resourceLayout.add(slidesIcon);
+            }
+            
+            if (talk.sourceCodeUrl() != null && !talk.sourceCodeUrl().isEmpty()) {
+                Icon codeIcon = VaadinIcon.CODE.create();
+                codeIcon.setSize("16px");
+                codeIcon.setTooltipText("Has source code");
+                codeIcon.getStyle().set("color", "var(--lumo-primary-color)");
+                resourceLayout.add(codeIcon);
+            }
+            
+            if (talk.videoUrl() != null && !talk.videoUrl().isEmpty()) {
+                Icon videoIcon = VaadinIcon.MOVIE.create();
+                videoIcon.setSize("16px");
+                videoIcon.setTooltipText("Has video");
+                videoIcon.getStyle().set("color", "var(--lumo-primary-color)");
+                resourceLayout.add(videoIcon);
+            }
+            
+            if (resourceLayout.getComponentCount() == 0) {
+                Span noResources = new Span("-");
+                noResources.getStyle().set("color", "var(--lumo-secondary-text-color)");
+                return noResources;
+            }
+            
+            return resourceLayout;
+        })).setHeader("Resources").setWidth("120px").setFlexGrow(0);
+        
         // Actions column
         talkGrid.addComponentColumn(talk -> {
             Button editButton = new Button(VaadinIcon.EDIT.create());
@@ -295,6 +333,9 @@ public class TalkListComponent extends VerticalLayout {
                     talk.durationMinutes(),
                     i + 1, // Update order index
                     talk.speakerIds(),
+                    talk.slidesUrl(),
+                    talk.sourceCodeUrl(),
+                    talk.videoUrl(),
                     talk.createdAt(),
                     talk.updatedAt()
                 );

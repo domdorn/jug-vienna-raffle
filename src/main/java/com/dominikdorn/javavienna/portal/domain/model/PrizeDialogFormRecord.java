@@ -82,14 +82,14 @@ public record PrizeDialogFormRecord(
     /**
      * Convert to a PrizeRecord
      */
-    public PrizeRecord toPrizeRecord(RaffleRecord raffle) {
+    public PrizeRecord toPrizeRecord(Long eventId) {
         return new PrizeRecord(
             this.id,
             this.name,
             this.description,
             this.templateText,
             null, // No winner - winner is managed separately
-            raffle,
+            eventId,
             this.voucherCode,
             this.validUntil
         );

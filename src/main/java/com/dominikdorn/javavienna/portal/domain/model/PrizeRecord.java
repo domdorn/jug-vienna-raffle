@@ -11,7 +11,7 @@ public record PrizeRecord(
     String description,
     String templateText,
     ParticipantRecord winner,
-    RaffleRecord raffle,
+    Long eventId,
     String voucherCode,
     LocalDate validUntil
 ) {
@@ -25,7 +25,7 @@ public record PrizeRecord(
             this.description,
             this.templateText,
             winner,
-            this.raffle,
+            this.eventId,
             this.voucherCode,
             this.validUntil
         );
@@ -48,8 +48,8 @@ public record PrizeRecord(
     /**
      * Create a prize from template
      */
-    public static PrizeRecord fromTemplate(PrizeTemplateRecord template, RaffleRecord raffle) {
-        return template.toPrizeRecord(raffle);
+    public static PrizeRecord fromTemplate(PrizeTemplateRecord template, Long eventId) {
+        return template.toPrizeRecord(eventId);
     }
 
     /**
@@ -80,7 +80,7 @@ public record PrizeRecord(
      * Backward compatibility constructor for code that does not yet support the new fields
      */
     public PrizeRecord(Long id, String name, String description, String templateText,
-        ParticipantRecord winner, RaffleRecord raffle) {
-        this(id, name, description, templateText, winner, raffle, null, null);
+        ParticipantRecord winner, Long eventId) {
+        this(id, name, description, templateText, winner, eventId, null, null);
     }
 }
