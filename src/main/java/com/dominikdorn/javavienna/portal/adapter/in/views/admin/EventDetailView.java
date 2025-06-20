@@ -586,8 +586,19 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             
             binder.setBean(formBean);
             
-            // Don't show basic info - let the current tab remain active
-            // showBasicInfo(); // Removed to prevent content override
+            // Show content for the currently selected tab
+            Tab selectedTab = tabs.getSelectedTab();
+            if (selectedTab == basicTab) {
+                showBasicInfo();
+            } else if (selectedTab == talksTab) {
+                showTalks();
+            } else if (selectedTab == settingsTab) {
+                showSettings();
+            } else if (selectedTab == prizesTab) {
+                showPrizes();
+            } else if (selectedTab == participantsTab) {
+                showParticipants();
+            }
         } else {
             Notification.show("Event not found", 3000, Notification.Position.MIDDLE)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);

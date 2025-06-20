@@ -26,7 +26,6 @@ import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.value.ValueChangeMode;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
@@ -38,16 +37,13 @@ public class ParticipantListComponent extends VerticalLayout {
     private final ComboBox<RsvpStatus> rsvpFilter = new ComboBox<>("RSVP Status");
     private final ComboBox<AttendanceStatus> attendanceFilter = new ComboBox<>("Attendance");
     private final Checkbox privacyModeCheckbox = new Checkbox("Privacy Mode");
-    private final Button selectAllButton = new Button("Select All");
-    private final Button deselectAllButton = new Button("Deselect All");
     private final Button markAttendedButton = new Button("Mark Attended");
     private final Button markNotAttendedButton = new Button("Mark Not Attended");
     private final Span statsLabel = new Span();
     
     private List<ParticipantRecord> allParticipants = new ArrayList<>();
     private ListDataProvider<ParticipantRecord> dataProvider;
-    private final Set<ParticipantRecord> selectedParticipants = new HashSet<>();
-    private boolean privacyMode = false;
+    private boolean privacyMode = true;
     private final String meetupEventId;
     private final Runnable refreshCallback;
     
@@ -78,20 +74,8 @@ public class ParticipantListComponent extends VerticalLayout {
         participantGrid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
         participantGrid.setSelectionMode(Grid.SelectionMode.MULTI);
         
-        // Selection column - always visible
-        participantGrid.addColumn(new ComponentRenderer<>(participant -> {
-            Checkbox checkbox = new Checkbox();
-            checkbox.setValue(selectedParticipants.contains(participant));
-            checkbox.addValueChangeListener(e -> {
-                if (e.getValue()) {
-                    selectedParticipants.add(participant);
-                } else {
-                    selectedParticipants.remove(participant);
-                }
-                updateButtonStates();
-            });
-            return checkbox;
-        })).setHeader("").setWidth("50px").setFlexGrow(0);
+        // Add selection listener
+        participantGrid.addSelectionListener(e -> updateButtonStates());
         
         // Name column
         participantGrid.addColumn(participant -> 
@@ -216,9 +200,6 @@ public class ParticipantListComponent extends VerticalLayout {
         // Bulk action buttons
         HorizontalLayout bulkActions = new HorizontalLayout();
         
-        selectAllButton.addClickListener(e -> selectAll());
-        deselectAllButton.addClickListener(e -> deselectAll());
-        
         markAttendedButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         markAttendedButton.setEnabled(false);
         markAttendedButton.addClickListener(e -> bulkUpdateAttendance(AttendanceStatus.ATTENDED));
@@ -235,8 +216,7 @@ public class ParticipantListComponent extends VerticalLayout {
         importCsvButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         importCsvButton.addClickListener(e -> openCsvImportDialog());
         
-        bulkActions.add(selectAllButton, deselectAllButton, 
-                       markAttendedButton, markNotAttendedButton,
+        bulkActions.add(markAttendedButton, markNotAttendedButton,
                        syncButton, importCsvButton);
         
         actionToolbar.add(statsLabel, bulkActions);
@@ -244,6 +224,7 @@ public class ParticipantListComponent extends VerticalLayout {
         add(topToolbar, actionToolbar, participantGrid);
         
         // Privacy mode listener
+        privacyModeCheckbox.setValue(privacyMode); // Set initial value to true
         privacyModeCheckbox.addValueChangeListener(e -> {
             privacyMode = e.getValue();
             participantGrid.getDataProvider().refreshAll();
@@ -293,6 +274,7 @@ public class ParticipantListComponent extends VerticalLayout {
     }
     
     private void updateButtonStates() {
+        Set<ParticipantRecord> selectedParticipants = participantGrid.getSelectedItems();
         boolean hasSelection = !selectedParticipants.isEmpty();
         markAttendedButton.setEnabled(hasSelection);
         markNotAttendedButton.setEnabled(hasSelection);
@@ -306,17 +288,6 @@ public class ParticipantListComponent extends VerticalLayout {
         }
     }
     
-    private void selectAll() {
-        dataProvider.getItems().forEach(selectedParticipants::add);
-        participantGrid.getDataProvider().refreshAll();
-        updateButtonStates();
-    }
-    
-    private void deselectAll() {
-        selectedParticipants.clear();
-        participantGrid.getDataProvider().refreshAll();
-        updateButtonStates();
-    }
     
     private void updateAttendance(ParticipantRecord participant, AttendanceStatus newStatus) {
         try {
@@ -344,6 +315,7 @@ public class ParticipantListComponent extends VerticalLayout {
     }
     
     private void bulkUpdateAttendance(AttendanceStatus newStatus) {
+        Set<ParticipantRecord> selectedParticipants = participantGrid.getSelectedItems();
         if (selectedParticipants.isEmpty()) {
             return;
         }
@@ -357,7 +329,7 @@ public class ParticipantListComponent extends VerticalLayout {
             for (ParticipantRecord participant : selectedParticipants) {
                 updateAttendance(participant, newStatus);
             }
-            selectedParticipants.clear();
+            participantGrid.deselectAll();
             participantGrid.getDataProvider().refreshAll();
             updateButtonStates();
             confirmDialog.close();

@@ -2,7 +2,6 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.MeetupImportDialog;
-import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.SyncMembersButton;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.port.in.*;
 import com.vaadin.flow.component.button.Button;
@@ -238,11 +237,6 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         duplicateButton.addClickListener(e -> duplicateEvent(event));
         actions.add(duplicateButton);
         
-        // Sync Members button (if has meetupId)
-        if (event.meetupEventId() != null) {
-            SyncMembersButton syncButton = new SyncMembersButton(participantApplicationService, event.meetupEventId());
-            actions.add(syncButton);
-        }
         
         // Publish/Sync button based on status
         if (event.status() == EventDraftRecord.EventDraftStatus.READY_TO_PUBLISH ||
@@ -263,15 +257,6 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
             actions.add(syncButton);
         }
         
-        // Raffle management button - navigate to the event detail view prizes tab
-        if (event.id() != null) {
-            Button manageRaffleButton = new Button("Manage Raffle");
-            manageRaffleButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SMALL);
-            manageRaffleButton.addClickListener(e -> {
-                getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, event.id().toString()));
-            });
-            actions.add(manageRaffleButton);
-        }
         
         return actions;
     }
