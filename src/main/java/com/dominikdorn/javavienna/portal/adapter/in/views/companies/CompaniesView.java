@@ -56,7 +56,8 @@ public class CompaniesView extends VerticalLayout {
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
-        setSizeFull();
+        setWidthFull();
+        setPadding(true);
         
         // Header
         H1 title = new H1("Companies");
@@ -80,12 +81,15 @@ public class CompaniesView extends VerticalLayout {
         
         // Companies grid
         companiesContainer = new Div();
-        companiesContainer.addClassNames(
-            LumoUtility.Display.GRID,
-            LumoUtility.Gap.LARGE,
-            LumoUtility.Margin.Top.LARGE
-        );
-        companiesContainer.getStyle().set("grid-template-columns", "repeat(auto-fill, minmax(350px, 1fr))");
+        companiesContainer.addClassName(LumoUtility.Margin.Top.LARGE);
+        companiesContainer.setWidthFull();
+        
+        // Use flexbox as an alternative approach
+        companiesContainer.getStyle()
+            .set("display", "flex")
+            .set("flex-wrap", "wrap")
+            .set("gap", "1.5rem")
+            .set("justify-content", "flex-start");
         
         List<CompanyRecord> companies = companyService.getAllCompanies();
         Map<Long, Integer> companyTalkCounts = calculateTalkCounts(companies);
@@ -107,6 +111,9 @@ public class CompaniesView extends VerticalLayout {
         );
         card.getStyle().set("cursor", "pointer");
         card.getStyle().set("transition", "all 0.2s");
+        card.getStyle().set("min-width", "300px");
+        card.getStyle().set("max-width", "400px");
+        card.getStyle().set("flex", "1 1 350px");
         
         // Add hover effect
         card.getElement().addEventListener("mouseenter", e -> 
@@ -309,8 +316,11 @@ public class CompaniesView extends VerticalLayout {
         // Clear existing content
         companiesContainer.removeAll();
         
+        // Create a mutable copy for sorting
+        List<CompanyRecord> sortedCompanies = new ArrayList<>(companies);
+        
         // Sort companies: sponsors first, then by number of talks (descending)
-        companies.sort((c1, c2) -> {
+        sortedCompanies.sort((c1, c2) -> {
             boolean isSponsor1 = sponsorshipService.isCompanyCurrentSponsor(c1.id());
             boolean isSponsor2 = sponsorshipService.isCompanyCurrentSponsor(c2.id());
             
@@ -323,7 +333,7 @@ public class CompaniesView extends VerticalLayout {
         });
         
         // Create cards for each company
-        for (CompanyRecord company : companies) {
+        for (CompanyRecord company : sortedCompanies) {
             Integer talkCount = companyTalkCounts.get(company.id());
             boolean isCurrentSponsor = sponsorshipService.isCompanyCurrentSponsor(company.id());
             boolean wasSponsor = sponsorshipService.wasCompanyEverSponsor(company.id());

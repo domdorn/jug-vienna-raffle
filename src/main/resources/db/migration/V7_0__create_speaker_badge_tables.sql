@@ -4,6 +4,7 @@ CREATE TABLE speaker_badge (
     name VARCHAR(100) NOT NULL UNIQUE,
     description TEXT,
     icon_url VARCHAR(500),
+    version BIGINT DEFAULT 0,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
 );

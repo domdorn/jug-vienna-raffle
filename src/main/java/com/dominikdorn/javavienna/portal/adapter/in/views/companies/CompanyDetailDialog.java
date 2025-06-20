@@ -102,7 +102,7 @@ public class CompanyDetailDialog extends Dialog {
         }
         
         // Past speakers section
-        List<SpeakerCompanyRecord> allSpeakerCompanies = companyService.getCurrentSpeakersForCompany(company.id());
+        List<SpeakerCompanyRecord> allSpeakerCompanies = companyService.getAllSpeakersForCompany(company.id());
         List<SpeakerCompanyRecord> pastSpeakers = allSpeakerCompanies.stream()
             .filter(sc -> !Boolean.TRUE.equals(sc.current()))
             .toList();

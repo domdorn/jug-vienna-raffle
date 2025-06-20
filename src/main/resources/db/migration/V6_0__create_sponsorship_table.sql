@@ -16,4 +16,6 @@ CREATE TABLE sponsorship (
 -- Create indexes for sponsorship queries
 CREATE INDEX idx_sponsorship_company ON sponsorship(company_id);
 CREATE INDEX idx_sponsorship_dates ON sponsorship(from_date, to_date);
-CREATE INDEX idx_sponsorship_active ON sponsorship(from_date, to_date) WHERE to_date IS NULL OR to_date >= CURRENT_DATE;
+-- Note: We can't use CURRENT_DATE in a partial index as it's not immutable
+-- Instead, we'll create a regular index on the date columns which will still be efficient
+CREATE INDEX idx_sponsorship_to_date ON sponsorship(to_date) WHERE to_date IS NULL;
