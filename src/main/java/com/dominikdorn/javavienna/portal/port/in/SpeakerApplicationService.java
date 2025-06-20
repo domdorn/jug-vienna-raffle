@@ -65,4 +65,9 @@ public interface SpeakerApplicationService {
      * Deactivate a speaker
      */
     SpeakerRecord deactivateSpeaker(Long id);
+    
+    /**
+     * Update badges for a speaker
+     */
+    void updateSpeakerBadges(Long speakerId, List<Long> badgeIds);
 }

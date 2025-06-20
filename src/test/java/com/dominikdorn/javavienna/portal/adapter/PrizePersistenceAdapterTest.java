@@ -46,6 +46,8 @@ class PrizePersistenceAdapterTest {
     private MeetupPort meetupPort;
 
     private PrizePersistenceAdapter prizePersistenceAdapter;
+    
+    private final EntityToDomainMapper mapper = new EntityToDomainMapper();
 
     private Event testEvent;
     private Prize testPrize;
@@ -59,7 +61,8 @@ class PrizePersistenceAdapterTest {
                 eventRepository,
                 prizeRepository,
                 prizeTemplateRepository,
-                meetupPort
+                meetupPort,
+                mapper
         );
 
         // Create test data
@@ -194,8 +197,8 @@ class PrizePersistenceAdapterTest {
     @Test
     void awardPrizeShouldSetWinnerAndUpdatePrize() {
         // Given
-        PrizeRecord prizeRecord = EntityToDomainMapper.toPrizeRecord(testPrize);
-        ParticipantRecord participantRecord = EntityToDomainMapper.toParticipantRecord(testParticipant);
+        PrizeRecord prizeRecord = mapper.toPrizeRecord(testPrize);
+        ParticipantRecord participantRecord = mapper.toParticipantRecord(testParticipant);
         
         when(prizeRepository.findById(prizeRecord.id())).thenReturn(Optional.of(testPrize));
         when(meetupPort.markParticipantAttendedAndEnteredRaffle(participantRecord.id()))

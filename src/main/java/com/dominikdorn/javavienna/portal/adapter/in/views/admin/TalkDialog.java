@@ -2,8 +2,10 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.SpeakerDialog.SpeakerWithCompanies;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
@@ -54,17 +56,20 @@ public class TalkDialog extends Dialog {
     private final Consumer<TalkRecord> saveHandler;
     private final SpeakerApplicationService speakerApplicationService;
     private final CompanyApplicationService companyApplicationService;
-    private TalkRecord originalTalk;
+    private final SpeakerBadgeApplicationService speakerBadgeApplicationService;
+    private final TalkRecord originalTalk;
     private final String eventDescription;
 
     public TalkDialog(TalkRecord talk, String eventDescription, 
                      SpeakerApplicationService speakerApplicationService,
                      CompanyApplicationService companyApplicationService,
+                     SpeakerBadgeApplicationService speakerBadgeApplicationService,
                      Consumer<TalkRecord> saveHandler) {
         this.originalTalk = talk;
         this.eventDescription = eventDescription;
         this.speakerApplicationService = speakerApplicationService;
         this.companyApplicationService = companyApplicationService;
+        this.speakerBadgeApplicationService = speakerBadgeApplicationService;
         this.saveHandler = saveHandler;
         
         setHeaderTitle(talk == null ? "Add Talk" : "Edit Talk");
@@ -336,6 +341,14 @@ public class TalkDialog extends Dialog {
                         }
                     }
                     
+                    // Save the badges associated with the speaker
+                    if (saved.id() != null && !speakerWithCompanies.badges().isEmpty()) {
+                        List<Long> badgeIds = speakerWithCompanies.badges().stream()
+                            .map(SpeakerBadgeRecord::id)
+                            .collect(Collectors.toList());
+                        speakerBadgeApplicationService.assignBadgesToSpeaker(saved.id(), badgeIds);
+                    }
+                    
                     Notification.show("Speaker created successfully", 3000, Notification.Position.BOTTOM_CENTER)
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                     
@@ -355,7 +368,8 @@ public class TalkDialog extends Dialog {
                 }
             },
             speakerApplicationService,
-            companyApplicationService
+            companyApplicationService,
+            speakerBadgeApplicationService
         );
         dialog.open();
     }

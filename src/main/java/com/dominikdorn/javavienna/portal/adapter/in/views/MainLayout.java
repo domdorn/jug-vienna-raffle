@@ -124,6 +124,14 @@ public class MainLayout extends AppLayout {
             new SvgIcon(LineAwesomeIconUrl.BUILDING_SOLID));
         adminSection.addItem(companiesAdmin);
         
+        SideNavItem sponsorshipsAdmin = new SideNavItem("Sponsorships", "admin/sponsorships",
+            new SvgIcon(LineAwesomeIconUrl.HAND_HOLDING_USD_SOLID));
+        adminSection.addItem(sponsorshipsAdmin);
+        
+        SideNavItem speakerBadgesAdmin = new SideNavItem("Speaker Badges", "admin/speaker-badges",
+            new SvgIcon(LineAwesomeIconUrl.MEDAL_SOLID));
+        adminSection.addItem(speakerBadgesAdmin);
+        
         nav.addItem(adminSection);
 
         return nav;

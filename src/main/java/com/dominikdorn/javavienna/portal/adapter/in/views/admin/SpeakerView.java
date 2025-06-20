@@ -3,7 +3,9 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.SpeakerDialog.SpeakerWithCompanies;
 import com.vaadin.flow.component.button.Button;
@@ -41,12 +43,15 @@ public class SpeakerView extends VerticalLayout {
     private final TextField searchField = new TextField();
     private final SpeakerApplicationService speakerApplicationService;
     private final CompanyApplicationService companyApplicationService;
+    private final SpeakerBadgeApplicationService badgeApplicationService;
     private List<SpeakerRecord> allSpeakers;
 
     public SpeakerView(SpeakerApplicationService speakerApplicationService,
-                       CompanyApplicationService companyApplicationService) {
+                       CompanyApplicationService companyApplicationService,
+                       SpeakerBadgeApplicationService badgeApplicationService) {
         this.speakerApplicationService = speakerApplicationService;
         this.companyApplicationService = companyApplicationService;
+        this.badgeApplicationService = badgeApplicationService;
 
         // Breadcrumb navigation
         HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -202,7 +207,8 @@ public class SpeakerView extends VerticalLayout {
             speaker,
             this::saveSpeaker,
             speakerApplicationService,
-            companyApplicationService
+            companyApplicationService,
+            badgeApplicationService
         );
         dialog.open();
     }
@@ -239,6 +245,14 @@ public class SpeakerView extends VerticalLayout {
                             companyRel.speakerCompany.endDate()
                         );
                     }
+                }
+                
+                // Handle badges
+                if (speakerWithCompanies.badges() != null) {
+                    List<Long> badgeIds = speakerWithCompanies.badges().stream()
+                        .map(badge -> badge.id())
+                        .toList();
+                    speakerApplicationService.updateSpeakerBadges(savedSpeaker.id(), badgeIds);
                 }
             }
             

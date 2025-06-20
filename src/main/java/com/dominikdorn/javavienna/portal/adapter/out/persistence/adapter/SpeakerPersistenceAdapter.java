@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter;
 
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.SpeakerBadge;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.SpeakerBadgeRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.SpeakerRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
@@ -10,8 +12,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 
 @Component
 @RequiredArgsConstructor
@@ -20,19 +24,21 @@ import java.util.Optional;
 public class SpeakerPersistenceAdapter implements SpeakerPort {
     
     private final SpeakerRepository speakerRepository;
+    private final SpeakerBadgeRepository badgeRepository;
+    private final EntityToDomainMapper mapper;
     
     @Override
     public SpeakerRecord save(SpeakerRecord speaker) {
         log.debug("Saving speaker: {}", speaker.name());
         var entity = speaker.id() != null
             ? speakerRepository.findById(speaker.id())
-                .map(existing -> EntityToDomainMapper.updateSpeakerEntity(existing, speaker))
-                .orElse(EntityToDomainMapper.toSpeakerEntity(speaker))
-            : EntityToDomainMapper.toSpeakerEntity(speaker);
+                .map(existing -> mapper.updateSpeakerEntity(existing, speaker))
+                .orElse(mapper.toSpeakerEntity(speaker))
+            : mapper.toSpeakerEntity(speaker);
         
         var saved = speakerRepository.save(entity);
         log.info("Saved speaker with id: {}", saved.getId());
-        return EntityToDomainMapper.toSpeakerRecord(saved);
+        return mapper.toSpeakerRecord(saved);
     }
     
     @Override
@@ -40,7 +46,7 @@ public class SpeakerPersistenceAdapter implements SpeakerPort {
     public Optional<SpeakerRecord> findById(Long id) {
         log.debug("Finding speaker by id: {}", id);
         return speakerRepository.findById(id)
-            .map(EntityToDomainMapper::toSpeakerRecord);
+            .map(mapper::toSpeakerRecord);
     }
     
     @Override
@@ -48,7 +54,7 @@ public class SpeakerPersistenceAdapter implements SpeakerPort {
     public List<SpeakerRecord> findAll() {
         log.debug("Finding all speakers");
         return speakerRepository.findAll().stream()
-            .map(EntityToDomainMapper::toSpeakerRecord)
+            .map(mapper::toSpeakerRecord)
             .toList();
     }
     
@@ -57,7 +63,7 @@ public class SpeakerPersistenceAdapter implements SpeakerPort {
     public List<SpeakerRecord> findAllActive() {
         log.debug("Finding all active speakers");
         return speakerRepository.findByActiveTrue().stream()
-            .map(EntityToDomainMapper::toSpeakerRecord)
+            .map(mapper::toSpeakerRecord)
             .toList();
     }
     
@@ -66,7 +72,7 @@ public class SpeakerPersistenceAdapter implements SpeakerPort {
     public List<SpeakerRecord> searchActive(String searchTerm) {
         log.debug("Searching active speakers with term: {}", searchTerm);
         return speakerRepository.searchActive(searchTerm).stream()
-            .map(EntityToDomainMapper::toSpeakerRecord)
+            .map(mapper::toSpeakerRecord)
             .toList();
     }
     
@@ -75,7 +81,7 @@ public class SpeakerPersistenceAdapter implements SpeakerPort {
     public Optional<SpeakerRecord> findByName(String name) {
         log.debug("Finding speaker by name: {}", name);
         return speakerRepository.findByNameIgnoreCase(name)
-            .map(EntityToDomainMapper::toSpeakerRecord);
+            .map(mapper::toSpeakerRecord);
     }
     
     @Override
@@ -103,7 +109,7 @@ public class SpeakerPersistenceAdapter implements SpeakerPort {
         speaker.setUpdatedAt(LocalDateTime.now());
         var saved = speakerRepository.save(speaker);
         
-        return EntityToDomainMapper.toSpeakerRecord(saved);
+        return mapper.toSpeakerRecord(saved);
     }
     
     @Override
@@ -114,7 +120,28 @@ public class SpeakerPersistenceAdapter implements SpeakerPort {
             return List.of();
         }
         return speakerRepository.findAllById(ids).stream()
-            .map(EntityToDomainMapper::toSpeakerRecord)
+            .map(mapper::toSpeakerRecord)
             .toList();
+    }
+    
+    @Override
+    @Transactional
+    public void updateSpeakerBadges(Long speakerId, List<Long> badgeIds) {
+        log.debug("Updating badges for speaker: {} with badge IDs: {}", speakerId, badgeIds);
+        
+        var speaker = speakerRepository.findById(speakerId)
+            .orElseThrow(() -> new IllegalArgumentException("Speaker not found with id: " + speakerId));
+        
+        // Clear existing badges
+        speaker.getBadges().clear();
+        
+        // Add new badges
+        if (badgeIds != null && !badgeIds.isEmpty()) {
+            Set<SpeakerBadge> badges = new HashSet<>(badgeRepository.findAllById(badgeIds));
+            speaker.setBadges(badges);
+        }
+        
+        speakerRepository.save(speaker);
+        log.info("Updated badges for speaker: {}", speakerId);
     }
 }

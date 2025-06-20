@@ -28,26 +28,27 @@ import java.util.Optional;
 public class MemberPersistenceAdapter implements MemberPort {
 
     private final MemberRepository memberRepository;
+    private final EntityToDomainMapper mapper;
 
     @Override
     @Transactional(readOnly = true)
     public Optional<MemberRecord> getMemberById(Long id) {
         return memberRepository.findById(id)
-                .map(EntityToDomainMapper::toMemberRecord);
+                .map(mapper::toMemberRecord);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Optional<MemberRecord> getMemberByMeetupId(String meetupId) {
         return memberRepository.findByMeetupId(meetupId)
-                .map(EntityToDomainMapper::toMemberRecord);
+                .map(mapper::toMemberRecord);
     }
 
     @Override
     @Transactional(readOnly = true)
     public Page<MemberRecord> getAllMembers(Pageable pageable) {
         return memberRepository.findAll(pageable)
-                .map(EntityToDomainMapper::toMemberRecord);
+                .map(mapper::toMemberRecord);
     }
 
     @Override
@@ -55,7 +56,7 @@ public class MemberPersistenceAdapter implements MemberPort {
     public Page<MemberRecord> getMembers(Pageable pageable, MemberFilter filter) {
         Specification<Member> spec = toSpecification(filter);
         return memberRepository.findAll(spec, pageable)
-                .map(EntityToDomainMapper::toMemberRecord);
+                .map(mapper::toMemberRecord);
     }
     
     private Specification<Member> toSpecification(MemberFilter filter) {
@@ -99,7 +100,7 @@ public class MemberPersistenceAdapter implements MemberPort {
 
         memberEntity.setLastUpdated(OffsetDateTime.now());
         Member savedMember = memberRepository.save(memberEntity);
-        return EntityToDomainMapper.toMemberRecord(savedMember);
+        return mapper.toMemberRecord(savedMember);
     }
 
     @Override

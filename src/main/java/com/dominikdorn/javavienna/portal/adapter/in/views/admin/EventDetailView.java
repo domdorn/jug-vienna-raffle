@@ -63,6 +63,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private final DescriptionGeneratorService descriptionGenerator;
     private final PrizeApplicationService prizeApplicationService;
     private final ParticipantApplicationService participantApplicationService;
+    private final SpeakerBadgeApplicationService speakerBadgeApplicationService;
 
     private Long eventId;
     private EventDraftRecord currentEvent;
@@ -115,7 +116,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             CompanyApplicationService companyApplicationService,
             DescriptionGeneratorService descriptionGenerator,
             PrizeApplicationService prizeApplicationService,
-            ParticipantApplicationService participantApplicationService) {
+            ParticipantApplicationService participantApplicationService,
+            SpeakerBadgeApplicationService speakerBadgeApplicationService) {
         
         this.eventDraftApplicationService = eventDraftApplicationService;
         this.talkApplicationService = talkApplicationService;
@@ -124,6 +126,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         this.descriptionGenerator = descriptionGenerator;
         this.prizeApplicationService = prizeApplicationService;
         this.participantApplicationService = participantApplicationService;
+        this.speakerBadgeApplicationService = speakerBadgeApplicationService;
 
         setSizeFull();
         setSpacing(false);
@@ -430,7 +433,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                 currentEvent != null ? currentEvent.description() : null,
                 speakerApplicationService,
                 talkApplicationService,
-                companyApplicationService
+                companyApplicationService,
+                speakerBadgeApplicationService
             );
         }
         

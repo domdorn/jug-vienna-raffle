@@ -73,4 +73,12 @@ public class Speaker extends AbstractEntity {
 
     @OneToMany(mappedBy = "speaker", cascade = CascadeType.ALL, orphanRemoval = true)
     private Set<SpeakerCompany> companyHistory = new HashSet<>();
+
+    @ManyToMany
+    @JoinTable(
+        name = "speaker_speaker_badge",
+        joinColumns = @JoinColumn(name = "speaker_id"),
+        inverseJoinColumns = @JoinColumn(name = "speaker_badge_id")
+    )
+    private Set<SpeakerBadge> badges = new HashSet<>();
 }

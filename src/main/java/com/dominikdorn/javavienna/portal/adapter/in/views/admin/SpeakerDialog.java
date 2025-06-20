@@ -2,12 +2,15 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.combobox.MultiSelectComboBox;
 import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
@@ -27,9 +30,12 @@ import com.vaadin.flow.data.binder.ValidationException;
 
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Consumer;
+import java.util.stream.Collectors;
 
 public class SpeakerDialog extends Dialog {
 
@@ -50,19 +56,23 @@ public class SpeakerDialog extends Dialog {
     private final TextField twitterHandleField = new TextField("Twitter Handle");
     private final TextField githubHandleField = new TextField("GitHub Handle");
     private final TextField websiteUrlField = new TextField("Website URL");
+    private final MultiSelectComboBox<SpeakerBadgeRecord> badgesField = new MultiSelectComboBox<>("Badges");
     
     private final Binder<SpeakerFormBean> binder = new Binder<>(SpeakerFormBean.class);
     private final Consumer<SpeakerWithCompanies> saveHandler;
     private final SpeakerApplicationService speakerApplicationService;
     private final CompanyApplicationService companyApplicationService;
+    private final SpeakerBadgeApplicationService badgeApplicationService;
     private SpeakerRecord originalSpeaker;
 
     public SpeakerDialog(SpeakerRecord speaker, Consumer<SpeakerWithCompanies> saveHandler, 
                         SpeakerApplicationService speakerApplicationService,
-                        CompanyApplicationService companyApplicationService) {
+                        CompanyApplicationService companyApplicationService,
+                        SpeakerBadgeApplicationService badgeApplicationService) {
         this.saveHandler = saveHandler;
         this.speakerApplicationService = speakerApplicationService;
         this.companyApplicationService = companyApplicationService;
+        this.badgeApplicationService = badgeApplicationService;
         this.originalSpeaker = speaker;
         
         setHeaderTitle(speaker == null ? "Add Speaker" : "Edit Speaker");
@@ -86,7 +96,10 @@ public class SpeakerDialog extends Dialog {
         if (speaker != null) {
             populateForm(speaker);
             loadCompanyRelationships(speaker.id());
+            loadSpeakerBadges(speaker.id());
         }
+        
+        loadAvailableBadges();
     }
     
     private void loadCompanyRelationships(Long speakerId) {
@@ -125,6 +138,9 @@ public class SpeakerDialog extends Dialog {
         websiteUrlField.setWidthFull();
         websiteUrlField.setPlaceholder("https://example.com");
         
+        badgesField.setWidthFull();
+        badgesField.setItemLabelGenerator(SpeakerBadgeRecord::name);
+        
         FormLayout formLayout = new FormLayout();
         formLayout.setResponsiveSteps(
             new FormLayout.ResponsiveStep("0", 1),
@@ -136,6 +152,7 @@ public class SpeakerDialog extends Dialog {
         formLayout.add(titleField);
         formLayout.add(profilePicUrlField, 2);
         formLayout.add(bioField, 2);
+        formLayout.add(badgesField, 2);
         
         H3 socialHeader = new H3("Social Media");
         socialHeader.getStyle().set("margin-top", "var(--lumo-space-m)");
@@ -408,8 +425,9 @@ public class SpeakerDialog extends Dialog {
                 );
             }
             
-            // Pass both speaker and company relationships to the save handler
-            saveHandler.accept(new SpeakerWithCompanies(speaker, companyRelationships));
+            // Pass speaker, company relationships, and badges to the save handler
+            Set<SpeakerBadgeRecord> selectedBadges = badgesField.getValue();
+            saveHandler.accept(new SpeakerWithCompanies(speaker, companyRelationships, selectedBadges));
             close();
         } catch (ValidationException e) {
             Notification.show("Please fix the validation errors", 3000, Notification.Position.BOTTOM_CENTER)
@@ -459,6 +477,18 @@ public class SpeakerDialog extends Dialog {
         public void setWebsiteUrl(String websiteUrl) { this.websiteUrl = websiteUrl; }
     }
     
+    private void loadAvailableBadges() {
+        List<SpeakerBadgeRecord> allBadges = badgeApplicationService.getAllBadges();
+        badgesField.setItems(allBadges);
+    }
+    
+    private void loadSpeakerBadges(Long speakerId) {
+        if (speakerId != null) {
+            List<SpeakerBadgeRecord> speakerBadges = badgeApplicationService.getBadgesForSpeaker(speakerId);
+            badgesField.setValue(new HashSet<>(speakerBadges));
+        }
+    }
+    
     // Inner class to hold company relationship data
     public static class CompanyRelationship {
         public final SpeakerCompanyRecord speakerCompany;
@@ -471,5 +501,5 @@ public class SpeakerDialog extends Dialog {
     }
     
     // Record to hold speaker and company relationships together
-    public record SpeakerWithCompanies(SpeakerRecord speaker, List<CompanyRelationship> companyRelationships) {}
+    public record SpeakerWithCompanies(SpeakerRecord speaker, List<CompanyRelationship> companyRelationships, Set<SpeakerBadgeRecord> badges) {}
 }

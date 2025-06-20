@@ -7,7 +7,9 @@ import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Participan
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Prize;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.PrizeTemplate;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Speaker;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.SpeakerBadge;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.SpeakerCompany;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Sponsorship;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Talk;
 // Import Java class for API models
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
@@ -19,24 +21,29 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.Attendan
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStatus;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
 
+import org.springframework.stereotype.Component;
+
 /**
  * Mapper utility class to convert between JPA entities and domain records
  */
+@Component
 public class EntityToDomainMapper {
 
 
   /**
    * Convert JPA Member to domain MemberRecord
    */
-  public static MemberRecord toMemberRecord(Member entity) {
+  public MemberRecord toMemberRecord(Member entity) {
       if (entity == null) {
           return null;
       }
@@ -53,7 +60,7 @@ public class EntityToDomainMapper {
   /**
    * Convert JPA Event to domain EventRecord
    */
-  public static EventRecord toEventRecord(Event entity) {
+  public EventRecord toEventRecord(Event entity) {
       if (entity == null) {
           return null;
       }
@@ -72,7 +79,7 @@ public class EntityToDomainMapper {
   /**
    * Update Event entity from API response
    */
-  public static void updateFromApiResponse(Event entity, EventRecord apiEvent) {
+  public void updateFromApiResponse(Event entity, EventRecord apiEvent) {
       entity.setTitle(apiEvent.title());
       entity.setDescription(apiEvent.description());
       entity.setStartDateTime(apiEvent.eventDate());
@@ -84,7 +91,7 @@ public class EntityToDomainMapper {
   /**
    * Convert JPA Participant to domain ParticipantRecord
    */
-  public static ParticipantRecord toParticipantRecord(Participant entity) {
+  public ParticipantRecord toParticipantRecord(Participant entity) {
       if (entity == null) {
           return null;
       }
@@ -106,7 +113,7 @@ public class EntityToDomainMapper {
   /**
    * Convert JPA Prize to domain PrizeRecord
    */
-  public static PrizeRecord toPrizeRecord(Prize entity) {
+  public PrizeRecord toPrizeRecord(Prize entity) {
       if (entity == null) {
           return null;
       }
@@ -126,7 +133,7 @@ public class EntityToDomainMapper {
   /**
    * Convert JPA Prize to domain PrizeRecord without winner details (to avoid circular dependency)
    */
-  public static PrizeRecord toPrizeRecordWithoutWinner(Prize entity) {
+  public PrizeRecord toPrizeRecordWithoutWinner(Prize entity) {
       if (entity == null) {
           return null;
       }
@@ -146,7 +153,7 @@ public class EntityToDomainMapper {
   /**
    * Convert JPA PrizeTemplate to domain PrizeTemplateRecord
    */
-  public static PrizeTemplateRecord toPrizeTemplateRecord(PrizeTemplate entity) {
+  public PrizeTemplateRecord toPrizeTemplateRecord(PrizeTemplate entity) {
       if (entity == null) {
           return null;
       }
@@ -163,11 +170,11 @@ public class EntityToDomainMapper {
 
   // TODO: Remove these methods after updating all callers
   /*
-  public static RaffleRecord toRaffleRecord(Raffle entity, boolean includePrizes) {
+  public RaffleRecord toRaffleRecord(Raffle entity, boolean includePrizes) {
       return null;
   }
 
-  public static RaffleRecord toRaffleRecord(Raffle entity) {
+  public RaffleRecord toRaffleRecord(Raffle entity) {
     return null;
   }
   */
@@ -175,7 +182,7 @@ public class EntityToDomainMapper {
   /**
    * Convert JPA AttendanceStatus to domain model AttendanceStatus
    */
-  public static AttendanceStatus fromJpaAttendanceStatus(Participant.AttendanceStatus status) {
+  public AttendanceStatus fromJpaAttendanceStatus(Participant.AttendanceStatus status) {
       if (status == null) {
           return AttendanceStatus.UNKNOWN;
       }
@@ -190,7 +197,7 @@ public class EntityToDomainMapper {
   /**
    * Convert domain model AttendanceStatus to JPA AttendanceStatus
    */
-  public static Participant.AttendanceStatus toJpaAttendanceStatus(AttendanceStatus status) {
+  public Participant.AttendanceStatus toJpaAttendanceStatus(AttendanceStatus status) {
       if (status == null) {
           return Participant.AttendanceStatus.UNKNOWN;
       }
@@ -205,7 +212,7 @@ public class EntityToDomainMapper {
   /**
    * Convert JPA RsvpStatus to domain model RsvpStatus
    */
-  public static RsvpStatus fromJpaRsvpStatus(Participant.RSVPStatus status) {
+  public RsvpStatus fromJpaRsvpStatus(Participant.RSVPStatus status) {
       if (status == null) {
           return RsvpStatus.NO;
       }
@@ -219,7 +226,7 @@ public class EntityToDomainMapper {
   /**
    * Convert domain model RsvpStatus to JPA RsvpStatus
    */
-  public static Participant.RSVPStatus toJpaRsvpStatus(RsvpStatus status) {
+  public Participant.RSVPStatus toJpaRsvpStatus(RsvpStatus status) {
       if (status == null) {
           return Participant.RSVPStatus.NO;
       }
@@ -233,7 +240,7 @@ public class EntityToDomainMapper {
   /**
    * Convert JPA ParticipantSource to domain ParticipantSource
    */
-  public static ParticipantRecord.ParticipantSource fromJpaParticipantSource(Participant.ParticipantSource source) {
+  public ParticipantRecord.ParticipantSource fromJpaParticipantSource(Participant.ParticipantSource source) {
       if (source == null) {
           return ParticipantRecord.ParticipantSource.MEETUP; // Default to MEETUP
       }
@@ -248,7 +255,7 @@ public class EntityToDomainMapper {
   /**
    * Convert domain ParticipantSource to JPA ParticipantSource
    */
-  public static Participant.ParticipantSource toJpaParticipantSource(ParticipantRecord.ParticipantSource source) {
+  public Participant.ParticipantSource toJpaParticipantSource(ParticipantRecord.ParticipantSource source) {
       if (source == null) {
           return Participant.ParticipantSource.MEETUP; // Default to MEETUP
       }
@@ -262,7 +269,7 @@ public class EntityToDomainMapper {
 
   // TODO: Remove after refactoring complete
   /*
-  public static void updateFromApiResponse(MeetupMember meetupMember,
+  public void updateFromApiResponse(MeetupMember meetupMember,
       MeetupAPIClient.Member apiMember) {
     meetupMember.setMeetupId(apiMember.id());
     meetupMember.setName(apiMember.name());
@@ -283,7 +290,7 @@ public class EntityToDomainMapper {
   /**
    * Convert Event JPA entity to EventDraftRecord domain model
    */
-  public static EventDraftRecord toEventDraftRecord(Event entity) {
+  public EventDraftRecord toEventDraftRecord(Event entity) {
     if (entity == null) return null;
     
     return new EventDraftRecord(
@@ -325,16 +332,16 @@ public class EntityToDomainMapper {
         entity.getToken(),
         entity.getPrizesEnabled(),
         entity.getRaffleExecutedAt(),
-        entity.getPrizes().stream().map(EntityToDomainMapper::toPrizeRecord).collect(Collectors.toList()),
-        entity.getTalks().stream().map(EntityToDomainMapper::toTalkRecord).collect(Collectors.toList()),
-        entity.getParticipants().stream().map(EntityToDomainMapper::toParticipantRecord).collect(Collectors.toList())
+        entity.getPrizes().stream().map(this::toPrizeRecord).collect(Collectors.toList()),
+        entity.getTalks().stream().map(this::toTalkRecord).collect(Collectors.toList()),
+        entity.getParticipants().stream().map(this::toParticipantRecord).collect(Collectors.toList())
     );
   }
 
   /**
    * Convert EventDraftRecord domain model to Event JPA entity
    */
-  public static Event toEventEntity(EventDraftRecord record) {
+  public Event toEventEntity(EventDraftRecord record) {
     if (record == null) return null;
     
     Event entity = new Event();
@@ -436,7 +443,7 @@ public class EntityToDomainMapper {
   /**
    * Convert Speaker JPA entity to SpeakerRecord domain model
    */
-  public static SpeakerRecord toSpeakerRecord(Speaker entity) {
+  public SpeakerRecord toSpeakerRecord(Speaker entity) {
     if (entity == null) return null;
     
     return new SpeakerRecord(
@@ -459,7 +466,7 @@ public class EntityToDomainMapper {
   /**
    * Convert SpeakerRecord domain model to Speaker JPA entity
    */
-  public static Speaker toSpeakerEntity(SpeakerRecord record) {
+  public Speaker toSpeakerEntity(SpeakerRecord record) {
     if (record == null) return null;
     
     Speaker entity = new Speaker();
@@ -483,7 +490,7 @@ public class EntityToDomainMapper {
   /**
    * Update existing Speaker entity from SpeakerRecord
    */
-  public static Speaker updateSpeakerEntity(Speaker entity, SpeakerRecord record) {
+  public Speaker updateSpeakerEntity(Speaker entity, SpeakerRecord record) {
     if (entity == null || record == null) return entity;
     
     entity.setName(record.name());
@@ -505,7 +512,7 @@ public class EntityToDomainMapper {
   /**
    * Convert Talk JPA entity to TalkRecord domain model
    */
-  public static TalkRecord toTalkRecord(Talk entity) {
+  public TalkRecord toTalkRecord(Talk entity) {
     if (entity == null) return null;
     
     List<Long> speakerIds = entity.getSpeakers().stream()
@@ -532,7 +539,7 @@ public class EntityToDomainMapper {
   /**
    * Convert TalkRecord domain model to Talk JPA entity
    */
-  public static Talk toTalkEntity(TalkRecord record) {
+  public Talk toTalkEntity(TalkRecord record) {
     if (record == null) return null;
     
     Talk entity = new Talk();
@@ -555,7 +562,7 @@ public class EntityToDomainMapper {
   /**
    * Update existing Talk entity from TalkRecord
    */
-  public static Talk updateTalkEntity(Talk entity, TalkRecord record) {
+  public Talk updateTalkEntity(Talk entity, TalkRecord record) {
     if (entity == null || record == null) return entity;
     
     entity.setTitle(record.title());
@@ -576,7 +583,7 @@ public class EntityToDomainMapper {
   /**
    * Convert Company JPA entity to CompanyRecord domain model
    */
-  public static CompanyRecord toCompanyRecord(Company entity) {
+  public CompanyRecord toCompanyRecord(Company entity) {
     if (entity == null) return null;
     
     return new CompanyRecord(
@@ -593,7 +600,7 @@ public class EntityToDomainMapper {
   /**
    * Convert CompanyRecord domain model to Company JPA entity
    */
-  public static Company toCompanyEntity(CompanyRecord record) {
+  public Company toCompanyEntity(CompanyRecord record) {
     if (record == null) return null;
     
     Company entity = new Company();
@@ -609,7 +616,7 @@ public class EntityToDomainMapper {
   /**
    * Update existing Company entity from CompanyRecord
    */
-  public static Company updateCompanyEntity(Company entity, CompanyRecord record) {
+  public Company updateCompanyEntity(Company entity, CompanyRecord record) {
     if (entity == null || record == null) return entity;
     
     entity.setName(record.name());
@@ -625,7 +632,7 @@ public class EntityToDomainMapper {
   /**
    * Convert SpeakerCompany JPA entity to SpeakerCompanyRecord domain model
    */
-  public static SpeakerCompanyRecord toSpeakerCompanyRecord(SpeakerCompany entity) {
+  public SpeakerCompanyRecord toSpeakerCompanyRecord(SpeakerCompany entity) {
     if (entity == null) return null;
     
     return new SpeakerCompanyRecord(
@@ -644,7 +651,7 @@ public class EntityToDomainMapper {
   /**
    * Convert SpeakerCompanyRecord domain model to SpeakerCompany JPA entity
    */
-  public static SpeakerCompany toSpeakerCompanyEntity(SpeakerCompanyRecord record) {
+  public SpeakerCompany toSpeakerCompanyEntity(SpeakerCompanyRecord record) {
     if (record == null) return null;
     
     SpeakerCompany entity = new SpeakerCompany();
@@ -655,6 +662,100 @@ public class EntityToDomainMapper {
     entity.setCurrent(record.current());
     
     // Note: speaker and company must be set separately by the persistence adapter
+    
+    return entity;
+  }
+  
+  // Sponsorship mapping methods
+  
+  /**
+   * Convert Sponsorship JPA entity to SponsorshipRecord domain model
+   */
+  public SponsorshipRecord toSponsorshipRecord(Sponsorship entity) {
+    if (entity == null) return null;
+    
+    return new SponsorshipRecord(
+        entity.getId(),
+        entity.getCompany().getId(),
+        entity.getFromDate(),
+        entity.getToDate(),
+        entity.getSponsorshipLevel(),
+        entity.getNotes(),
+        null, // createdAt not available in entity
+        null  // updatedAt not available in entity
+    );
+  }
+  
+  /**
+   * Convert SponsorshipRecord domain model to Sponsorship JPA entity
+   */
+  public Sponsorship toSponsorshipEntity(SponsorshipRecord record) {
+    if (record == null) return null;
+    
+    Sponsorship entity = new Sponsorship();
+    entity.setId(record.id());
+    entity.setFromDate(record.fromDate());
+    entity.setToDate(record.toDate());
+    entity.setSponsorshipLevel(record.sponsorshipLevel());
+    entity.setNotes(record.notes());
+    
+    // Note: company must be set separately by the persistence adapter
+    
+    return entity;
+  }
+
+  /**
+   * Convert JPA SpeakerBadge to domain SpeakerBadgeRecord
+   */
+  public SpeakerBadgeRecord toSpeakerBadgeRecord(SpeakerBadge entity) {
+    if (entity == null) {
+      return null;
+    }
+    
+    return new SpeakerBadgeRecord(
+        entity.getId(),
+        entity.getName(),
+        entity.getDescription(),
+        entity.getIconUrl(),
+        entity.getCreatedAt(),
+        entity.getUpdatedAt()
+    );
+  }
+  
+  /**
+   * Convert domain SpeakerBadgeRecord to JPA SpeakerBadge
+   */
+  public SpeakerBadge toSpeakerBadgeEntity(SpeakerBadgeRecord badge) {
+    if (badge == null) {
+      return null;
+    }
+    
+    SpeakerBadge entity = new SpeakerBadge();
+    entity.setId(badge.id());
+    entity.setName(badge.name());
+    entity.setDescription(badge.description());
+    entity.setIconUrl(badge.iconUrl());
+    if (badge.createdAt() != null) {
+      entity.setCreatedAt(badge.createdAt());
+    }
+    if (badge.updatedAt() != null) {
+      entity.setUpdatedAt(badge.updatedAt());
+    }
+    
+    return entity;
+  }
+  
+  /**
+   * Update existing SpeakerBadge entity with data from SpeakerBadgeRecord
+   */
+  public SpeakerBadge updateSpeakerBadgeEntity(SpeakerBadge entity, SpeakerBadgeRecord badge) {
+    if (entity == null || badge == null) {
+      return entity;
+    }
+    
+    entity.setName(badge.name());
+    entity.setDescription(badge.description());
+    entity.setIconUrl(badge.iconUrl());
     
     return entity;
   }

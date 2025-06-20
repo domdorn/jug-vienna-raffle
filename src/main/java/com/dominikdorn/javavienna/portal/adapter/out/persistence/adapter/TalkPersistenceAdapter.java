@@ -24,6 +24,7 @@ public class TalkPersistenceAdapter implements TalkPort {
     private final TalkRepository talkRepository;
     private final EventRepository eventRepository;
     private final SpeakerRepository speakerRepository;
+    private final EntityToDomainMapper mapper;
     
     @Override
     public TalkRecord save(TalkRecord talk, Long eventId) {
@@ -35,10 +36,10 @@ public class TalkPersistenceAdapter implements TalkPort {
         Talk entity;
         if (talk.id() != null) {
             entity = talkRepository.findById(talk.id())
-                .map(existing -> EntityToDomainMapper.updateTalkEntity(existing, talk))
-                .orElse(EntityToDomainMapper.toTalkEntity(talk));
+                .map(existing -> mapper.updateTalkEntity(existing, talk))
+                .orElse(mapper.toTalkEntity(talk));
         } else {
-            entity = EntityToDomainMapper.toTalkEntity(talk);
+            entity = mapper.toTalkEntity(talk);
             
             // Set order index for new talks
             if (entity.getOrderIndex() == null || entity.getOrderIndex() == 0) {
@@ -59,7 +60,7 @@ public class TalkPersistenceAdapter implements TalkPort {
         var saved = talkRepository.save(entity);
         log.info("Saved talk with id: {} for event: {}", saved.getId(), eventId);
         
-        return EntityToDomainMapper.toTalkRecord(saved);
+        return mapper.toTalkRecord(saved);
     }
     
     @Override
@@ -67,7 +68,7 @@ public class TalkPersistenceAdapter implements TalkPort {
     public Optional<TalkRecord> findById(Long id) {
         log.debug("Finding talk by id: {}", id);
         return talkRepository.findById(id)
-            .map(EntityToDomainMapper::toTalkRecord);
+            .map(mapper::toTalkRecord);
     }
     
     @Override
@@ -75,7 +76,7 @@ public class TalkPersistenceAdapter implements TalkPort {
     public List<TalkRecord> findByEventId(Long eventId) {
         log.debug("Finding talks for event: {}", eventId);
         return talkRepository.findByEventIdWithSpeakers(eventId).stream()
-            .map(EntityToDomainMapper::toTalkRecord)
+            .map(mapper::toTalkRecord)
             .toList();
     }
     
@@ -84,7 +85,7 @@ public class TalkPersistenceAdapter implements TalkPort {
     public List<TalkRecord> findBySpeakerId(Long speakerId) {
         log.debug("Finding talks for speaker: {}", speakerId);
         return talkRepository.findBySpeakerId(speakerId).stream()
-            .map(EntityToDomainMapper::toTalkRecord)
+            .map(mapper::toTalkRecord)
             .toList();
     }
     
@@ -126,7 +127,7 @@ public class TalkPersistenceAdapter implements TalkPort {
         }
         
         var saved = talkRepository.save(talk);
-        return EntityToDomainMapper.toTalkRecord(saved);
+        return mapper.toTalkRecord(saved);
     }
     
     @Override

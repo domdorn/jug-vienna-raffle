@@ -34,6 +34,7 @@ public class PrizePersistenceAdapter implements PrizePort {
     private final PrizeRepository prizeRepository;
     private final PrizeTemplateRepository prizeTemplateRepository;
     private final MeetupPort meetupPort;
+    private final EntityToDomainMapper mapper;
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
@@ -41,7 +42,7 @@ public class PrizePersistenceAdapter implements PrizePort {
     @Override
     @Transactional(readOnly = true)
     public Optional<PrizeRecord> getPrizeById(Long id) {
-        return prizeRepository.findById(id).map(EntityToDomainMapper::toPrizeRecord);
+        return prizeRepository.findById(id).map(mapper::toPrizeRecord);
     }
 
 
@@ -54,7 +55,7 @@ public class PrizePersistenceAdapter implements PrizePort {
         }
         
         return prizeRepository.findByEventId(eventId).stream()
-            .map(EntityToDomainMapper::toPrizeRecord)
+            .map(mapper::toPrizeRecord)
             .collect(Collectors.toList());
     }
 
@@ -64,7 +65,7 @@ public class PrizePersistenceAdapter implements PrizePort {
     @Transactional(readOnly = true)
     public List<PrizeTemplateRecord> getAllPrizeTemplateRecords() {
         return prizeTemplateRepository.findAll().stream()
-            .map(EntityToDomainMapper::toPrizeTemplateRecord)
+            .map(mapper::toPrizeTemplateRecord)
             .collect(Collectors.toList());
     }
 
@@ -74,7 +75,7 @@ public class PrizePersistenceAdapter implements PrizePort {
     @Transactional(readOnly = true)
     public List<PrizeTemplateRecord> getPrizeTemplateRecordsByName(String namePattern) {
         return prizeTemplateRepository.findByNameContainingIgnoreCase(namePattern).stream()
-            .map(EntityToDomainMapper::toPrizeTemplateRecord)
+            .map(mapper::toPrizeTemplateRecord)
             .collect(Collectors.toList());
     }
 
@@ -84,7 +85,7 @@ public class PrizePersistenceAdapter implements PrizePort {
     @Transactional(readOnly = true)
     public Optional<PrizeTemplateRecord> getPrizeTemplateRecordById(Long id) {
         return prizeTemplateRepository.findById(id)
-            .map(EntityToDomainMapper::toPrizeTemplateRecord);
+            .map(mapper::toPrizeTemplateRecord);
     }
 
 
@@ -109,7 +110,7 @@ public class PrizePersistenceAdapter implements PrizePort {
 
         // Save and return
         Prize savedPrize = prizeRepository.save(prize);
-        return EntityToDomainMapper.toPrizeRecord(savedPrize);
+        return mapper.toPrizeRecord(savedPrize);
     }
 
 
@@ -143,7 +144,7 @@ public class PrizePersistenceAdapter implements PrizePort {
         // Winner is handled separately in awardPrize method
 
         Prize savedPrize = prizeRepository.save(prize);
-        return EntityToDomainMapper.toPrizeRecord(savedPrize);
+        return mapper.toPrizeRecord(savedPrize);
     }
 
      @Override
@@ -163,7 +164,7 @@ public class PrizePersistenceAdapter implements PrizePort {
         template.setValidUntil(prizeTemplateRecord.validUntil());
 
         PrizeTemplate savedTemplate = prizeTemplateRepository.save(template);
-        return EntityToDomainMapper.toPrizeTemplateRecord(savedTemplate);
+        return mapper.toPrizeTemplateRecord(savedTemplate);
     }
 
     @Override
@@ -199,7 +200,7 @@ public class PrizePersistenceAdapter implements PrizePort {
         }
 
         Prize savedPrize = prizeRepository.save(prize);
-        return EntityToDomainMapper.toPrizeRecord(savedPrize);
+        return mapper.toPrizeRecord(savedPrize);
     }
 
     @Override

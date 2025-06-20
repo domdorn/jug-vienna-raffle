@@ -10,6 +10,8 @@ import java.time.OffsetDateTime;
 import static org.junit.jupiter.api.Assertions.*;
 
 class ParticipantRecordTest {
+    
+    private final EntityToDomainMapper mapper = new EntityToDomainMapper();
 
     @Test
     void testParticipantRecordCreation() {
@@ -86,42 +88,42 @@ class ParticipantRecordTest {
     void testStatusConversion() {
         // Test JPA to domain model conversion
         assertEquals(ParticipantRecord.AttendanceStatus.ATTENDED,
-                EntityToDomainMapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.ATTENDED));
+                mapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.ATTENDED));
         assertEquals(ParticipantRecord.AttendanceStatus.NO_SHOW,
-                EntityToDomainMapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.NO_SHOW));
+                mapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.NO_SHOW));
         assertEquals(ParticipantRecord.AttendanceStatus.UNKNOWN,
-                EntityToDomainMapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.UNKNOWN));
+                mapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.UNKNOWN));
         assertEquals(ParticipantRecord.AttendanceStatus.UNKNOWN,
-                EntityToDomainMapper.fromJpaAttendanceStatus(null));
+                mapper.fromJpaAttendanceStatus(null));
 
         // Test domain model to JPA conversion
         assertEquals(Participant.AttendanceStatus.ATTENDED,
-                EntityToDomainMapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.ATTENDED));
+                mapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.ATTENDED));
         assertEquals(Participant.AttendanceStatus.NO_SHOW,
-                EntityToDomainMapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.NO_SHOW));
+                mapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.NO_SHOW));
         assertEquals(Participant.AttendanceStatus.UNKNOWN,
-                EntityToDomainMapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.UNKNOWN));
+                mapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.UNKNOWN));
         assertEquals(Participant.AttendanceStatus.UNKNOWN,
-                EntityToDomainMapper.toJpaAttendanceStatus(null));
+                mapper.toJpaAttendanceStatus(null));
     }
 
     @Test
     void testRsvpStatusConversion() {
         // Test JPA to domain model conversion
         assertEquals(ParticipantRecord.RsvpStatus.YES,
-                EntityToDomainMapper.fromJpaRsvpStatus(Participant.RSVPStatus.YES));
+                mapper.fromJpaRsvpStatus(Participant.RSVPStatus.YES));
         assertEquals(ParticipantRecord.RsvpStatus.NO,
-                EntityToDomainMapper.fromJpaRsvpStatus(Participant.RSVPStatus.NO));
+                mapper.fromJpaRsvpStatus(Participant.RSVPStatus.NO));
         assertEquals(ParticipantRecord.RsvpStatus.NO,
-                EntityToDomainMapper.fromJpaRsvpStatus(null));
+                mapper.fromJpaRsvpStatus(null));
 
         // Test domain model to JPA conversion
         assertEquals(Participant.RSVPStatus.YES,
-                EntityToDomainMapper.toJpaRsvpStatus(ParticipantRecord.RsvpStatus.YES));
+                mapper.toJpaRsvpStatus(ParticipantRecord.RsvpStatus.YES));
         assertEquals(Participant.RSVPStatus.NO,
-                EntityToDomainMapper.toJpaRsvpStatus(ParticipantRecord.RsvpStatus.NO));
+                mapper.toJpaRsvpStatus(ParticipantRecord.RsvpStatus.NO));
         assertEquals(Participant.RSVPStatus.NO,
-                EntityToDomainMapper.toJpaRsvpStatus(null));
+                mapper.toJpaRsvpStatus(null));
     }
 
     private ParticipantRecord createSampleParticipant() {

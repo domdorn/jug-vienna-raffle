@@ -23,19 +23,20 @@ import java.util.Optional;
 public class EventDraftPersistenceAdapter implements EventDraftPort {
 
     private final EventRepository eventRepository;
+    private final EntityToDomainMapper mapper;
 
     @Override
     @Transactional(readOnly = true)
     public Optional<EventDraftRecord> getEventDraftById(Long id) {
         return eventRepository.findById(id)
-                .map(EntityToDomainMapper::toEventDraftRecord);
+                .map(mapper::toEventDraftRecord);
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getAllEventDrafts() {
         return eventRepository.findAllByOrderByCreatedAtDesc().stream()
-                .map(EntityToDomainMapper::toEventDraftRecord)
+                .map(mapper::toEventDraftRecord)
                 .toList();
     }
 
@@ -43,7 +44,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getEventDraftsByStatus(EventDraftRecord.EventDraftStatus status) {
         return eventRepository.findByStatusOrderByCreatedAtDesc(status).stream()
-                .map(EntityToDomainMapper::toEventDraftRecord)
+                .map(mapper::toEventDraftRecord)
                 .toList();
     }
 
@@ -51,7 +52,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getPublishedEventDrafts() {
         return eventRepository.findAllPublished().stream()
-                .map(EntityToDomainMapper::toEventDraftRecord)
+                .map(mapper::toEventDraftRecord)
                 .toList();
     }
 
@@ -59,7 +60,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getUnpublishedEventDrafts() {
         return eventRepository.findAllUnpublished().stream()
-                .map(EntityToDomainMapper::toEventDraftRecord)
+                .map(mapper::toEventDraftRecord)
                 .toList();
     }
 
@@ -67,7 +68,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     @Transactional(readOnly = true)
     public Optional<EventDraftRecord> getEventDraftByMeetupEventId(String meetupEventId) {
         return eventRepository.findByMeetupId(meetupEventId)
-                .map(EntityToDomainMapper::toEventDraftRecord);
+                .map(mapper::toEventDraftRecord);
     }
 
     @Override
@@ -75,7 +76,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     public List<EventDraftRecord> getUpcomingEvents() {
         OffsetDateTime now = OffsetDateTime.now();
         return eventRepository.findUpcomingEvents(now).stream()
-                .map(EntityToDomainMapper::toEventDraftRecord)
+                .map(mapper::toEventDraftRecord)
                 .toList();
     }
 
@@ -84,7 +85,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     public List<EventDraftRecord> getPastEvents() {
         OffsetDateTime now = OffsetDateTime.now();
         return eventRepository.findPastEvents(now).stream()
-                .map(EntityToDomainMapper::toEventDraftRecord)
+                .map(mapper::toEventDraftRecord)
                 .toList();
     }
 
@@ -92,7 +93,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getReadyToPublish() {
         return eventRepository.findReadyToPublish().stream()
-                .map(EntityToDomainMapper::toEventDraftRecord)
+                .map(mapper::toEventDraftRecord)
                 .toList();
     }
 
@@ -100,7 +101,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getFailedToPublish() {
         return eventRepository.findFailedToPublish().stream()
-                .map(EntityToDomainMapper::toEventDraftRecord)
+                .map(mapper::toEventDraftRecord)
                 .toList();
     }
 
@@ -108,7 +109,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     @Transactional(readOnly = true)
     public List<EventDraftRecord> searchEventDraftsByTitle(String title) {
         return eventRepository.findByTitleContainingIgnoreCase(title).stream()
-                .map(EntityToDomainMapper::toEventDraftRecord)
+                .map(mapper::toEventDraftRecord)
                 .toList();
     }
 
@@ -116,7 +117,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     @Transactional(readOnly = true)
     public List<EventDraftRecord> getEventDraftsBetween(OffsetDateTime start, OffsetDateTime end) {
         return eventRepository.findByStartDateTimeBetweenOrderByStartDateTime(start, end).stream()
-                .map(EntityToDomainMapper::toEventDraftRecord)
+                .map(mapper::toEventDraftRecord)
                 .toList();
     }
 
@@ -125,11 +126,11 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     public EventDraftRecord saveEventDraft(EventDraftRecord eventDraft) {
         log.info("Saving event draft: {}", eventDraft.title());
         
-        var entity = EntityToDomainMapper.toEventEntity(eventDraft);
+        var entity = mapper.toEventEntity(eventDraft);
         var savedEntity = eventRepository.save(entity);
         
         log.info("Successfully saved event draft with ID: {}", savedEntity.getId());
-        return EntityToDomainMapper.toEventDraftRecord(savedEntity);
+        return mapper.toEventDraftRecord(savedEntity);
     }
 
     @Override
@@ -157,7 +158,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
         var savedEntity = eventRepository.save(entity);
         
         log.info("Successfully marked event draft {} as ready to publish", id);
-        return EntityToDomainMapper.toEventDraftRecord(savedEntity);
+        return mapper.toEventDraftRecord(savedEntity);
     }
 
     @Override
@@ -172,7 +173,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
         var savedEntity = eventRepository.save(entity);
         
         log.info("Successfully marked event draft {} as published", id);
-        return EntityToDomainMapper.toEventDraftRecord(savedEntity);
+        return mapper.toEventDraftRecord(savedEntity);
     }
 
     @Override
@@ -187,7 +188,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
         var savedEntity = eventRepository.save(entity);
         
         log.info("Successfully marked event draft {} as failed to publish", id);
-        return EntityToDomainMapper.toEventDraftRecord(savedEntity);
+        return mapper.toEventDraftRecord(savedEntity);
     }
 
     @Override
@@ -207,7 +208,7 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     public List<EventDraftRecord> getRecentlyUpdated(int days) {
         OffsetDateTime since = OffsetDateTime.now().minusDays(days);
         return eventRepository.findRecentlyUpdated(since).stream()
-                .map(EntityToDomainMapper::toEventDraftRecord)
+                .map(mapper::toEventDraftRecord)
                 .toList();
     }
 }

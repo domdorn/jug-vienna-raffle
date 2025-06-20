@@ -26,4 +26,6 @@ public interface SpeakerPort {
     SpeakerRecord deactivate(Long id);
     
     List<SpeakerRecord> findByIds(List<Long> ids);
+    
+    void updateSpeakerBadges(Long speakerId, List<Long> badgeIds);
 }

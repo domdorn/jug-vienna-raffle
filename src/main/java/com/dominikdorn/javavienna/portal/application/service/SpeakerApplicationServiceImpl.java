@@ -116,4 +116,11 @@ public class SpeakerApplicationServiceImpl implements SpeakerApplicationService 
         log.debug("Deactivating speaker with id: {}", id);
         return speakerPort.deactivate(id);
     }
+    
+    @Override
+    @Transactional
+    public void updateSpeakerBadges(Long speakerId, List<Long> badgeIds) {
+        log.debug("Updating badges for speaker: {} with badge IDs: {}", speakerId, badgeIds);
+        speakerPort.updateSpeakerBadges(speakerId, badgeIds);
+    }
 }

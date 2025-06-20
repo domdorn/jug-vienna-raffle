@@ -19,6 +19,8 @@ import java.util.HashSet;
 import static org.junit.jupiter.api.Assertions.*;
 
 class MapperTest {
+    
+    private final EntityToDomainMapper mapper = new EntityToDomainMapper();
 
     @Test
     void testToEventRecord() {
@@ -33,7 +35,7 @@ class MapperTest {
         event.setMeetupEventUrl("http://event.url");
 
         // When
-        EventRecord eventRecord = EntityToDomainMapper.toEventRecord(event);
+        EventRecord eventRecord = mapper.toEventRecord(event);
 
         // Then
         assertEquals(event.getId(), eventRecord.id());
@@ -56,7 +58,7 @@ class MapperTest {
         member.setLastUpdated(OffsetDateTime.now());
 
         // When
-        MemberRecord memberRecord = EntityToDomainMapper.toMemberRecord(member);
+        MemberRecord memberRecord = mapper.toMemberRecord(member);
 
         // Then
         assertEquals(member.getId(), memberRecord.id());
@@ -91,7 +93,7 @@ class MapperTest {
         participant.setAttendanceStatus(Participant.AttendanceStatus.UNKNOWN);
 
         // When
-        ParticipantRecord participantRecord = EntityToDomainMapper.toParticipantRecord(participant);
+        ParticipantRecord participantRecord = mapper.toParticipantRecord(participant);
 
         // Then
         assertEquals(participant.getId(), participantRecord.id());
@@ -124,7 +126,7 @@ class MapperTest {
         prize.setEvent(event);
 
         // When
-        PrizeRecord prizeRecord = EntityToDomainMapper.toPrizeRecord(prize);
+        PrizeRecord prizeRecord = mapper.toPrizeRecord(prize);
 
         // Then
         assertEquals(prize.getId(), prizeRecord.id());
@@ -149,7 +151,7 @@ class MapperTest {
         template.setValidUntil(LocalDate.now().plusDays(90));
 
         // When
-        PrizeTemplateRecord templateRecord = EntityToDomainMapper.toPrizeTemplateRecord(template);
+        PrizeTemplateRecord templateRecord = mapper.toPrizeTemplateRecord(template);
 
         // Then
         assertEquals(template.getId(), templateRecord.id());
@@ -194,7 +196,7 @@ class MapperTest {
         event.setPrizesEnabled(false);
 
         // When
-        EventDraftRecord record = EntityToDomainMapper.toEventDraftRecord(event);
+        EventDraftRecord record = mapper.toEventDraftRecord(event);
 
         // Then
         assertEquals(event.getId(), record.id());
@@ -227,7 +229,7 @@ class MapperTest {
         speaker.setUpdatedAt(now);
 
         // When
-        SpeakerRecord speakerRecord = EntityToDomainMapper.toSpeakerRecord(speaker);
+        SpeakerRecord speakerRecord = mapper.toSpeakerRecord(speaker);
 
         // Then
         assertEquals(speaker.getId(), speakerRecord.id());
@@ -248,7 +250,7 @@ class MapperTest {
     @Test
     void testToSpeakerRecordWithNull() {
         // When
-        SpeakerRecord speakerRecord = EntityToDomainMapper.toSpeakerRecord(null);
+        SpeakerRecord speakerRecord = mapper.toSpeakerRecord(null);
 
         // Then
         assertNull(speakerRecord);
@@ -281,7 +283,7 @@ class MapperTest {
         talk.setUpdatedAt(now);
 
         // When
-        TalkRecord talkRecord = EntityToDomainMapper.toTalkRecord(talk);
+        TalkRecord talkRecord = mapper.toTalkRecord(talk);
 
         // Then
         assertEquals(talk.getId(), talkRecord.id());
@@ -299,7 +301,7 @@ class MapperTest {
     @Test
     void testToTalkRecordWithNull() {
         // When
-        TalkRecord talkRecord = EntityToDomainMapper.toTalkRecord(null);
+        TalkRecord talkRecord = mapper.toTalkRecord(null);
 
         // Then
         assertNull(talkRecord);
@@ -309,64 +311,64 @@ class MapperTest {
     void testAttendanceStatusMapping() {
         // Test all attendance status mappings
         assertEquals(ParticipantRecord.AttendanceStatus.ATTENDED,
-                EntityToDomainMapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.ATTENDED));
+                mapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.ATTENDED));
         assertEquals(ParticipantRecord.AttendanceStatus.NO_SHOW,
-                EntityToDomainMapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.NO_SHOW));
+                mapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.NO_SHOW));
         assertEquals(ParticipantRecord.AttendanceStatus.UNKNOWN,
-                EntityToDomainMapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.UNKNOWN));
+                mapper.fromJpaAttendanceStatus(Participant.AttendanceStatus.UNKNOWN));
         assertEquals(ParticipantRecord.AttendanceStatus.UNKNOWN,
-                EntityToDomainMapper.fromJpaAttendanceStatus(null));
+                mapper.fromJpaAttendanceStatus(null));
 
         // Test reverse mappings
         assertEquals(Participant.AttendanceStatus.ATTENDED,
-                EntityToDomainMapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.ATTENDED));
+                mapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.ATTENDED));
         assertEquals(Participant.AttendanceStatus.NO_SHOW,
-                EntityToDomainMapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.NO_SHOW));
+                mapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.NO_SHOW));
         assertEquals(Participant.AttendanceStatus.UNKNOWN,
-                EntityToDomainMapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.UNKNOWN));
+                mapper.toJpaAttendanceStatus(ParticipantRecord.AttendanceStatus.UNKNOWN));
         assertEquals(Participant.AttendanceStatus.UNKNOWN,
-                EntityToDomainMapper.toJpaAttendanceStatus(null));
+                mapper.toJpaAttendanceStatus(null));
     }
 
     @Test
     void testRsvpStatusMapping() {
         // Test all RSVP status mappings
         assertEquals(ParticipantRecord.RsvpStatus.YES,
-                EntityToDomainMapper.fromJpaRsvpStatus(Participant.RSVPStatus.YES));
+                mapper.fromJpaRsvpStatus(Participant.RSVPStatus.YES));
         assertEquals(ParticipantRecord.RsvpStatus.NO,
-                EntityToDomainMapper.fromJpaRsvpStatus(Participant.RSVPStatus.NO));
+                mapper.fromJpaRsvpStatus(Participant.RSVPStatus.NO));
         assertEquals(ParticipantRecord.RsvpStatus.NO,
-                EntityToDomainMapper.fromJpaRsvpStatus(null));
+                mapper.fromJpaRsvpStatus(null));
 
         // Test reverse mappings
         assertEquals(Participant.RSVPStatus.YES,
-                EntityToDomainMapper.toJpaRsvpStatus(ParticipantRecord.RsvpStatus.YES));
+                mapper.toJpaRsvpStatus(ParticipantRecord.RsvpStatus.YES));
         assertEquals(Participant.RSVPStatus.NO,
-                EntityToDomainMapper.toJpaRsvpStatus(ParticipantRecord.RsvpStatus.NO));
+                mapper.toJpaRsvpStatus(ParticipantRecord.RsvpStatus.NO));
         assertEquals(Participant.RSVPStatus.NO,
-                EntityToDomainMapper.toJpaRsvpStatus(null));
+                mapper.toJpaRsvpStatus(null));
     }
 
     @Test
     void testParticipantSourceMapping() {
         // Test all participant source mappings
         assertEquals(ParticipantRecord.ParticipantSource.MEETUP,
-                EntityToDomainMapper.fromJpaParticipantSource(Participant.ParticipantSource.MEETUP));
+                mapper.fromJpaParticipantSource(Participant.ParticipantSource.MEETUP));
         assertEquals(ParticipantRecord.ParticipantSource.CSV,
-                EntityToDomainMapper.fromJpaParticipantSource(Participant.ParticipantSource.CSV));
+                mapper.fromJpaParticipantSource(Participant.ParticipantSource.CSV));
         assertEquals(ParticipantRecord.ParticipantSource.BOTH,
-                EntityToDomainMapper.fromJpaParticipantSource(Participant.ParticipantSource.BOTH));
+                mapper.fromJpaParticipantSource(Participant.ParticipantSource.BOTH));
         assertEquals(ParticipantRecord.ParticipantSource.MEETUP,
-                EntityToDomainMapper.fromJpaParticipantSource(null));
+                mapper.fromJpaParticipantSource(null));
 
         // Test reverse mappings
         assertEquals(Participant.ParticipantSource.MEETUP,
-                EntityToDomainMapper.toJpaParticipantSource(ParticipantRecord.ParticipantSource.MEETUP));
+                mapper.toJpaParticipantSource(ParticipantRecord.ParticipantSource.MEETUP));
         assertEquals(Participant.ParticipantSource.CSV,
-                EntityToDomainMapper.toJpaParticipantSource(ParticipantRecord.ParticipantSource.CSV));
+                mapper.toJpaParticipantSource(ParticipantRecord.ParticipantSource.CSV));
         assertEquals(Participant.ParticipantSource.BOTH,
-                EntityToDomainMapper.toJpaParticipantSource(ParticipantRecord.ParticipantSource.BOTH));
+                mapper.toJpaParticipantSource(ParticipantRecord.ParticipantSource.BOTH));
         assertEquals(Participant.ParticipantSource.MEETUP,
-                EntityToDomainMapper.toJpaParticipantSource(null));
+                mapper.toJpaParticipantSource(null));
     }
 }
