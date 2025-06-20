@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter.MemberPersistenceAdapter;
-
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Member;
 import com.dominikdorn.javavienna.portal.domain.model.MemberFilter;
 import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
@@ -31,6 +31,9 @@ class MemberPersistenceAdapterTest {
 
     @Mock
     private MemberRepository memberRepository;
+
+    @Mock
+    private EntityToDomainMapper mapper;
 
     @InjectMocks
     private MemberPersistenceAdapter memberPersistenceAdapter;
@@ -63,6 +66,7 @@ class MemberPersistenceAdapterTest {
     void getMemberById_shouldReturnMemberRecord() {
         // Given
         when(memberRepository.findById(1L)).thenReturn(Optional.of(testMember));
+        when(mapper.toMemberRecord(testMember)).thenReturn(testMemberRecord);
 
         // When
         Optional<MemberRecord> result = memberPersistenceAdapter.getMemberById(1L);
@@ -71,6 +75,7 @@ class MemberPersistenceAdapterTest {
         assertTrue(result.isPresent());
         assertEquals(testMemberRecord, result.get());
         verify(memberRepository).findById(1L);
+        verify(mapper).toMemberRecord(testMember);
     }
 
     @Test
@@ -90,6 +95,7 @@ class MemberPersistenceAdapterTest {
     void getMemberByMeetupId_shouldReturnMemberRecord() {
         // Given
         when(memberRepository.findByMeetupId("member123")).thenReturn(Optional.of(testMember));
+        when(mapper.toMemberRecord(testMember)).thenReturn(testMemberRecord);
 
         // When
         Optional<MemberRecord> result = memberPersistenceAdapter.getMemberByMeetupId("member123");
@@ -98,6 +104,7 @@ class MemberPersistenceAdapterTest {
         assertTrue(result.isPresent());
         assertEquals(testMemberRecord, result.get());
         verify(memberRepository).findByMeetupId("member123");
+        verify(mapper).toMemberRecord(testMember);
     }
 
     @Test
@@ -106,6 +113,7 @@ class MemberPersistenceAdapterTest {
         Pageable pageable = PageRequest.of(0, 10);
         Page<Member> memberPage = new PageImpl<>(List.of(testMember), pageable, 1);
         when(memberRepository.findAll(pageable)).thenReturn(memberPage);
+        when(mapper.toMemberRecord(testMember)).thenReturn(testMemberRecord);
 
         // When
         Page<MemberRecord> result = memberPersistenceAdapter.getAllMembers(pageable);
@@ -114,6 +122,7 @@ class MemberPersistenceAdapterTest {
         assertEquals(1, result.getTotalElements());
         assertEquals(testMemberRecord, result.getContent().get(0));
         verify(memberRepository).findAll(pageable);
+        verify(mapper).toMemberRecord(testMember);
     }
 
     @Test
@@ -123,6 +132,7 @@ class MemberPersistenceAdapterTest {
         MemberFilter filter = new MemberFilter(null, null, "member123");
         Page<Member> memberPage = new PageImpl<>(List.of(testMember), pageable, 1);
         when(memberRepository.findAll(any(Specification.class), any(Pageable.class))).thenReturn(memberPage);
+        when(mapper.toMemberRecord(testMember)).thenReturn(testMemberRecord);
 
         // When
         Page<MemberRecord> result = memberPersistenceAdapter.getMembers(pageable, filter);
@@ -131,6 +141,7 @@ class MemberPersistenceAdapterTest {
         assertEquals(1, result.getTotalElements());
         assertEquals(testMemberRecord, result.getContent().get(0));
         verify(memberRepository).findAll(any(Specification.class), eq(pageable));
+        verify(mapper).toMemberRecord(testMember);
     }
 
     @Test
@@ -156,7 +167,16 @@ class MemberPersistenceAdapterTest {
         savedMember.setEmail("new@example.com");
         savedMember.setLastUpdated(now);
         
+        MemberRecord savedMemberRecord = new MemberRecord(
+            2L,
+            "new123",
+            "New Member",
+            "new@example.com",
+            now
+        );
+        
         when(memberRepository.save(any(Member.class))).thenReturn(savedMember);
+        when(mapper.toMemberRecord(savedMember)).thenReturn(savedMemberRecord);
 
         // When
         MemberRecord result = memberPersistenceAdapter.saveMember(newMemberRecord);
@@ -171,6 +191,7 @@ class MemberPersistenceAdapterTest {
         
         verify(memberRepository).save(any(Member.class));
         verify(memberRepository, never()).findById(any());
+        verify(mapper).toMemberRecord(savedMember);
     }
 
     @Test
@@ -193,6 +214,7 @@ class MemberPersistenceAdapterTest {
         
         when(memberRepository.findById(1L)).thenReturn(Optional.of(testMember));
         when(memberRepository.save(any(Member.class))).thenReturn(updatedMember);
+        when(mapper.toMemberRecord(updatedMember)).thenReturn(updatedMemberRecord);
 
         // When
         MemberRecord result = memberPersistenceAdapter.saveMember(updatedMemberRecord);
@@ -206,6 +228,7 @@ class MemberPersistenceAdapterTest {
         
         verify(memberRepository).findById(1L);
         verify(memberRepository).save(any(Member.class));
+        verify(mapper).toMemberRecord(updatedMember);
     }
 
     @Test
@@ -228,6 +251,7 @@ class MemberPersistenceAdapterTest {
         
         when(memberRepository.findById(999L)).thenReturn(Optional.empty());
         when(memberRepository.save(any(Member.class))).thenReturn(savedMember);
+        when(mapper.toMemberRecord(savedMember)).thenReturn(memberRecord);
 
         // When
         MemberRecord result = memberPersistenceAdapter.saveMember(memberRecord);
@@ -238,6 +262,7 @@ class MemberPersistenceAdapterTest {
         
         verify(memberRepository).findById(999L);
         verify(memberRepository).save(any(Member.class));
+        verify(mapper).toMemberRecord(savedMember);
     }
 
     @Test

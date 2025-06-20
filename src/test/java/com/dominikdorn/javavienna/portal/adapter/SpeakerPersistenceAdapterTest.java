@@ -1,9 +1,10 @@
 package com.dominikdorn.javavienna.portal.adapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter.SpeakerPersistenceAdapter;
-
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Speaker;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.SpeakerRepository;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.SpeakerBadgeRepository;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,6 +29,12 @@ class SpeakerPersistenceAdapterTest {
 
     @Mock
     private SpeakerRepository speakerRepository;
+
+    @Mock
+    private SpeakerBadgeRepository badgeRepository;
+
+    @Mock
+    private EntityToDomainMapper mapper;
 
     @InjectMocks
     private SpeakerPersistenceAdapter speakerPersistenceAdapter;
@@ -77,7 +84,15 @@ class SpeakerPersistenceAdapterTest {
         savedEntity.setCreatedAt(now);
         savedEntity.setUpdatedAt(now);
         
+        SpeakerRecord savedRecord = new SpeakerRecord(
+            2L, "John Doe", "Spring Boot expert",
+            "https://example.com/john.jpg", "StartUp Inc", "CTO",
+            null, null, null, null, true, now, now
+        );
+        
+        when(mapper.toSpeakerEntity(newSpeaker)).thenReturn(savedEntity);
         when(speakerRepository.save(any(Speaker.class))).thenReturn(savedEntity);
+        when(mapper.toSpeakerRecord(savedEntity)).thenReturn(savedRecord);
 
         // When
         SpeakerRecord result = speakerPersistenceAdapter.save(newSpeaker);
@@ -89,13 +104,17 @@ class SpeakerPersistenceAdapterTest {
         assertEquals("Spring Boot expert", result.bio());
         assertEquals("StartUp Inc", result.company());
         verify(speakerRepository, times(1)).save(any(Speaker.class));
+        verify(mapper).toSpeakerEntity(newSpeaker);
+        verify(mapper).toSpeakerRecord(savedEntity);
     }
 
     @Test
     void testSaveExistingSpeaker() {
         // Given
         when(speakerRepository.findById(1L)).thenReturn(Optional.of(testSpeaker));
+        when(mapper.updateSpeakerEntity(testSpeaker, testSpeakerRecord)).thenReturn(testSpeaker);
         when(speakerRepository.save(any(Speaker.class))).thenReturn(testSpeaker);
+        when(mapper.toSpeakerRecord(testSpeaker)).thenReturn(testSpeakerRecord);
 
         // When
         SpeakerRecord result = speakerPersistenceAdapter.save(testSpeakerRecord);
@@ -106,12 +125,15 @@ class SpeakerPersistenceAdapterTest {
         assertEquals(testSpeakerRecord.name(), result.name());
         verify(speakerRepository, times(1)).findById(1L);
         verify(speakerRepository, times(1)).save(any(Speaker.class));
+        verify(mapper).updateSpeakerEntity(testSpeaker, testSpeakerRecord);
+        verify(mapper).toSpeakerRecord(testSpeaker);
     }
 
     @Test
     void testFindById() {
         // Given
         when(speakerRepository.findById(1L)).thenReturn(Optional.of(testSpeaker));
+        when(mapper.toSpeakerRecord(testSpeaker)).thenReturn(testSpeakerRecord);
 
         // When
         Optional<SpeakerRecord> result = speakerPersistenceAdapter.findById(1L);
@@ -121,6 +143,7 @@ class SpeakerPersistenceAdapterTest {
         assertEquals(1L, result.get().id());
         assertEquals("Jane Smith", result.get().name());
         verify(speakerRepository, times(1)).findById(1L);
+        verify(mapper).toSpeakerRecord(testSpeaker);
     }
 
     @Test
@@ -146,7 +169,14 @@ class SpeakerPersistenceAdapterTest {
         speaker2.setCreatedAt(now);
         speaker2.setUpdatedAt(now);
         
+        SpeakerRecord speaker2Record = new SpeakerRecord(
+            2L, "John Doe", null, null, null, null,
+            null, null, null, null, true, now, now
+        );
+        
         when(speakerRepository.findAll()).thenReturn(Arrays.asList(testSpeaker, speaker2));
+        when(mapper.toSpeakerRecord(testSpeaker)).thenReturn(testSpeakerRecord);
+        when(mapper.toSpeakerRecord(speaker2)).thenReturn(speaker2Record);
 
         // When
         List<SpeakerRecord> result = speakerPersistenceAdapter.findAll();
@@ -156,12 +186,15 @@ class SpeakerPersistenceAdapterTest {
         assertEquals("Jane Smith", result.get(0).name());
         assertEquals("John Doe", result.get(1).name());
         verify(speakerRepository, times(1)).findAll();
+        verify(mapper).toSpeakerRecord(testSpeaker);
+        verify(mapper).toSpeakerRecord(speaker2);
     }
 
     @Test
     void testFindAllActive() {
         // Given
         when(speakerRepository.findByActiveTrue()).thenReturn(Arrays.asList(testSpeaker));
+        when(mapper.toSpeakerRecord(testSpeaker)).thenReturn(testSpeakerRecord);
 
         // When
         List<SpeakerRecord> result = speakerPersistenceAdapter.findAllActive();
@@ -170,6 +203,7 @@ class SpeakerPersistenceAdapterTest {
         assertEquals(1, result.size());
         assertTrue(result.get(0).active());
         verify(speakerRepository, times(1)).findByActiveTrue();
+        verify(mapper).toSpeakerRecord(testSpeaker);
     }
 
     @Test
@@ -177,6 +211,7 @@ class SpeakerPersistenceAdapterTest {
         // Given
         String searchTerm = "Jane";
         when(speakerRepository.searchActive(searchTerm)).thenReturn(Arrays.asList(testSpeaker));
+        when(mapper.toSpeakerRecord(testSpeaker)).thenReturn(testSpeakerRecord);
 
         // When
         List<SpeakerRecord> result = speakerPersistenceAdapter.searchActive(searchTerm);
@@ -185,12 +220,14 @@ class SpeakerPersistenceAdapterTest {
         assertEquals(1, result.size());
         assertEquals("Jane Smith", result.get(0).name());
         verify(speakerRepository, times(1)).searchActive(searchTerm);
+        verify(mapper).toSpeakerRecord(testSpeaker);
     }
 
     @Test
     void testFindByName() {
         // Given
         when(speakerRepository.findByNameIgnoreCase("Jane Smith")).thenReturn(Optional.of(testSpeaker));
+        when(mapper.toSpeakerRecord(testSpeaker)).thenReturn(testSpeakerRecord);
 
         // When
         Optional<SpeakerRecord> result = speakerPersistenceAdapter.findByName("Jane Smith");
@@ -199,6 +236,7 @@ class SpeakerPersistenceAdapterTest {
         assertTrue(result.isPresent());
         assertEquals("Jane Smith", result.get().name());
         verify(speakerRepository, times(1)).findByNameIgnoreCase("Jane Smith");
+        verify(mapper).toSpeakerRecord(testSpeaker);
     }
 
     @Test
@@ -245,6 +283,14 @@ class SpeakerPersistenceAdapterTest {
             Speaker saved = invocation.getArgument(0);
             return saved;
         });
+        
+        SpeakerRecord deactivatedRecord = new SpeakerRecord(
+            1L, "Jane Smith", "Experienced Java developer",
+            "https://example.com/jane.jpg", "Tech Corp", "Senior Engineer",
+            null, null, null, null, false, now, now
+        );
+        
+        when(mapper.toSpeakerRecord(any(Speaker.class))).thenReturn(deactivatedRecord);
 
         // When
         SpeakerRecord result = speakerPersistenceAdapter.deactivate(1L);
@@ -256,6 +302,7 @@ class SpeakerPersistenceAdapterTest {
         assertEquals("Jane Smith", result.name());
         verify(speakerRepository, times(1)).findById(1L);
         verify(speakerRepository, times(1)).save(argThat(speaker -> !speaker.isActive()));
+        verify(mapper).toSpeakerRecord(any(Speaker.class));
     }
 
     @Test
