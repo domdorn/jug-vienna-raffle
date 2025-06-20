@@ -28,6 +28,7 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.BeforeEnterEvent;
+import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
@@ -52,7 +53,9 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
 
     private Map<String, ParticipantRecord> participants = new HashMap<>();
     private Long eventId;
+    private String eventTitle;
     private List<PrizeRecord> availablePrizes;
+    private VerticalLayout mainLayout;
     private boolean privacyMode = true; // Default to privacy mode enabled
 
     public GeneralRaffleView(PrizeApplicationService prizeService, 
@@ -72,7 +75,13 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
         reactSpinWheel.addOnFinishSpin(this::handleSpinResult);
         reactSpinWheel.setSizeFull();
         
-        add(privacyToggle, reactSpinWheel);
+        // Create main layout
+        mainLayout = new VerticalLayout();
+        mainLayout.setSizeFull();
+        mainLayout.setPadding(false);
+        mainLayout.setSpacing(false);
+        
+        setSizeFull();
     }
 
     private void handleSpinResult(String participantId) {
@@ -270,9 +279,54 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
         confettiComponent.makeFullOverlay();
     }
     
+    private void setupUI() {
+        removeAll();
+        
+        // Breadcrumb navigation
+        HorizontalLayout breadcrumb = new HorizontalLayout();
+        breadcrumb.addClassName("breadcrumb");
+        breadcrumb.getStyle().set("padding", "var(--lumo-space-s) var(--lumo-space-m)");
+        breadcrumb.getStyle().set("background-color", "var(--lumo-contrast-5pct)");
+        
+        Span adminText = new Span("Admin");
+        adminText.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        Span separator1 = new Span("/");
+        separator1.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        RouterLink eventsLink = new RouterLink("Events", EventsConsolidatedView.class);
+        eventsLink.getStyle().set("text-decoration", "none");
+        eventsLink.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        Span separator2 = new Span("/");
+        separator2.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        RouterLink eventLink = new RouterLink(eventId.toString(), EventDetailView.class, eventId + "/prizes");
+        eventLink.getStyle().set("text-decoration", "none");
+        eventLink.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        Span separator3 = new Span("/");
+        separator3.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        Span raffleText = new Span("Raffle");
+        raffleText.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        Span separator4 = new Span("/");
+        separator4.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        Span currentPage = new Span("General");
+        currentPage.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        
+        breadcrumb.add(adminText, separator1, eventsLink, separator2, eventLink, separator3, raffleText, separator4, currentPage);
+        
+        mainLayout.add(breadcrumb, privacyToggle, reactSpinWheel);
+        add(mainLayout);
+    }
+    
     private void loadParticipants() {
         // Get the event's meetup ID to load participants
         eventDraftService.getEventDraftById(eventId).ifPresent(eventDraft -> {
+            this.eventTitle = eventDraft.title();
             if (eventDraft.meetupEventId() != null) {
                 // Get event record
                 Optional<EventRecord> eventOpt = participantService.getEventByMeetupId(eventDraft.meetupEventId());
@@ -338,6 +392,9 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
             
             // Load participants
             loadParticipants();
+            
+            // Setup UI after loading data
+            setupUI();
 
         } catch (NumberFormatException e) {
             Notification.show("Invalid event ID: " + eventIdParam.get(), 3000, Notification.Position.MIDDLE);

@@ -8,6 +8,7 @@ import com.dominikdorn.javavienna.portal.port.in.*;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.router.RouterLink;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.datetimepicker.DateTimePicker;
@@ -70,7 +71,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     
     // Basic info fields
     private final TextField titleField = new TextField("Event Title");
-    private final TextArea descriptionField = new TextArea("Description");
+    private final com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.MarkdownEditor descriptionField = 
+        new com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.MarkdownEditor("Description");
     private final DateTimePicker startDateTimeField = new DateTimePicker("Start Date & Time");
     private final DateTimePicker endDateTimeField = new DateTimePicker("End Date & Time");
     private final TextField durationField = new TextField("Duration");
@@ -134,6 +136,58 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         bindFormFields();
         setupDateTimeListeners();
     }
+    
+    private HorizontalLayout createBreadcrumb() {
+        HorizontalLayout breadcrumb = new HorizontalLayout();
+        breadcrumb.addClassName("breadcrumb");
+        breadcrumb.getStyle().set("padding", "var(--lumo-space-s) var(--lumo-space-m)");
+        breadcrumb.getStyle().set("background-color", "var(--lumo-contrast-5pct)");
+        
+        Span adminText = new Span("Admin");
+        adminText.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        Span separator1 = new Span("/");
+        separator1.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        RouterLink eventsLink = new RouterLink("Events", EventsConsolidatedView.class);
+        eventsLink.getStyle().set("text-decoration", "none");
+        eventsLink.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        breadcrumb.add(adminText, separator1, eventsLink);
+        
+        if (eventId != null && eventId > 0) {
+            Span separator2 = new Span("/");
+            separator2.getStyle().set("margin", "0 var(--lumo-space-s)");
+            
+            Span eventIdSpan = new Span(eventId.toString());
+            eventIdSpan.getStyle().set("color", "var(--lumo-secondary-text-color)");
+            
+            breadcrumb.add(separator2, eventIdSpan);
+            
+            // Add current tab to breadcrumb if not on basic tab
+            Tab selectedTab = tabs.getSelectedTab();
+            if (selectedTab != null && selectedTab != basicTab) {
+                Span separator3 = new Span("/");
+                separator3.getStyle().set("margin", "0 var(--lumo-space-s)");
+                
+                String tabName = selectedTab.getLabel();
+                Span tabSpan = new Span(tabName);
+                tabSpan.getStyle().set("color", "var(--lumo-secondary-text-color)");
+                
+                breadcrumb.add(separator3, tabSpan);
+            }
+        } else {
+            Span separator2 = new Span("/");
+            separator2.getStyle().set("margin", "0 var(--lumo-space-s)");
+            
+            Span currentPage = new Span("Create New Event");
+            currentPage.getStyle().set("color", "var(--lumo-secondary-text-color)");
+            
+            breadcrumb.add(separator2, currentPage);
+        }
+        
+        return breadcrumb;
+    }
 
     @Override
     public void setParameter(BeforeEvent event, @WildcardParameter String parameter) {
@@ -183,22 +237,31 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     }
 
     private void setupHeader() {
+        VerticalLayout headerContainer = new VerticalLayout();
+        headerContainer.setPadding(false);
+        headerContainer.setSpacing(false);
+        headerContainer.setWidthFull();
+        
+        // Breadcrumb navigation
+        HorizontalLayout breadcrumb = createBreadcrumb();
+        
+        // Header with title and back button
         HorizontalLayout header = new HorizontalLayout();
         header.setWidthFull();
         header.setAlignItems(Alignment.CENTER);
         header.setJustifyContentMode(JustifyContentMode.BETWEEN);
         header.addClassName("event-detail-header");
         header.getStyle().set("padding", "var(--lumo-space-m)");
-        header.getStyle().set("background-color", "var(--lumo-contrast-5pct)");
         
-        H2 title = new H2(eventId == null ? "Create New Event" : "Edit Event");
+        H2 title = new H2(eventId == null ? "Create New Event" : currentEvent != null ? "Edit Event: " + currentEvent.title() : "Edit Event");
         
         Button backButton = new Button("Back to Events", new Icon(VaadinIcon.ARROW_LEFT));
         backButton.addClickListener(e -> navigateBack());
         
         header.add(title, backButton);
         
-        add(header);
+        headerContainer.add(breadcrumb, header);
+        add(headerContainer);
     }
 
     private void setupTabs() {
@@ -226,6 +289,17 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                     String newUrl = "admin/events/detail/" + eventId + "/" + selectedTab;
                     ui.getPage().getHistory().replaceState(null, newUrl);
                 });
+            }
+            // Update breadcrumb when tab changes
+            if (getComponentCount() > 0) {
+                Component firstComponent = getComponentAt(0);
+                if (firstComponent instanceof VerticalLayout) {
+                    VerticalLayout headerContainer = (VerticalLayout) firstComponent;
+                    if (headerContainer.getComponentCount() > 0) {
+                        headerContainer.remove(headerContainer.getComponentAt(0));
+                        headerContainer.addComponentAsFirst(createBreadcrumb());
+                    }
+                }
             }
         });
         
@@ -296,7 +370,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         titleField.setRequired(true);
         form.add(titleField, 2);
         
-        descriptionField.setHeight("200px");
+        descriptionField.setHeight("400px");
         form.add(descriptionField, 2);
         
         startDateTimeField.setRequiredIndicatorVisible(true);
@@ -344,6 +418,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         if (talkListComponent == null) {
             talkListComponent = new TalkListComponent(
                 eventId != null ? eventId : 0L,
+                currentEvent != null ? currentEvent.description() : null,
                 speakerApplicationService,
                 talkApplicationService
             );
@@ -481,7 +556,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private void setupFormFields() {
         // Configure field properties
         titleField.setMaxLength(80);
-        descriptionField.setMaxLength(50000);
+        // descriptionField.setMaxLength(50000); // MarkdownEditor doesn't have setMaxLength
         
         guestLimitField.setMin(0);
         guestLimitField.setMax(10000);
@@ -582,14 +657,9 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         if (eventOpt.isPresent()) {
             currentEvent = eventOpt.get();
             
-            // Update header
-            Component header = getComponentAt(0);
-            if (header instanceof HorizontalLayout) {
-                Component title = ((HorizontalLayout) header).getComponentAt(0);
-                if (title instanceof H2) {
-                    ((H2) title).setText("Edit Event: " + currentEvent.title());
-                }
-            }
+            // Update header by recreating it
+            remove(getComponentAt(0));
+            setupHeader();
             
             // Enable raffle tabs
             prizesTab.setEnabled(true);

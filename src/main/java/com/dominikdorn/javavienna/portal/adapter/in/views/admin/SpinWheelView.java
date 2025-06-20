@@ -18,7 +18,9 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
+import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.*;
 
 import java.util.HashMap;
@@ -40,6 +42,8 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
     private Map<String, ParticipantRecord> participants = new HashMap<>();
     private Optional<PrizeRecord> currentPrize;
     private boolean privacyMode = true; // Default to privacy mode enabled
+    private Long prizeId;
+    private VerticalLayout mainLayout;
 
     public SpinWheelView(PrizeApplicationService prizeService, ParticipantApplicationService meetupService) {
         this.prizeService = prizeService;
@@ -55,7 +59,13 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
         reactSpinWheel.addOnFinishSpin(this::handleSpinResult);
         reactSpinWheel.setSizeFull();
         
-        add(privacyToggle, reactSpinWheel);
+        // Create main layout
+        mainLayout = new VerticalLayout();
+        mainLayout.setSizeFull();
+        mainLayout.setPadding(false);
+        mainLayout.setSpacing(false);
+        
+        setSizeFull();
     }
 
     private void handleSpinResult(String participantId) {
@@ -218,6 +228,53 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
         UI.getCurrent().add(confettiComponent);
         confettiComponent.makeFullOverlay();
     }
+    
+    private void setupUI() {
+        removeAll();
+        
+        // Breadcrumb navigation
+        HorizontalLayout breadcrumb = new HorizontalLayout();
+        breadcrumb.addClassName("breadcrumb");
+        breadcrumb.getStyle().set("padding", "var(--lumo-space-s) var(--lumo-space-m)");
+        breadcrumb.getStyle().set("background-color", "var(--lumo-contrast-5pct)");
+        
+        Span adminText = new Span("Admin");
+        adminText.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        Span separator1 = new Span("/");
+        separator1.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        RouterLink eventsLink = new RouterLink("Events", EventsConsolidatedView.class);
+        eventsLink.getStyle().set("text-decoration", "none");
+        eventsLink.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        Span separator2 = new Span("/");
+        separator2.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        // Get event ID from the current prize if available
+        String eventIdStr = currentPrize.map(prize -> prize.eventId() != null ? prize.eventId().toString() : "").orElse("");
+        RouterLink eventLink = new RouterLink(eventIdStr, EventDetailView.class, eventIdStr + "/prizes");
+        eventLink.getStyle().set("text-decoration", "none");
+        eventLink.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        Span separator3 = new Span("/");
+        separator3.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        Span raffleText = new Span("Raffle");
+        raffleText.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        Span separator4 = new Span("/");
+        separator4.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        String prizeName = currentPrize.map(PrizeRecord::name).orElse(prizeId.toString());
+        Span currentPage = new Span(prizeName);
+        currentPage.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        
+        breadcrumb.add(adminText, separator1, eventsLink, separator2, eventLink, separator3, raffleText, separator4, currentPage);
+        
+        mainLayout.add(breadcrumb, privacyToggle, reactSpinWheel);
+        add(mainLayout);
+    }
 
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
@@ -232,7 +289,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
         }
 
         try {
-            Long prizeId = Long.parseLong(prizeIdParam.get());
+            this.prizeId = Long.parseLong(prizeIdParam.get());
 
             // Get the prize from the database
             Optional<PrizeRecord> optionalPrize = prizeService.getPrizeById(prizeId);
@@ -243,6 +300,9 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
             }
 
             this.currentPrize = optionalPrize;
+            
+            // Setup UI with breadcrumb
+            setupUI();
 
             // Load raffle participants from the database
             optionalPrize
