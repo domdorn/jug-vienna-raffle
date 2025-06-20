@@ -32,9 +32,12 @@ import com.vaadin.flow.data.binder.ValidationException;
 import com.vaadin.flow.router.*;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneId;
 import java.time.ZoneOffset;
+import java.time.ZonedDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -69,6 +72,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private final TextField titleField = new TextField("Event Title");
     private final TextArea descriptionField = new TextArea("Description");
     private final DateTimePicker startDateTimeField = new DateTimePicker("Start Date & Time");
+    private final DateTimePicker endDateTimeField = new DateTimePicker("End Date & Time");
     private final TextField durationField = new TextField("Duration");
     private final ComboBox<String> venueTypeField = new ComboBox<>("Venue Type");
     private final TextField howToFindUsField = new TextField("How to Find Us / Online Link");
@@ -128,6 +132,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         
         setupFormFields();
         bindFormFields();
+        setupDateTimeListeners();
     }
 
     @Override
@@ -289,8 +294,14 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         form.add(descriptionField, 2);
         
         startDateTimeField.setRequiredIndicatorVisible(true);
+        startDateTimeField.setHelperText("Time zone: Europe/Vienna");
+        endDateTimeField.setRequiredIndicatorVisible(true);
+        endDateTimeField.setHelperText("Time zone: Europe/Vienna");
         durationField.setPlaceholder("e.g., PT2H for 2 hours");
-        form.add(startDateTimeField, durationField);
+        durationField.setReadOnly(true);
+        durationField.setHelperText("Calculated from start and end times");
+        form.add(startDateTimeField, endDateTimeField);
+        form.add(durationField, 2);
         
         venueTypeField.setItems("online", "physical");
         venueTypeField.setRequired(true);
@@ -489,6 +500,13 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         // Set default values
         selfRsvpField.setValue(true);
         allowGuestsField.setValue(true);
+        
+        // Set default start time to next hour and end time 2 hours later
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime defaultStart = now.plusHours(1).withMinute(0).withSecond(0).withNano(0);
+        LocalDateTime defaultEnd = defaultStart.plusHours(2);
+        startDateTimeField.setValue(defaultStart);
+        endDateTimeField.setValue(defaultEnd);
         durationField.setValue("PT2H");
         
         // Set up combo box items
@@ -497,6 +515,24 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         statusField.setItemLabelGenerator(this::getStatusLabel);
     }
 
+    private void setupDateTimeListeners() {
+        // Calculate duration when start or end time changes
+        startDateTimeField.addValueChangeListener(e -> calculateDuration());
+        endDateTimeField.addValueChangeListener(e -> calculateDuration());
+    }
+    
+    private void calculateDuration() {
+        LocalDateTime start = startDateTimeField.getValue();
+        LocalDateTime end = endDateTimeField.getValue();
+        
+        if (start != null && end != null && end.isAfter(start)) {
+            Duration duration = Duration.between(start, end);
+            durationField.setValue(duration.toString());
+        } else {
+            durationField.setValue("");
+        }
+    }
+    
     private void bindFormFields() {
         binder.forField(titleField)
             .asRequired("Title is required")
@@ -508,6 +544,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         binder.forField(startDateTimeField)
             .asRequired("Start date/time is required")
             .bind(EventFormBean::getStartDateTime, EventFormBean::setStartDateTime);
+            
+        binder.forField(endDateTimeField)
+            .asRequired("End date/time is required")
+            .bind(EventFormBean::getEndDateTime, EventFormBean::setEndDateTime);
             
         binder.forField(durationField)
             .bind(EventFormBean::getDuration, EventFormBean::setDuration);
@@ -569,8 +609,21 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             EventFormBean formBean = new EventFormBean();
             formBean.setTitle(currentEvent.title());
             formBean.setDescription(currentEvent.description());
-            formBean.setStartDateTime(currentEvent.startDateTime() != null ? 
-                currentEvent.startDateTime().toLocalDateTime() : null);
+            LocalDateTime startDT = currentEvent.startDateTime() != null ? 
+                currentEvent.startDateTime().atZoneSameInstant(ZoneId.of("Europe/Vienna")).toLocalDateTime() : null;
+            formBean.setStartDateTime(startDT);
+            
+            // Calculate end time from start time + duration
+            if (startDT != null && currentEvent.duration() != null && !currentEvent.duration().isEmpty()) {
+                try {
+                    Duration duration = Duration.parse(currentEvent.duration());
+                    LocalDateTime endDT = startDT.plus(duration);
+                    formBean.setEndDateTime(endDT);
+                } catch (Exception e) {
+                    // If duration parsing fails, leave end time empty
+                }
+            }
+            
             formBean.setDuration(currentEvent.duration());
             formBean.setVenueType(currentEvent.venueId());
             formBean.setHowToFindUs(currentEvent.howToFindUs());
@@ -612,10 +665,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             EventFormBean formBean = new EventFormBean();
             binder.writeBean(formBean);
             
-            // Convert LocalDateTime to OffsetDateTime
+            // Convert LocalDateTime to OffsetDateTime using Europe/Vienna timezone
+            ZoneId viennaZone = ZoneId.of("Europe/Vienna");
             OffsetDateTime startDateTime = formBean.getStartDateTime() != null ?
-                formBean.getStartDateTime().atOffset(ZoneOffset.systemDefault().getRules()
-                    .getOffset(formBean.getStartDateTime())) : null;
+                formBean.getStartDateTime().atZone(viennaZone).toOffsetDateTime() : null;
             
             EventDraftRecord eventToSave;
             if (currentEvent != null) {
@@ -786,6 +839,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         private String title;
         private String description;
         private LocalDateTime startDateTime;
+        private LocalDateTime endDateTime;
         private String duration;
         private String venueType;
         private String howToFindUs;
@@ -808,6 +862,9 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         
         public LocalDateTime getStartDateTime() { return startDateTime; }
         public void setStartDateTime(LocalDateTime startDateTime) { this.startDateTime = startDateTime; }
+        
+        public LocalDateTime getEndDateTime() { return endDateTime; }
+        public void setEndDateTime(LocalDateTime endDateTime) { this.endDateTime = endDateTime; }
         
         public String getDuration() { return duration; }
         public void setDuration(String duration) { this.duration = duration; }

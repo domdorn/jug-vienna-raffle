@@ -29,6 +29,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 import java.time.format.DateTimeFormatter;
+import java.time.ZoneId;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -151,6 +152,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         Grid.Column<EventDraftRecord> dateColumn = eventGrid.addColumn(event -> 
             event.startDateTime() != null 
                 ? event.startDateTime()
+                    .atZoneSameInstant(ZoneId.of("Europe/Vienna"))
                     .format(DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm"))
                 : "")
             .setHeader("Date & Time")
