@@ -65,8 +65,33 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         this.meetupAPIService = meetupAPIService;
         this.participantApplicationService = participantApplicationService;
 
+        // Header with breadcrumb
+        VerticalLayout headerContainer = new VerticalLayout();
+        headerContainer.setPadding(false);
+        headerContainer.setSpacing(false);
+        headerContainer.setWidthFull();
+        
+        // Breadcrumb navigation
+        HorizontalLayout breadcrumb = new HorizontalLayout();
+        breadcrumb.addClassName("breadcrumb");
+        breadcrumb.getStyle().set("padding", "var(--lumo-space-s) var(--lumo-space-m)");
+        breadcrumb.getStyle().set("background-color", "var(--lumo-contrast-5pct)");
+        
+        Span adminText = new Span("Admin");
+        adminText.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        Span separator = new Span("/");
+        separator.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        Span currentPage = new Span("Events");
+        currentPage.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        
+        breadcrumb.add(adminText, separator, currentPage);
+        
         H2 header = new H2("Events Administration");
         header.addClassNames(LumoUtility.Margin.Top.MEDIUM, LumoUtility.Margin.Bottom.MEDIUM);
+        
+        headerContainer.add(breadcrumb, header);
 
         configureGrid();
         configureFilters();
@@ -74,7 +99,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         // Create toolbar with all buttons
         HorizontalLayout toolbar = createToolbar();
 
-        add(header, toolbar, eventGrid);
+        add(headerContainer, toolbar, eventGrid);
         setSizeFull();
 
         refreshEvents();

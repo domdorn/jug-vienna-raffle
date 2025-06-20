@@ -13,6 +13,8 @@ public record TalkRecord(
     String slidesUrl,
     String sourceCodeUrl,
     String videoUrl,
+    String talkLanguage,      // Language of the talk (e.g., "en", "de")
+    String slidesLanguage,    // Language of the slides (e.g., "en", "de")
     LocalDateTime createdAt,
     LocalDateTime updatedAt
 ) {
@@ -34,6 +36,8 @@ public record TalkRecord(
             null, // slidesUrl
             null, // sourceCodeUrl
             null, // videoUrl
+            "en", // Default to English
+            "en", // Default to English
             LocalDateTime.now(),
             LocalDateTime.now()
         );
@@ -42,28 +46,35 @@ public record TalkRecord(
     public TalkRecord withId(Long id) {
         return new TalkRecord(
             id, title, description, durationMinutes, orderIndex,
-            speakerIds, slidesUrl, sourceCodeUrl, videoUrl, createdAt, updatedAt
+            speakerIds, slidesUrl, sourceCodeUrl, videoUrl, talkLanguage, slidesLanguage, createdAt, updatedAt
         );
     }
     
     public TalkRecord withUpdatedAt(LocalDateTime updatedAt) {
         return new TalkRecord(
             id, title, description, durationMinutes, orderIndex,
-            speakerIds, slidesUrl, sourceCodeUrl, videoUrl, createdAt, updatedAt
+            speakerIds, slidesUrl, sourceCodeUrl, videoUrl, talkLanguage, slidesLanguage, createdAt, updatedAt
         );
     }
     
     public TalkRecord withOrderIndex(Integer orderIndex) {
         return new TalkRecord(
             id, title, description, durationMinutes, orderIndex,
-            speakerIds, slidesUrl, sourceCodeUrl, videoUrl, createdAt, LocalDateTime.now()
+            speakerIds, slidesUrl, sourceCodeUrl, videoUrl, talkLanguage, slidesLanguage, createdAt, LocalDateTime.now()
         );
     }
     
     public TalkRecord withResources(String slidesUrl, String sourceCodeUrl, String videoUrl) {
         return new TalkRecord(
             id, title, description, durationMinutes, orderIndex,
-            speakerIds, slidesUrl, sourceCodeUrl, videoUrl, createdAt, LocalDateTime.now()
+            speakerIds, slidesUrl, sourceCodeUrl, videoUrl, talkLanguage, slidesLanguage, createdAt, LocalDateTime.now()
+        );
+    }
+    
+    public TalkRecord withLanguages(String talkLanguage, String slidesLanguage) {
+        return new TalkRecord(
+            id, title, description, durationMinutes, orderIndex,
+            speakerIds, slidesUrl, sourceCodeUrl, videoUrl, talkLanguage, slidesLanguage, createdAt, LocalDateTime.now()
         );
     }
 }

@@ -15,14 +15,17 @@ import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.theme.lumo.LumoUtility;
+import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 import java.time.format.DateTimeFormatter;
 
 @Route(value = "admin/prize-templates", layout = MainLayout.class)
 @PageTitle("Prize Templates")
+@Menu(order = 3, icon = LineAwesomeIconUrl.GIFT_SOLID, title = "Prize Templates")
 @com.vaadin.flow.server.auth.AnonymousAllowed
 public class PrizeTemplatesView extends VerticalLayout {
 
@@ -31,6 +34,23 @@ public class PrizeTemplatesView extends VerticalLayout {
 
     public PrizeTemplatesView(PrizeApplicationService prizeService) {
         this.prizeService = prizeService;
+
+        // Breadcrumb navigation
+        HorizontalLayout breadcrumb = new HorizontalLayout();
+        breadcrumb.addClassName("breadcrumb");
+        breadcrumb.getStyle().set("padding", "var(--lumo-space-s) var(--lumo-space-m)");
+        breadcrumb.getStyle().set("background-color", "var(--lumo-contrast-5pct)");
+        
+        com.vaadin.flow.component.html.Span adminText = new com.vaadin.flow.component.html.Span("Admin");
+        adminText.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        com.vaadin.flow.component.html.Span separator = new com.vaadin.flow.component.html.Span("/");
+        separator.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        com.vaadin.flow.component.html.Span currentPage = new com.vaadin.flow.component.html.Span("Prize Templates");
+        currentPage.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        
+        breadcrumb.add(adminText, separator, currentPage);
 
         H2 header = new H2("Prize Templates");
         header.addClassNames(LumoUtility.Margin.Top.MEDIUM, LumoUtility.Margin.Bottom.MEDIUM);
@@ -49,7 +69,7 @@ public class PrizeTemplatesView extends VerticalLayout {
         toolbar.setWidthFull();
         toolbar.setJustifyContentMode(JustifyContentMode.END);
 
-        add(header, toolbar, templateGrid);
+        add(breadcrumb, header, toolbar, templateGrid);
         setSizeFull();
 
         refreshTemplates();

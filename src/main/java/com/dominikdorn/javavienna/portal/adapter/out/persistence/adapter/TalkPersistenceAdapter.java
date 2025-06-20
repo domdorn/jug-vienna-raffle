@@ -128,4 +128,15 @@ public class TalkPersistenceAdapter implements TalkPort {
         var saved = talkRepository.save(talk);
         return EntityToDomainMapper.toTalkRecord(saved);
     }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public Long findEventIdForTalk(Long talkId) {
+        log.debug("Finding event ID for talk: {}", talkId);
+        Long eventId = talkRepository.findEventIdByTalkId(talkId);
+        if (eventId == null) {
+            throw new IllegalArgumentException("Talk not found or not associated with an event: " + talkId);
+        }
+        return eventId;
+    }
 }

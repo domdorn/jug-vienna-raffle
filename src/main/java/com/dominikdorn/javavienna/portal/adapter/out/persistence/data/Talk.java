@@ -54,6 +54,14 @@ public class Talk extends AbstractEntity {
     @Column(name = "video_url")
     private String videoUrl;
 
+    @Size(max = 10)
+    @Column(name = "talk_language", length = 10)
+    private String talkLanguage = "en";
+
+    @Size(max = 10)
+    @Column(name = "slides_language", length = 10)
+    private String slidesLanguage = "en";
+
     @Column(name = "created_at", nullable = false, updatable = false)
     private LocalDateTime createdAt;
 

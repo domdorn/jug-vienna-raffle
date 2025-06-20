@@ -50,4 +50,9 @@ public interface TalkApplicationService {
      * Delete talks that are not in the provided list for an event
      */
     void deleteRemovedTalks(Long eventId, List<Long> currentTalkIds);
+    
+    /**
+     * Get talks by speaker ID
+     */
+    List<TalkRecord> getTalksBySpeakerId(Long speakerId);
 }

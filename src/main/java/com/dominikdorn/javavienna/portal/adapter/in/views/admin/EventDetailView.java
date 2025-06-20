@@ -59,6 +59,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private final EventDraftApplicationService eventDraftApplicationService;
     private final TalkApplicationService talkApplicationService;
     private final SpeakerApplicationService speakerApplicationService;
+    private final CompanyApplicationService companyApplicationService;
     private final DescriptionGeneratorService descriptionGenerator;
     private final PrizeApplicationService prizeApplicationService;
     private final ParticipantApplicationService participantApplicationService;
@@ -97,6 +98,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     // Components
     private final Tabs tabs = new Tabs();
     private final VerticalLayout contentLayout = new VerticalLayout();
+    private VerticalLayout headerContainer;
     private TalkListComponent talkListComponent;
     
     // Tabs
@@ -110,6 +112,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             EventDraftApplicationService eventDraftApplicationService,
             TalkApplicationService talkApplicationService,
             SpeakerApplicationService speakerApplicationService,
+            CompanyApplicationService companyApplicationService,
             DescriptionGeneratorService descriptionGenerator,
             PrizeApplicationService prizeApplicationService,
             ParticipantApplicationService participantApplicationService) {
@@ -117,6 +120,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         this.eventDraftApplicationService = eventDraftApplicationService;
         this.talkApplicationService = talkApplicationService;
         this.speakerApplicationService = speakerApplicationService;
+        this.companyApplicationService = companyApplicationService;
         this.descriptionGenerator = descriptionGenerator;
         this.prizeApplicationService = prizeApplicationService;
         this.participantApplicationService = participantApplicationService;
@@ -125,9 +129,16 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         setSpacing(false);
         setPadding(false);
         
-        setupHeader();
+        // Create a placeholder for the header that will be updated later
+        headerContainer = new VerticalLayout();
+        headerContainer.setPadding(false);
+        headerContainer.setSpacing(false);
+        headerContainer.setWidthFull();
+        
         setupTabs();
-        add(tabs, contentLayout);
+        
+        // Add components in the correct order: header first, then tabs and content
+        add(headerContainer, tabs, contentLayout);
         
         contentLayout.setSizeFull();
         contentLayout.setPadding(true);
@@ -231,16 +242,15 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             // New event
             currentEvent = null;
             eventId = null; // Ensure eventId is null for new events
+            setupHeader(); // Setup header for new event
             tabs.setSelectedTab(basicTab);
             showBasicInfo();
         }
     }
 
     private void setupHeader() {
-        VerticalLayout headerContainer = new VerticalLayout();
-        headerContainer.setPadding(false);
-        headerContainer.setSpacing(false);
-        headerContainer.setWidthFull();
+        // Clear existing content
+        headerContainer.removeAll();
         
         // Breadcrumb navigation
         HorizontalLayout breadcrumb = createBreadcrumb();
@@ -261,7 +271,6 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         header.add(title, backButton);
         
         headerContainer.add(breadcrumb, header);
-        add(headerContainer);
     }
 
     private void setupTabs() {
@@ -420,7 +429,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                 eventId != null ? eventId : 0L,
                 currentEvent != null ? currentEvent.description() : null,
                 speakerApplicationService,
-                talkApplicationService
+                talkApplicationService,
+                companyApplicationService
             );
         }
         
@@ -657,8 +667,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         if (eventOpt.isPresent()) {
             currentEvent = eventOpt.get();
             
-            // Update header by recreating it
-            remove(getComponentAt(0));
+            // Update header
             setupHeader();
             
             // Enable raffle tabs

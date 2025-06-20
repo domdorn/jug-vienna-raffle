@@ -89,6 +89,10 @@ public class MainLayout extends AppLayout {
         SideNavItem speakers = new SideNavItem("Speakers", "speakers",
             new SvgIcon(LineAwesomeIconUrl.USERS_SOLID));
         nav.addItem(speakers);
+        
+        SideNavItem companies = new SideNavItem("Companies", "companies",
+            new SvgIcon(LineAwesomeIconUrl.BUILDING_SOLID));
+        nav.addItem(companies);
 
         // Admin Section
         SideNavItem adminSection = new SideNavItem("Admin");
@@ -115,6 +119,10 @@ public class MainLayout extends AppLayout {
         SideNavItem prizeTemplates = new SideNavItem("Prize Templates", "admin/prize-templates", 
             new SvgIcon(LineAwesomeIconUrl.GIFT_SOLID));
         adminSection.addItem(prizeTemplates);
+        
+        SideNavItem companiesAdmin = new SideNavItem("Companies", "admin/companies",
+            new SvgIcon(LineAwesomeIconUrl.BUILDING_SOLID));
+        adminSection.addItem(companiesAdmin);
         
         nav.addItem(adminSection);
 

@@ -19,4 +19,7 @@ public interface TalkRepository extends JpaRepository<Talk, Long> {
     
     @Query("SELECT MAX(t.orderIndex) FROM Talk t WHERE t.event.id = :eventId")
     Integer findMaxOrderIndexByEventId(@Param("eventId") Long eventId);
+    
+    @Query("SELECT t.event.id FROM Talk t WHERE t.id = :talkId")
+    Long findEventIdByTalkId(@Param("talkId") Long talkId);
 }

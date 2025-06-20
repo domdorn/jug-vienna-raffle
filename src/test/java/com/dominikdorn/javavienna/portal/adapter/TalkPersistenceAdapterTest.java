@@ -79,7 +79,7 @@ class TalkPersistenceAdapterTest {
         
         testTalkRecord = new TalkRecord(
             1L, "Introduction to Spring Boot", "A comprehensive overview",
-            45, 1, Arrays.asList(1L), null, null, null, now, now
+            45, 1, Arrays.asList(1L), null, null, null, "en", "en", now, now
         );
     }
 

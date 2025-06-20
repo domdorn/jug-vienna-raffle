@@ -20,4 +20,6 @@ public interface TalkPort {
     void reorderTalks(Long eventId, List<Long> talkIds);
     
     TalkRecord updateSpeakers(Long talkId, List<Long> speakerIds);
+    
+    Long findEventIdForTalk(Long talkId);
 }

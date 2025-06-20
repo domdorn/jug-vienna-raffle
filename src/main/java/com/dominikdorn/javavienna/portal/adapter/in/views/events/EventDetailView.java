@@ -23,6 +23,8 @@ import com.vaadin.flow.router.*;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 import java.util.Map;
@@ -36,6 +38,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
     
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("h:mm a");
+    private static final ZoneId VIENNA_ZONE = ZoneId.of("Europe/Vienna");
 
     public EventDetailView(EventApplicationService eventApplicationService) {
         this.eventApplicationService = eventApplicationService;
@@ -77,19 +80,38 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
 
         // Date and time
         if (event.startDateTime() != null) {
+            // Convert OffsetDateTime to ZonedDateTime with Vienna timezone
+            ZonedDateTime viennaStartTime = event.startDateTime().atZoneSameInstant(VIENNA_ZONE);
+            
             HorizontalLayout dateTime = new HorizontalLayout();
             dateTime.setAlignItems(Alignment.CENTER);
             
             Icon calendarIcon = new Icon(VaadinIcon.CALENDAR);
             calendarIcon.addClassName(LumoUtility.Margin.Right.SMALL);
             
-            Span date = new Span(event.startDateTime().format(DATE_FORMATTER));
+            Span date = new Span(viennaStartTime.format(DATE_FORMATTER));
             date.addClassName(LumoUtility.FontWeight.MEDIUM);
             
             Icon clockIcon = new Icon(VaadinIcon.CLOCK);
             clockIcon.addClassNames(LumoUtility.Margin.Left.MEDIUM, LumoUtility.Margin.Right.SMALL);
             
-            Span time = new Span(event.startDateTime().format(TIME_FORMATTER));
+            // Show start time - end time (or just start time if no duration)
+            String timeText;
+            if (event.duration() != null && !event.duration().isEmpty()) {
+                try {
+                    // Parse ISO 8601 duration (e.g., "PT2H30M")
+                    java.time.Duration duration = java.time.Duration.parse(event.duration());
+                    ZonedDateTime viennaEndTime = viennaStartTime.plus(duration);
+                    timeText = viennaStartTime.format(TIME_FORMATTER) + " - " + viennaEndTime.format(TIME_FORMATTER);
+                } catch (Exception e) {
+                    // If duration parsing fails, just show start time
+                    timeText = viennaStartTime.format(TIME_FORMATTER);
+                }
+            } else {
+                timeText = viennaStartTime.format(TIME_FORMATTER);
+            }
+            
+            Span time = new Span(timeText + " (Vienna time)");
             time.addClassName(LumoUtility.FontWeight.MEDIUM);
             
             dateTime.add(calendarIcon, date, clockIcon, time);
@@ -136,8 +158,12 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                 talkCard.add(talkTitle);
                 
                 if (talk.description() != null && !talk.description().isEmpty()) {
-                    Paragraph talkDescription = new Paragraph(talk.description());
+                    Div talkDescription = new Div();
+                    // Use pre-wrap to preserve line breaks and whitespace
+                    talkDescription.setText(talk.description());
                     talkDescription.addClassName(LumoUtility.TextColor.SECONDARY);
+                    talkDescription.getStyle().set("white-space", "pre-wrap");
+                    talkDescription.getStyle().set("word-wrap", "break-word");
                     talkCard.add(talkDescription);
                 }
                 
@@ -284,9 +310,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             descriptionHeader.addClassName(LumoUtility.Margin.Top.LARGE);
             add(descriptionHeader);
             
-            // Parse description as HTML-like content
+            // Convert markdown to HTML for display
             Div descriptionDiv = new Div();
-            descriptionDiv.getElement().setProperty("innerHTML", event.description());
+            String htmlDescription = convertMarkdownToHtml(event.description());
+            descriptionDiv.getElement().setProperty("innerHTML", htmlDescription);
             descriptionDiv.addClassNames(
                 LumoUtility.Padding.MEDIUM,
                 LumoUtility.Background.CONTRAST_5,
@@ -309,5 +336,58 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             meetupLink.add(viewOnMeetup);
             add(meetupLink);
         }
+    }
+    
+    /**
+     * Simple markdown to HTML converter.
+     * Supports basic formatting that Meetup commonly uses.
+     */
+    private String convertMarkdownToHtml(String markdown) {
+        if (markdown == null || markdown.isEmpty()) {
+            return "<p style='color: var(--lumo-secondary-text-color);'>No content</p>";
+        }
+        
+        // Escape HTML
+        String html = markdown
+            .replace("&", "&amp;")
+            .replace("<", "&lt;")
+            .replace(">", "&gt;");
+        
+        // Convert line breaks
+        html = html.replace("\n\n", "</p><p>");
+        html = "<p>" + html + "</p>";
+        
+        // Headers
+        html = html.replaceAll("(?m)^### (.+)$", "<h3>$1</h3>");
+        html = html.replaceAll("(?m)^## (.+)$", "<h2>$1</h2>");
+        html = html.replaceAll("(?m)^# (.+)$", "<h1>$1</h1>");
+        
+        // Bold and italic
+        html = html.replaceAll("\\*\\*(.+?)\\*\\*", "<strong>$1</strong>");
+        html = html.replaceAll("\\*(.+?)\\*", "<em>$1</em>");
+        html = html.replaceAll("__(.+?)__", "<strong>$1</strong>");
+        html = html.replaceAll("_(.+?)_", "<em>$1</em>");
+        
+        // Links
+        html = html.replaceAll("\\[([^\\]]+)\\]\\(([^\\)]+)\\)", "<a href=\"$2\" target=\"_blank\">$1</a>");
+        
+        // Lists
+        html = html.replaceAll("(?m)^\\* (.+)$", "<li>$1</li>");
+        html = html.replaceAll("(?m)^- (.+)$", "<li>$1</li>");
+        html = html.replaceAll("(?m)^\\d+\\. (.+)$", "<li>$1</li>");
+        html = html.replaceAll("(<li>.*</li>\\s*)+", "<ul>$0</ul>");
+        
+        // Code blocks
+        html = html.replaceAll("`([^`]+)`", "<code>$1</code>");
+        
+        // Line breaks
+        html = html.replace("\n", "<br>");
+        
+        // Clean up empty paragraphs
+        html = html.replaceAll("<p>\\s*</p>", "");
+        html = html.replaceAll("<p><br>", "<p>");
+        html = html.replaceAll("<br></p>", "</p>");
+        
+        return html;
     }
 }

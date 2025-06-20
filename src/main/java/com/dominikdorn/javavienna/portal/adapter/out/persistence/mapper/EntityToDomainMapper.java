@@ -1,13 +1,16 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper;
 
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Company;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Event;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Member;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Participant;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Prize;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.PrizeTemplate;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Speaker;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.SpeakerCompany;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Talk;
 // Import Java class for API models
+import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
@@ -16,6 +19,7 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.Attendan
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStatus;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 
@@ -518,6 +522,8 @@ public class EntityToDomainMapper {
         entity.getSlidesUrl(),
         entity.getSourceCodeUrl(),
         entity.getVideoUrl(),
+        entity.getTalkLanguage(),
+        entity.getSlidesLanguage(),
         entity.getCreatedAt(),
         entity.getUpdatedAt()
     );
@@ -538,6 +544,8 @@ public class EntityToDomainMapper {
     entity.setSlidesUrl(record.slidesUrl());
     entity.setSourceCodeUrl(record.sourceCodeUrl());
     entity.setVideoUrl(record.videoUrl());
+    entity.setTalkLanguage(record.talkLanguage());
+    entity.setSlidesLanguage(record.slidesLanguage());
     entity.setCreatedAt(record.createdAt());
     entity.setUpdatedAt(record.updatedAt());
     
@@ -557,6 +565,96 @@ public class EntityToDomainMapper {
     entity.setSlidesUrl(record.slidesUrl());
     entity.setSourceCodeUrl(record.sourceCodeUrl());
     entity.setVideoUrl(record.videoUrl());
+    entity.setTalkLanguage(record.talkLanguage());
+    entity.setSlidesLanguage(record.slidesLanguage());
+    
+    return entity;
+  }
+  
+  // Company mapping methods
+  
+  /**
+   * Convert Company JPA entity to CompanyRecord domain model
+   */
+  public static CompanyRecord toCompanyRecord(Company entity) {
+    if (entity == null) return null;
+    
+    return new CompanyRecord(
+        entity.getId(),
+        entity.getName(),
+        entity.getLogoUrl(),
+        entity.getWebsiteUrl(),
+        entity.getDescription(),
+        entity.getCreatedAt(),
+        entity.getUpdatedAt()
+    );
+  }
+  
+  /**
+   * Convert CompanyRecord domain model to Company JPA entity
+   */
+  public static Company toCompanyEntity(CompanyRecord record) {
+    if (record == null) return null;
+    
+    Company entity = new Company();
+    entity.setId(record.id());
+    entity.setName(record.name());
+    entity.setLogoUrl(record.logoUrl());
+    entity.setWebsiteUrl(record.websiteUrl());
+    entity.setDescription(record.description());
+    
+    return entity;
+  }
+  
+  /**
+   * Update existing Company entity from CompanyRecord
+   */
+  public static Company updateCompanyEntity(Company entity, CompanyRecord record) {
+    if (entity == null || record == null) return entity;
+    
+    entity.setName(record.name());
+    entity.setLogoUrl(record.logoUrl());
+    entity.setWebsiteUrl(record.websiteUrl());
+    entity.setDescription(record.description());
+    
+    return entity;
+  }
+  
+  // SpeakerCompany mapping methods
+  
+  /**
+   * Convert SpeakerCompany JPA entity to SpeakerCompanyRecord domain model
+   */
+  public static SpeakerCompanyRecord toSpeakerCompanyRecord(SpeakerCompany entity) {
+    if (entity == null) return null;
+    
+    return new SpeakerCompanyRecord(
+        entity.getId(),
+        entity.getSpeaker().getId(),
+        entity.getCompany().getId(),
+        entity.getStartDate(),
+        entity.getEndDate(),
+        entity.getJobTitle(),
+        entity.getCurrent(),
+        entity.getCreatedAt(),
+        entity.getUpdatedAt()
+    );
+  }
+  
+  /**
+   * Convert SpeakerCompanyRecord domain model to SpeakerCompany JPA entity
+   */
+  public static SpeakerCompany toSpeakerCompanyEntity(SpeakerCompanyRecord record) {
+    if (record == null) return null;
+    
+    SpeakerCompany entity = new SpeakerCompany();
+    entity.setId(record.id());
+    entity.setStartDate(record.startDate());
+    entity.setEndDate(record.endDate());
+    entity.setJobTitle(record.jobTitle());
+    entity.setCurrent(record.current());
+    
+    // Note: speaker and company must be set separately by the persistence adapter
     
     return entity;
   }

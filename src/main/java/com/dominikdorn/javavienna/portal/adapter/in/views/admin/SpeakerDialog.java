@@ -1,12 +1,20 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
+import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.formlayout.FormLayout;
+import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
@@ -17,13 +25,25 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.ValidationException;
 
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.function.Consumer;
 
 public class SpeakerDialog extends Dialog {
 
     private final TextField nameField = new TextField("Name");
-    private final TextField companyField = new TextField("Company");
+    private final TextField companyField = new TextField("Company (legacy text)");
     private final TextField titleField = new TextField("Title");
+    
+    // New company management fields
+    private final Grid<CompanyRelationship> companyGrid = new Grid<>(CompanyRelationship.class);
+    private final ComboBox<CompanyRecord> companyComboBox = new ComboBox<>("Add Company");
+    private final TextField jobTitleField = new TextField("Job Title");
+    private final DatePicker startDatePicker = new DatePicker("Start Date");
+    private final DatePicker endDatePicker = new DatePicker("End Date");
+    private final List<CompanyRelationship> companyRelationships = new ArrayList<>();
     private final TextField profilePicUrlField = new TextField("Profile Picture URL");
     private final TextArea bioField = new TextArea("Bio");
     private final TextField linkedinUrlField = new TextField("LinkedIn URL");
@@ -32,20 +52,25 @@ public class SpeakerDialog extends Dialog {
     private final TextField websiteUrlField = new TextField("Website URL");
     
     private final Binder<SpeakerFormBean> binder = new Binder<>(SpeakerFormBean.class);
-    private final Consumer<SpeakerRecord> saveHandler;
+    private final Consumer<SpeakerWithCompanies> saveHandler;
     private final SpeakerApplicationService speakerApplicationService;
+    private final CompanyApplicationService companyApplicationService;
     private SpeakerRecord originalSpeaker;
 
-    public SpeakerDialog(SpeakerRecord speaker, Consumer<SpeakerRecord> saveHandler, SpeakerApplicationService speakerApplicationService) {
+    public SpeakerDialog(SpeakerRecord speaker, Consumer<SpeakerWithCompanies> saveHandler, 
+                        SpeakerApplicationService speakerApplicationService,
+                        CompanyApplicationService companyApplicationService) {
         this.saveHandler = saveHandler;
         this.speakerApplicationService = speakerApplicationService;
+        this.companyApplicationService = companyApplicationService;
         this.originalSpeaker = speaker;
         
         setHeaderTitle(speaker == null ? "Add Speaker" : "Edit Speaker");
         setModal(true);
         setDraggable(false);
         setResizable(false);
-        setWidth("600px");
+        setWidth("800px");
+        setMaxHeight("90vh");
         
         add(createFormLayout());
         
@@ -60,6 +85,19 @@ public class SpeakerDialog extends Dialog {
         
         if (speaker != null) {
             populateForm(speaker);
+            loadCompanyRelationships(speaker.id());
+        }
+    }
+    
+    private void loadCompanyRelationships(Long speakerId) {
+        if (speakerId != null) {
+            List<SpeakerCompanyRecord> speakerCompanies = companyApplicationService.getCompaniesForSpeaker(speakerId);
+            companyRelationships.clear();
+            for (SpeakerCompanyRecord sc : speakerCompanies) {
+                Optional<CompanyRecord> company = companyApplicationService.getCompanyById(sc.companyId());
+                company.ifPresent(c -> companyRelationships.add(new CompanyRelationship(sc, c)));
+            }
+            companyGrid.setItems(companyRelationships);
         }
     }
     
@@ -113,11 +151,142 @@ public class SpeakerDialog extends Dialog {
         socialLayout.add(githubHandleField);
         socialLayout.add(websiteUrlField);
         
-        VerticalLayout layout = new VerticalLayout(formLayout, socialHeader, socialLayout);
+        // Company management section
+        H3 companyHeader = new H3("Company Affiliations");
+        companyHeader.getStyle().set("margin-top", "var(--lumo-space-m)");
+        companyHeader.getStyle().set("margin-bottom", "0");
+        
+        configureCompanyGrid();
+        configureCompanyForm();
+        
+        HorizontalLayout companyFormLayout = new HorizontalLayout();
+        companyFormLayout.setWidthFull();
+        companyFormLayout.setAlignItems(FlexComponent.Alignment.END);
+        companyFormLayout.add(companyComboBox, jobTitleField, startDatePicker, endDatePicker);
+        
+        Button addCompanyButton = new Button("Add", VaadinIcon.PLUS.create());
+        addCompanyButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        addCompanyButton.addClickListener(e -> addCompanyRelationship());
+        companyFormLayout.add(addCompanyButton);
+        
+        VerticalLayout layout = new VerticalLayout(
+            formLayout, 
+            socialHeader, 
+            socialLayout,
+            companyHeader,
+            companyFormLayout,
+            companyGrid
+        );
         layout.setPadding(false);
         layout.setSpacing(true);
         
         return layout;
+    }
+    
+    private void configureCompanyGrid() {
+        companyGrid.removeAllColumns();
+        companyGrid.setHeight("200px");
+        
+        companyGrid.addColumn(cr -> cr.company.name())
+            .setHeader("Company")
+            .setFlexGrow(1);
+            
+        companyGrid.addColumn(cr -> cr.speakerCompany.jobTitle())
+            .setHeader("Job Title")
+            .setFlexGrow(1);
+            
+        companyGrid.addColumn(cr -> {
+            String dateRange = "";
+            if (cr.speakerCompany.startDate() != null) {
+                dateRange = cr.speakerCompany.startDate().toString();
+            }
+            if (cr.speakerCompany.endDate() != null) {
+                dateRange += " - " + cr.speakerCompany.endDate().toString();
+            } else if (Boolean.TRUE.equals(cr.speakerCompany.current())) {
+                dateRange += " - Present";
+            }
+            return dateRange;
+        }).setHeader("Period").setAutoWidth(true);
+        
+        companyGrid.addComponentColumn(cr -> {
+            Button removeButton = new Button(VaadinIcon.TRASH.create());
+            removeButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
+            removeButton.addClickListener(e -> {
+                companyRelationships.remove(cr);
+                companyGrid.setItems(companyRelationships);
+            });
+            return removeButton;
+        }).setHeader("Actions").setAutoWidth(true);
+    }
+    
+    private void configureCompanyForm() {
+        // Load all companies for the combo box
+        List<CompanyRecord> allCompanies = companyApplicationService.getAllCompanies();
+        companyComboBox.setItems(allCompanies);
+        companyComboBox.setItemLabelGenerator(CompanyRecord::name);
+        companyComboBox.setWidthFull();
+        
+        jobTitleField.setWidthFull();
+        startDatePicker.setWidthFull();
+        endDatePicker.setWidthFull();
+        
+        // Set end date to null when marking as current
+        endDatePicker.addValueChangeListener(e -> {
+            if (e.getValue() == null) {
+                startDatePicker.setMax(LocalDate.now());
+            } else {
+                startDatePicker.setMax(e.getValue());
+            }
+        });
+        
+        startDatePicker.addValueChangeListener(e -> {
+            if (e.getValue() != null) {
+                endDatePicker.setMin(e.getValue());
+            }
+        });
+    }
+    
+    private void addCompanyRelationship() {
+        CompanyRecord selectedCompany = companyComboBox.getValue();
+        if (selectedCompany == null) {
+            Notification.show("Please select a company", 3000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            return;
+        }
+        
+        // Check if already exists
+        boolean alreadyExists = companyRelationships.stream()
+            .anyMatch(cr -> cr.company.id().equals(selectedCompany.id()) && 
+                           cr.speakerCompany.startDate() != null &&
+                           cr.speakerCompany.startDate().equals(startDatePicker.getValue()));
+                           
+        if (alreadyExists) {
+            Notification.show("This company affiliation already exists", 3000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            return;
+        }
+        
+        // Create new relationship
+        SpeakerCompanyRecord newRelation = new SpeakerCompanyRecord(
+            null, // ID will be set when saved
+            originalSpeaker != null ? originalSpeaker.id() : null,
+            selectedCompany.id(),
+            startDatePicker.getValue(),
+            endDatePicker.getValue(),
+            jobTitleField.getValue(),
+            endDatePicker.getValue() == null, // is current if no end date
+            null, // createdAt
+            null  // updatedAt
+        );
+        
+        companyRelationships.add(new CompanyRelationship(newRelation, selectedCompany));
+        companyGrid.setItems(companyRelationships);
+        
+        // Clear form
+        companyComboBox.clear();
+        jobTitleField.clear();
+        startDatePicker.clear();
+        endDatePicker.clear();
     }
     
     private void configureBinder() {
@@ -239,13 +408,15 @@ public class SpeakerDialog extends Dialog {
                 );
             }
             
-            saveHandler.accept(speaker);
+            // Pass both speaker and company relationships to the save handler
+            saveHandler.accept(new SpeakerWithCompanies(speaker, companyRelationships));
             close();
         } catch (ValidationException e) {
             Notification.show("Please fix the validation errors", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
         }
     }
+    
     
     // Form bean for data binding
     public static class SpeakerFormBean {
@@ -287,4 +458,18 @@ public class SpeakerDialog extends Dialog {
         public String getWebsiteUrl() { return websiteUrl; }
         public void setWebsiteUrl(String websiteUrl) { this.websiteUrl = websiteUrl; }
     }
+    
+    // Inner class to hold company relationship data
+    public static class CompanyRelationship {
+        public final SpeakerCompanyRecord speakerCompany;
+        public final CompanyRecord company;
+        
+        public CompanyRelationship(SpeakerCompanyRecord speakerCompany, CompanyRecord company) {
+            this.speakerCompany = speakerCompany;
+            this.company = company;
+        }
+    }
+    
+    // Record to hold speaker and company relationships together
+    public record SpeakerWithCompanies(SpeakerRecord speaker, List<CompanyRelationship> companyRelationships) {}
 }

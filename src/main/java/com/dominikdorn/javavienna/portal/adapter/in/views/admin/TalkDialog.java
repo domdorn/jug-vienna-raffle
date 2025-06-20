@@ -1,8 +1,10 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.adapter.in.views.admin.SpeakerDialog.SpeakerWithCompanies;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -19,9 +21,14 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.textfield.IntegerField;
 import com.vaadin.flow.component.textfield.TextArea;
 import com.vaadin.flow.component.textfield.TextField;
+import com.vaadin.flow.component.select.Select;
+import com.vaadin.flow.component.details.Details;
+import com.vaadin.flow.component.details.DetailsVariant;
 import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.ValidationException;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,6 +37,8 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public class TalkDialog extends Dialog {
+    
+    private static final Logger log = LoggerFactory.getLogger(TalkDialog.class);
 
     private final TextField titleField = new TextField("Talk Title");
     private final TextArea descriptionField = new TextArea("Description");
@@ -38,15 +47,24 @@ public class TalkDialog extends Dialog {
     private final TextField slidesUrlField = new TextField("Slides URL");
     private final TextField sourceCodeUrlField = new TextField("Source Code URL");
     private final TextField videoUrlField = new TextField("Video URL");
+    private final Select<String> talkLanguageField = new Select<>();
+    private final Select<String> slidesLanguageField = new Select<>();
     
     private final Binder<TalkFormBean> binder = new Binder<>(TalkFormBean.class);
     private final Consumer<TalkRecord> saveHandler;
     private final SpeakerApplicationService speakerApplicationService;
+    private final CompanyApplicationService companyApplicationService;
     private TalkRecord originalTalk;
+    private final String eventDescription;
 
-    public TalkDialog(TalkRecord talk, SpeakerApplicationService speakerApplicationService, Consumer<TalkRecord> saveHandler) {
+    public TalkDialog(TalkRecord talk, String eventDescription, 
+                     SpeakerApplicationService speakerApplicationService,
+                     CompanyApplicationService companyApplicationService,
+                     Consumer<TalkRecord> saveHandler) {
         this.originalTalk = talk;
+        this.eventDescription = eventDescription;
         this.speakerApplicationService = speakerApplicationService;
+        this.companyApplicationService = companyApplicationService;
         this.saveHandler = saveHandler;
         
         setHeaderTitle(talk == null ? "Add Talk" : "Edit Talk");
@@ -101,10 +119,45 @@ public class TalkDialog extends Dialog {
         videoUrlField.setPlaceholder("https://youtube.com/watch?v=...");
         videoUrlField.setPrefixComponent(new Icon(VaadinIcon.MOVIE));
         
+        // Configure language fields
+        talkLanguageField.setLabel("Talk Language");
+        talkLanguageField.setItems("en", "de");
+        talkLanguageField.setItemLabelGenerator(lang -> switch(lang) {
+            case "en" -> "English";
+            case "de" -> "German";
+            default -> lang;
+        });
+        talkLanguageField.setValue("en");
+        talkLanguageField.setWidthFull();
+        
+        slidesLanguageField.setLabel("Slides Language");
+        slidesLanguageField.setItems("en", "de");
+        slidesLanguageField.setItemLabelGenerator(lang -> switch(lang) {
+            case "en" -> "English";
+            case "de" -> "German";
+            default -> lang;
+        });
+        slidesLanguageField.setValue("en");
+        slidesLanguageField.setWidthFull();
+        
         FormLayout formLayout = new FormLayout();
         formLayout.setResponsiveSteps(
             new FormLayout.ResponsiveStep("0", 1)
         );
+        
+        // Add event description details if creating new talk
+        if (originalTalk == null && eventDescription != null && !eventDescription.trim().isEmpty()) {
+            TextArea eventDescArea = new TextArea();
+            eventDescArea.setValue(eventDescription);
+            eventDescArea.setReadOnly(true);
+            eventDescArea.setMaxHeight("200px");
+            eventDescArea.setWidthFull();
+            
+            Details eventDescDetails = new Details("Event Description (for reference)", eventDescArea);
+            eventDescDetails.addThemeVariants(DetailsVariant.SMALL);
+            eventDescDetails.setOpened(false);
+            formLayout.add(eventDescDetails);
+        }
         
         formLayout.add(titleField);
         formLayout.add(descriptionField);
@@ -116,6 +169,11 @@ public class TalkDialog extends Dialog {
         formLayout.add(slidesUrlField);
         formLayout.add(sourceCodeUrlField);
         formLayout.add(videoUrlField);
+        
+        // Add language fields section
+        formLayout.add(new Span("Language Settings"));
+        formLayout.add(talkLanguageField);
+        formLayout.add(slidesLanguageField);
         
         // Add link to create new speaker
         Button addSpeakerButton = new Button("Add New Speaker", VaadinIcon.PLUS.create());
@@ -175,6 +233,9 @@ public class TalkDialog extends Dialog {
         binder.bind(slidesUrlField, TalkFormBean::getSlidesUrl, TalkFormBean::setSlidesUrl);
         binder.bind(sourceCodeUrlField, TalkFormBean::getSourceCodeUrl, TalkFormBean::setSourceCodeUrl);
         binder.bind(videoUrlField, TalkFormBean::getVideoUrl, TalkFormBean::setVideoUrl);
+        
+        binder.bind(talkLanguageField, TalkFormBean::getTalkLanguage, TalkFormBean::setTalkLanguage);
+        binder.bind(slidesLanguageField, TalkFormBean::getSlidesLanguage, TalkFormBean::setSlidesLanguage);
     }
     
     private void populateForm(TalkRecord talk) {
@@ -185,6 +246,8 @@ public class TalkDialog extends Dialog {
         bean.setSlidesUrl(talk.slidesUrl());
         bean.setSourceCodeUrl(talk.sourceCodeUrl());
         bean.setVideoUrl(talk.videoUrl());
+        bean.setTalkLanguage(talk.talkLanguage() != null ? talk.talkLanguage() : "en");
+        bean.setSlidesLanguage(talk.slidesLanguage() != null ? talk.slidesLanguage() : "en");
         
         // Load speakers
         if (talk.speakerIds() != null && !talk.speakerIds().isEmpty()) {
@@ -220,6 +283,8 @@ public class TalkDialog extends Dialog {
                     bean.getSlidesUrl(),
                     bean.getSourceCodeUrl(),
                     bean.getVideoUrl(),
+                    bean.getTalkLanguage(),
+                    bean.getSlidesLanguage(),
                     null, // createdAt
                     null  // updatedAt
                 );
@@ -235,6 +300,8 @@ public class TalkDialog extends Dialog {
                     bean.getSlidesUrl(),
                     bean.getSourceCodeUrl(),
                     bean.getVideoUrl(),
+                    bean.getTalkLanguage(),
+                    bean.getSlidesLanguage(),
                     originalTalk.createdAt(),
                     originalTalk.updatedAt()
                 );
@@ -251,9 +318,24 @@ public class TalkDialog extends Dialog {
     private void openNewSpeakerDialog() {
         SpeakerDialog dialog = new SpeakerDialog(
             null,
-            speaker -> {
+            speakerWithCompanies -> {
                 try {
-                    SpeakerRecord saved = speakerApplicationService.saveSpeaker(speaker);
+                    // First save the speaker
+                    SpeakerRecord saved = speakerApplicationService.saveSpeaker(speakerWithCompanies.speaker());
+                    
+                    // Then save the company relationships using the saved speaker's ID
+                    if (saved.id() != null && !speakerWithCompanies.companyRelationships().isEmpty()) {
+                        for (var companyRel : speakerWithCompanies.companyRelationships()) {
+                            companyApplicationService.addSpeakerToCompany(
+                                saved.id(),
+                                companyRel.company.id(),
+                                companyRel.speakerCompany.jobTitle(),
+                                companyRel.speakerCompany.startDate(),
+                                companyRel.speakerCompany.endDate()
+                            );
+                        }
+                    }
+                    
                     Notification.show("Speaker created successfully", 3000, Notification.Position.BOTTOM_CENTER)
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                     
@@ -261,15 +343,19 @@ public class TalkDialog extends Dialog {
                     List<SpeakerRecord> speakers = speakerApplicationService.getAllActiveSpeakers();
                     speakersField.setItems(speakers);
                     
-                    Set<SpeakerRecord> currentSelection = speakersField.getValue();
+                    // Create a new set with the current selection plus the new speaker
+                    Set<SpeakerRecord> currentSelection = new java.util.HashSet<>(speakersField.getValue());
                     currentSelection.add(saved);
                     speakersField.setValue(currentSelection);
                 } catch (Exception e) {
-                    Notification.show("Error creating speaker: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                    String errorMessage = e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName();
+                    log.error("Error creating speaker", e);
+                    Notification.show("Error creating speaker: " + errorMessage, 5000, Notification.Position.BOTTOM_CENTER)
                         .addThemeVariants(NotificationVariant.LUMO_ERROR);
                 }
             },
-            speakerApplicationService
+            speakerApplicationService,
+            companyApplicationService
         );
         dialog.open();
     }
@@ -283,6 +369,8 @@ public class TalkDialog extends Dialog {
         private String slidesUrl;
         private String sourceCodeUrl;
         private String videoUrl;
+        private String talkLanguage = "en";
+        private String slidesLanguage = "en";
         
         public String getTitle() { return title; }
         public void setTitle(String title) { this.title = title; }
@@ -304,5 +392,11 @@ public class TalkDialog extends Dialog {
         
         public String getVideoUrl() { return videoUrl; }
         public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
+        
+        public String getTalkLanguage() { return talkLanguage; }
+        public void setTalkLanguage(String talkLanguage) { this.talkLanguage = talkLanguage; }
+        
+        public String getSlidesLanguage() { return slidesLanguage; }
+        public void setSlidesLanguage(String slidesLanguage) { this.slidesLanguage = slidesLanguage; }
     }
 }

@@ -2,6 +2,7 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.vaadin.flow.component.button.Button;
@@ -35,13 +36,20 @@ public class TalkListComponent extends VerticalLayout {
     private final Long eventDraftId;
     private final SpeakerApplicationService speakerApplicationService;
     private final TalkApplicationService talkApplicationService;
+    private final CompanyApplicationService companyApplicationService;
+    private final String eventDescription;
     
     private TalkRecord draggedItem;
 
-    public TalkListComponent(Long eventDraftId, SpeakerApplicationService speakerApplicationService, TalkApplicationService talkApplicationService) {
+    public TalkListComponent(Long eventDraftId, String eventDescription, 
+                           SpeakerApplicationService speakerApplicationService, 
+                           TalkApplicationService talkApplicationService,
+                           CompanyApplicationService companyApplicationService) {
         this.eventDraftId = eventDraftId;
+        this.eventDescription = eventDescription;
         this.speakerApplicationService = speakerApplicationService;
         this.talkApplicationService = talkApplicationService;
+        this.companyApplicationService = companyApplicationService;
         
         setSizeFull();
         setPadding(false);
@@ -241,7 +249,9 @@ public class TalkListComponent extends VerticalLayout {
     private void openTalkDialog(TalkRecord talk) {
         TalkDialog dialog = new TalkDialog(
             talk,
+            eventDescription,
             speakerApplicationService,
+            companyApplicationService,
             updatedTalk -> {
                 if (talk == null) {
                     // New talk - save it immediately if we have an event ID
@@ -354,6 +364,8 @@ public class TalkListComponent extends VerticalLayout {
                     talk.slidesUrl(),
                     talk.sourceCodeUrl(),
                     talk.videoUrl(),
+                    talk.talkLanguage(),
+                    talk.slidesLanguage(),
                     talk.createdAt(),
                     talk.updatedAt()
                 );
@@ -408,6 +420,8 @@ public class TalkListComponent extends VerticalLayout {
                     talk.slidesUrl(),
                     talk.sourceCodeUrl(),
                     talk.videoUrl(),
+                    talk.talkLanguage(),
+                    talk.slidesLanguage(),
                     talk.createdAt(),
                     talk.updatedAt()
                 );

@@ -26,7 +26,7 @@ class TalkRecordTest {
         // When
         TalkRecord talk = new TalkRecord(
             id, title, description, durationMinutes, orderIndex,
-            speakerIds, null, null, null, createdAt, updatedAt
+            speakerIds, null, null, null, "en", "en", createdAt, updatedAt
         );
 
         // Then
@@ -61,6 +61,8 @@ class TalkRecordTest {
         assertEquals(speakerIds, talk.speakerIds());
         assertNotNull(talk.createdAt());
         assertNotNull(talk.updatedAt());
+        assertEquals("en", talk.talkLanguage());
+        assertEquals("en", talk.slidesLanguage());
     }
 
     @Test
@@ -104,6 +106,8 @@ class TalkRecordTest {
         assertEquals(original.speakerIds(), withId.speakerIds());
         assertEquals(original.createdAt(), withId.createdAt());
         assertEquals(original.updatedAt(), withId.updatedAt());
+        assertEquals(original.talkLanguage(), withId.talkLanguage());
+        assertEquals(original.slidesLanguage(), withId.slidesLanguage());
     }
 
     @Test
@@ -130,7 +134,7 @@ class TalkRecordTest {
         LocalDateTime createdAt = LocalDateTime.now().minusHours(2);
         TalkRecord original = new TalkRecord(
             1L, "Test Talk", "Description", 30, 1,
-            Arrays.asList(1L), null, null, null, createdAt, createdAt
+            Arrays.asList(1L), null, null, null, "en", "en", createdAt, createdAt
         );
         Integer newOrderIndex = 5;
 
@@ -153,13 +157,13 @@ class TalkRecordTest {
         List<Long> speakers = Arrays.asList(1L, 2L);
         
         TalkRecord talk1 = new TalkRecord(
-            1L, "Talk", "Description", 45, 1, speakers, null, null, null, now, now
+            1L, "Talk", "Description", 45, 1, speakers, null, null, null, "en", "en", now, now
         );
         TalkRecord talk2 = new TalkRecord(
-            1L, "Talk", "Description", 45, 1, speakers, null, null, null, now, now
+            1L, "Talk", "Description", 45, 1, speakers, null, null, null, "en", "en", now, now
         );
         TalkRecord talk3 = new TalkRecord(
-            2L, "Talk", "Description", 45, 1, speakers, null, null, null, now, now
+            2L, "Talk", "Description", 45, 1, speakers, null, null, null, "en", "en", now, now
         );
 
         // Then
@@ -172,7 +176,7 @@ class TalkRecordTest {
         // Given
         TalkRecord talk = new TalkRecord(
             1L, "Minimal Talk", null, null, 0,
-            Collections.emptyList(), null, null, null, LocalDateTime.now(), LocalDateTime.now()
+            Collections.emptyList(), null, null, null, "en", "en", LocalDateTime.now(), LocalDateTime.now()
         );
 
         // Then

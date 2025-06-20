@@ -2,7 +2,10 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
+import com.dominikdorn.javavienna.portal.adapter.in.views.admin.SpeakerDialog.SpeakerWithCompanies;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -19,25 +22,48 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
 import com.vaadin.flow.data.value.ValueChangeMode;
+import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
+import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 import java.util.List;
 
 @Route(value = "admin/speakers", layout = MainLayout.class)
 @PageTitle("Speakers")
+@Menu(order = 2, icon = LineAwesomeIconUrl.USER_TIE_SOLID, title = "Speakers")
 @AnonymousAllowed
 public class SpeakerView extends VerticalLayout {
 
     private final Grid<SpeakerRecord> speakerGrid = new Grid<>(SpeakerRecord.class);
     private final TextField searchField = new TextField();
     private final SpeakerApplicationService speakerApplicationService;
+    private final CompanyApplicationService companyApplicationService;
     private List<SpeakerRecord> allSpeakers;
 
-    public SpeakerView(SpeakerApplicationService speakerApplicationService) {
+    public SpeakerView(SpeakerApplicationService speakerApplicationService,
+                       CompanyApplicationService companyApplicationService) {
         this.speakerApplicationService = speakerApplicationService;
+        this.companyApplicationService = companyApplicationService;
+
+        // Breadcrumb navigation
+        HorizontalLayout breadcrumb = new HorizontalLayout();
+        breadcrumb.addClassName("breadcrumb");
+        breadcrumb.getStyle().set("padding", "var(--lumo-space-s) var(--lumo-space-m)");
+        breadcrumb.getStyle().set("background-color", "var(--lumo-contrast-5pct)");
+        
+        Span adminText = new Span("Admin");
+        adminText.getStyle().set("color", "var(--lumo-primary-text-color)");
+        
+        Span separator = new Span("/");
+        separator.getStyle().set("margin", "0 var(--lumo-space-s)");
+        
+        Span currentPage = new Span("Speakers");
+        currentPage.getStyle().set("color", "var(--lumo-secondary-text-color)");
+        
+        breadcrumb.add(adminText, separator, currentPage);
 
         H2 header = new H2("Speakers");
         header.addClassNames(LumoUtility.Margin.Top.MEDIUM, LumoUtility.Margin.Bottom.MEDIUM);
@@ -53,7 +79,7 @@ public class SpeakerView extends VerticalLayout {
         toolbar.setDefaultVerticalComponentAlignment(Alignment.BASELINE);
         toolbar.expand(searchField);
 
-        add(header, toolbar, speakerGrid);
+        add(breadcrumb, header, toolbar, speakerGrid);
         setSizeFull();
 
         refreshSpeakers();
@@ -175,14 +201,47 @@ public class SpeakerView extends VerticalLayout {
         SpeakerDialog dialog = new SpeakerDialog(
             speaker,
             this::saveSpeaker,
-            speakerApplicationService
+            speakerApplicationService,
+            companyApplicationService
         );
         dialog.open();
     }
 
-    private void saveSpeaker(SpeakerRecord speaker) {
+    private void saveSpeaker(SpeakerWithCompanies speakerWithCompanies) {
         try {
-            speakerApplicationService.saveSpeaker(speaker);
+            // First save the speaker
+            SpeakerRecord savedSpeaker = speakerApplicationService.saveSpeaker(speakerWithCompanies.speaker());
+            
+            // Handle company relationships
+            if (savedSpeaker.id() != null) {
+                // Get existing relationships for updating speakers
+                List<SpeakerCompanyRecord> existingRelations = companyApplicationService.getCompaniesForSpeaker(savedSpeaker.id());
+                
+                // Delete removed relationships
+                for (SpeakerCompanyRecord existing : existingRelations) {
+                    boolean stillExists = speakerWithCompanies.companyRelationships().stream()
+                        .anyMatch(cr -> cr.speakerCompany.id() != null && 
+                                       cr.speakerCompany.id().equals(existing.id()));
+                    if (!stillExists) {
+                        companyApplicationService.removeSpeakerFromCompany(existing.id());
+                    }
+                }
+                
+                // Save new relationships
+                for (var companyRel : speakerWithCompanies.companyRelationships()) {
+                    if (companyRel.speakerCompany.id() == null) {
+                        // Only add new relationships (existing ones are already in DB)
+                        companyApplicationService.addSpeakerToCompany(
+                            savedSpeaker.id(),
+                            companyRel.company.id(),
+                            companyRel.speakerCompany.jobTitle(),
+                            companyRel.speakerCompany.startDate(),
+                            companyRel.speakerCompany.endDate()
+                        );
+                    }
+                }
+            }
+            
             Notification.show("Speaker saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             refreshSpeakers();

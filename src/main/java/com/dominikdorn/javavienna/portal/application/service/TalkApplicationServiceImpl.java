@@ -56,9 +56,26 @@ public class TalkApplicationServiceImpl implements TalkApplicationService {
             throw new IllegalArgumentException("Cannot update talk without ID");
         }
         
-        // We don't have access to event ID from TalkRecord
-        // This would need to be refactored to pass event ID
-        throw new UnsupportedOperationException("Update talk needs to be refactored");
+        // Find the existing talk to get the event ID
+        Optional<TalkRecord> existingTalk = talkPort.findById(talk.id());
+        if (existingTalk.isEmpty()) {
+            throw new IllegalArgumentException("Talk not found with ID: " + talk.id());
+        }
+        
+        // Get the event ID from the existing talk's event relationship
+        // We need to find which event this talk belongs to
+        // Since we don't have a direct way to get event ID from talk, we'll need to search
+        // This is a limitation of the current design, but we can work around it
+        
+        // For now, we'll use a workaround: save method in TalkPersistenceAdapter
+        // already handles updates when talk has an ID, so we need to find the event ID
+        Long eventId = findEventIdForTalk(talk.id());
+        
+        return talkPort.save(talk, eventId);
+    }
+    
+    private Long findEventIdForTalk(Long talkId) {
+        return talkPort.findEventIdForTalk(talkId);
     }
     
     @Override
@@ -97,5 +114,12 @@ public class TalkApplicationServiceImpl implements TalkApplicationService {
             log.debug("Deleting talk: {}", talkId);
             talkPort.deleteById(talkId);
         }
+    }
+    
+    @Override
+    @Transactional(readOnly = true)
+    public List<TalkRecord> getTalksBySpeakerId(Long speakerId) {
+        log.debug("Getting talks for speaker: {}", speakerId);
+        return talkPort.findBySpeakerId(speakerId);
     }
 }
