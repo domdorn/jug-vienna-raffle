@@ -197,6 +197,12 @@ public class TalkListComponent extends VerticalLayout {
             // Insert at new position
             talks.add(newIndex, draggedItem);
             
+            // Update order indices and save if we have an event ID
+            if (eventDraftId != null && eventDraftId > 0) {
+                updateTalkOrderIndices();
+                saveTalkOrder();
+            }
+            
             // Update grid
             talkGrid.setItems(talks);
         });
@@ -238,16 +244,45 @@ public class TalkListComponent extends VerticalLayout {
             speakerApplicationService,
             updatedTalk -> {
                 if (talk == null) {
-                    // New talk
-                    System.out.println("Adding new talk to list: " + updatedTalk.title());
-                    talks.add(updatedTalk);
-                    System.out.println("Total talks in list: " + talks.size());
+                    // New talk - save it immediately if we have an event ID
+                    if (eventDraftId != null && eventDraftId > 0) {
+                        try {
+                            TalkRecord savedTalk = talkApplicationService.saveTalk(updatedTalk, eventDraftId);
+                            talks.add(savedTalk);
+                            Notification.show("Talk created successfully", 3000, Notification.Position.BOTTOM_CENTER)
+                                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                        } catch (Exception e) {
+                            Notification.show("Error creating talk: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                            talks.add(updatedTalk); // Add to list anyway for now
+                        }
+                    } else {
+                        talks.add(updatedTalk);
+                    }
                 } else {
-                    // Update existing
-                    int index = talks.indexOf(talk);
-                    if (index >= 0) {
-                        System.out.println("Updating existing talk at index " + index + ": " + updatedTalk.title());
-                        talks.set(index, updatedTalk);
+                    // Update existing talk - save it immediately
+                    if (updatedTalk.id() != null) {
+                        try {
+                            TalkRecord savedTalk = talkApplicationService.updateTalk(updatedTalk);
+                            int index = talks.indexOf(talk);
+                            if (index >= 0) {
+                                talks.set(index, savedTalk);
+                            }
+                            Notification.show("Talk updated successfully", 3000, Notification.Position.BOTTOM_CENTER)
+                                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                        } catch (Exception e) {
+                            Notification.show("Error updating talk: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                            int index = talks.indexOf(talk);
+                            if (index >= 0) {
+                                talks.set(index, updatedTalk); // Update in list anyway
+                            }
+                        }
+                    } else {
+                        int index = talks.indexOf(talk);
+                        if (index >= 0) {
+                            talks.set(index, updatedTalk);
+                        }
                     }
                 }
                 // Clear cache for this talk
@@ -256,7 +291,6 @@ public class TalkListComponent extends VerticalLayout {
                 }
                 // Refresh grid by setting items again
                 talkGrid.setItems(talks);
-                System.out.println("Grid refreshed, total talks: " + talks.size());
             }
         );
         dialog.open();
@@ -303,6 +337,44 @@ public class TalkListComponent extends VerticalLayout {
     
     public List<TalkRecord> getTalks() {
         return new ArrayList<>(talks);
+    }
+    
+    private void updateTalkOrderIndices() {
+        for (int i = 0; i < talks.size(); i++) {
+            TalkRecord talk = talks.get(i);
+            if (talk.orderIndex() != i + 1) {
+                // Create updated talk with new order index
+                TalkRecord updatedTalk = new TalkRecord(
+                    talk.id(),
+                    talk.title(),
+                    talk.description(),
+                    talk.durationMinutes(),
+                    i + 1, // Update order index
+                    talk.speakerIds(),
+                    talk.slidesUrl(),
+                    talk.sourceCodeUrl(),
+                    talk.videoUrl(),
+                    talk.createdAt(),
+                    talk.updatedAt()
+                );
+                talks.set(i, updatedTalk);
+            }
+        }
+    }
+    
+    private void saveTalkOrder() {
+        try {
+            for (TalkRecord talk : talks) {
+                if (talk.id() != null) {
+                    talkApplicationService.updateTalk(talk);
+                }
+            }
+            Notification.show("Talk order updated", 3000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        } catch (Exception e) {
+            Notification.show("Error updating talk order: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        }
     }
     
     public void saveTalks(Long eventId) {

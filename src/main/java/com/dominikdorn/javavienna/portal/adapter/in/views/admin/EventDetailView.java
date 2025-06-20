@@ -281,6 +281,12 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     }
 
     private void showBasicInfo() {
+        VerticalLayout wrapper = new VerticalLayout();
+        wrapper.setPadding(true);
+        wrapper.setSpacing(true);
+        wrapper.getStyle().set("padding-left", "var(--lumo-space-l)");
+        wrapper.getStyle().set("padding-right", "var(--lumo-space-l)");
+        
         FormLayout form = new FormLayout();
         form.setResponsiveSteps(
             new FormLayout.ResponsiveStep("0", 1),
@@ -311,7 +317,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         statusField.setItemLabelGenerator(this::getStatusLabel);
         form.add(statusField, 2);
         
-        contentLayout.add(form);
+        wrapper.add(form);
         
         // Action buttons
         HorizontalLayout actions = new HorizontalLayout();
@@ -330,7 +336,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             actions.add(saveButton);
         }
         
-        contentLayout.add(actions);
+        wrapper.add(actions);
+        contentLayout.add(wrapper);
     }
 
     private void showTalks() {
@@ -349,23 +356,6 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         }
         
         contentLayout.add(talkListComponent);
-        
-        // Add save button for talks
-        if (eventId != null && eventId > 0) {
-            HorizontalLayout actions = new HorizontalLayout();
-            actions.setSpacing(true);
-            
-            Button saveButton = new Button("Save Talks", new Icon(VaadinIcon.CHECK));
-            saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-            saveButton.addClickListener(e -> {
-                talkListComponent.saveTalks(eventId);
-                Notification.show("Talks saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
-                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-            });
-            
-            actions.add(saveButton);
-            contentLayout.add(actions);
-        }
     }
 
     private void showSettings() {

@@ -82,7 +82,7 @@ public class TalkDialog extends Dialog {
         durationField.setMin(5);
         durationField.setMax(480);
         durationField.setStepButtonsVisible(true);
-        durationField.setValue(45);
+        durationField.setValue(60);
         durationField.setWidthFull();
         
         speakersField.setWidthFull();
