@@ -93,10 +93,11 @@ public class PrizeListComponent extends VerticalLayout {
         // Actions column
         prizeGrid.addComponentColumn(this::createActionButtons)
             .setHeader("Actions")
-            .setAutoWidth(true)
+            .setWidth("200px")
             .setFlexGrow(0);
             
         prizeGrid.setHeightFull();
+        prizeGrid.getStyle().set("overflow-x", "auto");
     }
     
     private HorizontalLayout createActionButtons(PrizeRecord prize) {
@@ -153,7 +154,13 @@ public class PrizeListComponent extends VerticalLayout {
         Button refreshButton = new Button("Refresh", new Icon(VaadinIcon.REFRESH));
         refreshButton.addClickListener(e -> loadPrizes());
         
-        buttons.add(addPrizeButton, refreshButton);
+        // General raffle button for spinning wheel to pick winner first
+        Button generalRaffleButton = new Button("General Raffle", new Icon(VaadinIcon.TROPHY));
+        generalRaffleButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_SUCCESS);
+        generalRaffleButton.setTooltipText("Spin wheel to pick a winner and let them choose a prize");
+        generalRaffleButton.addClickListener(e -> startGeneralRaffle());
+        
+        buttons.add(addPrizeButton, generalRaffleButton, refreshButton);
         toolbar.add(title, buttons);
         
         add(toolbar, prizeGrid);
@@ -407,5 +414,10 @@ public class PrizeListComponent extends VerticalLayout {
     private void loadPrizes() {
         List<PrizeRecord> prizes = prizeApplicationService.getPrizesForEvent(eventId);
         prizeGrid.setItems(prizes);
+    }
+    
+    private void startGeneralRaffle() {
+        // Navigate to general raffle view where winner is selected first, then they choose a prize
+        getUI().ifPresent(ui -> ui.navigate("admin/raffle-admin/general/" + eventId));
     }
 }
