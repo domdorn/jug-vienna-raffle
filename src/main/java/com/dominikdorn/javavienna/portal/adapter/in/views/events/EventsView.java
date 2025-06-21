@@ -1,9 +1,9 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.events;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.port.in.EventApplicationService;
-import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
-import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.usecase.event.DisplayEventListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.event.dto.EventListViewData;
+import com.dominikdorn.javavienna.portal.usecase.event.dto.EventListViewData.EventListItem;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
@@ -13,7 +13,6 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 
-import java.time.Year;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -22,10 +21,10 @@ import java.util.stream.Collectors;
 @AnonymousAllowed
 public class EventsView extends VerticalLayout {
 
-    private final EventApplicationService eventApplicationService;
+    private final DisplayEventListUseCase displayEventListUseCase;
 
-    public EventsView(EventApplicationService eventApplicationService) {
-        this.eventApplicationService = eventApplicationService;
+    public EventsView(DisplayEventListUseCase displayEventListUseCase) {
+        this.displayEventListUseCase = displayEventListUseCase;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -39,11 +38,12 @@ public class EventsView extends VerticalLayout {
     }
 
     protected void loadAndDisplayEvents() {
-        // Get all events from the application service
-        List<EventDraftRecord> allEvents = eventApplicationService.getAllEventsSortedByDate();
+        // Get all events using the use case
+        EventListViewData viewData = displayEventListUseCase.execute(DisplayEventListUseCase.Input.all());
         
         // Group events by year
-        TreeMap<Integer, List<EventDraftRecord>> eventsByYear = allEvents.stream()
+        TreeMap<Integer, List<EventListItem>> eventsByYear = viewData.events().stream()
+            .filter(event -> event.startDateTime() != null)
             .collect(Collectors.groupingBy(
                 event -> event.startDateTime().getYear(),
                 TreeMap::new,
@@ -57,7 +57,7 @@ public class EventsView extends VerticalLayout {
         });
     }
     
-    private VerticalLayout createYearSection(Integer year, List<EventDraftRecord> events) {
+    private VerticalLayout createYearSection(Integer year, List<EventListItem> events) {
         VerticalLayout section = new VerticalLayout();
         section.setPadding(false);
         section.setSpacing(true);
@@ -76,7 +76,7 @@ public class EventsView extends VerticalLayout {
         HorizontalLayout currentRow = null;
         int eventsInRow = 0;
         
-        for (EventDraftRecord event : events) {
+        for (EventListItem event : events) {
             if (currentRow == null || eventsInRow >= 3) {
                 currentRow = new HorizontalLayout();
                 currentRow.setWidthFull();
@@ -89,12 +89,7 @@ public class EventsView extends VerticalLayout {
                 eventsInRow = 0;
             }
             
-            // Get talks for this event
-            List<TalkRecord> talks = event.id() != null ? 
-                eventApplicationService.getTalksForEvents(List.of(event.id())).getOrDefault(event.id(), List.of()) : 
-                List.of();
-            
-            EventTileComponent tile = new EventTileComponent(event, talks, eventApplicationService);
+            EventTileComponent tile = new EventTileComponent(event);
             currentRow.add(tile);
             eventsInRow++;
         }

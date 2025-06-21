@@ -1,30 +1,19 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.events;
 
-import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
-import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.port.in.EventApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.event.dto.EventListViewData.EventListItem;
 import com.vaadin.flow.component.UI;
-import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.html.*;
-import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.vaadin.flow.router.RouteParameters;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.stream.Collectors;
 
 public class EventTileComponent extends VerticalLayout {
     
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("MMM dd, yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("HH:mm");
     
-    private final EventApplicationService eventApplicationService;
-    
-    public EventTileComponent(EventDraftRecord event, List<TalkRecord> talks, EventApplicationService eventApplicationService) {
-        this.eventApplicationService = eventApplicationService;
+    public EventTileComponent(EventListItem event) {
         addClassName("event-tile");
         addClassNames(
             LumoUtility.Background.CONTRAST_5,
@@ -62,7 +51,7 @@ public class EventTileComponent extends VerticalLayout {
         setWidth("100%");
         setMaxWidth("400px");
         
-        // Event image placeholder (for now, we'll use a colored rectangle)
+        // Event image placeholder
         Div imagePlaceholder = new Div();
         imagePlaceholder.addClassNames(
             LumoUtility.Background.PRIMARY_10,
@@ -72,32 +61,20 @@ public class EventTileComponent extends VerticalLayout {
         imagePlaceholder.setWidth("100%");
         imagePlaceholder.getStyle().set("min-height", "150px");
         
-        // If we have a featured photo ID, we could load it here
-        if (event.featuredPhotoId() != null) {
-            // TODO: Load actual image
-            imagePlaceholder.add(new Span("Event Image"));
-            imagePlaceholder.addClassNames(
-                LumoUtility.Display.FLEX,
-                LumoUtility.AlignItems.CENTER,
-                LumoUtility.JustifyContent.CENTER,
-                LumoUtility.TextColor.SECONDARY
-            );
-        } else {
-            // Default placeholder with JUG text
-            Span jugText = new Span("JUG Vienna");
-            jugText.addClassNames(
-                LumoUtility.FontSize.XXLARGE,
-                LumoUtility.FontWeight.BOLD,
-                LumoUtility.TextColor.PRIMARY
-            );
-            imagePlaceholder.add(jugText);
-            imagePlaceholder.addClassNames(
-                LumoUtility.Display.FLEX,
-                LumoUtility.AlignItems.CENTER,
-                LumoUtility.JustifyContent.CENTER,
-                LumoUtility.Background.PRIMARY_10
-            );
-        }
+        // Default placeholder with JUG text
+        Span jugText = new Span("JUG Vienna");
+        jugText.addClassNames(
+            LumoUtility.FontSize.XXLARGE,
+            LumoUtility.FontWeight.BOLD,
+            LumoUtility.TextColor.PRIMARY
+        );
+        imagePlaceholder.add(jugText);
+        imagePlaceholder.addClassNames(
+            LumoUtility.Display.FLEX,
+            LumoUtility.AlignItems.CENTER,
+            LumoUtility.JustifyContent.CENTER,
+            LumoUtility.Background.PRIMARY_10
+        );
         
         // Event title
         H4 eventTitle = new H4(event.title());
@@ -122,36 +99,26 @@ public class EventTileComponent extends VerticalLayout {
             dateTime.setText(date + " at " + time);
         }
         
-        // Get all speaker IDs from talks
-        List<Long> speakerIds = talks.stream()
-            .flatMap(talk -> talk.speakerIds().stream())
-            .distinct()
-            .collect(Collectors.toList());
-        
-        // Get speaker information
-        List<SpeakerRecord> speakers = eventApplicationService.getSpeakersByIds(speakerIds);
-        
-        // Talks section
+        // Talks section - now using simplified data from EventListItem
         VerticalLayout talksSection = new VerticalLayout();
         talksSection.setPadding(false);
         talksSection.setSpacing(true);
         talksSection.addClassNames(LumoUtility.Margin.Top.SMALL);
         
-        if (!talks.isEmpty()) {
+        if (event.talkCount() > 0 && !event.talkTitles().isEmpty()) {
             // Show up to 2 talks
-            int talksToShow = Math.min(talks.size(), 2);
+            int talksToShow = Math.min(event.talkTitles().size(), 2);
             for (int i = 0; i < talksToShow; i++) {
-                TalkRecord talk = talks.get(i);
+                String talkTitle = event.talkTitles().get(i);
                 
-                // Create talk item with speaker info
+                // Create talk item
                 VerticalLayout talkItem = new VerticalLayout();
                 talkItem.setPadding(false);
                 talkItem.setSpacing(false);
                 talkItem.addClassName(LumoUtility.Margin.Bottom.SMALL);
                 
                 // Talk title (truncated)
-                String fullTitle = talk.title();
-                String displayTitle = fullTitle;
+                String displayTitle = talkTitle;
                 boolean isTruncated = false;
                 
                 if (displayTitle.length() > 50) {
@@ -159,85 +126,60 @@ public class EventTileComponent extends VerticalLayout {
                     isTruncated = true;
                 }
                 
-                Div talkTitle = new Div("• " + displayTitle);
-                talkTitle.addClassNames(
+                Div talkTitleDiv = new Div("• " + displayTitle);
+                talkTitleDiv.addClassNames(
                     LumoUtility.FontSize.SMALL,
                     LumoUtility.TextColor.BODY,
                     LumoUtility.LineHeight.MEDIUM,
                     LumoUtility.FontWeight.MEDIUM
                 );
-                talkTitle.getStyle()
+                talkTitleDiv.getStyle()
                     .set("text-overflow", "ellipsis")
                     .set("overflow", "hidden")
                     .set("white-space", "nowrap");
                 
                 // Add tooltip with full title if truncated
                 if (isTruncated) {
-                    talkTitle.setTitle(fullTitle);
-                    talkTitle.getElement().setAttribute("aria-label", fullTitle);
+                    talkTitleDiv.setTitle(talkTitle);
+                    talkTitleDiv.getElement().setAttribute("aria-label", talkTitle);
                 }
                 
-                talkItem.add(talkTitle);
-                
-                // Speaker avatars and names
-                if (!talk.speakerIds().isEmpty()) {
-                    HorizontalLayout speakerLayout = new HorizontalLayout();
-                    speakerLayout.setSpacing(true);
-                    speakerLayout.setAlignItems(HorizontalLayout.Alignment.CENTER);
-                    speakerLayout.addClassNames(
-                        LumoUtility.Margin.Left.MEDIUM,
-                        LumoUtility.Margin.Top.XSMALL
-                    );
-                    
-                    // Get speakers for this talk
-                    List<SpeakerRecord> talkSpeakers = speakers.stream()
-                        .filter(speaker -> talk.speakerIds().contains(speaker.id()))
-                        .limit(3) // Show max 3 speakers
-                        .collect(Collectors.toList());
-                    
-                    for (SpeakerRecord speaker : talkSpeakers) {
-                        // Speaker avatar
-                        Avatar avatar = new Avatar(speaker.name());
-                        avatar.setThemeName("xsmall");
-                        if (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()) {
-                            avatar.setImage(speaker.profilePicUrl());
-                        }
-                        
-                        // Speaker name
-                        Span speakerName = new Span(speaker.name());
-                        speakerName.addClassNames(
-                            LumoUtility.FontSize.XSMALL,
-                            LumoUtility.TextColor.SECONDARY
-                        );
-                        
-                        speakerLayout.add(avatar, speakerName);
-                    }
-                    
-                    // If there are more speakers, show indicator
-                    if (talk.speakerIds().size() > 3) {
-                        Span moreSpeakers = new Span("+ " + (talk.speakerIds().size() - 3) + " more");
-                        moreSpeakers.addClassNames(
-                            LumoUtility.FontSize.XSMALL,
-                            LumoUtility.TextColor.TERTIARY
-                        );
-                        speakerLayout.add(moreSpeakers);
-                    }
-                    
-                    talkItem.add(speakerLayout);
-                }
-                
+                talkItem.add(talkTitleDiv);
                 talksSection.add(talkItem);
             }
             
             // If there are more talks, show indicator
-            if (talks.size() > 2) {
-                Div moreTalks = new Div("... and " + (talks.size() - 2) + " more talk" + (talks.size() > 3 ? "s" : ""));
+            if (event.talkCount() > 2) {
+                Div moreTalks = new Div("... and " + (event.talkCount() - 2) + " more talk" + (event.talkCount() > 3 ? "s" : ""));
                 moreTalks.addClassNames(
                     LumoUtility.FontSize.SMALL,
                     LumoUtility.TextColor.TERTIARY
                 );
                 moreTalks.getStyle().set("font-style", "italic");
                 talksSection.add(moreTalks);
+            }
+            
+            // Show speaker names summary if available
+            if (!event.speakerNames().isEmpty()) {
+                Div speakersDiv = new Div();
+                speakersDiv.addClassNames(
+                    LumoUtility.FontSize.XSMALL,
+                    LumoUtility.TextColor.SECONDARY,
+                    LumoUtility.Margin.Top.SMALL
+                );
+                
+                String speakerText = "Speakers: " + String.join(", ", 
+                    event.speakerNames().size() > 3 
+                        ? event.speakerNames().subList(0, 3) 
+                        : event.speakerNames()
+                );
+                
+                if (event.speakerNames().size() > 3) {
+                    speakerText += " and " + (event.speakerNames().size() - 3) + " more";
+                }
+                
+                speakersDiv.setText(speakerText);
+                talksSection.add(speakersDiv);
             }
         } else {
             Div noTalks = new Div("No talks scheduled yet");
