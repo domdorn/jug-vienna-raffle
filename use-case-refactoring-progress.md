@@ -35,12 +35,22 @@
   - Result DTO: `DuplicateEventUseCase.Result`
   - Refactored View: `EventsConsolidatedView`
 
-## Remaining Use Cases
+- ✅ **PublishEventToMeetupUseCase** - Publishes event to Meetup
+  - Implementation: `PublishEventToMeetupUseCaseImpl`
+  - Result DTO: `PublishEventToMeetupUseCase.Result`
+  - Refactored View: `EventsConsolidatedView`
 
-### Admin Event Use Cases
-- [ ] PublishEventToMeetupUseCase
-- [ ] SyncEventWithMeetupUseCase
-- [ ] ImportMeetupEventUseCase
+- ✅ **SyncEventWithMeetupUseCase** - Syncs event with Meetup
+  - Implementation: `SyncEventWithMeetupUseCaseImpl`
+  - Result DTO: `SyncEventWithMeetupUseCase.Result`
+  - Refactored View: `EventsConsolidatedView`
+
+- ✅ **ImportMeetupEventUseCase** - Imports event from Meetup
+  - Implementation: `ImportMeetupEventUseCaseImpl`
+  - Result DTO: `ImportMeetupEventUseCase.Result`
+  - Note: Used by `MeetupImportDialog` (not refactored yet)
+
+## Remaining Use Cases
 
 ### Admin Speaker Use Cases
 - [ ] DisplaySpeakerListAdminUseCase

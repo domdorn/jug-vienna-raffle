@@ -4,6 +4,8 @@ import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.MeetupImportDialog;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.DisplayEventListAdminUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.DuplicateEventUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.event.PublishEventToMeetupUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.event.SyncEventWithMeetupUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.dto.EventListAdminViewData;
 import com.dominikdorn.javavienna.portal.port.in.*;
 import com.vaadin.flow.component.button.Button;
@@ -43,7 +45,8 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
     
     private final DisplayEventListAdminUseCase displayEventListAdminUseCase;
     private final DuplicateEventUseCase duplicateEventUseCase;
-    private final MeetupApplicationService meetupService;
+    private final PublishEventToMeetupUseCase publishEventToMeetupUseCase;
+    private final SyncEventWithMeetupUseCase syncEventWithMeetupUseCase;
     private final MeetupAPIService meetupAPIService;
     private final ParticipantApplicationService participantApplicationService;
     
@@ -52,12 +55,14 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
     public EventsConsolidatedView(
             DisplayEventListAdminUseCase displayEventListAdminUseCase,
             DuplicateEventUseCase duplicateEventUseCase,
-            MeetupApplicationService meetupService,
+            PublishEventToMeetupUseCase publishEventToMeetupUseCase,
+            SyncEventWithMeetupUseCase syncEventWithMeetupUseCase,
             MeetupAPIService meetupAPIService,
             ParticipantApplicationService participantApplicationService) {
         this.displayEventListAdminUseCase = displayEventListAdminUseCase;
         this.duplicateEventUseCase = duplicateEventUseCase;
-        this.meetupService = meetupService;
+        this.publishEventToMeetupUseCase = publishEventToMeetupUseCase;
+        this.syncEventWithMeetupUseCase = syncEventWithMeetupUseCase;
         this.meetupAPIService = meetupAPIService;
         this.participantApplicationService = participantApplicationService;
 
@@ -315,25 +320,27 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
     }
 
     private void publishToMeetup(EventListAdminViewData.EventAdminItem event) {
-        try {
-            meetupService.publishToMeetup(event.id());
+        PublishEventToMeetupUseCase.Result result = publishEventToMeetupUseCase.execute(event.id());
+        
+        if (result.success()) {
             Notification.show("Event published to Meetup successfully!", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             refreshEvents();
-        } catch (Exception e) {
-            Notification.show("Failed to publish to Meetup: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+        } else {
+            Notification.show("Failed to publish to Meetup: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
         }
     }
 
     private void syncWithMeetup(EventListAdminViewData.EventAdminItem event) {
-        try {
-            meetupService.syncWithMeetup(event.id());
+        SyncEventWithMeetupUseCase.Result result = syncEventWithMeetupUseCase.execute(event.id());
+        
+        if (result.success()) {
             Notification.show("Event synced with Meetup successfully!", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             refreshEvents();
-        } catch (Exception e) {
-            Notification.show("Failed to sync with Meetup: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+        } else {
+            Notification.show("Failed to sync with Meetup: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
         }
     }
