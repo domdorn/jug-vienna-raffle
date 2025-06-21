@@ -15,6 +15,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -33,18 +34,18 @@ public class DisplaySpeakerListAdminUseCaseImpl implements DisplaySpeakerListAdm
         
         if (input.searchTerm() != null && !input.searchTerm().isBlank()) {
             speakers = Boolean.TRUE.equals(input.activeOnly()) ?
-                speakerPort.searchActive(input.searchTerm()) :
+                new ArrayList<>(speakerPort.searchActive(input.searchTerm())) :
                 // For non-active search, we need to get all and filter manually
                 speakerPort.findAll().stream()
                     .filter(speaker -> 
                         speaker.name().toLowerCase().contains(input.searchTerm().toLowerCase()) ||
                         (speaker.bio() != null && speaker.bio().toLowerCase().contains(input.searchTerm().toLowerCase()))
                     )
-                    .toList();
+                    .collect(Collectors.toList());
         } else if (Boolean.TRUE.equals(input.activeOnly())) {
-            speakers = speakerPort.findAllActive();
+            speakers = new ArrayList<>(speakerPort.findAllActive());
         } else {
-            speakers = speakerPort.findAll();
+            speakers = new ArrayList<>(speakerPort.findAll());
         }
         
         // Sort by name

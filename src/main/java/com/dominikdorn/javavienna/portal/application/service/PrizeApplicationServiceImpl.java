@@ -34,7 +34,7 @@ public class PrizeApplicationServiceImpl implements PrizeApplicationService {
     }
 
 
-    
+
     /**
      * Get prizes for an event by event ID
      */
@@ -53,23 +53,6 @@ public class PrizeApplicationServiceImpl implements PrizeApplicationService {
 
 
     /**
-     * Get prize templates by name as PrizeTemplateRecord objects (partial match)
-     */
-    @Override
-    public List<PrizeTemplateRecord> getPrizeTemplateRecordsByName(String namePattern) {
-        return prizePort.getPrizeTemplateRecordsByName(namePattern);
-    }
-
-    /**
-     * Get a prize template by ID as PrizeTemplateRecord
-     */
-    @Override
-    public Optional<PrizeTemplateRecord> getPrizeTemplateRecordById(Long id) {
-        return prizePort.getPrizeTemplateRecordById(id);
-    }
-
-    
-    /**
      * Create a new prize from a template for an event
      */
     @Override
@@ -79,17 +62,6 @@ public class PrizeApplicationServiceImpl implements PrizeApplicationService {
     }
 
 
-
-
-    /**
-     * Save a prize
-     */
-    @Override
-    public PrizeRecord savePrize(PrizeRecord prize) {
-        return prizePort.savePrize(prize);
-    }
-
-    
     /**
      * Save a prize form for an event
      * This converts the form data to a domain record and saves it
@@ -101,55 +73,6 @@ public class PrizeApplicationServiceImpl implements PrizeApplicationService {
         return PrizeFormRecord.fromPrizeRecord(savedPrize);
     }
 
-
-
-    /**
-     * Get a prize form by ID
-     */
-    @Override
-    public Optional<PrizeFormRecord> getPrizeFormById(Long id) {
-        return prizePort.getPrizeById(id)
-                .map(PrizeFormRecord::fromPrizeRecord);
-    }
-
-    /**
-     * Get a prize dialog form by ID
-     */
-    @Override
-    public Optional<PrizeDialogFormRecord> getPrizeDialogFormById(Long id) {
-        return prizePort.getPrizeById(id)
-                .map(PrizeDialogFormRecord::fromPrizeRecord);
-    }
-
-    /**
-     * Get a prize template dialog form by ID
-     */
-    @Override
-    public Optional<PrizeDialogFormRecord> getPrizeTemplateDialogFormById(Long id) {
-        return prizePort.getPrizeTemplateRecordById(id)
-                .map(PrizeDialogFormRecord::fromPrizeTemplateRecord);
-    }
-
-    /**
-     * Create an empty prize dialog form
-     */
-    @Override
-    public PrizeDialogFormRecord createEmptyPrizeDialogForm(boolean isTemplate) {
-        return isTemplate ?
-                PrizeDialogFormRecord.emptyTemplate() :
-                PrizeDialogFormRecord.emptyPrize();
-    }
-
-    /**
-     * Delete a prize dialog form
-     */
-    @Override
-    public void deletePrizeDialogForm(PrizeDialogFormRecord form) {
-            // Delete prize
-            if (form.id() != null) {
-                prizePort.deletePrize(form.id());
-            }
-    }
 
     /**
      * Save a prize template record

@@ -3,6 +3,11 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.domain.model.LocationRecord;
 import com.dominikdorn.javavienna.portal.port.in.LocationApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.location.DisplayLocationListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.location.CreateLocationUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.location.UpdateLocationUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.location.DeleteLocationUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.location.dto.LocationListAdminViewData;
 import com.vaadin.flow.component.ComponentEvent;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.button.Button;
@@ -42,13 +47,25 @@ import java.util.List;
 @AnonymousAllowed
 public class LocationsView extends VerticalLayout {
 
-    private final Grid<LocationRecord> locationGrid = new Grid<>(LocationRecord.class);
+    private final Grid<LocationListAdminViewData.LocationAdminItem> locationGrid = new Grid<>(LocationListAdminViewData.LocationAdminItem.class);
     private final TextField searchField = new TextField();
     private final LocationApplicationService locationService;
-    private List<LocationRecord> allLocations;
+    private final DisplayLocationListUseCase displayLocationListUseCase;
+    private final CreateLocationUseCase createLocationUseCase;
+    private final UpdateLocationUseCase updateLocationUseCase;
+    private final DeleteLocationUseCase deleteLocationUseCase;
+    private List<LocationListAdminViewData.LocationAdminItem> allLocations;
 
-    public LocationsView(LocationApplicationService locationService) {
+    public LocationsView(LocationApplicationService locationService,
+                        DisplayLocationListUseCase displayLocationListUseCase,
+                        CreateLocationUseCase createLocationUseCase,
+                        UpdateLocationUseCase updateLocationUseCase,
+                        DeleteLocationUseCase deleteLocationUseCase) {
         this.locationService = locationService;
+        this.displayLocationListUseCase = displayLocationListUseCase;
+        this.createLocationUseCase = createLocationUseCase;
+        this.updateLocationUseCase = updateLocationUseCase;
+        this.deleteLocationUseCase = deleteLocationUseCase;
 
         // Breadcrumb navigation
         HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -91,29 +108,13 @@ public class LocationsView extends VerticalLayout {
         locationGrid.removeAllColumns();
         
         // Name column
-        locationGrid.addColumn(LocationRecord::name)
+        locationGrid.addColumn(LocationListAdminViewData.LocationAdminItem::name)
             .setHeader("Name")
             .setAutoWidth(true)
             .setSortable(true);
             
         // Address column
-        locationGrid.addColumn(location -> {
-            StringBuilder address = new StringBuilder();
-            if (location.address() != null) address.append(location.address());
-            if (location.city() != null) {
-                if (address.length() > 0) address.append(", ");
-                address.append(location.city());
-            }
-            if (location.postalCode() != null) {
-                if (address.length() > 0) address.append(" ");
-                address.append(location.postalCode());
-            }
-            if (location.country() != null) {
-                if (address.length() > 0) address.append(", ");
-                address.append(location.country());
-            }
-            return address.toString();
-        })
+        locationGrid.addColumn(LocationListAdminViewData.LocationAdminItem::getFullAddress)
             .setHeader("Address")
             .setAutoWidth(true);
             
@@ -182,7 +183,7 @@ public class LocationsView extends VerticalLayout {
             locationGrid.setItems(allLocations);
         } else {
             String lowerSearchTerm = searchTerm.toLowerCase();
-            List<LocationRecord> filtered = allLocations.stream()
+            List<LocationListAdminViewData.LocationAdminItem> filtered = allLocations.stream()
                 .filter(location -> 
                     (location.name() != null && location.name().toLowerCase().contains(lowerSearchTerm)) ||
                     (location.address() != null && location.address().toLowerCase().contains(lowerSearchTerm)) ||
@@ -195,12 +196,13 @@ public class LocationsView extends VerticalLayout {
     }
 
     private void refreshLocations() {
-        allLocations = locationService.getAllLocations();
+        LocationListAdminViewData data = displayLocationListUseCase.execute();
+        allLocations = data.locations();
         filterLocations(searchField.getValue());
     }
 
-    private void openLocationDialog(LocationRecord location) {
-        LocationDialog dialog = new LocationDialog(location, locationService);
+    private void openLocationDialog(LocationListAdminViewData.LocationAdminItem location) {
+        LocationDialog dialog = new LocationDialog(location, createLocationUseCase, updateLocationUseCase);
         dialog.addSaveListener(e -> {
             refreshLocations();
             Notification.show("Location saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
@@ -209,7 +211,7 @@ public class LocationsView extends VerticalLayout {
         dialog.open();
     }
 
-    private void confirmDelete(LocationRecord location) {
+    private void confirmDelete(LocationListAdminViewData.LocationAdminItem location) {
         Dialog confirmDialog = new Dialog();
         confirmDialog.setHeaderTitle("Confirm Delete");
         
@@ -219,11 +221,16 @@ public class LocationsView extends VerticalLayout {
         
         Button deleteButton = new Button("Delete", e -> {
             try {
-                locationService.deleteLocation(location.id());
-                refreshLocations();
-                Notification.show("Location deleted successfully", 3000, Notification.Position.BOTTOM_CENTER)
-                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                confirmDialog.close();
+                DeleteLocationUseCase.Input input = new DeleteLocationUseCase.Input(location.id());
+                DeleteLocationUseCase.Result result = deleteLocationUseCase.execute(input);
+                if (result.success()) {
+                    refreshLocations();
+                    Notification.show("Location deleted successfully", 3000, Notification.Position.BOTTOM_CENTER)
+                        .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                    confirmDialog.close();
+                } else {
+                    throw new RuntimeException(result.errorMessage());
+                }
             } catch (Exception ex) {
                 Notification.show("Error deleting location: " + ex.getMessage(), 5000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_ERROR);
@@ -240,12 +247,16 @@ public class LocationsView extends VerticalLayout {
     // Inner class for Location Dialog
     private static class LocationDialog extends Dialog {
         private final Binder<LocationFormBean> binder = new Binder<>(LocationFormBean.class);
-        private final LocationApplicationService locationService;
-        private final LocationRecord location;
+        private final CreateLocationUseCase createLocationUseCase;
+        private final UpdateLocationUseCase updateLocationUseCase;
+        private final LocationListAdminViewData.LocationAdminItem location;
         
-        public LocationDialog(LocationRecord location, LocationApplicationService locationService) {
+        public LocationDialog(LocationListAdminViewData.LocationAdminItem location,
+                            CreateLocationUseCase createLocationUseCase,
+                            UpdateLocationUseCase updateLocationUseCase) {
             this.location = location;
-            this.locationService = locationService;
+            this.createLocationUseCase = createLocationUseCase;
+            this.updateLocationUseCase = updateLocationUseCase;
             
             setHeaderTitle(location == null ? "Add Location" : "Edit Location");
             setModal(true);
@@ -345,24 +356,45 @@ public class LocationsView extends VerticalLayout {
                 LocationFormBean bean = new LocationFormBean();
                 binder.writeBean(bean);
                 
-                LocationRecord locationRecord = new LocationRecord(
-                    location != null ? location.id() : null,
-                    bean.getMeetupVenueId(),
-                    bean.getName(),
-                    bean.getAddress(),
-                    bean.getCity(),
-                    bean.getCountry(),
-                    bean.getPostalCode(),
-                    bean.getLatitude(),
-                    bean.getLongitude(),
-                    bean.getDirections(),
-                    bean.getAccessNotes(),
-                    bean.isDefault(),
-                    null, // createdAt - will be set by the service
-                    null  // updatedAt - will be set by the service
-                );
-                
-                locationService.saveLocation(locationRecord);
+                if (location == null) {
+                    // Create new location
+                    CreateLocationUseCase.Input input = new CreateLocationUseCase.Input(
+                        bean.getMeetupVenueId(),
+                        bean.getName(),
+                        bean.getAddress(),
+                        bean.getCity(),
+                        bean.getCountry(),
+                        bean.getPostalCode(),
+                        bean.getLatitude(),
+                        bean.getLongitude(),
+                        bean.getDirections(),
+                        bean.getAccessNotes(),
+                        bean.isDefault()
+                    );
+                    CreateLocationUseCase.Result result = createLocationUseCase.execute(input);
+                    if (!result.success()) {
+                        throw new RuntimeException(result.errorMessage());
+                    }
+                } else {
+                    // Update existing location
+                    UpdateLocationUseCase.Input input = new UpdateLocationUseCase.Input(
+                        location.id(),
+                        bean.getName(),
+                        bean.getAddress(),
+                        bean.getCity(),
+                        bean.getCountry(),
+                        bean.getPostalCode(),
+                        bean.getLatitude(),
+                        bean.getLongitude(),
+                        bean.getDirections(),
+                        bean.getAccessNotes(),
+                        bean.isDefault()
+                    );
+                    UpdateLocationUseCase.Result result = updateLocationUseCase.execute(input);
+                    if (!result.success()) {
+                        throw new RuntimeException(result.errorMessage());
+                    }
+                }
                 
                 fireEvent(new SaveEvent(this));
                 close();

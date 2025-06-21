@@ -7,9 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * Application service for participant management
@@ -133,39 +131,6 @@ public class ParticipantApplicationServiceImpl implements ParticipantApplication
     }
 
     /**
-     * Get all events as form records
-     */
-    @Override
-    public List<EventFormRecord> getAllEventForms() {
-        return meetupPort.getAllEvents().stream()
-                .map(EventFormRecord::fromEventRecord)
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * Save an event form
-     */
-    @Override
-    @Transactional
-    public EventFormRecord saveEventForm(EventFormRecord eventForm) {
-        EventRecord eventRecord = eventForm.toEventRecord();
-        EventRecord savedEvent = meetupPort.saveEvent(eventRecord);
-        return EventFormRecord.fromEventRecord(savedEvent);
-    }
-
-    /**
-     * Get participants for an event as form records
-     */
-    @Override
-    public List<ParticipantFormRecord> getParticipantFormsForEvent(Long eventId) {
-        return meetupPort.getEventById(eventId)
-                .map(event -> meetupPort.getParticipantsForEvent(event).stream()
-                        .map(ParticipantFormRecord::fromParticipantRecord)
-                        .collect(Collectors.toList()))
-                .orElse(List.of());
-    }
-
-    /**
      * Get a participant form record by ID
      */
     @Override
@@ -187,31 +152,4 @@ public class ParticipantApplicationServiceImpl implements ParticipantApplication
         return ParticipantFormRecord.fromParticipantRecord(updatedParticipant);
     }
 
-    /**
-     * Update participant attendance status
-     */
-    @Override
-    @Transactional
-    public ParticipantFormRecord updateParticipantAttendanceStatus(Long participantId,
-        String attendanceStatus) {
-        ParticipantRecord updatedParticipant;
-        if ("ATTENDED".equals(attendanceStatus)) {
-            updatedParticipant = meetupPort.markParticipantAttended(participantId);
-        } else if ("NO_SHOW".equals(attendanceStatus)) {
-            updatedParticipant = meetupPort.markParticipantNoShow(participantId);
-        } else {
-            updatedParticipant = meetupPort.resetParticipantAttendanceStatus(participantId);
-        }
-        return ParticipantFormRecord.fromParticipantRecord(updatedParticipant);
-    }
-
-    /**
-     * Import participants from CSV data
-     */
-    @Override
-    @Transactional
-    public int importParticipantsFromCsv(EventRecord event, List<Map<String, String>> csvData, 
-        String idColumn, String nameColumn, String emailColumn, boolean skipDuplicates) {
-        return meetupPort.importParticipantsFromCsv(event, csvData, idColumn, nameColumn, emailColumn, skipDuplicates);
-    }
 }

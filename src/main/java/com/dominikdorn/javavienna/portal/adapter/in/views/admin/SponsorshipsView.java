@@ -5,6 +5,11 @@ import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
 import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SponsorshipApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.DisplaySponsorshipListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.CreateSponsorshipUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.UpdateSponsorshipUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.DeleteSponsorshipUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.dto.SponsorshipListAdminViewData;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
@@ -39,17 +44,28 @@ public class SponsorshipsView extends VerticalLayout {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("dd.MM.yyyy");
     
-    private final Grid<SponsorshipRecord> sponsorshipGrid = new Grid<>(SponsorshipRecord.class);
+    private final Grid<SponsorshipListAdminViewData.SponsorshipAdminItem> sponsorshipGrid = new Grid<>(SponsorshipListAdminViewData.SponsorshipAdminItem.class);
     private final TextField searchField = new TextField();
     private final SponsorshipApplicationService sponsorshipService;
     private final CompanyApplicationService companyService;
-    private final Map<Long, CompanyRecord> companyCache = new HashMap<>();
-    private List<SponsorshipRecord> allSponsorships;
+    private final DisplaySponsorshipListUseCase displaySponsorshipListUseCase;
+    private final CreateSponsorshipUseCase createSponsorshipUseCase;
+    private final UpdateSponsorshipUseCase updateSponsorshipUseCase;
+    private final DeleteSponsorshipUseCase deleteSponsorshipUseCase;
+    private List<SponsorshipListAdminViewData.SponsorshipAdminItem> allSponsorships;
 
     public SponsorshipsView(SponsorshipApplicationService sponsorshipService,
-                           CompanyApplicationService companyService) {
+                           CompanyApplicationService companyService,
+                           DisplaySponsorshipListUseCase displaySponsorshipListUseCase,
+                           CreateSponsorshipUseCase createSponsorshipUseCase,
+                           UpdateSponsorshipUseCase updateSponsorshipUseCase,
+                           DeleteSponsorshipUseCase deleteSponsorshipUseCase) {
         this.sponsorshipService = sponsorshipService;
         this.companyService = companyService;
+        this.displaySponsorshipListUseCase = displaySponsorshipListUseCase;
+        this.createSponsorshipUseCase = createSponsorshipUseCase;
+        this.updateSponsorshipUseCase = updateSponsorshipUseCase;
+        this.deleteSponsorshipUseCase = deleteSponsorshipUseCase;
         
         // Breadcrumb navigation
         HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -92,10 +108,10 @@ public class SponsorshipsView extends VerticalLayout {
         sponsorshipGrid.removeAllColumns();
         
         // Company column
-        sponsorshipGrid.addColumn(new ComponentRenderer<>(sponsorship -> {
-            CompanyRecord company = getCompany(sponsorship.companyId());
-            return new Span(company != null ? company.name() : "Unknown");
-        })).setHeader("Company").setSortable(true).setAutoWidth(true);
+        sponsorshipGrid.addColumn(sponsorship -> sponsorship.companyName())
+            .setHeader("Company")
+            .setSortable(true)
+            .setAutoWidth(true);
         
         // From Date
         sponsorshipGrid.addColumn(sponsorship -> 
@@ -122,14 +138,12 @@ public class SponsorshipsView extends VerticalLayout {
             Span badge = new Span();
             badge.getElement().getThemeList().add("badge");
             
+            badge.setText(sponsorship.getStatus());
             if (sponsorship.isActive()) {
-                badge.setText("Active");
                 badge.getElement().getThemeList().add("success");
             } else if (sponsorship.isPast()) {
-                badge.setText("Past");
                 badge.getElement().getThemeList().add("contrast");
             } else {
-                badge.setText("Future");
                 badge.getElement().getThemeList().add("primary");
             }
             
@@ -173,19 +187,33 @@ public class SponsorshipsView extends VerticalLayout {
             sponsorshipGrid.setItems(allSponsorships);
         } else {
             String lowerSearch = searchTerm.toLowerCase();
-            List<SponsorshipRecord> filtered = allSponsorships.stream()
-                .filter(sponsorship -> {
-                    CompanyRecord company = getCompany(sponsorship.companyId());
-                    return company != null && company.name().toLowerCase().contains(lowerSearch);
-                })
+            List<SponsorshipListAdminViewData.SponsorshipAdminItem> filtered = allSponsorships.stream()
+                .filter(sponsorship -> 
+                    sponsorship.companyName().toLowerCase().contains(lowerSearch)
+                )
                 .toList();
             sponsorshipGrid.setItems(filtered);
         }
     }
 
-    private void openSponsorshipDialog(SponsorshipRecord sponsorship) {
+    private void openSponsorshipDialog(SponsorshipListAdminViewData.SponsorshipAdminItem sponsorship) {
+        // Convert SponsorshipAdminItem to SponsorshipRecord for the dialog
+        SponsorshipRecord sponsorshipRecord = null;
+        if (sponsorship != null) {
+            sponsorshipRecord = new SponsorshipRecord(
+                sponsorship.id(),
+                sponsorship.companyId(),
+                sponsorship.fromDate(),
+                sponsorship.toDate(),
+                sponsorship.sponsorshipLevel(),
+                sponsorship.notes(),
+                sponsorship.createdAt(),
+                sponsorship.updatedAt()
+            );
+        }
+        
         SponsorshipDialog dialog = new SponsorshipDialog(
-            sponsorship,
+            sponsorshipRecord,
             this::saveSponsorship,
             companyService
         );
@@ -194,7 +222,34 @@ public class SponsorshipsView extends VerticalLayout {
 
     private void saveSponsorship(SponsorshipRecord sponsorship) {
         try {
-            sponsorshipService.saveSponsorship(sponsorship);
+            if (sponsorship.id() == null) {
+                // Create new sponsorship
+                CreateSponsorshipUseCase.Input input = new CreateSponsorshipUseCase.Input(
+                    sponsorship.companyId(),
+                    sponsorship.fromDate(),
+                    sponsorship.toDate(),
+                    sponsorship.sponsorshipLevel(),
+                    sponsorship.notes()
+                );
+                CreateSponsorshipUseCase.Result result = createSponsorshipUseCase.execute(input);
+                if (!result.success()) {
+                    throw new RuntimeException(result.errorMessage());
+                }
+            } else {
+                // Update existing sponsorship
+                UpdateSponsorshipUseCase.Input input = new UpdateSponsorshipUseCase.Input(
+                    sponsorship.id(),
+                    sponsorship.companyId(),
+                    sponsorship.fromDate(),
+                    sponsorship.toDate(),
+                    sponsorship.sponsorshipLevel(),
+                    sponsorship.notes()
+                );
+                UpdateSponsorshipUseCase.Result result = updateSponsorshipUseCase.execute(input);
+                if (!result.success()) {
+                    throw new RuntimeException(result.errorMessage());
+                }
+            }
             Notification.show("Sponsorship saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             refreshSponsorships();
@@ -204,12 +259,11 @@ public class SponsorshipsView extends VerticalLayout {
         }
     }
 
-    private void confirmDelete(SponsorshipRecord sponsorship) {
-        CompanyRecord company = getCompany(sponsorship.companyId());
+    private void confirmDelete(SponsorshipListAdminViewData.SponsorshipAdminItem sponsorship) {
         ConfirmDialog dialog = new ConfirmDialog();
         dialog.setHeader("Delete Sponsorship");
         dialog.setText("Are you sure you want to delete the sponsorship for " + 
-                      (company != null ? company.name() : "this company") + "?");
+                      sponsorship.companyName() + "?");
         dialog.setCancelable(true);
         dialog.setConfirmText("Delete");
         dialog.setConfirmButtonTheme("error primary");
@@ -217,9 +271,13 @@ public class SponsorshipsView extends VerticalLayout {
         dialog.open();
     }
 
-    private void deleteSponsorship(SponsorshipRecord sponsorship) {
+    private void deleteSponsorship(SponsorshipListAdminViewData.SponsorshipAdminItem sponsorship) {
         try {
-            sponsorshipService.deleteSponsorship(sponsorship.id());
+            DeleteSponsorshipUseCase.Input input = new DeleteSponsorshipUseCase.Input(sponsorship.id());
+            DeleteSponsorshipUseCase.Result result = deleteSponsorshipUseCase.execute(input);
+            if (!result.success()) {
+                throw new RuntimeException(result.errorMessage());
+            }
             Notification.show("Sponsorship deleted successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             refreshSponsorships();
@@ -230,24 +288,8 @@ public class SponsorshipsView extends VerticalLayout {
     }
 
     private void refreshSponsorships() {
-        allSponsorships = sponsorshipService.getAllSponsorships();
+        SponsorshipListAdminViewData data = displaySponsorshipListUseCase.execute();
+        allSponsorships = data.sponsorships();
         sponsorshipGrid.setItems(allSponsorships);
-        
-        // Refresh company cache
-        companyCache.clear();
-        for (SponsorshipRecord sponsorship : allSponsorships) {
-            if (!companyCache.containsKey(sponsorship.companyId())) {
-                companyService.getCompanyById(sponsorship.companyId())
-                    .ifPresent(company -> companyCache.put(company.id(), company));
-            }
-        }
-    }
-    
-    private CompanyRecord getCompany(Long companyId) {
-        if (!companyCache.containsKey(companyId)) {
-            companyService.getCompanyById(companyId)
-                .ifPresent(company -> companyCache.put(companyId, company));
-        }
-        return companyCache.get(companyId);
     }
 }

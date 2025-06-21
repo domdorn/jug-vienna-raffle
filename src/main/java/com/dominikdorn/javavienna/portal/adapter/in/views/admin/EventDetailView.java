@@ -10,6 +10,10 @@ import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.UpdateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DeleteTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.ReorderTalksUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.DisplayPrizeListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.CreatePrizeUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.UpdatePrizeUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.DeletePrizeUseCase;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -73,6 +77,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private final UpdateTalkUseCase updateTalkUseCase;
     private final DeleteTalkUseCase deleteTalkUseCase;
     private final ReorderTalksUseCase reorderTalksUseCase;
+    private final DisplayPrizeListUseCase displayPrizeListUseCase;
+    private final CreatePrizeUseCase createPrizeUseCase;
+    private final UpdatePrizeUseCase updatePrizeUseCase;
+    private final DeletePrizeUseCase deletePrizeUseCase;
 
     private Long eventId;
     private EventDraftRecord currentEvent;
@@ -130,7 +138,11 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             CreateTalkUseCase createTalkUseCase,
             UpdateTalkUseCase updateTalkUseCase,
             DeleteTalkUseCase deleteTalkUseCase,
-            ReorderTalksUseCase reorderTalksUseCase) {
+            ReorderTalksUseCase reorderTalksUseCase,
+            DisplayPrizeListUseCase displayPrizeListUseCase,
+            CreatePrizeUseCase createPrizeUseCase,
+            UpdatePrizeUseCase updatePrizeUseCase,
+            DeletePrizeUseCase deletePrizeUseCase) {
         
         this.eventDraftApplicationService = eventDraftApplicationService;
         this.speakerApplicationService = speakerApplicationService;
@@ -144,6 +156,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         this.updateTalkUseCase = updateTalkUseCase;
         this.deleteTalkUseCase = deleteTalkUseCase;
         this.reorderTalksUseCase = reorderTalksUseCase;
+        this.displayPrizeListUseCase = displayPrizeListUseCase;
+        this.createPrizeUseCase = createPrizeUseCase;
+        this.updatePrizeUseCase = updatePrizeUseCase;
+        this.deletePrizeUseCase = deletePrizeUseCase;
 
         setSizeFull();
         setSpacing(false);
@@ -545,6 +561,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             // Use the comprehensive PrizeListComponent with Event ID directly
             PrizeListComponent prizeListComponent = new PrizeListComponent(
                 prizeApplicationService,
+                displayPrizeListUseCase,
+                createPrizeUseCase,
+                updatePrizeUseCase,
+                deletePrizeUseCase,
                 eventId,
                 () -> {
                     // Only reload the event data, don't refresh the UI content

@@ -4,6 +4,11 @@ import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeFormRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
 import com.dominikdorn.javavienna.portal.port.in.PrizeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.DisplayPrizeListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.CreatePrizeUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.UpdatePrizeUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.DeletePrizeUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.dto.PrizeListAdminViewData;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -26,14 +31,26 @@ import java.util.List;
 public class PrizeListComponent extends VerticalLayout {
     
     private final PrizeApplicationService prizeApplicationService;
+    private final DisplayPrizeListUseCase displayPrizeListUseCase;
+    private final CreatePrizeUseCase createPrizeUseCase;
+    private final UpdatePrizeUseCase updatePrizeUseCase;
+    private final DeletePrizeUseCase deletePrizeUseCase;
     private final Long eventId;
-    private final Grid<PrizeRecord> prizeGrid = new Grid<>(PrizeRecord.class);
+    private final Grid<PrizeListAdminViewData.PrizeAdminItem> prizeGrid = new Grid<>(PrizeListAdminViewData.PrizeAdminItem.class);
     private final Runnable refreshCallback;
     
-    public PrizeListComponent(PrizeApplicationService prizeApplicationService, 
+    public PrizeListComponent(PrizeApplicationService prizeApplicationService,
+                              DisplayPrizeListUseCase displayPrizeListUseCase,
+                              CreatePrizeUseCase createPrizeUseCase,
+                              UpdatePrizeUseCase updatePrizeUseCase,
+                              DeletePrizeUseCase deletePrizeUseCase,
                               Long eventId,
                               Runnable refreshCallback) {
         this.prizeApplicationService = prizeApplicationService;
+        this.displayPrizeListUseCase = displayPrizeListUseCase;
+        this.createPrizeUseCase = createPrizeUseCase;
+        this.updatePrizeUseCase = updatePrizeUseCase;
+        this.deletePrizeUseCase = deletePrizeUseCase;
         this.eventId = eventId;
         this.refreshCallback = refreshCallback;
         
@@ -50,7 +67,7 @@ public class PrizeListComponent extends VerticalLayout {
         prizeGrid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
         
         // Name column
-        prizeGrid.addColumn(PrizeRecord::name)
+        prizeGrid.addColumn(PrizeListAdminViewData.PrizeAdminItem::name)
             .setHeader("Prize Name")
             .setAutoWidth(true)
             .setSortable(true);
@@ -67,8 +84,8 @@ public class PrizeListComponent extends VerticalLayout {
             
         // Status column
         prizeGrid.addColumn(new ComponentRenderer<>(prize -> {
-            if (prize.winner() != null) {
-                Span badge = new Span("Won by " + prize.winner().member().name());
+            if (prize.getWinnerDisplayName() != null) {
+                Span badge = new Span("Won by " + prize.getWinnerDisplayName());
                 badge.getElement().getThemeList().add("badge");
                 badge.getElement().getThemeList().add("success");
                 return badge;
@@ -80,7 +97,7 @@ public class PrizeListComponent extends VerticalLayout {
         })).setHeader("Status").setAutoWidth(true);
         
         // Voucher column
-        prizeGrid.addColumn(prize -> prize.voucherCode() != null ? "Has voucher" : "No voucher")
+        prizeGrid.addColumn(prize -> prize.hasVoucher() ? "Has voucher" : "No voucher")
             .setHeader("Voucher")
             .setAutoWidth(true);
             
@@ -100,7 +117,7 @@ public class PrizeListComponent extends VerticalLayout {
         prizeGrid.getStyle().set("overflow-x", "auto");
     }
     
-    private HorizontalLayout createActionButtons(PrizeRecord prize) {
+    private HorizontalLayout createActionButtons(PrizeListAdminViewData.PrizeAdminItem prize) {
         HorizontalLayout actions = new HorizontalLayout();
         actions.setSpacing(false);
         
@@ -120,11 +137,11 @@ public class PrizeListComponent extends VerticalLayout {
         Button deleteButton = new Button(VaadinIcon.TRASH.create());
         deleteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
         deleteButton.setTooltipText("Delete Prize");
-        deleteButton.setEnabled(prize.winner() == null);
+        deleteButton.setEnabled(!prize.isWon());
         deleteButton.addClickListener(e -> deletePrize(prize));
         
         // Raffle button (only if not won)
-        if (prize.winner() == null) {
+        if (!prize.isWon()) {
             Button raffleButton = new Button(VaadinIcon.TROPHY.create());
             raffleButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_PRIMARY);
             raffleButton.setTooltipText("Raffle This Prize");
@@ -317,9 +334,17 @@ public class PrizeListComponent extends VerticalLayout {
         dialog.open();
     }
     
-    private void editPrize(PrizeRecord prize) {
-        // Convert PrizeRecord to PrizeFormRecord for editing
-        PrizeFormRecord formRecord = PrizeFormRecord.fromPrizeRecord(prize);
+    private void editPrize(PrizeListAdminViewData.PrizeAdminItem prize) {
+        // Convert to PrizeFormRecord for editing
+        PrizeFormRecord formRecord = new PrizeFormRecord(
+            prize.id(),
+            prize.name(),
+            prize.description(),
+            null, // templateText not available in DTO
+            prize.voucherCode(),
+            prize.validUntil(),
+            null
+        );
         
         PrizeFormDialog dialog = new PrizeFormDialog(
             updatedFormRecord -> {
@@ -344,7 +369,7 @@ public class PrizeListComponent extends VerticalLayout {
         dialog.open();
     }
     
-    private void deletePrize(PrizeRecord prize) {
+    private void deletePrize(PrizeListAdminViewData.PrizeAdminItem prize) {
         Dialog confirmDialog = new Dialog();
         confirmDialog.setHeaderTitle("Delete Prize");
         confirmDialog.add(new Span("Are you sure you want to delete '" + prize.name() + "'?"));
@@ -352,7 +377,10 @@ public class PrizeListComponent extends VerticalLayout {
         Button cancelButton = new Button("Cancel", e -> confirmDialog.close());
         Button deleteButton = new Button("Delete", e -> {
             try {
-                prizeApplicationService.deletePrize(prize.id());
+                var result = deletePrizeUseCase.execute(prize.id());
+                if (!result.success()) {
+                    throw new RuntimeException(result.errorMessage());
+                }
                 Notification.show("Prize deleted", 3000, Notification.Position.BOTTOM_CENTER);
                 confirmDialog.close();
                 loadPrizes();
@@ -370,13 +398,13 @@ public class PrizeListComponent extends VerticalLayout {
         confirmDialog.open();
     }
     
-    private void duplicatePrize(PrizeRecord prize) {
+    private void duplicatePrize(PrizeListAdminViewData.PrizeAdminItem prize) {
         // Create a copy of the prize without the winner
         PrizeFormRecord duplicatedFormRecord = new PrizeFormRecord(
             null, // New prize will get a new ID
             prize.name() + " (Copy)",
             prize.description(),
-            prize.templateText(),
+            null, // templateText not available in DTO
             prize.voucherCode(),
             prize.validUntil(),
             null // No winner for the duplicate
@@ -406,14 +434,15 @@ public class PrizeListComponent extends VerticalLayout {
         dialog.open();
     }
     
-    private void rafflePrize(PrizeRecord prize) {
+    private void rafflePrize(PrizeListAdminViewData.PrizeAdminItem prize) {
         // Navigate to spin wheel view for this specific prize
         getUI().ifPresent(ui -> ui.navigate("admin/raffle-admin/spin-wheel/" + prize.id()));
     }
     
     private void loadPrizes() {
-        List<PrizeRecord> prizes = prizeApplicationService.getPrizesForEvent(eventId);
-        prizeGrid.setItems(prizes);
+        DisplayPrizeListUseCase.Input input = new DisplayPrizeListUseCase.Input(eventId);
+        PrizeListAdminViewData data = displayPrizeListUseCase.execute(input);
+        prizeGrid.setItems(data.prizes());
     }
     
     private void startGeneralRaffle() {

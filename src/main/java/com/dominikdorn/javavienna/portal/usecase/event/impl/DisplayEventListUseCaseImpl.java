@@ -30,9 +30,9 @@ public class DisplayEventListUseCaseImpl implements DisplayEventListUseCase {
     public EventListViewData execute(Input input) {
         // Fetch events based on filter
         List<EventDraftRecord> events = switch (input.filter()) {
-            case ALL -> eventDraftPort.getPublishedEventDrafts();
-            case UPCOMING -> eventDraftPort.getUpcomingEvents();
-            case PAST -> eventDraftPort.getPastEvents();
+            case ALL -> new ArrayList<>(eventDraftPort.getPublishedEventDrafts());
+            case UPCOMING -> new ArrayList<>(eventDraftPort.getUpcomingEvents());
+            case PAST -> new ArrayList<>(eventDraftPort.getPastEvents());
         };
         
         // Sort by date (newest first for past, oldest first for upcoming)

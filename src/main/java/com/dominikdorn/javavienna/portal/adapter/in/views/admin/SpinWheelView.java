@@ -10,6 +10,7 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.Attendan
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.PrizeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.RunRaffleUseCase;
 import com.dominikdorn.javavienna.portal.adapter.in.views.spinwheel.component.ReactSpinWheel;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -36,6 +37,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
     private final PrizeApplicationService prizeService;
     private final ParticipantApplicationService meetupService;
+    private final RunRaffleUseCase runRaffleUseCase;
     private final ReactSpinWheel reactSpinWheel;
     private final PrivacyToggle privacyToggle;
 
@@ -45,9 +47,10 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
     private Long prizeId;
     private VerticalLayout mainLayout;
 
-    public SpinWheelView(PrizeApplicationService prizeService, ParticipantApplicationService meetupService) {
+    public SpinWheelView(PrizeApplicationService prizeService, ParticipantApplicationService meetupService, RunRaffleUseCase runRaffleUseCase) {
         this.prizeService = prizeService;
         this.meetupService = meetupService;
+        this.runRaffleUseCase = runRaffleUseCase;
 
         // Create privacy toggle
         this.privacyToggle = new PrivacyToggle("Hide Sensitive Data", true);
@@ -108,12 +111,15 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
                     // the actual database update with the participant ID
                     var updatedWinner = winner.withAttendanceStatus(AttendanceStatus.ATTENDED).withEnteredRaffle();
 
-                    // Award prize - this should also save the participant
+                    // Award prize using the use case
                     currentPrize.ifPresent(prize -> {
                         System.out.println("DEBUG: Awarding prize ID " + prize.id() + " to participant");
-                        PrizeRecord updatedPrize = prizeService.awardPrize(prize, winner);
-                        System.out.println("DEBUG: Prize updated, winner attendance status: " +
-                                (updatedPrize.winner() != null ? updatedPrize.winner().attendanceStatus() : "null"));
+                        RunRaffleUseCase.Input input = new RunRaffleUseCase.Input(prize.id(), winner.id());
+                        RunRaffleUseCase.Result result = runRaffleUseCase.execute(input);
+                        if (!result.success()) {
+                            throw new RuntimeException(result.errorMessage());
+                        }
+                        System.out.println("DEBUG: Prize awarded successfully");
                     });
 
                     System.out.println("DEBUG: After update - Attendance status: " + winner.attendanceStatus());

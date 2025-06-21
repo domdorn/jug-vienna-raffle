@@ -8,6 +8,11 @@ import java.util.Optional;
 
 public interface SponsorshipApplicationService {
     
+    // Methods below have been replaced by use cases and should be removed
+    // - Use DisplaySponsorshipListUseCase instead of getAllSponsorships
+    // - Use CreateSponsorshipUseCase instead of saveSponsorship
+    // - Use UpdateSponsorshipUseCase instead of saveSponsorship for updates  
+    // - Use DeleteSponsorshipUseCase instead of deleteSponsorship
     SponsorshipRecord saveSponsorship(SponsorshipRecord sponsorship);
     
     Optional<SponsorshipRecord> getSponsorshipById(Long id);

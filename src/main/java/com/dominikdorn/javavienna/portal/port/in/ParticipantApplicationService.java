@@ -6,14 +6,13 @@ import com.dominikdorn.javavienna.portal.domain.model.EventFormRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantFormRecord;
 
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 
 /**
  * Application service for participant management operations
  */
 public interface ParticipantApplicationService {
-    
+
     /**
      * Get an event by its Meetup ID
      */
@@ -77,21 +76,6 @@ public interface ParticipantApplicationService {
     Optional<EventFormRecord> getEventFormById(Long id);
 
     /**
-     * Get all events as form records
-     */
-    List<EventFormRecord> getAllEventForms();
-
-    /**
-     * Save an event form
-     */
-    EventFormRecord saveEventForm(EventFormRecord eventForm);
-
-    /**
-     * Get participants for an event as form records
-     */
-    List<ParticipantFormRecord> getParticipantFormsForEvent(Long eventId);
-
-    /**
      * Get a participant form record by ID
      */
     Optional<ParticipantFormRecord> getParticipantFormById(Long id);
@@ -101,14 +85,4 @@ public interface ParticipantApplicationService {
      */
     ParticipantFormRecord updateParticipantRaffleStatus(Long participantId, boolean hasEnteredRaffle);
 
-    /**
-     * Update participant attendance status
-     */
-    ParticipantFormRecord updateParticipantAttendanceStatus(Long participantId, String attendanceStatus);
-
-    /**
-     * Import participants from CSV data
-     */
-    int importParticipantsFromCsv(EventRecord event, List<Map<String, String>> csvData, 
-        String idColumn, String nameColumn, String emailColumn, boolean skipDuplicates);
 }
