@@ -36,8 +36,8 @@ public class DisplayTalkListUseCaseImpl implements DisplayTalkListUseCase {
         Optional<EventDraftRecord> eventOpt = eventDraftPort.findById(input.eventId());
         String eventTitle = eventOpt.map(EventDraftRecord::title).orElse("Unknown Event");
         
-        // Get talks for the event
-        List<TalkRecord> talks = talkPort.findByEventId(input.eventId());
+        // Get talks for the event - wrap in ArrayList to ensure mutability
+        List<TalkRecord> talks = new ArrayList<>(talkPort.findByEventId(input.eventId()));
         
         // Sort by order position
         talks.sort(Comparator.comparing(TalkRecord::orderIndex));
