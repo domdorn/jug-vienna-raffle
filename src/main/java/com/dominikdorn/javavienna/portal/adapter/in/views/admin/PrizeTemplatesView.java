@@ -61,11 +61,7 @@ public class PrizeTemplatesView extends VerticalLayout {
         addButton.setText("Add Template");
         addButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
 
-        Button legacyTemplatesButton = new Button("Legacy Templates", VaadinIcon.TIME_BACKWARD.create(), e -> {
-            // Navigate to legacy template view if needed
-        });
-
-        HorizontalLayout toolbar = new HorizontalLayout(legacyTemplatesButton, addButton);
+        HorizontalLayout toolbar = new HorizontalLayout(addButton);
         toolbar.setWidthFull();
         toolbar.setJustifyContentMode(JustifyContentMode.END);
 

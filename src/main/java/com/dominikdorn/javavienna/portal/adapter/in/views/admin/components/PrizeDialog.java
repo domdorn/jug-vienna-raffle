@@ -1,7 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin.components;
 
 import com.dominikdorn.javavienna.portal.domain.model.PrizeDialogFormRecord;
-import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
 import com.vaadin.flow.component.AttachEvent;
 import com.vaadin.flow.component.ClickEvent;
@@ -38,7 +37,6 @@ public class PrizeDialog extends Dialog {
     private final TextField voucherCodeField;
     private final DatePicker validUntilField;
     private final Checkbox useTemplateCheck;
-    private final ComboBox<PrizeRecord> templateComboBox;
     private final ComboBox<PrizeTemplateRecord> prizeTemplateComboBox;
     private final Div basicInfoTab;
     private final Div templateTab;
@@ -46,7 +44,6 @@ public class PrizeDialog extends Dialog {
     private final VerticalLayout rootLayout;
     private PrizeDialogFormRecord originalForm;
     private boolean isTemplateMode = false;
-    private Supplier<List<PrizeRecord>> templatesSupplier;
     private Supplier<List<PrizeTemplateRecord>> prizeTemplateSupplier;
 
     public PrizeDialog(SerializableConsumer<PrizeDialogFormRecord> saveConsumer,
@@ -74,12 +71,6 @@ public class PrizeDialog extends Dialog {
         validUntilField.setWidthFull();
         validUntilField.setHelperText("Optional date until when the prize is valid");
 
-        templateComboBox = new ComboBox<>("Select Legacy Template");
-        templateComboBox.setVisible(false);
-        templateComboBox.setEnabled(false);
-        templateComboBox.setWidthFull();
-        templateComboBox.setItemLabelGenerator(PrizeRecord::name);
-
         prizeTemplateComboBox = new ComboBox<>("Select Template");
         prizeTemplateComboBox.setVisible(false);
         prizeTemplateComboBox.setEnabled(false);
@@ -94,30 +85,16 @@ public class PrizeDialog extends Dialog {
         useTemplateCheck = new Checkbox("Use Template");
         useTemplateCheck.addValueChangeListener(e -> {
             boolean useTemplate = e.getValue();
-            boolean usePrizeTemplate = prizeTemplateSupplier != null;
+            boolean hasPrizeTemplates = prizeTemplateSupplier != null;
 
-            // Show either the legacy template or new prize template combo box
-            templateComboBox.setVisible(useTemplate && !usePrizeTemplate);
-            templateComboBox.setEnabled(useTemplate && !usePrizeTemplate);
-
-            prizeTemplateComboBox.setVisible(useTemplate && usePrizeTemplate);
-            prizeTemplateComboBox.setEnabled(useTemplate && usePrizeTemplate);
+            prizeTemplateComboBox.setVisible(useTemplate && hasPrizeTemplates);
+            prizeTemplateComboBox.setEnabled(useTemplate && hasPrizeTemplates);
 
             templateTextField.setEnabled(!useTemplate || isTemplateMode);
 
             // Update the display based on selected template
-            if (useTemplate) {
-                if (usePrizeTemplate && prizeTemplateComboBox.getValue() != null) {
-                    updateTemplateDisplay(prizeTemplateComboBox.getValue());
-                } else if (templateComboBox.getValue() != null) {
-                    updateTemplateDisplay(templateComboBox.getValue());
-                }
-            }
-        });
-
-        templateComboBox.addValueChangeListener(e -> {
-            if (e.getValue() != null) {
-                updateTemplateDisplay(e.getValue());
+            if (useTemplate && prizeTemplateComboBox.getValue() != null) {
+                updateTemplateDisplay(prizeTemplateComboBox.getValue());
             }
         });
 
@@ -141,7 +118,6 @@ public class PrizeDialog extends Dialog {
         templateTab = new Div();
         templateTab.add(new VerticalLayout(
             useTemplateCheck,
-            templateComboBox,
             prizeTemplateComboBox,
             new H4("Template Text"),
             templateTextField
@@ -209,22 +185,6 @@ public class PrizeDialog extends Dialog {
         templateTab.setVisible(false);
     }
 
-    private void updateTemplateDisplay(PrizeRecord template) {
-        if (template != null) {
-            nameField.setValue(template.name() != null ? template.name() : "");
-            descriptionField.setValue(template.description() != null ? template.description() : "");
-            templateTextField.setValue(template.templateText() != null ? template.templateText() : "");
-
-            // Set new fields if they exist
-            if (template.voucherCode() != null) {
-                voucherCodeField.setValue(template.voucherCode());
-            }
-
-            if (template.validUntil() != null) {
-                validUntilField.setValue(template.validUntil());
-            }
-        }
-    }
 
     private void updateTemplateDisplay(PrizeTemplateRecord template) {
         if (template != null) {
@@ -249,10 +209,6 @@ public class PrizeDialog extends Dialog {
         super.onAttach(attachEvent);
 
         // Load templates if supplier is set
-        if (templatesSupplier != null) {
-            templateComboBox.setItems(templatesSupplier.get());
-        }
-
         if (prizeTemplateSupplier != null) {
             prizeTemplateComboBox.setItems(prizeTemplateSupplier.get());
         }
@@ -302,10 +258,6 @@ public class PrizeDialog extends Dialog {
             setHeaderTitle("Edit Prize");
     }
 
-    public void setTemplateSupplier(Supplier<List<PrizeRecord>> supplier) {
-        this.templatesSupplier = supplier;
-    }
-
     public void setPrizeTemplateSupplier(Supplier<List<PrizeTemplateRecord>> supplier) {
         this.prizeTemplateSupplier = supplier;
     }
@@ -316,7 +268,6 @@ public class PrizeDialog extends Dialog {
         if (isTemplate) {
             setHeaderTitle("Create Prize Template");
             useTemplateCheck.setVisible(false);
-            templateComboBox.setVisible(false);
             prizeTemplateComboBox.setVisible(false);
             templateTextField.setEnabled(true);
 
