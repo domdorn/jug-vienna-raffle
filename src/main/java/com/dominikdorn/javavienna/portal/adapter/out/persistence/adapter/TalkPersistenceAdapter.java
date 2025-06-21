@@ -110,6 +110,15 @@ public class TalkPersistenceAdapter implements TalkPort {
     }
     
     @Override
+    @Transactional(readOnly = true)
+    public List<TalkRecord> findBySpeakerIdsContaining(Long speakerId) {
+        log.debug("Finding talks containing speaker: {}", speakerId);
+        return talkRepository.findBySpeakerId(speakerId).stream()
+            .map(mapper::toTalkRecord)
+            .toList();
+    }
+    
+    @Override
     public void deleteById(Long id) {
         log.info("Deleting talk with id: {}", id);
         talkRepository.deleteById(id);

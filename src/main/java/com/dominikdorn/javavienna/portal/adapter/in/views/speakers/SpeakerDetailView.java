@@ -1,15 +1,9 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.speakers;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.EventApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
+import com.dominikdorn.javavienna.portal.usecase.speaker.DisplaySpeakerDetailUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerDetailViewData;
+import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerDetailViewData.*;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.button.Button;
@@ -28,35 +22,19 @@ import com.vaadin.flow.router.*;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.Comparator;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
 
 @Route(value = "speaker", layout = MainLayout.class)
 @PageTitle("Speaker Details")
 @AnonymousAllowed
 public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter<Long> {
 
-    private final SpeakerApplicationService speakerApplicationService;
-    private final TalkApplicationService talkApplicationService;
-    private final EventApplicationService eventApplicationService;
-    private final CompanyApplicationService companyApplicationService;
+    private final DisplaySpeakerDetailUseCase displaySpeakerDetailUseCase;
     
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("MMMM d, yyyy");
-    private static final ZoneId VIENNA_ZONE = ZoneId.of("Europe/Vienna");
 
-    public SpeakerDetailView(SpeakerApplicationService speakerApplicationService,
-                           TalkApplicationService talkApplicationService,
-                           EventApplicationService eventApplicationService,
-                           CompanyApplicationService companyApplicationService) {
-        this.speakerApplicationService = speakerApplicationService;
-        this.talkApplicationService = talkApplicationService;
-        this.eventApplicationService = eventApplicationService;
-        this.companyApplicationService = companyApplicationService;
+    public SpeakerDetailView(DisplaySpeakerDetailUseCase displaySpeakerDetailUseCase) {
+        this.displaySpeakerDetailUseCase = displaySpeakerDetailUseCase;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -65,17 +43,17 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
 
     @Override
     public void setParameter(BeforeEvent event, Long speakerId) {
-        speakerApplicationService.getSpeakerById(speakerId).ifPresentOrElse(
-            this::displaySpeakerDetails,
-            () -> {
-                add(new H1("Speaker not found"));
-                add(new Paragraph("The requested speaker could not be found."));
-                add(new Button("Back to Speakers", e -> UI.getCurrent().navigate(SpeakersView.class)));
-            }
-        );
+        try {
+            SpeakerDetailViewData viewData = displaySpeakerDetailUseCase.execute(speakerId);
+            displaySpeakerDetails(viewData);
+        } catch (IllegalArgumentException e) {
+            add(new H1("Speaker not found"));
+            add(new Paragraph("The requested speaker could not be found."));
+            add(new Button("Back to Speakers", e2 -> UI.getCurrent().navigate(SpeakersView.class)));
+        }
     }
 
-    private void displaySpeakerDetails(SpeakerRecord speaker) {
+    private void displaySpeakerDetails(SpeakerDetailViewData viewData) {
         // Header with back button
         HorizontalLayout header = new HorizontalLayout();
         Button backButton = new Button("Back to Speakers", new Icon(VaadinIcon.ARROW_LEFT));
@@ -97,15 +75,15 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
         profileColumn.setMaxWidth("400px");
 
         // Avatar
-        Avatar avatar = new Avatar(speaker.name());
+        Avatar avatar = new Avatar(viewData.name());
         avatar.setThemeName("xlarge");
         avatar.getStyle().set("width", "200px").set("height", "200px");
-        if (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()) {
-            avatar.setImage(speaker.profilePicUrl());
+        if (viewData.hasProfilePic()) {
+            avatar.setImage(viewData.profilePicUrl());
         }
 
         // Name
-        H1 name = new H1(speaker.name());
+        H1 name = new H1(viewData.name());
         name.addClassNames(
             LumoUtility.Margin.Top.MEDIUM,
             LumoUtility.Margin.Bottom.SMALL,
@@ -115,23 +93,16 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
         profileColumn.add(avatar, name);
 
         // Current company
-        var currentCompany = companyApplicationService.getCurrentCompanyForSpeaker(speaker.id());
-        if (currentCompany.isPresent()) {
-            var companyRecord = companyApplicationService.getCompanyById(currentCompany.get().companyId());
-            if (companyRecord.isPresent()) {
-                String companyText = currentCompany.get().jobTitle() != null 
-                    ? currentCompany.get().jobTitle() + " at " + companyRecord.get().name()
-                    : companyRecord.get().name();
-                
-                Span company = new Span(companyText);
-                company.addClassNames(
-                    LumoUtility.TextColor.PRIMARY,
-                    LumoUtility.FontSize.MEDIUM,
-                    LumoUtility.TextAlignment.CENTER,
-                    LumoUtility.FontWeight.MEDIUM
-                );
-                profileColumn.add(company);
-            }
+        String companyDisplay = viewData.getCurrentCompanyDisplay();
+        if (companyDisplay != null) {
+            Span company = new Span(companyDisplay);
+            company.addClassNames(
+                LumoUtility.TextColor.PRIMARY,
+                LumoUtility.FontSize.MEDIUM,
+                LumoUtility.TextAlignment.CENTER,
+                LumoUtility.FontWeight.MEDIUM
+            );
+            profileColumn.add(company);
         }
 
         // Social links
@@ -140,46 +111,44 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
         socialLinks.setJustifyContentMode(JustifyContentMode.CENTER);
         socialLinks.addClassName(LumoUtility.Margin.Top.MEDIUM);
 
-        if (speaker.linkedinUrl() != null && !speaker.linkedinUrl().isEmpty()) {
+        if (viewData.linkedinUrl() != null && !viewData.linkedinUrl().isEmpty()) {
             Button linkedinButton = new Button("LinkedIn", new Icon(VaadinIcon.LINK));
             linkedinButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
             linkedinButton.addClickListener(e -> {
-                UI.getCurrent().getPage().open(speaker.linkedinUrl(), "_blank");
+                UI.getCurrent().getPage().open(viewData.linkedinUrl(), "_blank");
             });
             socialLinks.add(linkedinButton);
         }
 
-        if (speaker.twitterHandle() != null && !speaker.twitterHandle().isEmpty()) {
+        if (viewData.twitterHandle() != null && !viewData.twitterHandle().isEmpty()) {
             Button twitterButton = new Button("Twitter", new Icon(VaadinIcon.TWITTER));
             twitterButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-            String twitterUrl = speaker.twitterHandle().startsWith("@") ? 
-                "https://twitter.com/" + speaker.twitterHandle().substring(1) :
-                "https://twitter.com/" + speaker.twitterHandle();
+            String twitterUrl = viewData.getTwitterUrl();
             twitterButton.addClickListener(e -> {
                 UI.getCurrent().getPage().open(twitterUrl, "_blank");
             });
             socialLinks.add(twitterButton);
         }
 
-        if (speaker.githubHandle() != null && !speaker.githubHandle().isEmpty()) {
+        if (viewData.githubHandle() != null && !viewData.githubHandle().isEmpty()) {
             Button githubButton = new Button("GitHub", new Icon(VaadinIcon.CODE));
             githubButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
             githubButton.addClickListener(e -> {
-                UI.getCurrent().getPage().open("https://github.com/" + speaker.githubHandle(), "_blank");
+                UI.getCurrent().getPage().open(viewData.getGithubUrl(), "_blank");
             });
             socialLinks.add(githubButton);
         }
 
-        if (speaker.websiteUrl() != null && !speaker.websiteUrl().isEmpty()) {
+        if (viewData.websiteUrl() != null && !viewData.websiteUrl().isEmpty()) {
             Button websiteButton = new Button("Website", new Icon(VaadinIcon.GLOBE));
             websiteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
             websiteButton.addClickListener(e -> {
-                UI.getCurrent().getPage().open(speaker.websiteUrl(), "_blank");
+                UI.getCurrent().getPage().open(viewData.websiteUrl(), "_blank");
             });
             socialLinks.add(websiteButton);
         }
 
-        if (socialLinks.getComponentCount() > 0) {
+        if (viewData.hasSocialLinks()) {
             profileColumn.add(socialLinks);
         }
 
@@ -189,12 +158,12 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
         contentColumn.setSizeFull();
 
         // Bio
-        if (speaker.bio() != null && !speaker.bio().isEmpty()) {
+        if (viewData.bio() != null && !viewData.bio().isEmpty()) {
             H2 bioHeader = new H2("About");
             bioHeader.addClassName(LumoUtility.Margin.Bottom.SMALL);
             
             Div bioDiv = new Div();
-            String htmlBio = convertMarkdownToHtml(speaker.bio());
+            String htmlBio = convertMarkdownToHtml(viewData.bio());
             bioDiv.getElement().setProperty("innerHTML", htmlBio);
             bioDiv.addClassNames(
                 LumoUtility.Padding.MEDIUM,
@@ -209,8 +178,7 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
         add(mainContent);
 
         // Talks section
-        List<TalkRecord> talks = talkApplicationService.getTalksBySpeakerId(speaker.id());
-        if (!talks.isEmpty()) {
+        if (!viewData.talks().isEmpty()) {
             H2 talksHeader = new H2("Talks at Java Vienna");
             talksHeader.addClassNames(
                 LumoUtility.Margin.Top.XLARGE,
@@ -218,49 +186,12 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
             );
             add(talksHeader);
 
-            // Get all events for these talks
-            Map<Long, Long> talkToEventMap = new java.util.HashMap<>();
-            for (TalkRecord talk : talks) {
-                if (talk.id() != null) {
-                    Long eventId = talkApplicationService.getEventIdForTalk(talk.id());
-                    if (eventId != null) {
-                        talkToEventMap.put(talk.id(), eventId);
-                    }
-                }
-            }
-            
-            List<Long> eventIds = new java.util.ArrayList<>(new java.util.HashSet<>(talkToEventMap.values()));
-            List<EventDraftRecord> events = eventApplicationService.getAllEventsSortedByDate();
-            
-            // Create a map of event ID to event
-            Map<Long, EventDraftRecord> eventsById = events.stream()
-                .filter(event -> eventIds.contains(event.id()))
-                .collect(Collectors.toMap(EventDraftRecord::id, event -> event));
-
-            // Sort talks by event date (newest first)
-            List<TalkRecord> sortedTalks = talks.stream()
-                .filter(talk -> talk.id() != null && talkToEventMap.containsKey(talk.id()))
-                .sorted((t1, t2) -> {
-                    Long eventId1 = talkToEventMap.get(t1.id());
-                    Long eventId2 = talkToEventMap.get(t2.id());
-                    EventDraftRecord e1 = eventsById.get(eventId1);
-                    EventDraftRecord e2 = eventsById.get(eventId2);
-                    if (e1 != null && e2 != null && e1.startDateTime() != null && e2.startDateTime() != null) {
-                        return e2.startDateTime().compareTo(e1.startDateTime());
-                    }
-                    return 0;
-                })
-                .collect(Collectors.toList());
-
             // Display talks
             VerticalLayout talksContainer = new VerticalLayout();
             talksContainer.setPadding(false);
             talksContainer.setSpacing(true);
 
-            for (TalkRecord talk : sortedTalks) {
-                Long eventId = talkToEventMap.get(talk.id());
-                EventDraftRecord event = eventsById.get(eventId);
-                if (event != null) {
+            for (TalkHistory talk : viewData.talks()) {
                     Div talkCard = new Div();
                     talkCard.addClassNames(
                         LumoUtility.Padding.MEDIUM,
@@ -270,7 +201,7 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
                     );
                     talkCard.getStyle().set("cursor", "pointer");
                     talkCard.addClickListener(e -> {
-                        UI.getCurrent().navigate("event/" + event.id());
+                        UI.getCurrent().navigate("event/" + talk.eventId());
                     });
 
                     // Talk title
@@ -284,16 +215,15 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
                     eventInfo.addClassName(LumoUtility.Margin.Top.SMALL);
 
                     // Event name
-                    Span eventName = new Span(event.title());
+                    Span eventName = new Span(talk.eventTitle());
                     eventName.addClassNames(
                         LumoUtility.FontWeight.MEDIUM,
                         LumoUtility.TextColor.PRIMARY
                     );
 
                     // Event date
-                    if (event.startDateTime() != null) {
-                        ZonedDateTime viennaTime = event.startDateTime().atZoneSameInstant(VIENNA_ZONE);
-                        Span eventDate = new Span(" • " + viennaTime.format(DATE_FORMATTER));
+                    if (talk.eventViennaTime() != null) {
+                        Span eventDate = new Span(" • " + talk.eventViennaTime().format(DATE_FORMATTER));
                         eventDate.addClassName(LumoUtility.TextColor.SECONDARY);
                         eventInfo.add(eventName, eventDate);
                     } else {
@@ -322,39 +252,33 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
                     }
 
                     // Company at the time of event
-                    if (event.startDateTime() != null) {
-                        var companyAtDate = companyApplicationService.getCompanyForSpeakerAtDate(
-                            speaker.id(), 
-                            event.startDateTime().toLocalDate()
-                        );
-                        if (companyAtDate.isPresent()) {
-                            var company = companyApplicationService.getCompanyById(companyAtDate.get().companyId());
-                            if (company.isPresent()) {
-                                String companyText = companyAtDate.get().jobTitle() != null 
-                                    ? companyAtDate.get().jobTitle() + " at " + company.get().name()
-                                    : company.get().name();
-                                
-                                Span companySpan = new Span(companyText);
-                                companySpan.addClassNames(
-                                    LumoUtility.TextColor.SECONDARY,
-                                    LumoUtility.FontSize.SMALL,
-                                    LumoUtility.Margin.Top.SMALL
-                                );
-                                talkCard.add(companySpan);
-                            }
+                    if (talk.companyNameAtEvent() != null || talk.jobTitleAtEvent() != null) {
+                        String companyText;
+                        if (talk.jobTitleAtEvent() != null && talk.companyNameAtEvent() != null) {
+                            companyText = talk.jobTitleAtEvent() + " at " + talk.companyNameAtEvent();
+                        } else if (talk.companyNameAtEvent() != null) {
+                            companyText = talk.companyNameAtEvent();
+                        } else {
+                            companyText = talk.jobTitleAtEvent();
                         }
+                        
+                        Span companySpan = new Span(companyText);
+                        companySpan.addClassNames(
+                            LumoUtility.TextColor.SECONDARY,
+                            LumoUtility.FontSize.SMALL,
+                            LumoUtility.Margin.Top.SMALL
+                        );
+                        talkCard.add(companySpan);
                     }
 
                     talksContainer.add(talkCard);
-                }
             }
 
             add(talksContainer);
         }
 
         // Company history
-        List<SpeakerCompanyRecord> companyHistory = companyApplicationService.getSpeakerCompanyHistory(speaker.id());
-        if (!companyHistory.isEmpty()) {
+        if (!viewData.careerHistory().isEmpty()) {
             H2 historyHeader = new H2("Career History");
             historyHeader.addClassNames(
                 LumoUtility.Margin.Top.XLARGE,
@@ -366,19 +290,7 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
             historyContainer.setPadding(false);
             historyContainer.setSpacing(true);
 
-            // Sort by start date (newest first)
-            List<SpeakerCompanyRecord> sortedHistory = companyHistory.stream()
-                .sorted((c1, c2) -> {
-                    if (c1.startDate() != null && c2.startDate() != null) {
-                        return c2.startDate().compareTo(c1.startDate());
-                    }
-                    return 0;
-                })
-                .collect(Collectors.toList());
-
-            for (SpeakerCompanyRecord companyRelation : sortedHistory) {
-                var company = companyApplicationService.getCompanyById(companyRelation.companyId());
-                if (company.isPresent()) {
+            for (CareerHistory career : viewData.careerHistory()) {
                     Div companyCard = new Div();
                     companyCard.addClassNames(
                         LumoUtility.Padding.MEDIUM,
@@ -388,12 +300,12 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
                     );
 
                     // Company name and job title
-                    H3 companyName = new H3(company.get().name());
+                    H3 companyName = new H3(career.companyName());
                     companyName.addClassName(LumoUtility.Margin.NONE);
                     companyCard.add(companyName);
 
-                    if (companyRelation.jobTitle() != null) {
-                        Span jobTitle = new Span(companyRelation.jobTitle());
+                    if (career.jobTitle() != null) {
+                        Span jobTitle = new Span(career.jobTitle());
                         jobTitle.addClassNames(
                             LumoUtility.TextColor.PRIMARY,
                             LumoUtility.FontWeight.MEDIUM
@@ -402,15 +314,9 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
                     }
 
                     // Period
-                    if (companyRelation.startDate() != null) {
-                        String period = companyRelation.startDate().format(DateTimeFormatter.ofPattern("MMM yyyy"));
-                        if (companyRelation.endDate() != null) {
-                            period += " - " + companyRelation.endDate().format(DateTimeFormatter.ofPattern("MMM yyyy"));
-                        } else if (Boolean.TRUE.equals(companyRelation.current())) {
-                            period += " - Present";
-                        }
-                        
-                        Span periodSpan = new Span(period);
+                    String periodDisplay = career.getPeriodDisplay();
+                    if (!periodDisplay.isEmpty()) {
+                        Span periodSpan = new Span(periodDisplay);
                         periodSpan.addClassNames(
                             LumoUtility.TextColor.SECONDARY,
                             LumoUtility.FontSize.SMALL,
@@ -420,7 +326,6 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
                     }
 
                     historyContainer.add(companyCard);
-                }
             }
 
             add(historyContainer);
