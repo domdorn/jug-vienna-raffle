@@ -433,12 +433,9 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         form.add(startDateTimeField, endDateTimeField);
         form.add(durationField, 2);
         
-        venueTypeField.setItems("online", "physical");
         venueTypeField.setRequired(true);
         form.add(venueTypeField, howToFindUsField);
         
-        statusField.setItems(EventDraftRecord.EventDraftStatus.values());
-        statusField.setItemLabelGenerator(this::getStatusLabel);
         form.add(statusField, 2);
         
         wrapper.add(form);
@@ -782,7 +779,16 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             }
             
             formBean.setDuration(currentEvent.duration());
-            formBean.setVenueType(currentEvent.venueId());
+            
+            // Handle venue type - check if venueId is "online" or "physical", otherwise default to "physical"
+            String venueType = currentEvent.venueId();
+            if (venueType != null && (venueType.equals("online") || venueType.equals("physical"))) {
+                formBean.setVenueType(venueType);
+            } else {
+                // If venueId contains a location ID or is null, default to "physical"
+                formBean.setVenueType("physical");
+            }
+            
             formBean.setHowToFindUs(currentEvent.howToFindUs());
             formBean.setSelfRsvp(currentEvent.selfRsvp() != null ? currentEvent.selfRsvp() : true);
             formBean.setQuestion(currentEvent.question());
@@ -792,7 +798,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             formBean.setFeeAmount(currentEvent.feeAmount() != null ? currentEvent.feeAmount().toString() : null);
             formBean.setFeeCurrency(currentEvent.feeCurrency());
             formBean.setFeeDescription(currentEvent.feeDescription());
-            formBean.setStatus(currentEvent.status());
+            formBean.setStatus(currentEvent.status() != null ? currentEvent.status() : EventDraftRecord.EventDraftStatus.DRAFT);
             
             binder.setBean(formBean);
             
