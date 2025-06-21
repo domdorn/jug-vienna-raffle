@@ -115,7 +115,11 @@ class HexagonalArchitectureTest {
 
         ArchRule rule = classes()
             .that().areAnnotatedWith(org.springframework.stereotype.Service.class)
-            .should().resideInAnyPackage(APPLICATION_SERVICE_PACKAGE, BASE_PACKAGE + ".security.service..");
+            .should().resideInAnyPackage(
+                APPLICATION_SERVICE_PACKAGE, 
+                BASE_PACKAGE + ".security.service..",
+                BASE_PACKAGE + ".usecase..impl"  // Allow use case implementations
+            );
 
         rule.check(importedClasses);
     }
@@ -183,6 +187,7 @@ class HexagonalArchitectureTest {
                 ADAPTER_IN_VAADIN_PACKAGE,
                 PORT_IN_PACKAGE,
                 DOMAIN_PACKAGE,
+                BASE_PACKAGE + ".usecase..",  // Allow use cases
                 "com.vaadin..",
                 "org.vaadin..",
                 "org.springframework.context..",

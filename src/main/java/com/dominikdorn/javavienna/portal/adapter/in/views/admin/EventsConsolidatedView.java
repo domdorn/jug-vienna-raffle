@@ -2,12 +2,15 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.MeetupImportDialog;
-import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
+import com.dominikdorn.javavienna.portal.usecase.admin.event.DisplayEventListAdminUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.event.DuplicateEventUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.event.dto.EventListAdminViewData;
 import com.dominikdorn.javavienna.portal.port.in.*;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
 import com.vaadin.flow.component.grid.Grid;
+import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -28,39 +31,32 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
-import java.time.format.DateTimeFormatter;
-import java.time.ZoneId;
-import java.util.ArrayList;
-import java.util.List;
-
 @Route(value = "admin/events", layout = MainLayout.class)
 @PageTitle("Events Administration")
 @Menu(order = 1, icon = LineAwesomeIconUrl.CALENDAR_ALT_SOLID, title = "Events")
 @AnonymousAllowed
 public class EventsConsolidatedView extends VerticalLayout implements BeforeEnterObserver {
 
-    private final Grid<EventDraftRecord> eventGrid = new Grid<>(EventDraftRecord.class);
+    private final Grid<EventListAdminViewData.EventAdminItem> eventGrid = new Grid<>(EventListAdminViewData.EventAdminItem.class);
     private final TextField searchField = new TextField();
     private final ComboBox<String> statusFilter = new ComboBox<>();
     
-    private final EventDraftApplicationService eventDraftApplicationService;
-    private final TalkApplicationService talkApplicationService;
+    private final DisplayEventListAdminUseCase displayEventListAdminUseCase;
+    private final DuplicateEventUseCase duplicateEventUseCase;
     private final MeetupApplicationService meetupService;
     private final MeetupAPIService meetupAPIService;
     private final ParticipantApplicationService participantApplicationService;
     
-    private List<EventDraftRecord> allEvents;
+    private EventListAdminViewData currentViewData;
 
     public EventsConsolidatedView(
-            EventDraftApplicationService eventDraftApplicationService, 
-            TalkApplicationService talkApplicationService,
-            SpeakerApplicationService speakerApplicationService,
-            DescriptionGeneratorService descriptionGenerator, 
+            DisplayEventListAdminUseCase displayEventListAdminUseCase,
+            DuplicateEventUseCase duplicateEventUseCase,
             MeetupApplicationService meetupService,
             MeetupAPIService meetupAPIService,
             ParticipantApplicationService participantApplicationService) {
-        this.eventDraftApplicationService = eventDraftApplicationService;
-        this.talkApplicationService = talkApplicationService;
+        this.displayEventListAdminUseCase = displayEventListAdminUseCase;
+        this.duplicateEventUseCase = duplicateEventUseCase;
         this.meetupService = meetupService;
         this.meetupAPIService = meetupAPIService;
         this.participantApplicationService = participantApplicationService;
@@ -99,204 +95,167 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         // Create toolbar with all buttons
         HorizontalLayout toolbar = createToolbar();
 
+        // Add components to layout
         add(headerContainer, toolbar, eventGrid);
+        
+        setPadding(false);
+        setSpacing(false);
         setSizeFull();
-
+        
+        // Initialize data
         refreshEvents();
     }
     
     @Override
     public void beforeEnter(BeforeEnterEvent event) {
-        // Check if we're coming from the EventListView with a meetupId parameter
-        event.getLocation().getQueryParameters().getParameters().forEach((key, values) -> {
-            if ("meetupId".equals(key) && !values.isEmpty()) {
-                String meetupId = values.get(0);
-                // Check if we already have an EventDraft for this meetupId
-                eventDraftApplicationService.getEventDraftByMeetupEventId(meetupId).ifPresent(
-                    eventDraft -> {
-                        // Navigate to the existing event draft for editing
-                        getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, eventDraft.id().toString()));
-                    }
-                );
-            }
-        });
+        // Check if we need to refresh from the detail view
+        boolean refresh = event.getLocation()
+            .getQueryParameters()
+            .getParameters()
+            .containsKey("refresh");
+        
+        if (refresh) {
+            refreshEvents();
+        }
     }
     
     private HorizontalLayout createToolbar() {
-        Button addButton = new Button("Create Event", VaadinIcon.PLUS.create());
-        addButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        addButton.addClickListener(e -> {
-            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, "0"));
-        });
-
-        Button importMeetupButton = new Button("Import from Meetup", VaadinIcon.DOWNLOAD.create());
-        importMeetupButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
-        importMeetupButton.addClickListener(e -> openImportDialog());
-
-        Button refreshButton = new Button("Refresh", VaadinIcon.REFRESH.create());
-        refreshButton.addClickListener(e -> refreshEvents());
-
-        HorizontalLayout toolbar = new HorizontalLayout(searchField, statusFilter, addButton, importMeetupButton, refreshButton);
-        toolbar.setDefaultVerticalComponentAlignment(Alignment.BASELINE);
-        toolbar.expand(searchField);
+        HorizontalLayout toolbar = new HorizontalLayout();
         toolbar.setWidthFull();
-
+        toolbar.setJustifyContentMode(JustifyContentMode.BETWEEN);
+        toolbar.setAlignItems(Alignment.CENTER);
+        toolbar.addClassName(LumoUtility.Padding.MEDIUM);
+        
+        // Left side: Search and Filter
+        HorizontalLayout filters = new HorizontalLayout(searchField, statusFilter);
+        filters.setAlignItems(Alignment.BASELINE);
+        
+        // Right side: Action buttons
+        HorizontalLayout actions = new HorizontalLayout();
+        actions.setAlignItems(Alignment.BASELINE);
+        
+        Button createButton = new Button("Create Event", new Icon(VaadinIcon.PLUS));
+        createButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        createButton.addClickListener(e -> 
+            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, "new"))
+        );
+        
+        Button importButton = new Button("Import from Meetup", new Icon(VaadinIcon.DOWNLOAD));
+        importButton.addClickListener(e -> openImportDialog());
+        
+        actions.add(importButton, createButton);
+        
+        toolbar.add(filters, actions);
         return toolbar;
     }
 
     private void configureGrid() {
+        eventGrid.setSelectionMode(Grid.SelectionMode.NONE);
         eventGrid.removeAllColumns();
         
-        // Status column
-        eventGrid.addColumn(new ComponentRenderer<>(event -> {
-            Span badge = new Span(getStatusLabel(event.status()));
-            badge.getElement().getThemeList().add("badge");
-            
-            switch (event.status()) {
-                case DRAFT:
-                    badge.getElement().getThemeList().add("contrast");
-                    break;
-                case READY_TO_PUBLISH:
-                    badge.getElement().getThemeList().add("primary");
-                    break;
-                case PUBLISHED:
-                    badge.getElement().getThemeList().add("success");
-                    break;
-                case PUBLISH_FAILED:
-                    badge.getElement().getThemeList().add("error");
-                    break;
-            }
-            return badge;
-        })).setHeader("Status").setAutoWidth(true).setFlexGrow(0);
-
-        eventGrid.addColumn(EventDraftRecord::title)
+        // Title column
+        eventGrid.addColumn(EventListAdminViewData.EventAdminItem::title)
             .setHeader("Title")
             .setAutoWidth(true)
-            .setSortable(true);
-            
-        Grid.Column<EventDraftRecord> dateColumn = eventGrid.addColumn(event -> 
-            event.startDateTime() != null 
-                ? event.startDateTime()
-                    .atZoneSameInstant(ZoneId.of("Europe/Vienna"))
-                    .format(DateTimeFormatter.ofPattern("MMM dd, yyyy HH:mm"))
-                : "")
-            .setHeader("Date & Time")
-            .setAutoWidth(true)
-            .setSortable(true)
-            .setComparator((a, b) -> {
-                if (a.startDateTime() == null && b.startDateTime() == null) return 0;
-                if (a.startDateTime() == null) return 1;
-                if (b.startDateTime() == null) return -1;
-                return b.startDateTime().compareTo(a.startDateTime());
-            });
-            
-        eventGrid.addColumn(event -> {
-            if (event.venueId() != null) {
-                return "online".equals(event.venueId()) ? "Online" : "In-Person";
-            }
-            return "";
-        }).setHeader("Type").setAutoWidth(true);
+            .setFlexGrow(1);
         
-        // Talks count column
-        eventGrid.addColumn(event -> {
-            List<com.dominikdorn.javavienna.portal.domain.model.TalkRecord> talks = 
-                talkApplicationService.getTalksByEventId(event.id());
-            return talks.size();
-        }).setHeader("Talks").setAutoWidth(true);
-
-        // Meetup status column
+        // Date column
+        eventGrid.addColumn(event -> event.getFormattedDate())
+            .setHeader("Date")
+            .setWidth("200px");
+        
+        // Status column with custom renderer
         eventGrid.addColumn(new ComponentRenderer<>(event -> {
-            if (event.meetupEventId() != null) {
-                Button viewButton = new Button("View", VaadinIcon.EXTERNAL_LINK.create());
-                viewButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-                viewButton.addClickListener(e -> {
-                    getUI().ifPresent(ui -> ui.getPage().open(event.meetupEventUrl(), "_blank"));
-                });
-                return viewButton;
-            } else {
-                return new Span("-");
-            }
-        })).setHeader("Meetup").setAutoWidth(true);
-
-        // Prize status column - show if event has prizes
-        eventGrid.addColumn(new ComponentRenderer<>(event -> {
-            if (event.prizes() != null && !event.prizes().isEmpty()) {
-                Span badge = new Span(event.prizes().size() + " Prizes");
-                badge.getElement().getThemeList().add("badge");
-                badge.getElement().getThemeList().add("success");
-                return badge;
-            } else {
-                return new Span("No prizes");
-            }
-        })).setHeader("Prizes").setAutoWidth(true);
-
+            Span statusBadge = new Span(event.displayStatus());
+            String theme = switch (event.status()) {
+                case "DRAFT" -> "badge";
+                case "READY_TO_PUBLISH" -> "badge success";
+                case "PUBLISHED" -> "badge contrast";
+                case "PUBLISH_FAILED" -> "badge error";
+                default -> "badge";
+            };
+            statusBadge.getElement().setAttribute("theme", theme);
+            return statusBadge;
+        }))
+            .setHeader("Status")
+            .setWidth("150px");
+        
+        // Talks column
+        eventGrid.addColumn(EventListAdminViewData.EventAdminItem::talkCount)
+            .setHeader("Talks")
+            .setWidth("80px")
+            .setTextAlign(ColumnTextAlign.CENTER);
+        
+        // Participants column  
+        eventGrid.addColumn(EventListAdminViewData.EventAdminItem::participantCount)
+            .setHeader("Participants")
+            .setWidth("120px")
+            .setTextAlign(ColumnTextAlign.CENTER);
+        
         // Actions column
-        eventGrid.addComponentColumn(event -> createActionButtons(event))
+        eventGrid.addColumn(new ComponentRenderer<>(event -> {
+            HorizontalLayout actions = new HorizontalLayout();
+            actions.setSpacing(false);
+            
+            // Edit button
+            Button editBtn = new Button(new Icon(VaadinIcon.EDIT));
+            editBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+            editBtn.setTooltipText("Edit");
+            editBtn.addClickListener(e -> 
+                getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, event.id().toString()))
+            );
+            
+            // Duplicate button
+            Button duplicateBtn = new Button(new Icon(VaadinIcon.COPY));
+            duplicateBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+            duplicateBtn.setTooltipText("Duplicate");
+            duplicateBtn.addClickListener(e -> duplicateEvent(event));
+            
+            actions.add(editBtn, duplicateBtn);
+            
+            // Meetup-specific actions
+            if (event.canPublishToMeetup()) {
+                Button publishBtn = new Button(new Icon(VaadinIcon.CLOUD_UPLOAD));
+                publishBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_SUCCESS);
+                publishBtn.setTooltipText("Publish to Meetup");
+                publishBtn.addClickListener(e -> publishToMeetup(event));
+                actions.add(publishBtn);
+            }
+            
+            if (event.canSyncWithMeetup()) {
+                Button syncBtn = new Button(new Icon(VaadinIcon.REFRESH));
+                syncBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+                syncBtn.setTooltipText("Sync with Meetup");
+                syncBtn.addClickListener(e -> syncWithMeetup(event));
+                actions.add(syncBtn);
+            }
+            
+            // Prize management
+            if (Boolean.TRUE.equals(event.prizesEnabled()) && !event.isPastEvent()) {
+                Button prizeBtn = new Button(new Icon(VaadinIcon.TROPHY));
+                prizeBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+                prizeBtn.setTooltipText("Manage Prizes");
+                prizeBtn.addClickListener(e -> 
+                    getUI().ifPresent(ui -> ui.navigate("admin/events/" + event.id() + "/prizes"))
+                );
+                actions.add(prizeBtn);
+            }
+            
+            return actions;
+        }))
             .setHeader("Actions")
-            .setAutoWidth(true);
-
-        eventGrid.setWidthFull();
-        eventGrid.getStyle().set("flex-grow", "1");
-        
-        // Set default sort by date descending
-        eventGrid.sort(java.util.List.of(
-            new com.vaadin.flow.component.grid.GridSortOrder<>(dateColumn, com.vaadin.flow.data.provider.SortDirection.DESCENDING)
-        ));
-    }
-
-    private HorizontalLayout createActionButtons(EventDraftRecord event) {
-        HorizontalLayout actions = new HorizontalLayout();
-        actions.setSpacing(false);
-        
-        // Edit button
-        Button editButton = new Button(VaadinIcon.EDIT.create());
-        editButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-        editButton.setTooltipText("Edit");
-        editButton.addClickListener(e -> {
-            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, event.id().toString()));
-        });
-        actions.add(editButton);
-        
-        // Duplicate button
-        Button duplicateButton = new Button(VaadinIcon.COPY.create());
-        duplicateButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-        duplicateButton.setTooltipText("Duplicate");
-        duplicateButton.addClickListener(e -> duplicateEvent(event));
-        actions.add(duplicateButton);
-        
-        
-        // Publish/Sync button based on status
-        if (event.status() == EventDraftRecord.EventDraftStatus.READY_TO_PUBLISH ||
-            event.status() == EventDraftRecord.EventDraftStatus.PUBLISH_FAILED) {
-            Button publishButton = new Button(VaadinIcon.UPLOAD.create());
-            publishButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-            publishButton.setTooltipText("Publish to Meetup");
-            publishButton.addClickListener(e -> publishToMeetup(event));
-            actions.add(publishButton);
-        }
-        
-        if (event.status() == EventDraftRecord.EventDraftStatus.PUBLISHED && 
-            event.meetupEventId() != null) {
-            Button syncButton = new Button(VaadinIcon.REFRESH.create());
-            syncButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
-            syncButton.setTooltipText("Sync with Meetup");
-            syncButton.addClickListener(e -> syncWithMeetup(event));
-            actions.add(syncButton);
-        }
-        
-        
-        return actions;
+            .setWidth("250px")
+            .setFlexGrow(0);
     }
 
     private void configureFilters() {
         searchField.setPlaceholder("Search events...");
-        searchField.setPrefixComponent(VaadinIcon.SEARCH.create());
+        searchField.setPrefixComponent(new Icon(VaadinIcon.SEARCH));
         searchField.setClearButtonVisible(true);
         searchField.setValueChangeMode(ValueChangeMode.LAZY);
         searchField.addValueChangeListener(e -> filterEvents());
-        searchField.setWidthFull();
         
-        statusFilter.setPlaceholder("All statuses");
+        statusFilter.setPlaceholder("Filter by status");
         statusFilter.setItems("All", "Draft", "Ready to Publish", "Published", "Failed");
         statusFilter.setClearButtonVisible(true);
         statusFilter.addValueChangeListener(e -> filterEvents());
@@ -306,47 +265,22 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         String searchTerm = searchField.getValue();
         String statusValue = statusFilter.getValue();
         
-        List<EventDraftRecord> filtered = allEvents;
-        
-        // Filter by status
+        // Map UI status values to enum values
+        String statusFilter = null;
         if (statusValue != null && !"All".equals(statusValue)) {
-            EventDraftRecord.EventDraftStatus status = getStatusFromLabel(statusValue);
-            if (status != null) {
-                filtered = filtered.stream()
-                    .filter(e -> e.status() == status)
-                    .toList();
-            }
+            statusFilter = switch (statusValue) {
+                case "Draft" -> "DRAFT";
+                case "Ready to Publish" -> "READY_TO_PUBLISH";
+                case "Published" -> "PUBLISHED";
+                case "Failed" -> "PUBLISH_FAILED";
+                default -> null;
+            };
         }
         
-        // Filter by search term
-        if (searchTerm != null && !searchTerm.isEmpty()) {
-            final String lowerSearch = searchTerm.toLowerCase();
-            filtered = filtered.stream()
-                .filter(e -> e.title().toLowerCase().contains(lowerSearch) ||
-                            (e.description() != null && e.description().toLowerCase().contains(lowerSearch)))
-                .toList();
-        }
-        
-        eventGrid.setItems(filtered);
-    }
-
-    private String getStatusLabel(EventDraftRecord.EventDraftStatus status) {
-        return switch (status) {
-            case DRAFT -> "Draft";
-            case READY_TO_PUBLISH -> "Ready to Publish";
-            case PUBLISHED -> "Published";
-            case PUBLISH_FAILED -> "Failed";
-        };
-    }
-
-    private EventDraftRecord.EventDraftStatus getStatusFromLabel(String label) {
-        return switch (label) {
-            case "Draft" -> EventDraftRecord.EventDraftStatus.DRAFT;
-            case "Ready to Publish" -> EventDraftRecord.EventDraftStatus.READY_TO_PUBLISH;
-            case "Published" -> EventDraftRecord.EventDraftStatus.PUBLISHED;
-            case "Failed" -> EventDraftRecord.EventDraftStatus.PUBLISH_FAILED;
-            default -> null;
-        };
+        // Execute use case with filters
+        DisplayEventListAdminUseCase.Input input = new DisplayEventListAdminUseCase.Input(searchTerm, statusFilter);
+        currentViewData = displayEventListAdminUseCase.execute(input);
+        eventGrid.setItems(currentViewData.events());
     }
 
 
@@ -359,82 +293,28 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         importDialog.open();
     }
 
-    private void duplicateEvent(EventDraftRecord event) {
+    private void duplicateEvent(EventListAdminViewData.EventAdminItem event) {
         try {
-            // Create a copy with new title and reset status
-            EventDraftRecord duplicate = new EventDraftRecord(
-                null, // New ID
-                event.title() + " (Copy)",
-                event.description(),
-                event.startDateTime(),
-                event.duration(),
-                event.venueId(),
-                event.howToFindUs(),
-                event.latitude(),
-                event.longitude(),
-                EventDraftRecord.EventDraftStatus.DRAFT,
-                "DRAFT",
-                event.question(),
-                event.selfRsvp(),
-                event.featuredPhotoId(),
-                event.eventHosts(),
-                event.topics(),
-                event.attributes(),
-                event.speakerName(),
-                event.speakerBio(),
-                event.speakerCompany(),
-                event.isPaidEvent(),
-                event.feeAmount(),
-                event.feeCurrency(),
-                event.feeDescription(),
-                event.rsvpOpenTime(),
-                event.rsvpCloseTime(),
-                event.guestLimit(),
-                event.allowGuests(),
-                null, // Reset timestamps
-                null,
-                null, // No Meetup ID
-                null,
-                null, // No meetupId
-                EventDraftRecord.SyncStatus.NOT_SYNCED,
-                null, // No lastSyncedAt
-                null, // No token
-                false, // prizesEnabled
-                null, // No raffleExecutedAt
-                List.of(), // No prizes
-                List.of(), // No talks 
-                List.of() // No participants
-            );
+            DuplicateEventUseCase.Result result = duplicateEventUseCase.execute(event.id());
             
-            EventDraftRecord saved = eventDraftApplicationService.saveEventDraft(duplicate);
-            
-            // Copy talks if any
-            List<com.dominikdorn.javavienna.portal.domain.model.TalkRecord> talks = 
-                talkApplicationService.getTalksByEventId(event.id());
-            for (var talk : talks) {
-                var newTalk = com.dominikdorn.javavienna.portal.domain.model.TalkRecord.createNew(
-                    talk.title(),
-                    talk.description(),
-                    talk.durationMinutes(),
-                    talk.orderIndex(),
-                    talk.speakerIds()
-                );
-                talkApplicationService.saveTalk(newTalk, saved.id());
+            if (result.success()) {
+                Notification.show("Event duplicated successfully", 3000, Notification.Position.BOTTOM_CENTER)
+                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                refreshEvents();
+                
+                // Navigate to the new duplicated event
+                getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, result.newEventId().toString()));
+            } else {
+                Notification.show(result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
             }
-            
-            Notification.show("Event duplicated successfully", 3000, Notification.Position.BOTTOM_CENTER)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-            refreshEvents();
-            
-            // Navigate to the new duplicated event
-            getUI().ifPresent(ui -> ui.navigate(EventDetailView.class, saved.id().toString()));
         } catch (Exception e) {
             Notification.show("Error duplicating event: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
         }
     }
 
-    private void publishToMeetup(EventDraftRecord event) {
+    private void publishToMeetup(EventListAdminViewData.EventAdminItem event) {
         try {
             meetupService.publishToMeetup(event.id());
             Notification.show("Event published to Meetup successfully!", 3000, Notification.Position.BOTTOM_CENTER)
@@ -446,7 +326,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         }
     }
 
-    private void syncWithMeetup(EventDraftRecord event) {
+    private void syncWithMeetup(EventListAdminViewData.EventAdminItem event) {
         try {
             meetupService.syncWithMeetup(event.id());
             Notification.show("Event synced with Meetup successfully!", 3000, Notification.Position.BOTTOM_CENTER)
@@ -458,17 +338,13 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
         }
     }
 
-
     private void refreshEvents() {
-        List<EventDraftRecord> events = eventDraftApplicationService.getAllEventDrafts();
-        // Sort by start date descending (newest/future events first)
-        allEvents = new ArrayList<>(events);
-        allEvents.sort((a, b) -> {
-            if (a.startDateTime() == null && b.startDateTime() == null) return 0;
-            if (a.startDateTime() == null) return 1;
-            if (b.startDateTime() == null) return -1;
-            return b.startDateTime().compareTo(a.startDateTime());
-        });
-        filterEvents();
+        // Load all events
+        currentViewData = displayEventListAdminUseCase.execute(DisplayEventListAdminUseCase.Input.all());
+        eventGrid.setItems(currentViewData.events());
+        
+        // Reset filters
+        searchField.clear();
+        statusFilter.clear();
     }
 }

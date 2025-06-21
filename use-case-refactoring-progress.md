@@ -24,13 +24,16 @@
   - DTO: `SpeakerDetailViewData`
   - Refactored View: `SpeakerDetailView`
 
-### Admin Event Use Cases (Started)
-- 🚧 **DisplayEventListAdminUseCase** - Shows admin event list
+### Admin Event Use Cases
+- ✅ **DisplayEventListAdminUseCase** - Shows admin event list
+  - Implementation: `DisplayEventListAdminUseCaseImpl`
   - DTO: `EventListAdminViewData`
-  - Target View: `EventsConsolidatedView`
+  - Refactored View: `EventsConsolidatedView`
   
-- 🚧 **DuplicateEventUseCase** - Duplicates an event
-  - Target View: `EventsConsolidatedView`
+- ✅ **DuplicateEventUseCase** - Duplicates an event
+  - Implementation: `DuplicateEventUseCaseImpl`
+  - Result DTO: `DuplicateEventUseCase.Result`
+  - Refactored View: `EventsConsolidatedView`
 
 ## Remaining Use Cases
 
