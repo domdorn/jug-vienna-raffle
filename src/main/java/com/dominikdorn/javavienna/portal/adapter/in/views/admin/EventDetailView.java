@@ -506,6 +506,12 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     }
 
     private void showSettings() {
+        // Create wrapper with padding
+        VerticalLayout wrapper = new VerticalLayout();
+        wrapper.setPadding(true);
+        wrapper.setSpacing(true);
+        wrapper.setSizeFull();
+        
         FormLayout form = new FormLayout();
         form.setResponsiveSteps(
             new FormLayout.ResponsiveStep("0", 1),
@@ -543,7 +549,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         feeCurrencyField.setVisible(isPaid);
         feeDescriptionField.setVisible(isPaid);
         
-        contentLayout.add(form);
+        wrapper.add(form);
         
         // Add save button
         HorizontalLayout actions = new HorizontalLayout();
@@ -554,7 +560,9 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         saveButton.addClickListener(e -> saveEvent());
         
         actions.add(saveButton);
-        contentLayout.add(actions);
+        wrapper.add(actions);
+        
+        contentLayout.add(wrapper);
     }
 
     private void showPrizes() {
@@ -562,6 +570,12 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             contentLayout.removeAll();
             contentLayout.setSizeFull();
             contentLayout.setPadding(false);
+            
+            // Create wrapper with padding
+            VerticalLayout wrapper = new VerticalLayout();
+            wrapper.setPadding(true);
+            wrapper.setSpacing(true);
+            wrapper.setSizeFull();
             
             // Use the comprehensive PrizeListComponent with Event ID directly
             PrizeListComponent prizeListComponent = new PrizeListComponent(
@@ -579,7 +593,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                     }
                 }
             );
-            contentLayout.add(prizeListComponent);
+            wrapper.add(prizeListComponent);
+            contentLayout.add(wrapper);
         }
     }
 
@@ -588,6 +603,12 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             contentLayout.removeAll();
             contentLayout.setSizeFull();
             contentLayout.setPadding(false);
+            
+            // Create wrapper with padding
+            VerticalLayout wrapper = new VerticalLayout();
+            wrapper.setPadding(true);
+            wrapper.setSpacing(true);
+            wrapper.setSizeFull();
             
             // Get participants for this event
             List<ParticipantRecord> participants = List.of();
@@ -610,7 +631,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                         }
                     }
                 );
-                contentLayout.add(participantListComponent);
+                wrapper.add(participantListComponent);
             } else {
                 // No meetup event ID yet
                 VerticalLayout emptyState = new VerticalLayout();
@@ -624,8 +645,9 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                 publishButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
                 emptyState.add(publishButton);
                 
-                contentLayout.add(emptyState);
+                wrapper.add(emptyState);
             }
+            contentLayout.add(wrapper);
         }
     }
 
