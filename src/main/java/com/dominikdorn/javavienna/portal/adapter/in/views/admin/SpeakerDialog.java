@@ -91,13 +91,14 @@ public class SpeakerDialog extends Dialog {
         
         configureBinder();
         
+        // Load available badges first so the ComboBox has items
+        loadAvailableBadges();
+        
         if (speaker != null) {
             populateForm(speaker);
             loadCompanyRelationships(speaker.id());
             loadSpeakerBadges(speaker.id());
         }
-        
-        loadAvailableBadges();
     }
     
     private void loadCompanyRelationships(Long speakerId) {
