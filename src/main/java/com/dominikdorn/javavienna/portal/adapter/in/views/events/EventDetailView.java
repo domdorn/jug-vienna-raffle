@@ -1,12 +1,9 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.events;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.port.in.EventApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.EventApplicationService.EventWithDetails;
-import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
-import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
+import com.dominikdorn.javavienna.portal.usecase.event.DisplayEventDetailUseCase;
+import com.dominikdorn.javavienna.portal.usecase.event.dto.EventDetailViewData;
+import com.dominikdorn.javavienna.portal.usecase.event.dto.EventDetailViewData.*;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -24,30 +21,24 @@ import com.vaadin.flow.router.*;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import com.vaadin.flow.component.avatar.Avatar;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.vaadin.flow.component.orderedlayout.FlexComponent.Alignment;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Map;
 
 @Route(value = "event", layout = MainLayout.class)
 @PageTitle("Event Details")
 @AnonymousAllowed
 public class EventDetailView extends VerticalLayout implements HasUrlParameter<Long> {
 
-    private final EventApplicationService eventApplicationService;
-    private final CompanyApplicationService companyApplicationService;
+    private final DisplayEventDetailUseCase displayEventDetailUseCase;
     
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("h:mm a");
-    private static final ZoneId VIENNA_ZONE = ZoneId.of("Europe/Vienna");
 
-    public EventDetailView(EventApplicationService eventApplicationService,
-                         CompanyApplicationService companyApplicationService) {
-        this.eventApplicationService = eventApplicationService;
-        this.companyApplicationService = companyApplicationService;
+    public EventDetailView(DisplayEventDetailUseCase displayEventDetailUseCase) {
+        this.displayEventDetailUseCase = displayEventDetailUseCase;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -56,20 +47,17 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
 
     @Override
     public void setParameter(BeforeEvent event, Long eventId) {
-        eventApplicationService.getEventWithDetails(eventId).ifPresentOrElse(
-            this::displayEventWithDetails,
-            () -> {
-                add(new H1("Event not found"));
-                add(new Paragraph("The requested event could not be found."));
-                add(new Button("Back to Events", e -> UI.getCurrent().navigate(EventsView.class)));
-            }
-        );
+        try {
+            EventDetailViewData viewData = displayEventDetailUseCase.execute(eventId);
+            displayEventWithDetails(viewData);
+        } catch (IllegalArgumentException e) {
+            add(new H1("Event not found"));
+            add(new Paragraph("The requested event could not be found."));
+            add(new Button("Back to Events", e2 -> UI.getCurrent().navigate(EventsView.class)));
+        }
     }
 
-    private void displayEventWithDetails(EventWithDetails eventWithDetails) {
-        EventDraftRecord event = eventWithDetails.event();
-        List<TalkRecord> talks = eventWithDetails.talks();
-        Map<Long, SpeakerRecord> speakersById = eventWithDetails.speakersById();
+    private void displayEventWithDetails(EventDetailViewData viewData) {
         
         // Header with back button
         HorizontalLayout header = new HorizontalLayout();
@@ -80,14 +68,12 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         add(header);
 
         // Event title
-        H1 title = new H1(event.title());
+        H1 title = new H1(viewData.title());
         title.addClassName(LumoUtility.Margin.Top.MEDIUM);
         add(title);
 
         // Date and time
-        if (event.startDateTime() != null) {
-            // Convert OffsetDateTime to ZonedDateTime with Vienna timezone
-            ZonedDateTime viennaStartTime = event.startDateTime().atZoneSameInstant(VIENNA_ZONE);
+        if (viewData.viennaStartTime() != null) {
             
             HorizontalLayout dateTime = new HorizontalLayout();
             dateTime.setAlignItems(Alignment.CENTER);
@@ -95,26 +81,18 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             Icon calendarIcon = new Icon(VaadinIcon.CALENDAR);
             calendarIcon.addClassName(LumoUtility.Margin.Right.SMALL);
             
-            Span date = new Span(viennaStartTime.format(DATE_FORMATTER));
+            Span date = new Span(viewData.viennaStartTime().format(DATE_FORMATTER));
             date.addClassName(LumoUtility.FontWeight.MEDIUM);
             
             Icon clockIcon = new Icon(VaadinIcon.CLOCK);
             clockIcon.addClassNames(LumoUtility.Margin.Left.MEDIUM, LumoUtility.Margin.Right.SMALL);
             
-            // Show start time - end time (or just start time if no duration)
+            // Show start time - end time (or just start time if no end time)
             String timeText;
-            if (event.duration() != null && !event.duration().isEmpty()) {
-                try {
-                    // Parse ISO 8601 duration (e.g., "PT2H30M")
-                    java.time.Duration duration = java.time.Duration.parse(event.duration());
-                    ZonedDateTime viennaEndTime = viennaStartTime.plus(duration);
-                    timeText = viennaStartTime.format(TIME_FORMATTER) + " - " + viennaEndTime.format(TIME_FORMATTER);
-                } catch (Exception e) {
-                    // If duration parsing fails, just show start time
-                    timeText = viennaStartTime.format(TIME_FORMATTER);
-                }
+            if (viewData.viennaEndTime() != null) {
+                timeText = viewData.viennaStartTime().format(TIME_FORMATTER) + " - " + viewData.viennaEndTime().format(TIME_FORMATTER);
             } else {
-                timeText = viennaStartTime.format(TIME_FORMATTER);
+                timeText = viewData.viennaStartTime().format(TIME_FORMATTER);
             }
             
             Span time = new Span(timeText + " (Vienna time)");
@@ -125,14 +103,14 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         }
 
         // Venue information
-        if (event.venueId() != null) {
+        if (viewData.venueType() != null) {
             HorizontalLayout venue = new HorizontalLayout();
             venue.setAlignItems(Alignment.CENTER);
             
             Icon locationIcon = new Icon(VaadinIcon.MAP_MARKER);
             locationIcon.addClassName(LumoUtility.Margin.Right.SMALL);
             
-            Span venueText = new Span(event.venueId().equals("online") ? "Online Event" : "In-Person Event");
+            Span venueText = new Span(viewData.venueType().equals("online") ? "Online Event" : "In-Person Event");
             venueText.addClassName(LumoUtility.FontWeight.MEDIUM);
             
             venue.add(locationIcon, venueText);
@@ -140,7 +118,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         }
 
         // Talks and Speakers section
-        if (!talks.isEmpty()) {
+        if (!viewData.talks().isEmpty()) {
             H2 talksHeader = new H2("Talks & Speakers");
             talksHeader.addClassName(LumoUtility.Margin.Top.LARGE);
             add(talksHeader);
@@ -150,7 +128,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             talksContainer.setPadding(false);
             talksContainer.setSpacing(true);
             
-            for (TalkRecord talk : talks) {
+            for (TalkDetail talk : viewData.talks()) {
                 Div talkCard = new Div();
                 talkCard.addClassNames(
                     LumoUtility.Padding.MEDIUM,
@@ -174,15 +152,13 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                 }
                 
                 // Display speakers for this talk
-                if (!talk.speakerIds().isEmpty()) {
+                if (!talk.speakers().isEmpty()) {
                     VerticalLayout speakersSection = new VerticalLayout();
                     speakersSection.setPadding(false);
                     speakersSection.setSpacing(true);
                     speakersSection.addClassName(LumoUtility.Margin.Top.MEDIUM);
                     
-                    for (Long speakerId : talk.speakerIds()) {
-                        SpeakerRecord speaker = speakersById.get(speakerId);
-                        if (speaker != null) {
+                    for (SpeakerInfo speaker : talk.speakers()) {
                             // Speaker card with profile picture
                             Div speakerCard = new Div();
                             speakerCard.addClassNames(
@@ -193,7 +169,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                             );
                             speakerCard.getStyle().set("cursor", "pointer");
                             speakerCard.addClickListener(e -> {
-                                UI.getCurrent().navigate("speaker/" + speakerId);
+                                UI.getCurrent().navigate("speaker/" + speaker.id());
                             });
                             
                             HorizontalLayout speakerLayout = new HorizontalLayout();
@@ -224,27 +200,23 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                             speakerName.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.LARGE);
                             nameAndCompany.add(speakerName);
                             
-                            // Get company at event date
-                            if (event.startDateTime() != null) {
-                                var companyAtDate = companyApplicationService.getCompanyForSpeakerAtDate(
-                                    speaker.id(), 
-                                    event.startDateTime().toLocalDate()
-                                );
-                                if (companyAtDate.isPresent()) {
-                                    var company = companyApplicationService.getCompanyById(companyAtDate.get().companyId());
-                                    if (company.isPresent()) {
-                                        String companyText = companyAtDate.get().jobTitle() != null 
-                                            ? companyAtDate.get().jobTitle() + " at " + company.get().name()
-                                            : company.get().name();
-                                        
-                                        Span companySpan = new Span(" • " + companyText);
-                                        companySpan.addClassNames(
-                                            LumoUtility.TextColor.SECONDARY,
-                                            LumoUtility.FontSize.MEDIUM
-                                        );
-                                        nameAndCompany.add(companySpan);
-                                    }
+                            // Company and job title are already loaded
+                            if (speaker.companyName() != null || speaker.jobTitle() != null) {
+                                String companyText;
+                                if (speaker.jobTitle() != null && speaker.companyName() != null) {
+                                    companyText = speaker.jobTitle() + " at " + speaker.companyName();
+                                } else if (speaker.companyName() != null) {
+                                    companyText = speaker.companyName();
+                                } else {
+                                    companyText = speaker.jobTitle();
                                 }
+                                
+                                Span companySpan = new Span(" • " + companyText);
+                                companySpan.addClassNames(
+                                    LumoUtility.TextColor.SECONDARY,
+                                    LumoUtility.FontSize.MEDIUM
+                                );
+                                nameAndCompany.add(companySpan);
                             }
                             
                             speakerDetails.add(nameAndCompany);
@@ -327,7 +299,6 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                             speakerLayout.add(avatar, speakerDetails);
                             speakerCard.add(speakerLayout);
                             speakersSection.add(speakerCard);
-                        }
                     }
                     
                     talkCard.add(speakersSection);
@@ -353,22 +324,15 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                     resourceLinks.setAlignItems(Alignment.CENTER);
                     resourceLinks.addClassName(LumoUtility.Margin.Top.SMALL);
                     
-                    for (TalkResourceRecord resource : talk.resources()) {
-                        Icon icon = switch (resource.resourceType()) {
-                            case SLIDES -> new Icon(VaadinIcon.PRESENTATION);
-                            case CODE -> new Icon(VaadinIcon.CODE);
-                            case VIDEO -> new Icon(VaadinIcon.MOVIE);
+                    for (ResourceInfo resource : talk.resources()) {
+                        Icon icon = switch (resource.type()) {
+                            case "SLIDES" -> new Icon(VaadinIcon.PRESENTATION);
+                            case "CODE" -> new Icon(VaadinIcon.CODE);
+                            case "VIDEO" -> new Icon(VaadinIcon.MOVIE);
+                            default -> new Icon(VaadinIcon.LINK);
                         };
                         
-                        String buttonText = resource.title() != null && !resource.title().isEmpty() 
-                            ? resource.title() 
-                            : switch (resource.resourceType()) {
-                                case SLIDES -> "Slides";
-                                case CODE -> "Source Code";
-                                case VIDEO -> "Video";
-                            };
-                        
-                        Button resourceButton = new Button(buttonText, icon);
+                        Button resourceButton = new Button(resource.displayTitle(), icon);
                         resourceButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
                         resourceButton.addClickListener(e -> {
                             UI.getCurrent().getPage().open(resource.url(), "_blank");
@@ -386,14 +350,14 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         }
 
         // Event description
-        if (event.description() != null && !event.description().isEmpty()) {
+        if (viewData.description() != null && !viewData.description().isEmpty()) {
             H2 descriptionHeader = new H2("About this Event");
             descriptionHeader.addClassName(LumoUtility.Margin.Top.LARGE);
             add(descriptionHeader);
             
             // Convert markdown to HTML for display
             Div descriptionDiv = new Div();
-            String htmlDescription = convertMarkdownToHtml(event.description());
+            String htmlDescription = convertMarkdownToHtml(viewData.description());
             descriptionDiv.getElement().setProperty("innerHTML", htmlDescription);
             descriptionDiv.addClassNames(
                 LumoUtility.Padding.MEDIUM,
@@ -404,14 +368,14 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         }
 
         // Meetup link if available
-        if (event.meetupEventUrl() != null && !event.meetupEventUrl().isEmpty()) {
+        if (viewData.meetupEventUrl() != null && !viewData.meetupEventUrl().isEmpty()) {
             HorizontalLayout meetupLink = new HorizontalLayout();
             meetupLink.addClassName(LumoUtility.Margin.Top.LARGE);
             
             Button viewOnMeetup = new Button("View on Meetup", new Icon(VaadinIcon.EXTERNAL_LINK));
             viewOnMeetup.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
             viewOnMeetup.addClickListener(e -> {
-                UI.getCurrent().getPage().open(event.meetupEventUrl(), "_blank");
+                UI.getCurrent().getPage().open(viewData.meetupEventUrl(), "_blank");
             });
             
             meetupLink.add(viewOnMeetup);
