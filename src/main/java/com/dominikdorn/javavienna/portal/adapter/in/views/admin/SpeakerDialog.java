@@ -40,8 +40,6 @@ import java.util.stream.Collectors;
 public class SpeakerDialog extends Dialog {
 
     private final TextField nameField = new TextField("Name");
-    private final TextField companyField = new TextField("Company (legacy text)");
-    private final TextField titleField = new TextField("Title");
     
     // New company management fields
     private final Grid<CompanyRelationship> companyGrid = new Grid<>(CompanyRelationship.class);
@@ -118,8 +116,6 @@ public class SpeakerDialog extends Dialog {
         nameField.setRequired(true);
         nameField.setWidthFull();
         
-        companyField.setWidthFull();
-        titleField.setWidthFull();
         profilePicUrlField.setWidthFull();
         profilePicUrlField.setPlaceholder("https://example.com/profile.jpg");
         
@@ -148,8 +144,6 @@ public class SpeakerDialog extends Dialog {
         );
         
         formLayout.add(nameField, 2);
-        formLayout.add(companyField);
-        formLayout.add(titleField);
         formLayout.add(profilePicUrlField, 2);
         formLayout.add(bioField, 2);
         formLayout.add(badgesField, 2);
@@ -320,16 +314,6 @@ public class SpeakerDialog extends Dialog {
             }, "A speaker with this name already exists")
             .bind(SpeakerFormBean::getName, SpeakerFormBean::setName);
             
-        binder.forField(companyField)
-            .withValidator(company -> company == null || company.length() <= 255, 
-                "Company must be less than 255 characters")
-            .bind(SpeakerFormBean::getCompany, SpeakerFormBean::setCompany);
-            
-        binder.forField(titleField)
-            .withValidator(title -> title == null || title.length() <= 255, 
-                "Title must be less than 255 characters")
-            .bind(SpeakerFormBean::getTitle, SpeakerFormBean::setTitle);
-            
         binder.forField(profilePicUrlField)
             .withValidator(url -> url == null || url.isEmpty() || isValidUrl(url), 
                 "Please enter a valid URL")
@@ -363,8 +347,6 @@ public class SpeakerDialog extends Dialog {
     private void populateForm(SpeakerRecord speaker) {
         SpeakerFormBean bean = new SpeakerFormBean();
         bean.setName(speaker.name());
-        bean.setCompany(speaker.company());
-        bean.setTitle(speaker.title());
         bean.setProfilePicUrl(speaker.profilePicUrl());
         bean.setBio(speaker.bio());
         bean.setLinkedinUrl(speaker.linkedinUrl());
@@ -386,9 +368,7 @@ public class SpeakerDialog extends Dialog {
                 speaker = SpeakerRecord.createNew(
                     bean.getName(),
                     bean.getBio(),
-                    bean.getProfilePicUrl(),
-                    bean.getCompany(),
-                    bean.getTitle()
+                    bean.getProfilePicUrl()
                 );
                 // Add social media info
                 speaker = new SpeakerRecord(
@@ -396,8 +376,6 @@ public class SpeakerDialog extends Dialog {
                     bean.getName(),
                     bean.getBio(),
                     bean.getProfilePicUrl(),
-                    bean.getCompany(),
-                    bean.getTitle(),
                     bean.getLinkedinUrl(),
                     bean.getTwitterHandle(),
                     bean.getGithubHandle(),
@@ -413,8 +391,6 @@ public class SpeakerDialog extends Dialog {
                     bean.getName(),
                     bean.getBio(),
                     bean.getProfilePicUrl(),
-                    bean.getCompany(),
-                    bean.getTitle(),
                     bean.getLinkedinUrl(),
                     bean.getTwitterHandle(),
                     bean.getGithubHandle(),
@@ -439,8 +415,6 @@ public class SpeakerDialog extends Dialog {
     // Form bean for data binding
     public static class SpeakerFormBean {
         private String name;
-        private String company;
-        private String title;
         private String profilePicUrl;
         private String bio;
         private String linkedinUrl;
@@ -451,12 +425,6 @@ public class SpeakerDialog extends Dialog {
         // Getters and setters
         public String getName() { return name; }
         public void setName(String name) { this.name = name; }
-        
-        public String getCompany() { return company; }
-        public void setCompany(String company) { this.company = company; }
-        
-        public String getTitle() { return title; }
-        public void setTitle(String title) { this.title = title; }
         
         public String getProfilePicUrl() { return profilePicUrl; }
         public void setProfilePicUrl(String profilePicUrl) { this.profilePicUrl = profilePicUrl; }

@@ -15,8 +15,6 @@ class SpeakerRecordTest {
         String name = "Jane Smith";
         String bio = "Experienced Java developer and speaker";
         String profilePicUrl = "https://example.com/profile.jpg";
-        String company = "Tech Corp";
-        String title = "Senior Software Engineer";
         String linkedinUrl = "https://linkedin.com/in/janesmith";
         String twitterHandle = "@janesmith";
         String githubHandle = "janesmith";
@@ -27,7 +25,7 @@ class SpeakerRecordTest {
 
         // When
         SpeakerRecord speaker = new SpeakerRecord(
-            id, name, bio, profilePicUrl, company, title,
+            id, name, bio, profilePicUrl,
             linkedinUrl, twitterHandle, githubHandle, websiteUrl,
             active, createdAt, updatedAt
         );
@@ -37,8 +35,6 @@ class SpeakerRecordTest {
         assertEquals(name, speaker.name());
         assertEquals(bio, speaker.bio());
         assertEquals(profilePicUrl, speaker.profilePicUrl());
-        assertEquals(company, speaker.company());
-        assertEquals(title, speaker.title());
         assertEquals(linkedinUrl, speaker.linkedinUrl());
         assertEquals(twitterHandle, speaker.twitterHandle());
         assertEquals(githubHandle, speaker.githubHandle());
@@ -54,19 +50,14 @@ class SpeakerRecordTest {
         String name = "John Doe";
         String bio = "Tech enthusiast";
         String profilePicUrl = "https://example.com/john.jpg";
-        String company = "StartUp Inc";
-        String title = "CTO";
-
         // When
-        SpeakerRecord speaker = SpeakerRecord.createNew(name, bio, profilePicUrl, company, title);
+        SpeakerRecord speaker = SpeakerRecord.createNew(name, bio, profilePicUrl);
 
         // Then
         assertNull(speaker.id());
         assertEquals(name, speaker.name());
         assertEquals(bio, speaker.bio());
         assertEquals(profilePicUrl, speaker.profilePicUrl());
-        assertEquals(company, speaker.company());
-        assertEquals(title, speaker.title());
         assertNull(speaker.linkedinUrl());
         assertNull(speaker.twitterHandle());
         assertNull(speaker.githubHandle());
@@ -80,7 +71,7 @@ class SpeakerRecordTest {
     void testWithId() {
         // Given
         SpeakerRecord original = SpeakerRecord.createNew(
-            "Test Speaker", "Bio", "pic.jpg", "Company", "Title"
+            "Test Speaker", "Bio", "pic.jpg"
         );
         Long newId = 42L;
 
@@ -98,7 +89,7 @@ class SpeakerRecordTest {
     void testWithUpdatedAt() {
         // Given
         SpeakerRecord original = SpeakerRecord.createNew(
-            "Test Speaker", "Bio", "pic.jpg", "Company", "Title"
+            "Test Speaker", "Bio", "pic.jpg"
         );
         LocalDateTime newUpdatedAt = LocalDateTime.now().plusDays(1);
 
@@ -115,7 +106,7 @@ class SpeakerRecordTest {
     void testDeactivate() {
         // Given
         SpeakerRecord activeSpeaker = new SpeakerRecord(
-            1L, "Active Speaker", "Bio", null, "Company", "Title",
+            1L, "Active Speaker", "Bio", null,
             null, null, null, null, true,
             LocalDateTime.now().minusDays(1), LocalDateTime.now().minusDays(1)
         );
@@ -131,26 +122,10 @@ class SpeakerRecordTest {
     }
 
     @Test
-    void testGetDisplayNameWithCompany() {
+    void testGetDisplayName() {
         // Given
         SpeakerRecord speaker = new SpeakerRecord(
-            1L, "Jane Doe", "Bio", null, "Tech Corp", "Engineer",
-            null, null, null, null, true,
-            LocalDateTime.now(), LocalDateTime.now()
-        );
-
-        // When
-        String displayName = speaker.getDisplayName();
-
-        // Then
-        assertEquals("Jane Doe (Tech Corp)", displayName);
-    }
-
-    @Test
-    void testGetDisplayNameWithoutCompany() {
-        // Given
-        SpeakerRecord speaker = new SpeakerRecord(
-            1L, "John Smith", "Bio", null, null, "Developer",
+            1L, "John Smith", "Bio", null,
             null, null, null, null, true,
             LocalDateTime.now(), LocalDateTime.now()
         );
@@ -162,36 +137,21 @@ class SpeakerRecordTest {
         assertEquals("John Smith", displayName);
     }
 
-    @Test
-    void testGetDisplayNameWithBlankCompany() {
-        // Given
-        SpeakerRecord speaker = new SpeakerRecord(
-            1L, "Alice Johnson", "Bio", null, "   ", "Manager",
-            null, null, null, null, true,
-            LocalDateTime.now(), LocalDateTime.now()
-        );
-
-        // When
-        String displayName = speaker.getDisplayName();
-
-        // Then
-        assertEquals("Alice Johnson", displayName);
-    }
 
     @Test
     void testSpeakerRecordEquality() {
         // Given
         LocalDateTime now = LocalDateTime.now();
         SpeakerRecord speaker1 = new SpeakerRecord(
-            1L, "Speaker", "Bio", null, "Company", "Title",
+            1L, "Speaker", "Bio", null,
             null, null, null, null, true, now, now
         );
         SpeakerRecord speaker2 = new SpeakerRecord(
-            1L, "Speaker", "Bio", null, "Company", "Title",
+            1L, "Speaker", "Bio", null,
             null, null, null, null, true, now, now
         );
         SpeakerRecord speaker3 = new SpeakerRecord(
-            2L, "Speaker", "Bio", null, "Company", "Title",
+            2L, "Speaker", "Bio", null,
             null, null, null, null, true, now, now
         );
 

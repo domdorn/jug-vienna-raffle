@@ -45,8 +45,6 @@ class MeetupDescriptionGeneratorTest {
             "Jane Smith",
             "Jane is a Spring Framework committer with 10 years of experience.",
             "https://example.com/jane.jpg",
-            "Spring Corp",
-            "Senior Developer",
             "https://linkedin.com/jane",
             "@janesmith",
             "janesmith",
@@ -69,7 +67,7 @@ class MeetupDescriptionGeneratorTest {
         assertThat(description).contains("Spring Boot 3.0 Deep Dive");
         assertThat(description).contains("Explore the latest features in Spring Boot 3.0");
         assertThat(description).contains("About the Speaker");
-        assertThat(description).contains("Jane Smith is Senior Developer at Spring Corp");
+        assertThat(description).contains("Jane Smith. Jane is a Spring Framework committer");
         assertThat(description).contains("Jane is a Spring Framework committer with 10 years of experience.");
     }
     
@@ -166,7 +164,7 @@ class MeetupDescriptionGeneratorTest {
         TalkRecord talk = TalkRecord.createNew("Test Talk", "Description", 30, 1, List.of(1L));
         
         SpeakerRecord speaker = SpeakerRecord.createNew(
-            "John Doe", "Bio text", null, null, null
+            "John Doe", "Bio text", null
         ).withId(1L);
         
         // When
@@ -226,7 +224,7 @@ class MeetupDescriptionGeneratorTest {
     
     private SpeakerRecord createSpeaker(Long id, String name, String bio, String company, String title) {
         return new SpeakerRecord(
-            id, name, bio, null, company, title, null, null, null, null, true,
+            id, name, bio, null, null, null, null, null, true,
             LocalDateTime.now(), LocalDateTime.now()
         );
     }

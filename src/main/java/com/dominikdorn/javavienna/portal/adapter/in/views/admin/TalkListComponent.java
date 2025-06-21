@@ -6,6 +6,7 @@ import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
@@ -124,28 +125,43 @@ public class TalkListComponent extends VerticalLayout {
             HorizontalLayout resourceLayout = new HorizontalLayout();
             resourceLayout.setSpacing(false);
             
-            if (talk.slidesUrl() != null && !talk.slidesUrl().isEmpty()) {
-                Icon slidesIcon = VaadinIcon.PRESENTATION.create();
-                slidesIcon.setSize("16px");
-                slidesIcon.setTooltipText("Has slides");
-                slidesIcon.getStyle().set("color", "var(--lumo-primary-color)");
-                resourceLayout.add(slidesIcon);
-            }
-            
-            if (talk.sourceCodeUrl() != null && !talk.sourceCodeUrl().isEmpty()) {
-                Icon codeIcon = VaadinIcon.CODE.create();
-                codeIcon.setSize("16px");
-                codeIcon.setTooltipText("Has source code");
-                codeIcon.getStyle().set("color", "var(--lumo-primary-color)");
-                resourceLayout.add(codeIcon);
-            }
-            
-            if (talk.videoUrl() != null && !talk.videoUrl().isEmpty()) {
-                Icon videoIcon = VaadinIcon.MOVIE.create();
-                videoIcon.setSize("16px");
-                videoIcon.setTooltipText("Has video");
-                videoIcon.getStyle().set("color", "var(--lumo-primary-color)");
-                resourceLayout.add(videoIcon);
+            if (talk.resources() != null && !talk.resources().isEmpty()) {
+                // Count resources by type
+                Map<TalkResourceRecord.ResourceType, Integer> resourceCounts = talk.resources().stream()
+                    .collect(Collectors.groupingBy(
+                        TalkResourceRecord::resourceType,
+                        Collectors.collectingAndThen(Collectors.counting(), Long::intValue)
+                    ));
+                
+                // Show slides icon if present
+                if (resourceCounts.containsKey(TalkResourceRecord.ResourceType.SLIDES)) {
+                    Icon slidesIcon = VaadinIcon.PRESENTATION.create();
+                    slidesIcon.setSize("16px");
+                    int count = resourceCounts.get(TalkResourceRecord.ResourceType.SLIDES);
+                    slidesIcon.setTooltipText(count > 1 ? count + " slide decks" : "Has slides");
+                    slidesIcon.getStyle().set("color", "var(--lumo-primary-color)");
+                    resourceLayout.add(slidesIcon);
+                }
+                
+                // Show code icon if present
+                if (resourceCounts.containsKey(TalkResourceRecord.ResourceType.CODE)) {
+                    Icon codeIcon = VaadinIcon.CODE.create();
+                    codeIcon.setSize("16px");
+                    int count = resourceCounts.get(TalkResourceRecord.ResourceType.CODE);
+                    codeIcon.setTooltipText(count > 1 ? count + " code repositories" : "Has source code");
+                    codeIcon.getStyle().set("color", "var(--lumo-primary-color)");
+                    resourceLayout.add(codeIcon);
+                }
+                
+                // Show video icon if present
+                if (resourceCounts.containsKey(TalkResourceRecord.ResourceType.VIDEO)) {
+                    Icon videoIcon = VaadinIcon.MOVIE.create();
+                    videoIcon.setSize("16px");
+                    int count = resourceCounts.get(TalkResourceRecord.ResourceType.VIDEO);
+                    videoIcon.setTooltipText(count > 1 ? count + " videos" : "Has video");
+                    videoIcon.getStyle().set("color", "var(--lumo-primary-color)");
+                    resourceLayout.add(videoIcon);
+                }
             }
             
             if (resourceLayout.getComponentCount() == 0) {
@@ -359,21 +375,7 @@ public class TalkListComponent extends VerticalLayout {
             TalkRecord talk = talks.get(i);
             if (talk.orderIndex() != i + 1) {
                 // Create updated talk with new order index
-                TalkRecord updatedTalk = new TalkRecord(
-                    talk.id(),
-                    talk.title(),
-                    talk.description(),
-                    talk.durationMinutes(),
-                    i + 1, // Update order index
-                    talk.speakerIds(),
-                    talk.slidesUrl(),
-                    talk.sourceCodeUrl(),
-                    talk.videoUrl(),
-                    talk.talkLanguage(),
-                    talk.slidesLanguage(),
-                    talk.createdAt(),
-                    talk.updatedAt()
-                );
+                TalkRecord updatedTalk = talk.withOrderIndex(i + 1);
                 talks.set(i, updatedTalk);
             }
         }
@@ -415,21 +417,7 @@ public class TalkListComponent extends VerticalLayout {
                 TalkRecord talk = talks.get(i);
                 System.out.println("Saving talk: " + talk.title() + " (ID: " + talk.id() + ")");
                 
-                TalkRecord updatedTalk = new TalkRecord(
-                    talk.id(),
-                    talk.title(),
-                    talk.description(),
-                    talk.durationMinutes(),
-                    i + 1, // Update order index
-                    talk.speakerIds(),
-                    talk.slidesUrl(),
-                    talk.sourceCodeUrl(),
-                    talk.videoUrl(),
-                    talk.talkLanguage(),
-                    talk.slidesLanguage(),
-                    talk.createdAt(),
-                    talk.updatedAt()
-                );
+                TalkRecord updatedTalk = talk.withOrderIndex(i + 1);
                 
                 TalkRecord saved = talkApplicationService.saveTalk(updatedTalk, eventId);
                 System.out.println("Saved talk with ID: " + saved.id());

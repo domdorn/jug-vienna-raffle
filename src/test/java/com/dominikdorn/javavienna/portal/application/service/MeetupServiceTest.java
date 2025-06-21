@@ -73,7 +73,7 @@ class MeetupServiceTest {
         );
         
         SpeakerRecord speaker = SpeakerRecord.createNew(
-            "John Doe", "Bio", "https://example.com/pic.jpg", "Company", "Title"
+            "John Doe", "Bio", "https://example.com/pic.jpg"
         );
         
         when(eventDraftPort.findById(eventId)).thenReturn(Optional.of(event));

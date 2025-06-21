@@ -77,7 +77,7 @@ public class EventsView extends VerticalLayout {
         int eventsInRow = 0;
         
         for (EventDraftRecord event : events) {
-            if (currentRow == null || eventsInRow >= 4) {
+            if (currentRow == null || eventsInRow >= 3) {
                 currentRow = new HorizontalLayout();
                 currentRow.setWidthFull();
                 currentRow.setSpacing(true);
@@ -94,7 +94,7 @@ public class EventsView extends VerticalLayout {
                 eventApplicationService.getTalksForEvents(List.of(event.id())).getOrDefault(event.id(), List.of()) : 
                 List.of();
             
-            EventTileComponent tile = new EventTileComponent(event, talks);
+            EventTileComponent tile = new EventTileComponent(event, talks, eventApplicationService);
             currentRow.add(tile);
             eventsInRow++;
         }

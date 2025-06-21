@@ -52,16 +52,13 @@ class SpeakerPersistenceAdapterTest {
         testSpeaker.setName("Jane Smith");
         testSpeaker.setBio("Experienced Java developer");
         testSpeaker.setProfilePicUrl("https://example.com/jane.jpg");
-        testSpeaker.setCompany("Tech Corp");
-        testSpeaker.setTitle("Senior Engineer");
         testSpeaker.setActive(true);
         testSpeaker.setCreatedAt(now);
         testSpeaker.setUpdatedAt(now);
         
         testSpeakerRecord = new SpeakerRecord(
             1L, "Jane Smith", "Experienced Java developer",
-            "https://example.com/jane.jpg", "Tech Corp", "Senior Engineer",
-            null, null, null, null, true, now, now
+            "https://example.com/jane.jpg", null, null, null, null, true, now, now
         );
     }
 
@@ -69,8 +66,7 @@ class SpeakerPersistenceAdapterTest {
     void testSaveNewSpeaker() {
         // Given
         SpeakerRecord newSpeaker = SpeakerRecord.createNew(
-            "John Doe", "Spring Boot expert", "https://example.com/john.jpg",
-            "StartUp Inc", "CTO"
+            "John Doe", "Spring Boot expert", "https://example.com/john.jpg"
         );
         
         Speaker savedEntity = new Speaker();
@@ -78,16 +74,13 @@ class SpeakerPersistenceAdapterTest {
         savedEntity.setName("John Doe");
         savedEntity.setBio("Spring Boot expert");
         savedEntity.setProfilePicUrl("https://example.com/john.jpg");
-        savedEntity.setCompany("StartUp Inc");
-        savedEntity.setTitle("CTO");
         savedEntity.setActive(true);
         savedEntity.setCreatedAt(now);
         savedEntity.setUpdatedAt(now);
         
         SpeakerRecord savedRecord = new SpeakerRecord(
             2L, "John Doe", "Spring Boot expert",
-            "https://example.com/john.jpg", "StartUp Inc", "CTO",
-            null, null, null, null, true, now, now
+            "https://example.com/john.jpg", null, null, null, null, true, now, now
         );
         
         when(mapper.toSpeakerEntity(newSpeaker)).thenReturn(savedEntity);
@@ -102,7 +95,6 @@ class SpeakerPersistenceAdapterTest {
         assertEquals(2L, result.id());
         assertEquals("John Doe", result.name());
         assertEquals("Spring Boot expert", result.bio());
-        assertEquals("StartUp Inc", result.company());
         verify(speakerRepository, times(1)).save(any(Speaker.class));
         verify(mapper).toSpeakerEntity(newSpeaker);
         verify(mapper).toSpeakerRecord(savedEntity);
@@ -170,8 +162,7 @@ class SpeakerPersistenceAdapterTest {
         speaker2.setUpdatedAt(now);
         
         SpeakerRecord speaker2Record = new SpeakerRecord(
-            2L, "John Doe", null, null, null, null,
-            null, null, null, null, true, now, now
+            2L, "John Doe", null, null, null, null, null, null, true, now, now
         );
         
         when(speakerRepository.findAll()).thenReturn(Arrays.asList(testSpeaker, speaker2));
@@ -286,8 +277,7 @@ class SpeakerPersistenceAdapterTest {
         
         SpeakerRecord deactivatedRecord = new SpeakerRecord(
             1L, "Jane Smith", "Experienced Java developer",
-            "https://example.com/jane.jpg", "Tech Corp", "Senior Engineer",
-            null, null, null, null, false, now, now
+            "https://example.com/jane.jpg", null, null, null, null, false, now, now
         );
         
         when(mapper.toSpeakerRecord(any(Speaker.class))).thenReturn(deactivatedRecord);

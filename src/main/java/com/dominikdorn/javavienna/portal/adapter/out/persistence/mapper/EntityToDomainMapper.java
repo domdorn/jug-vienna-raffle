@@ -11,6 +11,7 @@ import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.SpeakerBad
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.SpeakerCompany;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Sponsorship;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Talk;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.TalkResource;
 // Import Java class for API models
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
@@ -26,6 +27,7 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
 
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -340,12 +342,25 @@ public class EntityToDomainMapper {
 
   /**
    * Convert EventDraftRecord domain model to Event JPA entity
+   * This method should not be used directly - use updateEventEntity instead
    */
   public Event toEventEntity(EventDraftRecord record) {
     if (record == null) return null;
     
     Event entity = new Event();
-    entity.setId(record.id());
+    updateEventEntity(entity, record);
+    
+    return entity;
+  }
+  
+  /**
+   * Update existing Event JPA entity from EventDraftRecord domain model
+   * This method preserves existing relationships (talks, prizes, participants)
+   */
+  public void updateEventEntity(Event entity, EventDraftRecord record) {
+    if (entity == null || record == null) return;
+    
+    // Only update fields, not relationships
     entity.setTitle(record.title());
     entity.setDescription(record.description());
     entity.setStartDateTime(record.startDateTime());
@@ -375,16 +390,16 @@ public class EntityToDomainMapper {
     entity.setAllowGuests(record.allowGuests());
     entity.setCreatedAt(record.createdAt());
     entity.setUpdatedAt(record.updatedAt());
-    entity.setMeetupEventId(record.meetupEventId());
+    entity.setMeetupId(record.meetupEventId());
     entity.setMeetupEventUrl(record.meetupEventUrl());
-    entity.setMeetupId(record.meetupId());
     entity.setSyncStatus(mapSyncStatus(record.syncStatus()));
     entity.setLastSyncedAt(record.lastSyncedAt());
     entity.setToken(record.token());
     entity.setPrizesEnabled(record.prizesEnabled());
     entity.setRaffleExecutedAt(record.raffleExecutedAt());
     
-    return entity;
+    // Do NOT touch the collections (talks, prizes, participants) here
+    // They are managed separately through their own services
   }
   
   private static EventDraftRecord.SyncStatus mapSyncStatus(Event.SyncStatus entityStatus) {
@@ -451,8 +466,6 @@ public class EntityToDomainMapper {
         entity.getName(),
         entity.getBio(),
         entity.getProfilePicUrl(),
-        entity.getCompany(),
-        entity.getTitle(),
         entity.getLinkedinUrl(),
         entity.getTwitterHandle(),
         entity.getGithubHandle(),
@@ -474,8 +487,6 @@ public class EntityToDomainMapper {
     entity.setName(record.name());
     entity.setBio(record.bio());
     entity.setProfilePicUrl(record.profilePicUrl());
-    entity.setCompany(record.company());
-    entity.setTitle(record.title());
     entity.setLinkedinUrl(record.linkedinUrl());
     entity.setTwitterHandle(record.twitterHandle());
     entity.setGithubHandle(record.githubHandle());
@@ -496,8 +507,6 @@ public class EntityToDomainMapper {
     entity.setName(record.name());
     entity.setBio(record.bio());
     entity.setProfilePicUrl(record.profilePicUrl());
-    entity.setCompany(record.company());
-    entity.setTitle(record.title());
     entity.setLinkedinUrl(record.linkedinUrl());
     entity.setTwitterHandle(record.twitterHandle());
     entity.setGithubHandle(record.githubHandle());
@@ -519,6 +528,10 @@ public class EntityToDomainMapper {
         .map(Speaker::getId)
         .toList();
     
+    List<TalkResourceRecord> resources = entity.getResources().stream()
+        .map(this::toTalkResourceRecord)
+        .toList();
+    
     return new TalkRecord(
         entity.getId(),
         entity.getTitle(),
@@ -526,13 +539,11 @@ public class EntityToDomainMapper {
         entity.getDurationMinutes(),
         entity.getOrderIndex(),
         speakerIds,
-        entity.getSlidesUrl(),
-        entity.getSourceCodeUrl(),
-        entity.getVideoUrl(),
         entity.getTalkLanguage(),
         entity.getSlidesLanguage(),
         entity.getCreatedAt(),
-        entity.getUpdatedAt()
+        entity.getUpdatedAt(),
+        resources
     );
   }
   
@@ -548,13 +559,12 @@ public class EntityToDomainMapper {
     entity.setDescription(record.description());
     entity.setDurationMinutes(record.durationMinutes());
     entity.setOrderIndex(record.orderIndex());
-    entity.setSlidesUrl(record.slidesUrl());
-    entity.setSourceCodeUrl(record.sourceCodeUrl());
-    entity.setVideoUrl(record.videoUrl());
     entity.setTalkLanguage(record.talkLanguage());
     entity.setSlidesLanguage(record.slidesLanguage());
     entity.setCreatedAt(record.createdAt());
     entity.setUpdatedAt(record.updatedAt());
+    
+    // Note: resources must be set separately by the persistence adapter
     
     return entity;
   }
@@ -569,11 +579,10 @@ public class EntityToDomainMapper {
     entity.setDescription(record.description());
     entity.setDurationMinutes(record.durationMinutes());
     entity.setOrderIndex(record.orderIndex());
-    entity.setSlidesUrl(record.slidesUrl());
-    entity.setSourceCodeUrl(record.sourceCodeUrl());
-    entity.setVideoUrl(record.videoUrl());
     entity.setTalkLanguage(record.talkLanguage());
     entity.setSlidesLanguage(record.slidesLanguage());
+    
+    // Note: resources must be updated separately by the persistence adapter
     
     return entity;
   }
@@ -758,5 +767,63 @@ public class EntityToDomainMapper {
     entity.setIconUrl(badge.iconUrl());
     
     return entity;
+  }
+  
+  // TalkResource mapping methods
+  
+  /**
+   * Convert TalkResource JPA entity to TalkResourceRecord domain model
+   */
+  public TalkResourceRecord toTalkResourceRecord(TalkResource entity) {
+    if (entity == null) return null;
+    
+    return new TalkResourceRecord(
+        entity.getId(),
+        entity.getTalk().getId(),
+        mapResourceType(entity.getResourceType()),
+        entity.getUrl(),
+        entity.getTitle(),
+        entity.getOrderIndex(),
+        entity.getCreatedAt(),
+        entity.getUpdatedAt()
+    );
+  }
+  
+  /**
+   * Convert TalkResourceRecord domain model to TalkResource JPA entity
+   */
+  public TalkResource toTalkResourceEntity(TalkResourceRecord record) {
+    if (record == null) return null;
+    
+    TalkResource entity = new TalkResource();
+    entity.setId(record.id());
+    entity.setResourceType(mapResourceType(record.resourceType()));
+    entity.setUrl(record.url());
+    entity.setTitle(record.title());
+    entity.setOrderIndex(record.orderIndex());
+    entity.setCreatedAt(record.createdAt());
+    entity.setUpdatedAt(record.updatedAt());
+    
+    // Note: talk must be set separately by the persistence adapter
+    
+    return entity;
+  }
+  
+  private TalkResourceRecord.ResourceType mapResourceType(TalkResource.ResourceType entityType) {
+    if (entityType == null) return null;
+    return switch (entityType) {
+      case SLIDES -> TalkResourceRecord.ResourceType.SLIDES;
+      case CODE -> TalkResourceRecord.ResourceType.CODE;
+      case VIDEO -> TalkResourceRecord.ResourceType.VIDEO;
+    };
+  }
+  
+  private TalkResource.ResourceType mapResourceType(TalkResourceRecord.ResourceType recordType) {
+    if (recordType == null) return null;
+    return switch (recordType) {
+      case SLIDES -> TalkResource.ResourceType.SLIDES;
+      case CODE -> TalkResource.ResourceType.CODE;
+      case VIDEO -> TalkResource.ResourceType.VIDEO;
+    };
   }
 }

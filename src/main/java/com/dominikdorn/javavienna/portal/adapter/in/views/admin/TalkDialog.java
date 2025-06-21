@@ -5,6 +5,7 @@ import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.SpeakerDialog.SpeakerWithCompanies;
 import com.vaadin.flow.component.avatar.Avatar;
@@ -46,9 +47,7 @@ public class TalkDialog extends Dialog {
     private final TextArea descriptionField = new TextArea("Description");
     private final IntegerField durationField = new IntegerField("Duration (minutes)");
     private final MultiSelectComboBox<SpeakerRecord> speakersField = new MultiSelectComboBox<>("Speakers");
-    private final TextField slidesUrlField = new TextField("Slides URL");
-    private final TextField sourceCodeUrlField = new TextField("Source Code URL");
-    private final TextField videoUrlField = new TextField("Video URL");
+    private final TalkResourceEditor resourceEditor = new TalkResourceEditor();
     private final Select<String> talkLanguageField = new Select<>();
     private final Select<String> slidesLanguageField = new Select<>();
     
@@ -111,19 +110,6 @@ public class TalkDialog extends Dialog {
         speakersField.setWidthFull();
         speakersField.setPlaceholder("Select speakers...");
         
-        // Configure resource URL fields
-        slidesUrlField.setWidthFull();
-        slidesUrlField.setPlaceholder("https://example.com/slides");
-        slidesUrlField.setPrefixComponent(new Icon(VaadinIcon.PRESENTATION));
-        
-        sourceCodeUrlField.setWidthFull();
-        sourceCodeUrlField.setPlaceholder("https://github.com/user/repo");
-        sourceCodeUrlField.setPrefixComponent(new Icon(VaadinIcon.CODE));
-        
-        videoUrlField.setWidthFull();
-        videoUrlField.setPlaceholder("https://youtube.com/watch?v=...");
-        videoUrlField.setPrefixComponent(new Icon(VaadinIcon.MOVIE));
-        
         // Configure language fields
         talkLanguageField.setLabel("Talk Language");
         talkLanguageField.setItems("en", "de");
@@ -169,16 +155,14 @@ public class TalkDialog extends Dialog {
         formLayout.add(durationField);
         formLayout.add(speakersField);
         
-        // Add resource links section
-        formLayout.add(new Span("Resource Links"));
-        formLayout.add(slidesUrlField);
-        formLayout.add(sourceCodeUrlField);
-        formLayout.add(videoUrlField);
-        
         // Add language fields section
         formLayout.add(new Span("Language Settings"));
         formLayout.add(talkLanguageField);
         formLayout.add(slidesLanguageField);
+        
+        // Add resource links section
+        formLayout.add(new Span("Resource Links"));
+        formLayout.add(resourceEditor);
         
         // Add link to create new speaker
         Button addSpeakerButton = new Button("Add New Speaker", VaadinIcon.PLUS.create());
@@ -235,10 +219,6 @@ public class TalkDialog extends Dialog {
             
         binder.bind(speakersField, TalkFormBean::getSpeakers, TalkFormBean::setSpeakers);
         
-        binder.bind(slidesUrlField, TalkFormBean::getSlidesUrl, TalkFormBean::setSlidesUrl);
-        binder.bind(sourceCodeUrlField, TalkFormBean::getSourceCodeUrl, TalkFormBean::setSourceCodeUrl);
-        binder.bind(videoUrlField, TalkFormBean::getVideoUrl, TalkFormBean::setVideoUrl);
-        
         binder.bind(talkLanguageField, TalkFormBean::getTalkLanguage, TalkFormBean::setTalkLanguage);
         binder.bind(slidesLanguageField, TalkFormBean::getSlidesLanguage, TalkFormBean::setSlidesLanguage);
     }
@@ -248,9 +228,6 @@ public class TalkDialog extends Dialog {
         bean.setTitle(talk.title());
         bean.setDescription(talk.description());
         bean.setDurationMinutes(talk.durationMinutes());
-        bean.setSlidesUrl(talk.slidesUrl());
-        bean.setSourceCodeUrl(talk.sourceCodeUrl());
-        bean.setVideoUrl(talk.videoUrl());
         bean.setTalkLanguage(talk.talkLanguage() != null ? talk.talkLanguage() : "en");
         bean.setSlidesLanguage(talk.slidesLanguage() != null ? talk.slidesLanguage() : "en");
         
@@ -261,6 +238,11 @@ public class TalkDialog extends Dialog {
                 .filter(speaker -> speaker != null)
                 .collect(Collectors.toSet());
             bean.setSpeakers(selectedSpeakers);
+        }
+        
+        // Load resources
+        if (talk.resources() != null) {
+            resourceEditor.setResources(talk.resources());
         }
         
         binder.setBean(bean);
@@ -275,9 +257,11 @@ public class TalkDialog extends Dialog {
                 ? bean.getSpeakers().stream().map(SpeakerRecord::id).collect(Collectors.toList())
                 : new ArrayList<>();
             
+            List<TalkResourceRecord> resources = resourceEditor.getResources();
+            
             TalkRecord talk;
             if (originalTalk == null) {
-                // Creating new talk - the createNew method doesn't include URLs, so we create manually
+                // Creating new talk
                 talk = new TalkRecord(
                     null, // id
                     bean.getTitle(),
@@ -285,13 +269,11 @@ public class TalkDialog extends Dialog {
                     bean.getDurationMinutes(),
                     null, // Order index will be set by service
                     speakerIds,
-                    bean.getSlidesUrl(),
-                    bean.getSourceCodeUrl(),
-                    bean.getVideoUrl(),
                     bean.getTalkLanguage(),
                     bean.getSlidesLanguage(),
                     null, // createdAt
-                    null  // updatedAt
+                    null, // updatedAt
+                    resources
                 );
             } else {
                 // Updating existing talk
@@ -302,13 +284,11 @@ public class TalkDialog extends Dialog {
                     bean.getDurationMinutes(),
                     originalTalk.orderIndex(),
                     speakerIds,
-                    bean.getSlidesUrl(),
-                    bean.getSourceCodeUrl(),
-                    bean.getVideoUrl(),
                     bean.getTalkLanguage(),
                     bean.getSlidesLanguage(),
                     originalTalk.createdAt(),
-                    originalTalk.updatedAt()
+                    originalTalk.updatedAt(),
+                    resources
                 );
             }
             
@@ -380,9 +360,6 @@ public class TalkDialog extends Dialog {
         private String description;
         private Integer durationMinutes = 45;
         private Set<SpeakerRecord> speakers;
-        private String slidesUrl;
-        private String sourceCodeUrl;
-        private String videoUrl;
         private String talkLanguage = "en";
         private String slidesLanguage = "en";
         
@@ -397,15 +374,6 @@ public class TalkDialog extends Dialog {
         
         public Set<SpeakerRecord> getSpeakers() { return speakers; }
         public void setSpeakers(Set<SpeakerRecord> speakers) { this.speakers = speakers; }
-        
-        public String getSlidesUrl() { return slidesUrl; }
-        public void setSlidesUrl(String slidesUrl) { this.slidesUrl = slidesUrl; }
-        
-        public String getSourceCodeUrl() { return sourceCodeUrl; }
-        public void setSourceCodeUrl(String sourceCodeUrl) { this.sourceCodeUrl = sourceCodeUrl; }
-        
-        public String getVideoUrl() { return videoUrl; }
-        public void setVideoUrl(String videoUrl) { this.videoUrl = videoUrl; }
         
         public String getTalkLanguage() { return talkLanguage; }
         public void setTalkLanguage(String talkLanguage) { this.talkLanguage = talkLanguage; }

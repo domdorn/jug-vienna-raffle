@@ -48,9 +48,7 @@ class EventTalkSpeakerIntegrationTest {
             SpeakerRecord.createNew(
                 "Jane Smith",
                 "Experienced Java developer and Spring Boot expert",
-                "https://example.com/jane.jpg",
-                "Tech Corp",
-                "Senior Software Engineer"
+                "https://example.com/jane.jpg"
             )
         );
 
@@ -58,9 +56,7 @@ class EventTalkSpeakerIntegrationTest {
             SpeakerRecord.createNew(
                 "John Doe",
                 "Microservices architect and cloud native enthusiast",
-                "https://example.com/john.jpg",
-                "StartUp Inc",
-                "CTO"
+                "https://example.com/john.jpg"
             )
         );
 
@@ -346,11 +342,6 @@ class EventTalkSpeakerIntegrationTest {
         assertEquals(1, janeResults.size());
         assertEquals("Jane Smith", janeResults.get(0).name());
 
-        // Search by company
-        List<SpeakerRecord> techCorpResults = speakerPersistenceAdapter.searchActive("Tech Corp");
-        assertEquals(1, techCorpResults.size());
-        assertEquals("Tech Corp", techCorpResults.get(0).company());
-
         // Search by bio content
         List<SpeakerRecord> microservicesResults = speakerPersistenceAdapter.searchActive("Microservices");
         assertEquals(1, microservicesResults.size());
@@ -376,9 +367,7 @@ class EventTalkSpeakerIntegrationTest {
             SpeakerRecord.createNew(
                 "Alice Johnson",
                 "Different bio",
-                "https://example.com/alice.jpg",
-                "Another Company",
-                "Developer"
+                "https://example.com/alice.jpg"
             )
         );
         

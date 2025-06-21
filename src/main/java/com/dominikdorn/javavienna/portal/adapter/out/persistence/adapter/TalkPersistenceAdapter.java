@@ -1,12 +1,15 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Talk;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.TalkResource;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.EventRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.SpeakerRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.TalkRepository;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.TalkResourceRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
 import com.dominikdorn.javavienna.portal.port.out.TalkPort;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
@@ -22,6 +25,7 @@ import java.util.Optional;
 public class TalkPersistenceAdapter implements TalkPort {
     
     private final TalkRepository talkRepository;
+    private final TalkResourceRepository talkResourceRepository;
     private final EventRepository eventRepository;
     private final SpeakerRepository speakerRepository;
     private final EntityToDomainMapper mapper;
@@ -59,6 +63,22 @@ public class TalkPersistenceAdapter implements TalkPort {
         
         var saved = talkRepository.save(entity);
         log.info("Saved talk with id: {} for event: {}", saved.getId(), eventId);
+        
+        // Handle resources
+        if (talk.resources() != null && !talk.resources().isEmpty()) {
+            // Clear existing resources
+            saved.getResources().clear();
+            
+            // Add new resources
+            for (TalkResourceRecord resourceRecord : talk.resources()) {
+                TalkResource resource = mapper.toTalkResourceEntity(resourceRecord);
+                resource.setTalk(saved);
+                saved.getResources().add(talkResourceRepository.save(resource));
+            }
+            
+            // Save talk again to update the resources collection
+            saved = talkRepository.save(saved);
+        }
         
         return mapper.toTalkRecord(saved);
     }

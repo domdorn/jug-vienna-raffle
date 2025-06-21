@@ -144,13 +144,11 @@ public class TalkSaveDebugTest {
             45,
             1,
             List.of(),
-            null,
-            null,
-            null,
             "en",
             "en",
             savedTalk.createdAt(),
-            savedTalk.updatedAt()
+            savedTalk.updatedAt(),
+            List.of()
         );
         TalkRecord updatedTalk = talkPort.save(updatedTalkRecord, event.getId());
 

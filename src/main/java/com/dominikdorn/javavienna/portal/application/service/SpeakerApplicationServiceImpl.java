@@ -68,21 +68,20 @@ public class SpeakerApplicationServiceImpl implements SpeakerApplicationService 
             .orElseThrow(() -> new IllegalArgumentException("Speaker not found: " + id));
         
         // Toggle the active status
-        SpeakerRecord updatedSpeaker = new SpeakerRecord(
-            speaker.id(),
-            speaker.name(),
-            speaker.bio(),
-            speaker.profilePicUrl(),
-            speaker.company(),
-            speaker.title(),
-            speaker.linkedinUrl(),
-            speaker.twitterHandle(),
-            speaker.githubHandle(),
-            speaker.websiteUrl(),
-            !speaker.active(), // Toggle active status
-            speaker.createdAt(),
-            speaker.updatedAt()
-        );
+        SpeakerRecord updatedSpeaker = speaker.active() ? speaker.deactivate() : 
+            new SpeakerRecord(
+                speaker.id(),
+                speaker.name(),
+                speaker.bio(),
+                speaker.profilePicUrl(),
+                speaker.linkedinUrl(),
+                speaker.twitterHandle(),
+                speaker.githubHandle(),
+                speaker.websiteUrl(),
+                true, // Reactivate
+                speaker.createdAt(),
+                speaker.updatedAt()
+            );
         
         return speakerPort.save(updatedSpeaker);
     }

@@ -94,6 +94,13 @@ public class SpeakersView extends VerticalLayout {
             setWidth("100%");
             setMaxWidth("350px");
             
+            // Make the card clickable
+            getStyle().set("cursor", "pointer");
+            getStyle().set("transition", "all 0.2s ease-in-out");
+            addClickListener(e -> {
+                getUI().ifPresent(ui -> ui.navigate("speaker/" + speaker.id()));
+            });
+            
             // Avatar
             Avatar avatar = new Avatar(speaker.name());
             avatar.setThemeName("xlarge");
@@ -137,15 +144,6 @@ public class SpeakersView extends VerticalLayout {
                         add(company);
                     }
                 }
-            } else if (speaker.company() != null && !speaker.company().isEmpty()) {
-                // Show text company
-                Span company = new Span(speaker.company());
-                company.addClassNames(
-                    LumoUtility.TextColor.SECONDARY,
-                    LumoUtility.FontSize.SMALL,
-                    LumoUtility.TextAlignment.CENTER
-                );
-                add(company);
             }
             
             // Bio with markdown support

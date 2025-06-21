@@ -218,8 +218,6 @@ class MapperTest {
         speaker.setName("John Doe");
         speaker.setBio("Speaker bio");
         speaker.setProfilePicUrl("http://pic.url");
-        speaker.setCompany("Company Inc");
-        speaker.setTitle("Senior Developer");
         speaker.setLinkedinUrl("http://linkedin.com/john");
         speaker.setTwitterHandle("@johndoe");
         speaker.setGithubHandle("johndoe");
@@ -237,8 +235,6 @@ class MapperTest {
         assertEquals(speaker.getName(), speakerRecord.name());
         assertEquals(speaker.getBio(), speakerRecord.bio());
         assertEquals(speaker.getProfilePicUrl(), speakerRecord.profilePicUrl());
-        assertEquals(speaker.getCompany(), speakerRecord.company());
-        assertEquals(speaker.getTitle(), speakerRecord.title());
         assertEquals(speaker.getLinkedinUrl(), speakerRecord.linkedinUrl());
         assertEquals(speaker.getTwitterHandle(), speakerRecord.twitterHandle());
         assertEquals(speaker.getGithubHandle(), speakerRecord.githubHandle());

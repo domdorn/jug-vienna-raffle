@@ -28,12 +28,6 @@ public class Speaker extends AbstractEntity {
     private String profilePicUrl;
 
     @Size(max = 255)
-    private String company;
-
-    @Size(max = 255)
-    private String title;
-
-    @Size(max = 255)
     @Column(name = "linkedin_url")
     private String linkedinUrl;
 

@@ -114,17 +114,6 @@ public class SpeakerView extends VerticalLayout {
             .setAutoWidth(true)
             .setSortable(true);
             
-        speakerGrid.addColumn(speaker -> 
-            speaker.company() != null ? speaker.company() : "")
-            .setHeader("Company")
-            .setAutoWidth(true)
-            .setSortable(true);
-            
-        speakerGrid.addColumn(speaker -> 
-            speaker.title() != null ? speaker.title() : "")
-            .setHeader("Title")
-            .setAutoWidth(true);
-
         // Social links column
         speakerGrid.addColumn(new ComponentRenderer<>(speaker -> {
             HorizontalLayout links = new HorizontalLayout();
@@ -274,9 +263,8 @@ public class SpeakerView extends VerticalLayout {
                 // Reactivate by saving with active = true
                 SpeakerRecord activated = new SpeakerRecord(
                     speaker.id(), speaker.name(), speaker.bio(), speaker.profilePicUrl(),
-                    speaker.company(), speaker.title(), speaker.linkedinUrl(),
-                    speaker.twitterHandle(), speaker.githubHandle(), speaker.websiteUrl(),
-                    true, speaker.createdAt(), speaker.updatedAt()
+                    speaker.linkedinUrl(), speaker.twitterHandle(), speaker.githubHandle(), 
+                    speaker.websiteUrl(), true, speaker.createdAt(), speaker.updatedAt()
                 );
                 speakerApplicationService.saveSpeaker(activated);
                 Notification.show("Speaker activated", 3000, Notification.Position.BOTTOM_CENTER)

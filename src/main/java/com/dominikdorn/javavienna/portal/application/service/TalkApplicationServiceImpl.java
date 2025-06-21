@@ -74,8 +74,14 @@ public class TalkApplicationServiceImpl implements TalkApplicationService {
         return talkPort.save(talk, eventId);
     }
     
-    private Long findEventIdForTalk(Long talkId) {
+    @Override
+    @Transactional(readOnly = true)
+    public Long getEventIdForTalk(Long talkId) {
         return talkPort.findEventIdForTalk(talkId);
+    }
+    
+    private Long findEventIdForTalk(Long talkId) {
+        return getEventIdForTalk(talkId);
     }
     
     @Override

@@ -154,15 +154,7 @@ public class EventDescriptionGenerator {
     }
     
     private void appendSpeakerBio(StringBuilder description, SpeakerRecord speaker) {
-        description.append(speaker.name());
-        
-        if (speaker.title() != null && speaker.company() != null) {
-            description.append(" is ").append(speaker.title())
-                       .append(" at ").append(speaker.company());
-        } else if (speaker.company() != null) {
-            description.append(" works at ").append(speaker.company());
-        }
-        description.append(". ");
+        description.append(speaker.name()).append(". ");
         
         if (speaker.bio() != null && !speaker.bio().trim().isEmpty()) {
             description.append(speaker.bio());

@@ -16,13 +16,11 @@ public interface SpeakerRepository extends JpaRepository<Speaker, Long> {
     
     @Query("SELECT s FROM Speaker s WHERE s.active = true AND " +
            "(LOWER(s.name) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
-           "LOWER(s.company) LIKE LOWER(CONCAT('%', :searchTerm, '%')) OR " +
            "LOWER(s.bio) LIKE LOWER(CONCAT('%', :searchTerm, '%')))")
     List<Speaker> searchActive(@Param("searchTerm") String searchTerm);
     
     Optional<Speaker> findByNameIgnoreCase(String name);
     
-    List<Speaker> findByCompanyIgnoreCaseAndActiveTrue(String company);
     
     @Query("SELECT s FROM Speaker s WHERE s.active = true ORDER BY s.name")
     List<Speaker> findAllActiveOrderedByName();

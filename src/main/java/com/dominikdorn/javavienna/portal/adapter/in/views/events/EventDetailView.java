@@ -5,6 +5,7 @@ import com.dominikdorn.javavienna.portal.port.in.EventApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.EventApplicationService.EventWithDetails;
 import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
@@ -22,6 +23,8 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.*;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
+import com.vaadin.flow.component.avatar.Avatar;
+import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
 
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
@@ -35,13 +38,16 @@ import java.util.Map;
 public class EventDetailView extends VerticalLayout implements HasUrlParameter<Long> {
 
     private final EventApplicationService eventApplicationService;
+    private final CompanyApplicationService companyApplicationService;
     
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("h:mm a");
     private static final ZoneId VIENNA_ZONE = ZoneId.of("Europe/Vienna");
 
-    public EventDetailView(EventApplicationService eventApplicationService) {
+    public EventDetailView(EventApplicationService eventApplicationService,
+                         CompanyApplicationService companyApplicationService) {
         this.eventApplicationService = eventApplicationService;
+        this.companyApplicationService = companyApplicationService;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -171,29 +177,102 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                 if (!talk.speakerIds().isEmpty()) {
                     VerticalLayout speakersSection = new VerticalLayout();
                     speakersSection.setPadding(false);
-                    speakersSection.setSpacing(false);
-                    speakersSection.addClassName(LumoUtility.Margin.Top.SMALL);
+                    speakersSection.setSpacing(true);
+                    speakersSection.addClassName(LumoUtility.Margin.Top.MEDIUM);
                     
                     for (Long speakerId : talk.speakerIds()) {
                         SpeakerRecord speaker = speakersById.get(speakerId);
                         if (speaker != null) {
-                            HorizontalLayout speakerInfo = new HorizontalLayout();
-                            speakerInfo.setAlignItems(Alignment.CENTER);
-                            speakerInfo.addClassName(LumoUtility.Margin.Top.XSMALL);
+                            // Speaker card with profile picture
+                            Div speakerCard = new Div();
+                            speakerCard.addClassNames(
+                                LumoUtility.Padding.MEDIUM,
+                                LumoUtility.Background.CONTRAST_10,
+                                LumoUtility.BorderRadius.MEDIUM,
+                                LumoUtility.Margin.Top.SMALL
+                            );
+                            speakerCard.getStyle().set("cursor", "pointer");
+                            speakerCard.addClickListener(e -> {
+                                UI.getCurrent().navigate("speaker/" + speakerId);
+                            });
                             
-                            Icon speakerIcon = new Icon(VaadinIcon.USER);
-                            speakerIcon.addClassName(LumoUtility.Margin.Right.SMALL);
-                            speakerInfo.add(speakerIcon);
+                            HorizontalLayout speakerLayout = new HorizontalLayout();
+                            speakerLayout.setAlignItems(Alignment.START);
+                            speakerLayout.setSpacing(true);
+                            speakerLayout.setWidthFull();
                             
-                            String displayName = speaker.name();
-                            if (speaker.company() != null && !speaker.company().isEmpty()) {
-                                displayName += " (" + speaker.company() + ")";
+                            // Avatar
+                            Avatar avatar = new Avatar(speaker.name());
+                            avatar.setThemeName("large");
+                            if (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()) {
+                                avatar.setImage(speaker.profilePicUrl());
                             }
-                            Span speakerName = new Span(displayName);
-                            speakerName.addClassName(LumoUtility.FontWeight.MEDIUM);
-                            speakerInfo.add(speakerName);
+                            avatar.getStyle().set("flex-shrink", "0");
                             
-                            // Add social links
+                            // Speaker details
+                            VerticalLayout speakerDetails = new VerticalLayout();
+                            speakerDetails.setPadding(false);
+                            speakerDetails.setSpacing(false);
+                            speakerDetails.setSizeFull();
+                            
+                            // Name and company/title
+                            HorizontalLayout nameAndCompany = new HorizontalLayout();
+                            nameAndCompany.setAlignItems(Alignment.CENTER);
+                            nameAndCompany.setSpacing(true);
+                            
+                            Span speakerName = new Span(speaker.name());
+                            speakerName.addClassNames(LumoUtility.FontWeight.BOLD, LumoUtility.FontSize.LARGE);
+                            nameAndCompany.add(speakerName);
+                            
+                            // Get company at event date
+                            if (event.startDateTime() != null) {
+                                var companyAtDate = companyApplicationService.getCompanyForSpeakerAtDate(
+                                    speaker.id(), 
+                                    event.startDateTime().toLocalDate()
+                                );
+                                if (companyAtDate.isPresent()) {
+                                    var company = companyApplicationService.getCompanyById(companyAtDate.get().companyId());
+                                    if (company.isPresent()) {
+                                        String companyText = companyAtDate.get().jobTitle() != null 
+                                            ? companyAtDate.get().jobTitle() + " at " + company.get().name()
+                                            : company.get().name();
+                                        
+                                        Span companySpan = new Span(" • " + companyText);
+                                        companySpan.addClassNames(
+                                            LumoUtility.TextColor.SECONDARY,
+                                            LumoUtility.FontSize.MEDIUM
+                                        );
+                                        nameAndCompany.add(companySpan);
+                                    }
+                                }
+                            }
+                            
+                            speakerDetails.add(nameAndCompany);
+                            
+                            // Bio (truncated)
+                            if (speaker.bio() != null && !speaker.bio().isEmpty()) {
+                                Div bioDiv = new Div();
+                                String htmlBio = convertMarkdownToHtml(speaker.bio());
+                                bioDiv.getElement().setProperty("innerHTML", htmlBio);
+                                bioDiv.addClassNames(
+                                    LumoUtility.FontSize.SMALL,
+                                    LumoUtility.TextColor.BODY,
+                                    LumoUtility.Margin.Top.SMALL
+                                );
+                                bioDiv.getStyle()
+                                    .set("display", "-webkit-box")
+                                    .set("-webkit-line-clamp", "3")
+                                    .set("-webkit-box-orient", "vertical")
+                                    .set("overflow", "hidden")
+                                    .set("text-overflow", "ellipsis");
+                                speakerDetails.add(bioDiv);
+                            }
+                            
+                            // Social links
+                            HorizontalLayout socialLinks = new HorizontalLayout();
+                            socialLinks.setSpacing(true);
+                            socialLinks.addClassName(LumoUtility.Margin.Top.SMALL);
+                            
                             if (speaker.linkedinUrl() != null && !speaker.linkedinUrl().isEmpty()) {
                                 Button linkedinButton = new Button(new Icon(VaadinIcon.LINK));
                                 linkedinButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE, ButtonVariant.LUMO_SMALL);
@@ -201,7 +280,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                                 linkedinButton.addClickListener(e -> {
                                     UI.getCurrent().getPage().open(speaker.linkedinUrl(), "_blank");
                                 });
-                                speakerInfo.add(linkedinButton);
+                                linkedinButton.getElement().executeJs("this.addEventListener('click', function(e) { e.stopPropagation(); })");
+                                socialLinks.add(linkedinButton);
                             }
                             
                             if (speaker.twitterHandle() != null && !speaker.twitterHandle().isEmpty()) {
@@ -214,7 +294,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                                 twitterButton.addClickListener(e -> {
                                     UI.getCurrent().getPage().open(twitterUrl, "_blank");
                                 });
-                                speakerInfo.add(twitterButton);
+                                twitterButton.getElement().executeJs("this.addEventListener('click', function(e) { e.stopPropagation(); })");
+                                socialLinks.add(twitterButton);
                             }
                             
                             if (speaker.githubHandle() != null && !speaker.githubHandle().isEmpty()) {
@@ -224,7 +305,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                                 githubButton.addClickListener(e -> {
                                     UI.getCurrent().getPage().open("https://github.com/" + speaker.githubHandle(), "_blank");
                                 });
-                                speakerInfo.add(githubButton);
+                                githubButton.getElement().executeJs("this.addEventListener('click', function(e) { e.stopPropagation(); })");
+                                socialLinks.add(githubButton);
                             }
                             
                             if (speaker.websiteUrl() != null && !speaker.websiteUrl().isEmpty()) {
@@ -234,10 +316,17 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                                 websiteButton.addClickListener(e -> {
                                     UI.getCurrent().getPage().open(speaker.websiteUrl(), "_blank");
                                 });
-                                speakerInfo.add(websiteButton);
+                                websiteButton.getElement().executeJs("this.addEventListener('click', function(e) { e.stopPropagation(); })");
+                                socialLinks.add(websiteButton);
                             }
                             
-                            speakersSection.add(speakerInfo);
+                            if (socialLinks.getComponentCount() > 0) {
+                                speakerDetails.add(socialLinks);
+                            }
+                            
+                            speakerLayout.add(avatar, speakerDetails);
+                            speakerCard.add(speakerLayout);
+                            speakersSection.add(speakerCard);
                         }
                     }
                     
@@ -259,42 +348,34 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                 }
                 
                 // Add resource links
-                HorizontalLayout resourceLinks = new HorizontalLayout();
-                resourceLinks.setAlignItems(Alignment.CENTER);
-                resourceLinks.addClassName(LumoUtility.Margin.Top.SMALL);
-                boolean hasResources = false;
-                
-                if (talk.slidesUrl() != null && !talk.slidesUrl().isEmpty()) {
-                    Button slidesButton = new Button("Slides", new Icon(VaadinIcon.PRESENTATION));
-                    slidesButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-                    slidesButton.addClickListener(e -> {
-                        UI.getCurrent().getPage().open(talk.slidesUrl(), "_blank");
-                    });
-                    resourceLinks.add(slidesButton);
-                    hasResources = true;
-                }
-                
-                if (talk.sourceCodeUrl() != null && !talk.sourceCodeUrl().isEmpty()) {
-                    Button codeButton = new Button("Source Code", new Icon(VaadinIcon.CODE));
-                    codeButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-                    codeButton.addClickListener(e -> {
-                        UI.getCurrent().getPage().open(talk.sourceCodeUrl(), "_blank");
-                    });
-                    resourceLinks.add(codeButton);
-                    hasResources = true;
-                }
-                
-                if (talk.videoUrl() != null && !talk.videoUrl().isEmpty()) {
-                    Button videoButton = new Button("Video", new Icon(VaadinIcon.MOVIE));
-                    videoButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
-                    videoButton.addClickListener(e -> {
-                        UI.getCurrent().getPage().open(talk.videoUrl(), "_blank");
-                    });
-                    resourceLinks.add(videoButton);
-                    hasResources = true;
-                }
-                
-                if (hasResources) {
+                if (talk.resources() != null && !talk.resources().isEmpty()) {
+                    HorizontalLayout resourceLinks = new HorizontalLayout();
+                    resourceLinks.setAlignItems(Alignment.CENTER);
+                    resourceLinks.addClassName(LumoUtility.Margin.Top.SMALL);
+                    
+                    for (TalkResourceRecord resource : talk.resources()) {
+                        Icon icon = switch (resource.resourceType()) {
+                            case SLIDES -> new Icon(VaadinIcon.PRESENTATION);
+                            case CODE -> new Icon(VaadinIcon.CODE);
+                            case VIDEO -> new Icon(VaadinIcon.MOVIE);
+                        };
+                        
+                        String buttonText = resource.title() != null && !resource.title().isEmpty() 
+                            ? resource.title() 
+                            : switch (resource.resourceType()) {
+                                case SLIDES -> "Slides";
+                                case CODE -> "Source Code";
+                                case VIDEO -> "Video";
+                            };
+                        
+                        Button resourceButton = new Button(buttonText, icon);
+                        resourceButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
+                        resourceButton.addClickListener(e -> {
+                            UI.getCurrent().getPage().open(resource.url(), "_blank");
+                        });
+                        resourceLinks.add(resourceButton);
+                    }
+                    
                     talkCard.add(resourceLinks);
                 }
                 

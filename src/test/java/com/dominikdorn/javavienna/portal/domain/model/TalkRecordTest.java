@@ -26,7 +26,7 @@ class TalkRecordTest {
         // When
         TalkRecord talk = new TalkRecord(
             id, title, description, durationMinutes, orderIndex,
-            speakerIds, null, null, null, "en", "en", createdAt, updatedAt
+            speakerIds, "en", "en", createdAt, updatedAt, Collections.emptyList()
         );
 
         // Then
@@ -134,7 +134,7 @@ class TalkRecordTest {
         LocalDateTime createdAt = LocalDateTime.now().minusHours(2);
         TalkRecord original = new TalkRecord(
             1L, "Test Talk", "Description", 30, 1,
-            Arrays.asList(1L), null, null, null, "en", "en", createdAt, createdAt
+            Arrays.asList(1L), "en", "en", createdAt, createdAt, Collections.emptyList()
         );
         Integer newOrderIndex = 5;
 
@@ -157,13 +157,13 @@ class TalkRecordTest {
         List<Long> speakers = Arrays.asList(1L, 2L);
         
         TalkRecord talk1 = new TalkRecord(
-            1L, "Talk", "Description", 45, 1, speakers, null, null, null, "en", "en", now, now
+            1L, "Talk", "Description", 45, 1, speakers, "en", "en", now, now, Collections.emptyList()
         );
         TalkRecord talk2 = new TalkRecord(
-            1L, "Talk", "Description", 45, 1, speakers, null, null, null, "en", "en", now, now
+            1L, "Talk", "Description", 45, 1, speakers, "en", "en", now, now, Collections.emptyList()
         );
         TalkRecord talk3 = new TalkRecord(
-            2L, "Talk", "Description", 45, 1, speakers, null, null, null, "en", "en", now, now
+            2L, "Talk", "Description", 45, 1, speakers, "en", "en", now, now, Collections.emptyList()
         );
 
         // Then
@@ -176,7 +176,7 @@ class TalkRecordTest {
         // Given
         TalkRecord talk = new TalkRecord(
             1L, "Minimal Talk", null, null, 0,
-            Collections.emptyList(), null, null, null, "en", "en", LocalDateTime.now(), LocalDateTime.now()
+            Collections.emptyList(), "en", "en", LocalDateTime.now(), LocalDateTime.now(), Collections.emptyList()
         );
 
         // Then

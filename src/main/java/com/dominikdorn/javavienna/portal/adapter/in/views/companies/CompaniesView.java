@@ -6,6 +6,7 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.EventApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SponsorshipApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
@@ -40,6 +41,7 @@ public class CompaniesView extends VerticalLayout {
     private final SpeakerApplicationService speakerService;
     private final TalkApplicationService talkService;
     private final SponsorshipApplicationService sponsorshipService;
+    private final EventApplicationService eventService;
     
     private final Div companiesContainer;
     private final Tab allTab;
@@ -48,11 +50,13 @@ public class CompaniesView extends VerticalLayout {
     public CompaniesView(CompanyApplicationService companyService, 
                         SpeakerApplicationService speakerService,
                         TalkApplicationService talkService,
-                        SponsorshipApplicationService sponsorshipService) {
+                        SponsorshipApplicationService sponsorshipService,
+                        EventApplicationService eventService) {
         this.companyService = companyService;
         this.speakerService = speakerService;
         this.talkService = talkService;
         this.sponsorshipService = sponsorshipService;
+        this.eventService = eventService;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -298,12 +302,18 @@ public class CompaniesView extends VerticalLayout {
         Map<Long, Integer> companyTalkCounts = new HashMap<>();
         
         for (CompanyRecord company : companies) {
+            // Use a set to track unique speakers to avoid counting the same speaker's talks multiple times
+            java.util.Set<Long> uniqueSpeakers = new java.util.HashSet<>();
             int totalTalks = 0;
+            
             List<SpeakerCompanyRecord> speakerCompanies = companyService.getAllSpeakersForCompany(company.id());
             
             for (SpeakerCompanyRecord speakerCompany : speakerCompanies) {
-                List<TalkRecord> talks = talkService.getTalksBySpeakerId(speakerCompany.speakerId());
-                totalTalks += talks.size();
+                // Only count talks if we haven't already counted this speaker's talks
+                if (uniqueSpeakers.add(speakerCompany.speakerId())) {
+                    List<TalkRecord> talks = talkService.getTalksBySpeakerId(speakerCompany.speakerId());
+                    totalTalks += talks.size();
+                }
             }
             
             companyTalkCounts.put(company.id(), totalTalks);
@@ -346,7 +356,7 @@ public class CompaniesView extends VerticalLayout {
     private void showCompanyDetails(CompanyRecord company) {
         // Navigate to company detail view or open a dialog
         // For now, we'll create a simple dialog
-        CompanyDetailDialog dialog = new CompanyDetailDialog(company, companyService, speakerService, talkService);
+        CompanyDetailDialog dialog = new CompanyDetailDialog(company, companyService, speakerService, talkService, eventService);
         dialog.open();
     }
 }

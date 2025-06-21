@@ -7,8 +7,6 @@ public record SpeakerRecord(
     String name,
     String bio,
     String profilePicUrl,
-    String company,
-    String title,
     String linkedinUrl,
     String twitterHandle,
     String githubHandle,
@@ -21,17 +19,13 @@ public record SpeakerRecord(
     public static SpeakerRecord createNew(
         String name,
         String bio,
-        String profilePicUrl,
-        String company,
-        String title
+        String profilePicUrl
     ) {
         return new SpeakerRecord(
             null,
             name,
             bio,
             profilePicUrl,
-            company,
-            title,
             null,
             null,
             null,
@@ -44,7 +38,7 @@ public record SpeakerRecord(
     
     public SpeakerRecord withId(Long id) {
         return new SpeakerRecord(
-            id, name, bio, profilePicUrl, company, title,
+            id, name, bio, profilePicUrl,
             linkedinUrl, twitterHandle, githubHandle, websiteUrl,
             active, createdAt, updatedAt
         );
@@ -52,7 +46,7 @@ public record SpeakerRecord(
     
     public SpeakerRecord withUpdatedAt(LocalDateTime updatedAt) {
         return new SpeakerRecord(
-            id, name, bio, profilePicUrl, company, title,
+            id, name, bio, profilePicUrl,
             linkedinUrl, twitterHandle, githubHandle, websiteUrl,
             active, createdAt, updatedAt
         );
@@ -60,16 +54,13 @@ public record SpeakerRecord(
     
     public SpeakerRecord deactivate() {
         return new SpeakerRecord(
-            id, name, bio, profilePicUrl, company, title,
+            id, name, bio, profilePicUrl,
             linkedinUrl, twitterHandle, githubHandle, websiteUrl,
             false, createdAt, LocalDateTime.now()
         );
     }
     
     public String getDisplayName() {
-        if (company != null && !company.isBlank()) {
-            return name + " (" + company + ")";
-        }
         return name;
     }
 }

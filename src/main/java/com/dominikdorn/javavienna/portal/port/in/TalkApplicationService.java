@@ -55,4 +55,9 @@ public interface TalkApplicationService {
      * Get talks by speaker ID
      */
     List<TalkRecord> getTalksBySpeakerId(Long speakerId);
+    
+    /**
+     * Get the event ID for a talk
+     */
+    Long getEventIdForTalk(Long talkId);
 }

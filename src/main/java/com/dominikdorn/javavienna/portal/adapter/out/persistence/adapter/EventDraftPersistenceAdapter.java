@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter;
 
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Event;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.EventRepository;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
@@ -126,7 +127,18 @@ public class EventDraftPersistenceAdapter implements EventDraftPort {
     public EventDraftRecord saveEventDraft(EventDraftRecord eventDraft) {
         log.info("Saving event draft: {}", eventDraft.title());
         
-        var entity = mapper.toEventEntity(eventDraft);
+        Event entity;
+        if (eventDraft.id() != null) {
+            // For existing events, fetch from database to preserve relationships
+            entity = eventRepository.findById(eventDraft.id())
+                .orElseThrow(() -> new IllegalArgumentException("Event not found with id: " + eventDraft.id()));
+            // Update only the fields, not the relationships
+            mapper.updateEventEntity(entity, eventDraft);
+        } else {
+            // For new events, create a new entity
+            entity = mapper.toEventEntity(eventDraft);
+        }
+        
         var savedEntity = eventRepository.save(entity);
         
         log.info("Successfully saved event draft with ID: {}", savedEntity.getId());

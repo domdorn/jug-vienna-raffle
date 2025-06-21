@@ -8,6 +8,7 @@ import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Talk;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.EventRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.SpeakerRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.TalkRepository;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.TalkResourceRepository;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -36,6 +37,9 @@ class TalkPersistenceAdapterTest {
 
     @Mock
     private SpeakerRepository speakerRepository;
+
+    @Mock
+    private TalkResourceRepository talkResourceRepository;
 
     @Mock
     private EntityToDomainMapper mapper;
@@ -77,12 +81,13 @@ class TalkPersistenceAdapterTest {
         testTalk.setOrderIndex(1);
         testTalk.setEvent(testEvent);
         testTalk.setSpeakers(new HashSet<>(Arrays.asList(testSpeaker1)));
+        testTalk.setResources(new HashSet<>());
         testTalk.setCreatedAt(now);
         testTalk.setUpdatedAt(now);
         
         testTalkRecord = new TalkRecord(
             1L, "Introduction to Spring Boot", "A comprehensive overview",
-            45, 1, Arrays.asList(1L), null, null, null, "en", "en", now, now
+            45, 1, Arrays.asList(1L), "en", "en", now, now, Collections.emptyList()
         );
     }
 
@@ -100,6 +105,7 @@ class TalkPersistenceAdapterTest {
         newTalkEntity.setDescription("Building scalable systems");
         newTalkEntity.setDurationMinutes(60);
         newTalkEntity.setSpeakers(new HashSet<>());
+        newTalkEntity.setResources(new HashSet<>());
         
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(testEvent));
         when(mapper.toTalkEntity(newTalk)).thenReturn(newTalkEntity);
@@ -114,12 +120,13 @@ class TalkPersistenceAdapterTest {
         savedTalk.setDurationMinutes(60);
         savedTalk.setOrderIndex(3);
         savedTalk.setSpeakers(new HashSet<>(Arrays.asList(testSpeaker1, testSpeaker2)));
+        savedTalk.setResources(new HashSet<>());
         savedTalk.setCreatedAt(now);
         savedTalk.setUpdatedAt(now);
         
         TalkRecord savedTalkRecord = new TalkRecord(
             2L, "Microservices Architecture", "Building scalable systems",
-            60, 3, Arrays.asList(1L, 2L), null, null, null, "en", "en", now, now
+            60, 3, Arrays.asList(1L, 2L), "en", "en", now, now, Collections.emptyList()
         );
         
         when(talkRepository.save(any(Talk.class))).thenReturn(savedTalk);
@@ -155,6 +162,7 @@ class TalkPersistenceAdapterTest {
         newTalkEntity.setDurationMinutes(30);
         newTalkEntity.setOrderIndex(0);
         newTalkEntity.setSpeakers(new HashSet<>());
+        newTalkEntity.setResources(new HashSet<>());
         
         when(eventRepository.findById(eventId)).thenReturn(Optional.of(testEvent));
         when(mapper.toTalkEntity(newTalk)).thenReturn(newTalkEntity);
@@ -164,12 +172,13 @@ class TalkPersistenceAdapterTest {
         savedTalk.setId(3L);
         savedTalk.setTitle("First Talk");
         savedTalk.setOrderIndex(1);
+        savedTalk.setResources(new HashSet<>());
         savedTalk.setCreatedAt(now);
         savedTalk.setUpdatedAt(now);
         
         TalkRecord savedTalkRecord = new TalkRecord(
             3L, "First Talk", "Description", 30, 1, Collections.emptyList(),
-            null, null, null, "en", "en", now, now
+            "en", "en", now, now, Collections.emptyList()
         );
         
         when(talkRepository.save(any(Talk.class))).thenReturn(savedTalk);
@@ -255,7 +264,7 @@ class TalkPersistenceAdapterTest {
         
         TalkRecord talk2Record = new TalkRecord(
             2L, "Second Talk", null, 0, 2, Collections.emptyList(),
-            null, null, null, "en", "en", now, now
+            "en", "en", now, now, Collections.emptyList()
         );
         
         when(talkRepository.findByEventIdWithSpeakers(1L))
@@ -339,7 +348,7 @@ class TalkPersistenceAdapterTest {
         
         TalkRecord updatedTalkRecord = new TalkRecord(
             1L, "Introduction to Spring Boot", "A comprehensive overview",
-            45, 1, Arrays.asList(2L), null, null, null, "en", "en", now, now
+            45, 1, Arrays.asList(2L), "en", "en", now, now, Collections.emptyList()
         );
         
         when(talkRepository.findById(talkId)).thenReturn(Optional.of(testTalk));
@@ -368,7 +377,7 @@ class TalkPersistenceAdapterTest {
         
         TalkRecord updatedTalkRecord = new TalkRecord(
             1L, "Introduction to Spring Boot", "A comprehensive overview",
-            45, 1, Collections.emptyList(), null, null, null, "en", "en", now, now
+            45, 1, Collections.emptyList(), "en", "en", now, now, Collections.emptyList()
         );
         
         when(talkRepository.findById(talkId)).thenReturn(Optional.of(testTalk));
