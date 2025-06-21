@@ -302,21 +302,23 @@ public class CompaniesView extends VerticalLayout {
         Map<Long, Integer> companyTalkCounts = new HashMap<>();
         
         for (CompanyRecord company : companies) {
-            // Use a set to track unique speakers to avoid counting the same speaker's talks multiple times
-            java.util.Set<Long> uniqueSpeakers = new java.util.HashSet<>();
-            int totalTalks = 0;
+            // Use a set to track unique talk IDs to avoid counting the same talk multiple times
+            java.util.Set<Long> uniqueTalkIds = new java.util.HashSet<>();
             
             List<SpeakerCompanyRecord> speakerCompanies = companyService.getAllSpeakersForCompany(company.id());
             
             for (SpeakerCompanyRecord speakerCompany : speakerCompanies) {
-                // Only count talks if we haven't already counted this speaker's talks
-                if (uniqueSpeakers.add(speakerCompany.speakerId())) {
-                    List<TalkRecord> talks = talkService.getTalksBySpeakerId(speakerCompany.speakerId());
-                    totalTalks += talks.size();
+                List<TalkRecord> talks = talkService.getTalksBySpeakerId(speakerCompany.speakerId());
+                // Add all talk IDs to the set - duplicates will be automatically ignored
+                for (TalkRecord talk : talks) {
+                    if (talk.id() != null) {
+                        uniqueTalkIds.add(talk.id());
+                    }
                 }
             }
             
-            companyTalkCounts.put(company.id(), totalTalks);
+            // The size of the set is the number of unique talks
+            companyTalkCounts.put(company.id(), uniqueTalkIds.size());
         }
         
         return companyTalkCounts;
