@@ -123,12 +123,30 @@
   - Note: Not directly integrated in views yet
 
 ### Admin Prize/Raffle Use Cases
-- [ ] DisplayPrizeListUseCase
-- [ ] CreatePrizeUseCase
-- [ ] UpdatePrizeUseCase
-- [ ] DeletePrizeUseCase
-- [ ] RunRaffleUseCase
-- [ ] ManageRaffleParticipantsUseCase
+- ✅ **DisplayPrizeListUseCase** - Shows prize list for an event
+  - Implementation: `DisplayPrizeListUseCaseImpl`
+  - DTO: `PrizeListAdminViewData`
+  - Note: Not yet integrated in views
+- ✅ **CreatePrizeUseCase** - Creates new prize
+  - Implementation: `CreatePrizeUseCaseImpl`
+  - Result DTO: `CreatePrizeUseCase.Result`
+  - Note: Not yet integrated in views
+- ✅ **UpdatePrizeUseCase** - Updates prize details
+  - Implementation: `UpdatePrizeUseCaseImpl`
+  - Result DTO: `UpdatePrizeUseCase.Result`
+  - Note: Not yet integrated in views
+- ✅ **DeletePrizeUseCase** - Deletes prize
+  - Implementation: `DeletePrizeUseCaseImpl`
+  - Result DTO: `DeletePrizeUseCase.Result`
+  - Note: Not yet integrated in views
+- ✅ **RunRaffleUseCase** - Awards prize to participant
+  - Implementation: `RunRaffleUseCaseImpl`
+  - Result DTO: `RunRaffleUseCase.Result`
+  - Note: Not yet integrated in views
+- ✅ **ManageRaffleParticipantsUseCase** - Manages participant raffle eligibility
+  - Implementation: `ManageRaffleParticipantsUseCaseImpl`
+  - Result DTO: `ManageRaffleParticipantsUseCase.Result`
+  - Note: Not yet integrated in views
 
 ### Admin Location Use Cases
 - [ ] DisplayLocationListUseCase
