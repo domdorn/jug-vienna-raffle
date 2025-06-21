@@ -1,0 +1,92 @@
+package com.dominikdorn.javavienna.portal.usecase.admin.speaker.impl;
+
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
+import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerBadgePort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.usecase.admin.speaker.DisplaySpeakerListAdminUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData;
+import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData.SpeakerAdminItem;
+import lombok.RequiredArgsConstructor;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor
+@Transactional(readOnly = true)
+public class DisplaySpeakerListAdminUseCaseImpl implements DisplaySpeakerListAdminUseCase {
+    
+    private final SpeakerPort speakerPort;
+    private final CompanyPort companyPort;
+    private final SpeakerBadgePort speakerBadgePort;
+    private final TalkPort talkPort;
+    
+    @Override
+    public SpeakerListAdminViewData execute(Input input) {
+        // Get speakers based on filters
+        List<SpeakerRecord> speakers;
+        
+        if (input.searchTerm() != null && !input.searchTerm().isBlank()) {
+            speakers = Boolean.TRUE.equals(input.activeOnly()) ?
+                speakerPort.searchActive(input.searchTerm()) :
+                // For non-active search, we need to get all and filter manually
+                speakerPort.findAll().stream()
+                    .filter(speaker -> 
+                        speaker.name().toLowerCase().contains(input.searchTerm().toLowerCase()) ||
+                        (speaker.bio() != null && speaker.bio().toLowerCase().contains(input.searchTerm().toLowerCase()))
+                    )
+                    .toList();
+        } else if (Boolean.TRUE.equals(input.activeOnly())) {
+            speakers = speakerPort.findAllActive();
+        } else {
+            speakers = speakerPort.findAll();
+        }
+        
+        // Sort by name
+        speakers.sort(Comparator.comparing(SpeakerRecord::name));
+        
+        // Collect all speaker IDs for batch loading
+        List<Long> speakerIds = speakers.stream()
+            .map(SpeakerRecord::id)
+            .filter(Objects::nonNull)
+            .toList();
+        
+        // Batch load related data
+        Map<Long, List<SpeakerCompanyRecord>> companiesBySpeaker = new HashMap<>();
+        Map<Long, List<SpeakerBadgeRecord>> badgesBySpeaker = new HashMap<>();
+        Map<Long, Integer> talkCountBySpeaker = new HashMap<>();
+        
+        for (Long speakerId : speakerIds) {
+            companiesBySpeaker.put(speakerId, companyPort.findSpeakerCompaniesBySpeakerId(speakerId));
+            badgesBySpeaker.put(speakerId, speakerBadgePort.findBySpeakerId(speakerId));
+            talkCountBySpeaker.put(speakerId, talkPort.findBySpeakerId(speakerId).size());
+        }
+        
+        // Transform to view data
+        List<SpeakerAdminItem> speakerItems = speakers.stream()
+            .map(speaker -> new SpeakerAdminItem(
+                speaker.id(),
+                speaker.name(),
+                speaker.bio(),
+                speaker.profilePicUrl(),
+                speaker.linkedinUrl(),
+                speaker.twitterHandle(),
+                speaker.githubHandle(),
+                speaker.websiteUrl(),
+                speaker.active(),
+                companiesBySpeaker.getOrDefault(speaker.id(), List.of()),
+                badgesBySpeaker.getOrDefault(speaker.id(), List.of()),
+                talkCountBySpeaker.getOrDefault(speaker.id(), 0),
+                speaker.createdAt(),
+                speaker.updatedAt()
+            ))
+            .toList();
+        
+        return new SpeakerListAdminViewData(speakerItems, speakerItems.size());
+    }
+}

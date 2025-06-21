@@ -53,11 +53,26 @@
 ## Remaining Use Cases
 
 ### Admin Speaker Use Cases
-- [ ] DisplaySpeakerListAdminUseCase
-- [ ] CreateSpeakerUseCase
-- [ ] UpdateSpeakerUseCase
-- [ ] DeleteSpeakerUseCase
-- [ ] ManageSpeakerBadgesUseCase
+- [x] DisplaySpeakerListAdminUseCase - Shows admin speaker list
+  - Implementation: `DisplaySpeakerListAdminUseCaseImpl`
+  - DTO: `SpeakerListAdminViewData`
+  - Refactored View: `SpeakerView`
+- [x] CreateSpeakerUseCase - Creates new speaker
+  - Implementation: `CreateSpeakerUseCaseImpl`
+  - Result DTO: `CreateSpeakerUseCase.Result`
+  - Refactored View: `SpeakerView`
+- [x] UpdateSpeakerUseCase - Updates speaker details
+  - Implementation: `UpdateSpeakerUseCaseImpl`
+  - Result DTO: `UpdateSpeakerUseCase.Result`
+  - Refactored View: `SpeakerView`
+- [x] DeleteSpeakerUseCase - Deactivates speaker
+  - Implementation: `DeleteSpeakerUseCaseImpl`
+  - Result DTO: `DeleteSpeakerUseCase.Result`
+  - Refactored View: `SpeakerView`
+- [x] ManageSpeakerBadgesUseCase - Manages speaker badges
+  - Implementation: `ManageSpeakerBadgesUseCaseImpl`
+  - Result DTO: `ManageSpeakerBadgesUseCase.Result`
+  - Refactored View: `SpeakerView`
 
 ### Admin Company Use Cases
 - [ ] DisplayCompanyListAdminUseCase

@@ -1,7 +1,9 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.speaker.*;
+import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData;
+import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData.SpeakerAdminItem;
 import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
@@ -39,17 +41,29 @@ import java.util.List;
 @AnonymousAllowed
 public class SpeakerView extends VerticalLayout {
 
-    private final Grid<SpeakerRecord> speakerGrid = new Grid<>(SpeakerRecord.class);
+    private final Grid<SpeakerAdminItem> speakerGrid = new Grid<>(SpeakerAdminItem.class);
     private final TextField searchField = new TextField();
-    private final SpeakerApplicationService speakerApplicationService;
+    private final DisplaySpeakerListAdminUseCase displaySpeakerListAdminUseCase;
+    private final CreateSpeakerUseCase createSpeakerUseCase;
+    private final UpdateSpeakerUseCase updateSpeakerUseCase;
+    private final DeleteSpeakerUseCase deleteSpeakerUseCase;
+    private final ManageSpeakerBadgesUseCase manageSpeakerBadgesUseCase;
     private final CompanyApplicationService companyApplicationService;
     private final SpeakerBadgeApplicationService badgeApplicationService;
-    private List<SpeakerRecord> allSpeakers;
+    private SpeakerListAdminViewData currentViewData;
 
-    public SpeakerView(SpeakerApplicationService speakerApplicationService,
+    public SpeakerView(DisplaySpeakerListAdminUseCase displaySpeakerListAdminUseCase,
+                       CreateSpeakerUseCase createSpeakerUseCase,
+                       UpdateSpeakerUseCase updateSpeakerUseCase,
+                       DeleteSpeakerUseCase deleteSpeakerUseCase,
+                       ManageSpeakerBadgesUseCase manageSpeakerBadgesUseCase,
                        CompanyApplicationService companyApplicationService,
                        SpeakerBadgeApplicationService badgeApplicationService) {
-        this.speakerApplicationService = speakerApplicationService;
+        this.displaySpeakerListAdminUseCase = displaySpeakerListAdminUseCase;
+        this.createSpeakerUseCase = createSpeakerUseCase;
+        this.updateSpeakerUseCase = updateSpeakerUseCase;
+        this.deleteSpeakerUseCase = deleteSpeakerUseCase;
+        this.manageSpeakerBadgesUseCase = manageSpeakerBadgesUseCase;
         this.companyApplicationService = companyApplicationService;
         this.badgeApplicationService = badgeApplicationService;
 
@@ -109,7 +123,7 @@ public class SpeakerView extends VerticalLayout {
             }
         })).setHeader("Photo").setAutoWidth(true).setFlexGrow(0);
 
-        speakerGrid.addColumn(SpeakerRecord::name)
+        speakerGrid.addColumn(SpeakerAdminItem::name)
             .setHeader("Name")
             .setAutoWidth(true)
             .setSortable(true);
@@ -183,19 +197,34 @@ public class SpeakerView extends VerticalLayout {
     }
 
     private void filterSpeakers(String searchTerm) {
-        if (searchTerm == null || searchTerm.isEmpty()) {
-            speakerGrid.setItems(allSpeakers);
-        } else {
-            List<SpeakerRecord> filtered = speakerApplicationService.searchActiveSpeakers(searchTerm);
-            speakerGrid.setItems(filtered);
-        }
+        DisplaySpeakerListAdminUseCase.Input input = new DisplaySpeakerListAdminUseCase.Input(searchTerm, false);
+        currentViewData = displaySpeakerListAdminUseCase.execute(input);
+        speakerGrid.setItems(currentViewData.speakers());
     }
 
-    private void openSpeakerDialog(SpeakerRecord speaker) {
+    private void openSpeakerDialog(SpeakerAdminItem speaker) {
+        // Convert SpeakerAdminItem to SpeakerRecord if editing
+        SpeakerRecord speakerRecord = null;
+        if (speaker != null) {
+            speakerRecord = new SpeakerRecord(
+                speaker.id(),
+                speaker.name(),
+                speaker.bio(),
+                speaker.profilePicUrl(),
+                speaker.linkedinUrl(),
+                speaker.twitterHandle(),
+                speaker.githubHandle(),
+                speaker.websiteUrl(),
+                speaker.active(),
+                speaker.createdAt(),
+                speaker.updatedAt()
+            );
+        }
+        
         SpeakerDialog dialog = new SpeakerDialog(
-            speaker,
+            speakerRecord,
             this::saveSpeaker,
-            speakerApplicationService,
+            null, // Will be replaced with use cases
             companyApplicationService,
             badgeApplicationService
         );
@@ -204,8 +233,44 @@ public class SpeakerView extends VerticalLayout {
 
     private void saveSpeaker(SpeakerWithCompanies speakerWithCompanies) {
         try {
-            // First save the speaker
-            SpeakerRecord savedSpeaker = speakerApplicationService.saveSpeaker(speakerWithCompanies.speaker());
+            // Determine if creating or updating
+            SpeakerRecord savedSpeaker;
+            if (speakerWithCompanies.speaker().id() == null) {
+                // Create new speaker
+                CreateSpeakerUseCase.Input input = new CreateSpeakerUseCase.Input(
+                    speakerWithCompanies.speaker().name(),
+                    speakerWithCompanies.speaker().bio(),
+                    speakerWithCompanies.speaker().profilePicUrl(),
+                    speakerWithCompanies.speaker().linkedinUrl(),
+                    speakerWithCompanies.speaker().twitterHandle(),
+                    speakerWithCompanies.speaker().githubHandle(),
+                    speakerWithCompanies.speaker().websiteUrl(),
+                    speakerWithCompanies.speaker().active()
+                );
+                CreateSpeakerUseCase.Result result = createSpeakerUseCase.execute(input);
+                if (!result.success()) {
+                    throw new Exception(result.errorMessage());
+                }
+                savedSpeaker = result.speaker();
+            } else {
+                // Update existing speaker
+                UpdateSpeakerUseCase.Input input = new UpdateSpeakerUseCase.Input(
+                    speakerWithCompanies.speaker().id(),
+                    speakerWithCompanies.speaker().name(),
+                    speakerWithCompanies.speaker().bio(),
+                    speakerWithCompanies.speaker().profilePicUrl(),
+                    speakerWithCompanies.speaker().linkedinUrl(),
+                    speakerWithCompanies.speaker().twitterHandle(),
+                    speakerWithCompanies.speaker().githubHandle(),
+                    speakerWithCompanies.speaker().websiteUrl(),
+                    speakerWithCompanies.speaker().active()
+                );
+                UpdateSpeakerUseCase.Result result = updateSpeakerUseCase.execute(input);
+                if (!result.success()) {
+                    throw new Exception(result.errorMessage());
+                }
+                savedSpeaker = result.speaker();
+            }
             
             // Handle company relationships
             if (savedSpeaker.id() != null) {
@@ -241,7 +306,14 @@ public class SpeakerView extends VerticalLayout {
                     List<Long> badgeIds = speakerWithCompanies.badges().stream()
                         .map(badge -> badge.id())
                         .toList();
-                    speakerApplicationService.updateSpeakerBadges(savedSpeaker.id(), badgeIds);
+                    ManageSpeakerBadgesUseCase.Input badgeInput = new ManageSpeakerBadgesUseCase.Input(
+                        savedSpeaker.id(),
+                        badgeIds
+                    );
+                    ManageSpeakerBadgesUseCase.Result badgeResult = manageSpeakerBadgesUseCase.execute(badgeInput);
+                    if (!badgeResult.success()) {
+                        throw new Exception(badgeResult.errorMessage());
+                    }
                 }
             }
             
@@ -254,19 +326,32 @@ public class SpeakerView extends VerticalLayout {
         }
     }
 
-    private void toggleSpeakerStatus(SpeakerRecord speaker) {
+    private void toggleSpeakerStatus(SpeakerAdminItem speaker) {
         try {
             if (speaker.active()) {
-                speakerApplicationService.deactivateSpeaker(speaker.id());
+                // Deactivate speaker
+                DeleteSpeakerUseCase.Result result = deleteSpeakerUseCase.execute(speaker.id());
+                if (!result.success()) {
+                    throw new Exception(result.errorMessage());
+                }
                 Notification.show("Speaker deactivated", 3000, Notification.Position.BOTTOM_CENTER);
             } else {
-                // Reactivate by saving with active = true
-                SpeakerRecord activated = new SpeakerRecord(
-                    speaker.id(), speaker.name(), speaker.bio(), speaker.profilePicUrl(),
-                    speaker.linkedinUrl(), speaker.twitterHandle(), speaker.githubHandle(), 
-                    speaker.websiteUrl(), true, speaker.createdAt(), speaker.updatedAt()
+                // Reactivate by updating with active = true
+                UpdateSpeakerUseCase.Input input = new UpdateSpeakerUseCase.Input(
+                    speaker.id(),
+                    speaker.name(),
+                    speaker.bio(),
+                    speaker.profilePicUrl(),
+                    speaker.linkedinUrl(),
+                    speaker.twitterHandle(),
+                    speaker.githubHandle(),
+                    speaker.websiteUrl(),
+                    true // activate
                 );
-                speakerApplicationService.saveSpeaker(activated);
+                UpdateSpeakerUseCase.Result result = updateSpeakerUseCase.execute(input);
+                if (!result.success()) {
+                    throw new Exception(result.errorMessage());
+                }
                 Notification.show("Speaker activated", 3000, Notification.Position.BOTTOM_CENTER)
                     .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             }
@@ -278,7 +363,8 @@ public class SpeakerView extends VerticalLayout {
     }
 
     private void refreshSpeakers() {
-        allSpeakers = speakerApplicationService.getAllSpeakers();
-        speakerGrid.setItems(allSpeakers);
+        DisplaySpeakerListAdminUseCase.Input input = new DisplaySpeakerListAdminUseCase.Input(null, false);
+        currentViewData = displaySpeakerListAdminUseCase.execute(input);
+        speakerGrid.setItems(currentViewData.speakers());
     }
 }
