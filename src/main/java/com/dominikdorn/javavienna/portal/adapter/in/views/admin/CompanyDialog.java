@@ -1,7 +1,8 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import java.time.LocalDateTime;
+import java.util.function.Consumer;
 import com.vaadin.flow.component.ComponentEvent;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.button.Button;
@@ -18,12 +19,12 @@ import com.vaadin.flow.data.binder.ValidationException;
 public class CompanyDialog extends Dialog {
     
     private final Binder<CompanyFormBean> binder = new Binder<>(CompanyFormBean.class);
-    private final CompanyApplicationService companyService;
     private final CompanyRecord originalCompany;
+    private final Consumer<CompanyRecord> saveHandler;
     
-    public CompanyDialog(CompanyRecord company, CompanyApplicationService companyService) {
+    public CompanyDialog(CompanyRecord company, Consumer<CompanyRecord> saveHandler) {
         this.originalCompany = company;
-        this.companyService = companyService;
+        this.saveHandler = saveHandler;
         
         setHeaderTitle(company == null ? "Add Company" : "Edit Company");
         setModal(true);
@@ -105,22 +106,28 @@ public class CompanyDialog extends Dialog {
             
             CompanyRecord company;
             if (originalCompany == null) {
-                company = CompanyRecord.createNew(
+                company = new CompanyRecord(
+                    null,
                     bean.getName(),
+                    bean.getDescription(),
                     bean.getLogoUrl(),
                     bean.getWebsiteUrl(),
-                    bean.getDescription()
+                    LocalDateTime.now(),
+                    LocalDateTime.now()
                 );
             } else {
-                company = originalCompany.update(
+                company = new CompanyRecord(
+                    originalCompany.id(),
                     bean.getName(),
+                    bean.getDescription(),
                     bean.getLogoUrl(),
                     bean.getWebsiteUrl(),
-                    bean.getDescription()
+                    originalCompany.createdAt(),
+                    LocalDateTime.now()
                 );
             }
             
-            companyService.saveCompany(company);
+            saveHandler.accept(company);
             fireEvent(new SaveEvent(this));
             close();
         } catch (ValidationException e) {

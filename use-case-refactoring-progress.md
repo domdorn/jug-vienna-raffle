@@ -75,11 +75,26 @@
   - Refactored View: `SpeakerView`
 
 ### Admin Company Use Cases
-- [ ] DisplayCompanyListAdminUseCase
-- [ ] CreateCompanyUseCase
-- [ ] UpdateCompanyUseCase
-- [ ] DeleteCompanyUseCase
-- [ ] ManageSpeakerCompanyUseCase
+- [x] DisplayCompanyListAdminUseCase - Shows admin company list
+  - Implementation: `DisplayCompanyListAdminUseCaseImpl`
+  - DTO: `CompanyListAdminViewData`
+  - Refactored View: `CompaniesView`
+- [x] CreateCompanyUseCase - Creates new company
+  - Implementation: `CreateCompanyUseCaseImpl`
+  - Result DTO: `CreateCompanyUseCase.Result`
+  - Refactored View: `CompaniesView`
+- [x] UpdateCompanyUseCase - Updates company details
+  - Implementation: `UpdateCompanyUseCaseImpl`
+  - Result DTO: `UpdateCompanyUseCase.Result`
+  - Refactored View: `CompaniesView`
+- [x] DeleteCompanyUseCase - Deletes company
+  - Implementation: `DeleteCompanyUseCaseImpl`
+  - Result DTO: `DeleteCompanyUseCase.Result`
+  - Refactored View: `CompaniesView`
+- [x] ManageSpeakerCompanyUseCase - Manages speaker-company relationships
+  - Implementation: `ManageSpeakerCompanyUseCaseImpl`
+  - Result DTO: `ManageSpeakerCompanyUseCase.Result`
+  - Note: Not yet integrated in views
 
 ### Admin Talk Use Cases
 - [ ] DisplayTalkListUseCase

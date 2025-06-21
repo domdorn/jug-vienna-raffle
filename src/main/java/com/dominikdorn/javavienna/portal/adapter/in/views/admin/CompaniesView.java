@@ -2,7 +2,9 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.*;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData.CompanyAdminItem;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -34,13 +36,25 @@ import java.util.List;
 @AnonymousAllowed
 public class CompaniesView extends VerticalLayout {
 
-    private final Grid<CompanyRecord> companyGrid = new Grid<>(CompanyRecord.class);
+    private final Grid<CompanyAdminItem> companyGrid = new Grid<>(CompanyAdminItem.class);
     private final TextField searchField = new TextField();
-    private final CompanyApplicationService companyService;
-    private List<CompanyRecord> allCompanies;
+    private final DisplayCompanyListAdminUseCase displayCompanyListAdminUseCase;
+    private final CreateCompanyUseCase createCompanyUseCase;
+    private final UpdateCompanyUseCase updateCompanyUseCase;
+    private final DeleteCompanyUseCase deleteCompanyUseCase;
+    private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
+    private CompanyListAdminViewData currentViewData;
 
-    public CompaniesView(CompanyApplicationService companyService) {
-        this.companyService = companyService;
+    public CompaniesView(DisplayCompanyListAdminUseCase displayCompanyListAdminUseCase,
+                        CreateCompanyUseCase createCompanyUseCase,
+                        UpdateCompanyUseCase updateCompanyUseCase,
+                        DeleteCompanyUseCase deleteCompanyUseCase,
+                        ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase) {
+        this.displayCompanyListAdminUseCase = displayCompanyListAdminUseCase;
+        this.createCompanyUseCase = createCompanyUseCase;
+        this.updateCompanyUseCase = updateCompanyUseCase;
+        this.deleteCompanyUseCase = deleteCompanyUseCase;
+        this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
 
         // Breadcrumb navigation
         HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -97,7 +111,7 @@ public class CompaniesView extends VerticalLayout {
             }
         })).setHeader("Logo").setAutoWidth(true).setFlexGrow(0);
 
-        companyGrid.addColumn(CompanyRecord::name)
+        companyGrid.addColumn(CompanyAdminItem::name)
             .setHeader("Name")
             .setAutoWidth(true)
             .setSortable(true);
@@ -113,12 +127,11 @@ public class CompaniesView extends VerticalLayout {
             
         // Current speakers count column
         companyGrid.addColumn(new ComponentRenderer<>(company -> {
-            int speakerCount = companyService.getCurrentSpeakersForCompany(company.id()).size();
-            Span badge = new Span(speakerCount + " speakers");
+            Span badge = new Span(company.currentSpeakerCount() + " current / " + company.totalSpeakerCount() + " total");
             badge.getElement().getThemeList().add("badge");
             badge.getElement().getThemeList().add("pill");
             return badge;
-        })).setHeader("Current Speakers").setAutoWidth(true);
+        })).setHeader("Speakers").setAutoWidth(true);
 
         // Actions column
         companyGrid.addComponentColumn(company -> {
@@ -156,31 +169,78 @@ public class CompaniesView extends VerticalLayout {
     }
 
     private void filterCompanies(String searchTerm) {
-        if (searchTerm == null || searchTerm.isEmpty()) {
-            companyGrid.setItems(allCompanies);
-        } else {
-            List<CompanyRecord> filtered = companyService.searchCompanies(searchTerm);
-            companyGrid.setItems(filtered);
-        }
+        DisplayCompanyListAdminUseCase.Input input = new DisplayCompanyListAdminUseCase.Input(searchTerm);
+        currentViewData = displayCompanyListAdminUseCase.execute(input);
+        companyGrid.setItems(currentViewData.companies());
     }
 
-    private void openCompanyDialog(CompanyRecord company) {
-        CompanyDialog dialog = new CompanyDialog(company, companyService);
-        dialog.addSaveListener(e -> {
+    private void openCompanyDialog(CompanyAdminItem company) {
+        // Convert CompanyAdminItem to CompanyRecord if editing
+        CompanyRecord companyRecord = null;
+        if (company != null) {
+            companyRecord = new CompanyRecord(
+                company.id(),
+                company.name(),
+                company.description(),
+                company.logoUrl(),
+                company.websiteUrl(),
+                company.createdAt(),
+                company.updatedAt()
+            );
+        }
+        
+        CompanyDialog dialog = new CompanyDialog(
+            companyRecord,
+            this::saveCompany
+        );
+        dialog.open();
+    }
+    
+    private void saveCompany(CompanyRecord company) {
+        try {
+            if (company.id() == null) {
+                // Create new company
+                CreateCompanyUseCase.Input input = new CreateCompanyUseCase.Input(
+                    company.name(),
+                    company.description(),
+                    company.logoUrl(),
+                    company.websiteUrl()
+                );
+                CreateCompanyUseCase.Result result = createCompanyUseCase.execute(input);
+                if (!result.success()) {
+                    throw new Exception(result.errorMessage());
+                }
+            } else {
+                // Update existing company
+                UpdateCompanyUseCase.Input input = new UpdateCompanyUseCase.Input(
+                    company.id(),
+                    company.name(),
+                    company.description(),
+                    company.logoUrl(),
+                    company.websiteUrl()
+                );
+                UpdateCompanyUseCase.Result result = updateCompanyUseCase.execute(input);
+                if (!result.success()) {
+                    throw new Exception(result.errorMessage());
+                }
+            }
+            
             refreshCompanies();
             Notification.show("Company saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        });
-        dialog.open();
+        } catch (Exception e) {
+            Notification.show("Error saving company: " + e.getMessage(), 5000, Notification.Position.MIDDLE)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        }
     }
 
-    private void viewCompanyDetails(CompanyRecord company) {
+    private void viewCompanyDetails(CompanyAdminItem company) {
         // Navigate to company details view or open a dialog
         // For now, just show a notification
         Notification.show("Company details view not yet implemented", 3000, Notification.Position.BOTTOM_CENTER);
     }
 
-    private void confirmDelete(CompanyRecord company) {
+    private void confirmDelete(CompanyAdminItem company) {
         Dialog confirmDialog = new Dialog();
         confirmDialog.setHeaderTitle("Confirm Delete");
         
@@ -191,7 +251,10 @@ public class CompaniesView extends VerticalLayout {
         
         Button deleteButton = new Button("Delete", e -> {
             try {
-                companyService.deleteCompany(company.id());
+                DeleteCompanyUseCase.Result result = deleteCompanyUseCase.execute(company.id());
+                if (!result.success()) {
+                    throw new Exception(result.errorMessage());
+                }
                 refreshCompanies();
                 Notification.show("Company deleted successfully", 3000, Notification.Position.BOTTOM_CENTER)
                     .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
@@ -210,7 +273,8 @@ public class CompaniesView extends VerticalLayout {
     }
 
     private void refreshCompanies() {
-        allCompanies = companyService.getAllCompanies();
-        companyGrid.setItems(allCompanies);
+        DisplayCompanyListAdminUseCase.Input input = new DisplayCompanyListAdminUseCase.Input(null);
+        currentViewData = displayCompanyListAdminUseCase.execute(input);
+        companyGrid.setItems(currentViewData.companies());
     }
 }
