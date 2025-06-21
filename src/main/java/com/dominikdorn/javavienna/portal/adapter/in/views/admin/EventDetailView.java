@@ -14,6 +14,8 @@ import com.dominikdorn.javavienna.portal.usecase.admin.prize.DisplayPrizeListUse
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.CreatePrizeUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.UpdatePrizeUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.DeletePrizeUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventDraftByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.event.SaveEventDraftUseCase;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -65,7 +67,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private static final String TAB_PRIZES = "prizes";
     private static final String TAB_PARTICIPANTS = "participants";
 
-    private final EventDraftApplicationService eventDraftApplicationService;
+    private final GetEventDraftByIdUseCase getEventDraftByIdUseCase;
+    private final SaveEventDraftUseCase saveEventDraftUseCase;
     private final SpeakerApplicationService speakerApplicationService;
     private final CompanyApplicationService companyApplicationService;
     private final DescriptionGeneratorService descriptionGenerator;
@@ -127,7 +130,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private Tab participantsTab;
 
     public EventDetailView(
-            EventDraftApplicationService eventDraftApplicationService,
+            GetEventDraftByIdUseCase getEventDraftByIdUseCase,
+            SaveEventDraftUseCase saveEventDraftUseCase,
             SpeakerApplicationService speakerApplicationService,
             CompanyApplicationService companyApplicationService,
             DescriptionGeneratorService descriptionGenerator,
@@ -144,7 +148,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             UpdatePrizeUseCase updatePrizeUseCase,
             DeletePrizeUseCase deletePrizeUseCase) {
         
-        this.eventDraftApplicationService = eventDraftApplicationService;
+        this.getEventDraftByIdUseCase = getEventDraftByIdUseCase;
+        this.saveEventDraftUseCase = saveEventDraftUseCase;
         this.speakerApplicationService = speakerApplicationService;
         this.companyApplicationService = companyApplicationService;
         this.descriptionGenerator = descriptionGenerator;
@@ -568,7 +573,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                 eventId,
                 () -> {
                     // Only reload the event data, don't refresh the UI content
-                    Optional<EventDraftRecord> eventOpt = eventDraftApplicationService.getEventDraftById(eventId);
+                    Optional<EventDraftRecord> eventOpt = getEventDraftByIdUseCase.execute(eventId);
                     if (eventOpt.isPresent()) {
                         currentEvent = eventOpt.get();
                     }
@@ -599,7 +604,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                     participants,
                     () -> {
                         // Only reload the event data, don't refresh the UI content
-                        Optional<EventDraftRecord> refreshedEventOpt = eventDraftApplicationService.getEventDraftById(eventId);
+                        Optional<EventDraftRecord> refreshedEventOpt = getEventDraftByIdUseCase.execute(eventId);
                         if (refreshedEventOpt.isPresent()) {
                             currentEvent = refreshedEventOpt.get();
                         }
@@ -724,7 +729,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     }
 
     private void loadEvent() {
-        Optional<EventDraftRecord> eventOpt = eventDraftApplicationService.getEventDraftById(eventId);
+        Optional<EventDraftRecord> eventOpt = getEventDraftByIdUseCase.execute(eventId);
         if (eventOpt.isPresent()) {
             currentEvent = eventOpt.get();
             
@@ -895,7 +900,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                 );
             }
             
-            EventDraftRecord savedEvent = eventDraftApplicationService.saveEventDraft(eventToSave);
+            EventDraftRecord savedEvent = saveEventDraftUseCase.execute(eventToSave);
             
             Notification.show("Event saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);

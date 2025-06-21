@@ -6,7 +6,6 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.EventApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SponsorshipApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
@@ -23,6 +22,7 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
+import com.dominikdorn.javavienna.portal.usecase.event.GetAllEventsSortedUseCase;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -41,7 +41,7 @@ public class CompaniesView extends VerticalLayout {
     private final SpeakerApplicationService speakerService;
     private final TalkApplicationService talkService;
     private final SponsorshipApplicationService sponsorshipService;
-    private final EventApplicationService eventService;
+    private final GetAllEventsSortedUseCase getAllEventsSortedUseCase;
     
     private final Div companiesContainer;
     private final Tab allTab;
@@ -51,12 +51,12 @@ public class CompaniesView extends VerticalLayout {
                         SpeakerApplicationService speakerService,
                         TalkApplicationService talkService,
                         SponsorshipApplicationService sponsorshipService,
-                        EventApplicationService eventService) {
+                        GetAllEventsSortedUseCase getAllEventsSortedUseCase) {
         this.companyService = companyService;
         this.speakerService = speakerService;
         this.talkService = talkService;
         this.sponsorshipService = sponsorshipService;
-        this.eventService = eventService;
+        this.getAllEventsSortedUseCase = getAllEventsSortedUseCase;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -356,7 +356,7 @@ public class CompaniesView extends VerticalLayout {
     private void showCompanyDetails(CompanyRecord company) {
         // Navigate to company detail view or open a dialog
         // For now, we'll create a simple dialog
-        CompanyDetailDialog dialog = new CompanyDetailDialog(company, companyService, speakerService, talkService, eventService);
+        CompanyDetailDialog dialog = new CompanyDetailDialog(company, companyService, speakerService, talkService, getAllEventsSortedUseCase);
         dialog.open();
     }
 }

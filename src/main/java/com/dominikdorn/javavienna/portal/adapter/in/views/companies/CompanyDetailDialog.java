@@ -8,7 +8,7 @@ import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.EventApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.event.GetAllEventsSortedUseCase;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -29,14 +29,14 @@ public class CompanyDetailDialog extends Dialog {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("MMM yyyy");
 
-    private final EventApplicationService eventService;
+    private final GetAllEventsSortedUseCase getAllEventsSortedUseCase;
 
     public CompanyDetailDialog(CompanyRecord company,
                              CompanyApplicationService companyService,
                              SpeakerApplicationService speakerService,
                              TalkApplicationService talkService,
-                             EventApplicationService eventService) {
-        this.eventService = eventService;
+                             GetAllEventsSortedUseCase getAllEventsSortedUseCase) {
+        this.getAllEventsSortedUseCase = getAllEventsSortedUseCase;
 
         setHeaderTitle(company.name());
         setModal(true);
@@ -289,7 +289,7 @@ public class CompanyDetailDialog extends Dialog {
         }
 
         // Get all events to check talk dates
-        List<EventDraftRecord> allEvents = eventService.getAllEventsSortedByDate();
+        List<EventDraftRecord> allEvents = getAllEventsSortedUseCase.execute(null);
 
         // For each talk, check if it happened during the employment period
         for (TalkRecord talk : talks) {

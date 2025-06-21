@@ -9,7 +9,6 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.AttendanceStatus;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStatus;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
-import com.dominikdorn.javavienna.portal.port.in.EventApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.EventDraftApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.PrizeApplicationService;

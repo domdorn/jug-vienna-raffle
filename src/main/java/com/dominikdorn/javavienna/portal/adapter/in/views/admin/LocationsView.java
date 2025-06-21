@@ -2,7 +2,6 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.domain.model.LocationRecord;
-import com.dominikdorn.javavienna.portal.port.in.LocationApplicationService;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.DisplayLocationListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.CreateLocationUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.UpdateLocationUseCase;
@@ -49,19 +48,16 @@ public class LocationsView extends VerticalLayout {
 
     private final Grid<LocationListAdminViewData.LocationAdminItem> locationGrid = new Grid<>(LocationListAdminViewData.LocationAdminItem.class);
     private final TextField searchField = new TextField();
-    private final LocationApplicationService locationService;
     private final DisplayLocationListUseCase displayLocationListUseCase;
     private final CreateLocationUseCase createLocationUseCase;
     private final UpdateLocationUseCase updateLocationUseCase;
     private final DeleteLocationUseCase deleteLocationUseCase;
     private List<LocationListAdminViewData.LocationAdminItem> allLocations;
 
-    public LocationsView(LocationApplicationService locationService,
-                        DisplayLocationListUseCase displayLocationListUseCase,
+    public LocationsView(DisplayLocationListUseCase displayLocationListUseCase,
                         CreateLocationUseCase createLocationUseCase,
                         UpdateLocationUseCase updateLocationUseCase,
                         DeleteLocationUseCase deleteLocationUseCase) {
-        this.locationService = locationService;
         this.displayLocationListUseCase = displayLocationListUseCase;
         this.createLocationUseCase = createLocationUseCase;
         this.updateLocationUseCase = updateLocationUseCase;
