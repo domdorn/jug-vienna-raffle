@@ -1,11 +1,10 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.speakers;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
+import com.dominikdorn.javavienna.portal.usecase.speaker.DisplaySpeakerListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.VoidInput;
+import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerListViewData;
+import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerListViewData.SpeakerCard;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
@@ -21,9 +20,6 @@ import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
-import java.util.Comparator;
-import java.util.List;
-import java.util.stream.Collectors;
 
 @Route(value = "speakers", layout = MainLayout.class)
 @PageTitle("Speakers")
@@ -31,13 +27,10 @@ import java.util.stream.Collectors;
 @AnonymousAllowed
 public class SpeakersView extends VerticalLayout {
 
-    private final SpeakerApplicationService speakerApplicationService;
-    private final CompanyApplicationService companyApplicationService;
+    private final DisplaySpeakerListUseCase displaySpeakerListUseCase;
 
-    public SpeakersView(SpeakerApplicationService speakerApplicationService,
-                       CompanyApplicationService companyApplicationService) {
-        this.speakerApplicationService = speakerApplicationService;
-        this.companyApplicationService = companyApplicationService;
+    public SpeakersView(DisplaySpeakerListUseCase displaySpeakerListUseCase) {
+        this.displaySpeakerListUseCase = displaySpeakerListUseCase;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -51,16 +44,14 @@ public class SpeakersView extends VerticalLayout {
     }
 
     private void loadAndDisplaySpeakers() {
-        // Get all active speakers sorted by name
-        List<SpeakerRecord> speakers = speakerApplicationService.getAllActiveSpeakers().stream()
-            .sorted(Comparator.comparing(SpeakerRecord::name))
-            .collect(Collectors.toList());
+        // Get all speaker data from use case
+        SpeakerListViewData viewData = displaySpeakerListUseCase.execute(VoidInput.INSTANCE);
         
         // Create grid of speaker cards
         HorizontalLayout currentRow = null;
         int speakersInRow = 0;
         
-        for (SpeakerRecord speaker : speakers) {
+        for (SpeakerCard speaker : viewData.speakers()) {
             if (currentRow == null || speakersInRow >= 3) {
                 currentRow = new HorizontalLayout();
                 currentRow.setWidthFull();
@@ -73,7 +64,7 @@ public class SpeakersView extends VerticalLayout {
                 speakersInRow = 0;
             }
             
-            SpeakerCardComponent card = new SpeakerCardComponent(speaker, companyApplicationService);
+            SpeakerCardComponent card = new SpeakerCardComponent(speaker);
             currentRow.add(card);
             speakersInRow++;
         }
@@ -81,7 +72,7 @@ public class SpeakersView extends VerticalLayout {
     
     private static class SpeakerCardComponent extends VerticalLayout {
         
-        public SpeakerCardComponent(SpeakerRecord speaker, CompanyApplicationService companyService) {
+        public SpeakerCardComponent(SpeakerCard speaker) {
             addClassNames(
                 LumoUtility.Background.CONTRAST_5,
                 LumoUtility.BorderRadius.MEDIUM,
@@ -104,7 +95,7 @@ public class SpeakersView extends VerticalLayout {
             // Avatar
             Avatar avatar = new Avatar(speaker.name());
             avatar.setThemeName("xlarge");
-            if (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()) {
+            if (speaker.hasProfilePic()) {
                 avatar.setImage(speaker.profilePicUrl());
             }
             
@@ -119,31 +110,16 @@ public class SpeakersView extends VerticalLayout {
             // Add components
             add(avatar, name);
             
-            // Company - check linked companies first, then fall back to text company
-            var currentCompany = companyService.getCurrentCompanyForSpeaker(speaker.id());
-            if (currentCompany.isPresent()) {
-                // Show linked company
-                var companyRecord = companyService.getCompanyById(currentCompany.get().companyId());
-                if (companyRecord.isPresent()) {
-                    Span company = new Span(companyRecord.get().name());
-                    company.addClassNames(
-                        LumoUtility.TextColor.PRIMARY,
-                        LumoUtility.FontSize.SMALL,
-                        LumoUtility.TextAlignment.CENTER,
-                        LumoUtility.FontWeight.MEDIUM
-                    );
-                    if (currentCompany.get().jobTitle() != null) {
-                        Span jobTitle = new Span(currentCompany.get().jobTitle() + " at " + companyRecord.get().name());
-                        jobTitle.addClassNames(
-                            LumoUtility.TextColor.SECONDARY,
-                            LumoUtility.FontSize.SMALL,
-                            LumoUtility.TextAlignment.CENTER
-                        );
-                        add(jobTitle);
-                    } else {
-                        add(company);
-                    }
-                }
+            // Company and job title
+            String companyDisplay = speaker.getCompanyDisplay();
+            if (companyDisplay != null) {
+                Span companySpan = new Span(companyDisplay);
+                companySpan.addClassNames(
+                    LumoUtility.TextColor.SECONDARY,
+                    LumoUtility.FontSize.SMALL,
+                    LumoUtility.TextAlignment.CENTER
+                );
+                add(companySpan);
             }
             
             // Bio with markdown support
@@ -180,9 +156,7 @@ public class SpeakersView extends VerticalLayout {
                 );
                 twitter.getStyle().set("cursor", "pointer");
                 twitter.getElement().addEventListener("click", e -> {
-                    String url = speaker.twitterHandle().startsWith("http") 
-                        ? speaker.twitterHandle() 
-                        : "https://twitter.com/" + speaker.twitterHandle().replace("@", "");
+                    String url = speaker.getTwitterUrl();
                     getUI().ifPresent(ui -> ui.getPage().open(url, "_blank"));
                 });
                 socialLinks.add(twitter);
@@ -196,9 +170,7 @@ public class SpeakersView extends VerticalLayout {
                 );
                 github.getStyle().set("cursor", "pointer");
                 github.getElement().addEventListener("click", e -> {
-                    String url = speaker.githubHandle().startsWith("http") 
-                        ? speaker.githubHandle() 
-                        : "https://github.com/" + speaker.githubHandle();
+                    String url = speaker.getGithubUrl();
                     getUI().ifPresent(ui -> ui.getPage().open(url, "_blank"));
                 });
                 socialLinks.add(github);
@@ -217,7 +189,7 @@ public class SpeakersView extends VerticalLayout {
                 socialLinks.add(website);
             }
             
-            if (socialLinks.getComponentCount() > 0) {
+            if (speaker.hasSocialLinks()) {
                 add(socialLinks);
             }
         }
