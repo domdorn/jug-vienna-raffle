@@ -5,6 +5,11 @@ import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.Parti
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.PrizeListComponent;
 import com.dominikdorn.javavienna.portal.domain.model.*;
 import com.dominikdorn.javavienna.portal.port.in.*;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.UpdateTalkUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.DeleteTalkUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.ReorderTalksUseCase;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -57,13 +62,17 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private static final String TAB_PARTICIPANTS = "participants";
 
     private final EventDraftApplicationService eventDraftApplicationService;
-    private final TalkApplicationService talkApplicationService;
     private final SpeakerApplicationService speakerApplicationService;
     private final CompanyApplicationService companyApplicationService;
     private final DescriptionGeneratorService descriptionGenerator;
     private final PrizeApplicationService prizeApplicationService;
     private final ParticipantApplicationService participantApplicationService;
     private final SpeakerBadgeApplicationService speakerBadgeApplicationService;
+    private final DisplayTalkListUseCase displayTalkListUseCase;
+    private final CreateTalkUseCase createTalkUseCase;
+    private final UpdateTalkUseCase updateTalkUseCase;
+    private final DeleteTalkUseCase deleteTalkUseCase;
+    private final ReorderTalksUseCase reorderTalksUseCase;
 
     private Long eventId;
     private EventDraftRecord currentEvent;
@@ -111,22 +120,30 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
 
     public EventDetailView(
             EventDraftApplicationService eventDraftApplicationService,
-            TalkApplicationService talkApplicationService,
             SpeakerApplicationService speakerApplicationService,
             CompanyApplicationService companyApplicationService,
             DescriptionGeneratorService descriptionGenerator,
             PrizeApplicationService prizeApplicationService,
             ParticipantApplicationService participantApplicationService,
-            SpeakerBadgeApplicationService speakerBadgeApplicationService) {
+            SpeakerBadgeApplicationService speakerBadgeApplicationService,
+            DisplayTalkListUseCase displayTalkListUseCase,
+            CreateTalkUseCase createTalkUseCase,
+            UpdateTalkUseCase updateTalkUseCase,
+            DeleteTalkUseCase deleteTalkUseCase,
+            ReorderTalksUseCase reorderTalksUseCase) {
         
         this.eventDraftApplicationService = eventDraftApplicationService;
-        this.talkApplicationService = talkApplicationService;
         this.speakerApplicationService = speakerApplicationService;
         this.companyApplicationService = companyApplicationService;
         this.descriptionGenerator = descriptionGenerator;
         this.prizeApplicationService = prizeApplicationService;
         this.participantApplicationService = participantApplicationService;
         this.speakerBadgeApplicationService = speakerBadgeApplicationService;
+        this.displayTalkListUseCase = displayTalkListUseCase;
+        this.createTalkUseCase = createTalkUseCase;
+        this.updateTalkUseCase = updateTalkUseCase;
+        this.deleteTalkUseCase = deleteTalkUseCase;
+        this.reorderTalksUseCase = reorderTalksUseCase;
 
         setSizeFull();
         setSpacing(false);
@@ -432,15 +449,35 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                 eventId != null ? eventId : 0L,
                 currentEvent != null ? currentEvent.description() : null,
                 speakerApplicationService,
-                talkApplicationService,
                 companyApplicationService,
-                speakerBadgeApplicationService
+                speakerBadgeApplicationService,
+                displayTalkListUseCase,
+                createTalkUseCase,
+                updateTalkUseCase,
+                deleteTalkUseCase,
+                reorderTalksUseCase
             );
         }
         
         // Load existing talks if we have an event ID
         if (eventId != null && eventId > 0) {
-            List<TalkRecord> talks = talkApplicationService.getTalksByEventId(eventId);
+            DisplayTalkListUseCase.Input input = new DisplayTalkListUseCase.Input(eventId);
+            var result = displayTalkListUseCase.execute(input);
+            List<TalkRecord> talks = result.talks().stream()
+                .map(talkItem -> new TalkRecord(
+                    talkItem.id(),
+                    talkItem.title(),
+                    talkItem.description(),
+                    60, // Default duration
+                    talkItem.orderPosition(),
+                    talkItem.speakers().stream().map(SpeakerRecord::id).collect(Collectors.toList()),
+                    "en", // Default language
+                    "en", // Default language
+                    talkItem.createdAt(),
+                    talkItem.updatedAt(),
+                    List.of() // Empty resources
+                ))
+                .collect(Collectors.toList());
             talkListComponent.setTalks(talks);
         }
         
@@ -868,13 +905,30 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             return;
         }
         
-        List<TalkRecord> talks = talkApplicationService.getTalksByEventId(currentEvent.id());
-        if (talks.isEmpty()) {
+        DisplayTalkListUseCase.Input input = new DisplayTalkListUseCase.Input(currentEvent.id());
+        var talkListResult = displayTalkListUseCase.execute(input);
+        if (talkListResult.talks().isEmpty()) {
             Notification.show("No talks found. Add talks first to generate description.", 
                 3000, Notification.Position.MIDDLE)
                 .addThemeVariants(NotificationVariant.LUMO_WARNING);
             return;
         }
+        
+        List<TalkRecord> talks = talkListResult.talks().stream()
+            .map(talkItem -> new TalkRecord(
+                talkItem.id(),
+                talkItem.title(),
+                talkItem.description(),
+                60, // Default duration
+                talkItem.orderPosition(),
+                talkItem.speakers().stream().map(SpeakerRecord::id).collect(Collectors.toList()),
+                "en", // Default language
+                "en", // Default language
+                talkItem.createdAt(),
+                talkItem.updatedAt(),
+                List.of() // Empty resources
+            ))
+            .collect(Collectors.toList());
         
         // Get speakers for talks
         Map<Long, SpeakerRecord> speakerMap = new HashMap<>();

@@ -1,9 +1,13 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.UpdateTalkUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.DeleteTalkUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.ReorderTalksUseCase;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
@@ -37,24 +41,36 @@ public class TalkListComponent extends VerticalLayout {
     
     private final Long eventDraftId;
     private final SpeakerApplicationService speakerApplicationService;
-    private final TalkApplicationService talkApplicationService;
     private final CompanyApplicationService companyApplicationService;
     private final SpeakerBadgeApplicationService speakerBadgeApplicationService;
+    private final DisplayTalkListUseCase displayTalkListUseCase;
+    private final CreateTalkUseCase createTalkUseCase;
+    private final UpdateTalkUseCase updateTalkUseCase;
+    private final DeleteTalkUseCase deleteTalkUseCase;
+    private final ReorderTalksUseCase reorderTalksUseCase;
     private final String eventDescription;
     
     private TalkRecord draggedItem;
 
     public TalkListComponent(Long eventDraftId, String eventDescription, 
                            SpeakerApplicationService speakerApplicationService, 
-                           TalkApplicationService talkApplicationService,
                            CompanyApplicationService companyApplicationService,
-                           SpeakerBadgeApplicationService speakerBadgeApplicationService) {
+                           SpeakerBadgeApplicationService speakerBadgeApplicationService,
+                           DisplayTalkListUseCase displayTalkListUseCase,
+                           CreateTalkUseCase createTalkUseCase,
+                           UpdateTalkUseCase updateTalkUseCase,
+                           DeleteTalkUseCase deleteTalkUseCase,
+                           ReorderTalksUseCase reorderTalksUseCase) {
         this.eventDraftId = eventDraftId;
         this.eventDescription = eventDescription;
         this.speakerApplicationService = speakerApplicationService;
-        this.talkApplicationService = talkApplicationService;
         this.companyApplicationService = companyApplicationService;
         this.speakerBadgeApplicationService = speakerBadgeApplicationService;
+        this.displayTalkListUseCase = displayTalkListUseCase;
+        this.createTalkUseCase = createTalkUseCase;
+        this.updateTalkUseCase = updateTalkUseCase;
+        this.deleteTalkUseCase = deleteTalkUseCase;
+        this.reorderTalksUseCase = reorderTalksUseCase;
         
         setSizeFull();
         setPadding(false);
@@ -277,13 +293,20 @@ public class TalkListComponent extends VerticalLayout {
                 if (talk == null) {
                     // New talk - save it immediately if we have an event ID
                     if (eventDraftId != null && eventDraftId > 0) {
-                        try {
-                            TalkRecord savedTalk = talkApplicationService.saveTalk(updatedTalk, eventDraftId);
-                            talks.add(savedTalk);
+                        CreateTalkUseCase.Input input = new CreateTalkUseCase.Input(
+                            eventDraftId,
+                            updatedTalk.title(),
+                            updatedTalk.description(),
+                            updatedTalk.speakerIds()
+                        );
+                        CreateTalkUseCase.Result result = createTalkUseCase.execute(input);
+                        
+                        if (result.success()) {
+                            talks.add(result.talk());
                             Notification.show("Talk created successfully", 3000, Notification.Position.BOTTOM_CENTER)
                                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                        } catch (Exception e) {
-                            Notification.show("Error creating talk: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                        } else {
+                            Notification.show("Error creating talk: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
                             talks.add(updatedTalk); // Add to list anyway for now
                         }
@@ -293,16 +316,23 @@ public class TalkListComponent extends VerticalLayout {
                 } else {
                     // Update existing talk - save it immediately
                     if (updatedTalk.id() != null) {
-                        try {
-                            TalkRecord savedTalk = talkApplicationService.updateTalk(updatedTalk);
+                        UpdateTalkUseCase.Input input = new UpdateTalkUseCase.Input(
+                            updatedTalk.id(),
+                            updatedTalk.title(),
+                            updatedTalk.description(),
+                            updatedTalk.speakerIds()
+                        );
+                        UpdateTalkUseCase.Result result = updateTalkUseCase.execute(input);
+                        
+                        if (result.success()) {
                             int index = talks.indexOf(talk);
                             if (index >= 0) {
-                                talks.set(index, savedTalk);
+                                talks.set(index, result.talk());
                             }
                             Notification.show("Talk updated successfully", 3000, Notification.Position.BOTTOM_CENTER)
                                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-                        } catch (Exception e) {
-                            Notification.show("Error updating talk: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                        } else {
+                            Notification.show("Error updating talk: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
                             int index = talks.indexOf(talk);
                             if (index >= 0) {
@@ -346,11 +376,12 @@ public class TalkListComponent extends VerticalLayout {
         
         // If talk has ID, delete from database
         if (talk.id() != null && eventDraftId != null) {
-            try {
-                talkApplicationService.deleteTalk(talk.id());
+            DeleteTalkUseCase.Result result = deleteTalkUseCase.execute(talk.id());
+            
+            if (result.success()) {
                 Notification.show("Talk deleted", 3000, Notification.Position.BOTTOM_CENTER);
-            } catch (Exception e) {
-                Notification.show("Error deleting talk: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+            } else {
+                Notification.show("Error deleting talk: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                     .addThemeVariants(NotificationVariant.LUMO_ERROR);
             }
         }
@@ -382,69 +413,28 @@ public class TalkListComponent extends VerticalLayout {
     }
     
     private void saveTalkOrder() {
-        try {
-            for (TalkRecord talk : talks) {
-                if (talk.id() != null) {
-                    talkApplicationService.updateTalk(talk);
-                }
-            }
-            Notification.show("Talk order updated", 3000, Notification.Position.BOTTOM_CENTER)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        } catch (Exception e) {
-            Notification.show("Error updating talk order: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-        }
-    }
-    
-    public void saveTalks(Long eventId) {
-        if (eventId == null) {
-            Notification.show("Cannot save talks: Event ID is null", 5000, Notification.Position.BOTTOM_CENTER)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        if (eventDraftId == null || eventDraftId <= 0) {
             return;
         }
         
-        try {
-            // Log for debugging
-            System.out.println("Saving " + talks.size() + " talks for event ID: " + eventId);
+        // Get the IDs of talks in their current order
+        List<Long> talkIds = talks.stream()
+            .map(TalkRecord::id)
+            .filter(id -> id != null)
+            .collect(Collectors.toList());
             
-            // Get current talk IDs from database
-            List<Long> existingTalkIds = talkApplicationService.getTalksByEventId(eventId).stream()
-                .map(TalkRecord::id)
-                .collect(Collectors.toList());
-            
-            // Save or update talks
-            for (int i = 0; i < talks.size(); i++) {
-                TalkRecord talk = talks.get(i);
-                System.out.println("Saving talk: " + talk.title() + " (ID: " + talk.id() + ")");
-                
-                TalkRecord updatedTalk = talk.withOrderIndex(i + 1);
-                
-                TalkRecord saved = talkApplicationService.saveTalk(updatedTalk, eventId);
-                System.out.println("Saved talk with ID: " + saved.id());
-                talks.set(i, saved);
-                
-                // Remove from existing list if present
-                if (saved.id() != null) {
-                    existingTalkIds.remove(saved.id());
-                }
-            }
-            
-            // Delete any talks that were removed
-            for (Long talkId : existingTalkIds) {
-                System.out.println("Deleting removed talk with ID: " + talkId);
-                talkApplicationService.deleteTalk(talkId);
-            }
-            
-            if (talks.isEmpty()) {
-                System.out.println("No talks to save for event ID: " + eventId);
-            } else {
-                Notification.show("Successfully saved " + talks.size() + " talk(s)", 3000, Notification.Position.BOTTOM_CENTER)
-                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-            }
-            
-        } catch (Exception e) {
-            e.printStackTrace();
-            Notification.show("Error saving talks: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+        if (talkIds.isEmpty()) {
+            return;
+        }
+        
+        ReorderTalksUseCase.Input input = new ReorderTalksUseCase.Input(eventDraftId, talkIds);
+        ReorderTalksUseCase.Result result = reorderTalksUseCase.execute(input);
+        
+        if (result.success()) {
+            Notification.show("Talk order updated", 3000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        } else {
+            Notification.show("Error updating talk order: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
         }
     }

@@ -97,30 +97,30 @@
   - Note: Not yet integrated in views
 
 ### Admin Talk Use Cases
-- [x] DisplayTalkListUseCase - Shows talk list for an event
+- ✅ **DisplayTalkListUseCase** - Shows talk list for an event
   - Implementation: `DisplayTalkListUseCaseImpl`
   - DTO: `TalkListAdminViewData`
-  - Note: Not yet integrated in views
-- [x] CreateTalkUseCase - Creates new talk
+  - Refactored Views: `TalkListComponent`, `EventDetailView`
+- ✅ **CreateTalkUseCase** - Creates new talk
   - Implementation: `CreateTalkUseCaseImpl`
   - Result DTO: `CreateTalkUseCase.Result`
-  - Note: Not yet integrated in views
-- [x] UpdateTalkUseCase - Updates talk details
+  - Refactored View: `TalkListComponent`
+- ✅ **UpdateTalkUseCase** - Updates talk details
   - Implementation: `UpdateTalkUseCaseImpl`
   - Result DTO: `UpdateTalkUseCase.Result`
-  - Note: Not yet integrated in views
-- [x] DeleteTalkUseCase - Deletes talk
+  - Refactored View: `TalkListComponent`
+- ✅ **DeleteTalkUseCase** - Deletes talk
   - Implementation: `DeleteTalkUseCaseImpl`
   - Result DTO: `DeleteTalkUseCase.Result`
-  - Note: Not yet integrated in views
-- [x] ReorderTalksUseCase - Reorders talks
+  - Refactored View: `TalkListComponent`
+- ✅ **ReorderTalksUseCase** - Reorders talks
   - Implementation: `ReorderTalksUseCaseImpl`
   - Result DTO: `ReorderTalksUseCase.Result`
-  - Note: Not yet integrated in views
-- [x] AssignSpeakersToTalkUseCase - Assigns speakers to talk
+  - Refactored View: `TalkListComponent`
+- ✅ **AssignSpeakersToTalkUseCase** - Assigns speakers to talk
   - Implementation: `AssignSpeakersToTalkUseCaseImpl`
   - Result DTO: `AssignSpeakersToTalkUseCase.Result`
-  - Note: Not yet integrated in views
+  - Note: Not directly integrated in views yet
 
 ### Admin Prize/Raffle Use Cases
 - [ ] DisplayPrizeListUseCase
