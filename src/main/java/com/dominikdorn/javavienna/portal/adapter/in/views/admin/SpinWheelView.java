@@ -8,7 +8,10 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStatus;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.AttendanceStatus;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
-import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.participant.GetParticipantsForEventUseCase;
+import com.dominikdorn.javavienna.portal.usecase.participant.GetRaffleEligibleParticipantsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.participant.MarkParticipantAttendedAndEnteredRaffleUseCase;
+import com.dominikdorn.javavienna.portal.usecase.participant.MarkParticipantNoShowAndEnteredRaffleUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.GetPrizeByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.RunRaffleUseCase;
 import com.dominikdorn.javavienna.portal.adapter.in.views.spinwheel.component.ReactSpinWheel;
@@ -36,7 +39,10 @@ import java.util.stream.Collectors;
 public class SpinWheelView extends Div implements BeforeEnterObserver {
 
     private final GetPrizeByIdUseCase getPrizeByIdUseCase;
-    private final ParticipantApplicationService meetupService;
+    private final GetParticipantsForEventUseCase getParticipantsForEventUseCase;
+    private final GetRaffleEligibleParticipantsUseCase getRaffleEligibleParticipantsUseCase;
+    private final MarkParticipantAttendedAndEnteredRaffleUseCase markParticipantAttendedAndEnteredRaffleUseCase;
+    private final MarkParticipantNoShowAndEnteredRaffleUseCase markParticipantNoShowAndEnteredRaffleUseCase;
     private final RunRaffleUseCase runRaffleUseCase;
     private final ReactSpinWheel reactSpinWheel;
     private final PrivacyToggle privacyToggle;
@@ -47,9 +53,17 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
     private Long prizeId;
     private VerticalLayout mainLayout;
 
-    public SpinWheelView(GetPrizeByIdUseCase getPrizeByIdUseCase, ParticipantApplicationService meetupService, RunRaffleUseCase runRaffleUseCase) {
+    public SpinWheelView(GetPrizeByIdUseCase getPrizeByIdUseCase, 
+                        GetParticipantsForEventUseCase getParticipantsForEventUseCase,
+                        GetRaffleEligibleParticipantsUseCase getRaffleEligibleParticipantsUseCase,
+                        MarkParticipantAttendedAndEnteredRaffleUseCase markParticipantAttendedAndEnteredRaffleUseCase,
+                        MarkParticipantNoShowAndEnteredRaffleUseCase markParticipantNoShowAndEnteredRaffleUseCase,
+                        RunRaffleUseCase runRaffleUseCase) {
         this.getPrizeByIdUseCase = getPrizeByIdUseCase;
-        this.meetupService = meetupService;
+        this.getParticipantsForEventUseCase = getParticipantsForEventUseCase;
+        this.getRaffleEligibleParticipantsUseCase = getRaffleEligibleParticipantsUseCase;
+        this.markParticipantAttendedAndEnteredRaffleUseCase = markParticipantAttendedAndEnteredRaffleUseCase;
+        this.markParticipantNoShowAndEnteredRaffleUseCase = markParticipantNoShowAndEnteredRaffleUseCase;
         this.runRaffleUseCase = runRaffleUseCase;
 
         // Create privacy toggle
@@ -150,7 +164,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
                     // Records are immutable - we'll let the service call below
                     // handle the actual database update
-                    ParticipantRecord updated = meetupService.markParticipantAttendedAndEnteredRaffle(winner.id());
+                    ParticipantRecord updated = markParticipantAttendedAndEnteredRaffleUseCase.execute(winner.id());
 
                     System.out.println("DEBUG: After update - Attendance status: " + updated.attendanceStatus());
                     close();
@@ -173,7 +187,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
                     // Records are immutable - we'll let the service call below
                     // handle the actual database update
-                    ParticipantRecord updated = meetupService.markParticipantNoShowAndEnteredRaffle(winner.id());
+                    ParticipantRecord updated = markParticipantNoShowAndEnteredRaffleUseCase.execute(winner.id());
 
                     System.out.println("DEBUG: After update - Attendance status: " + updated.attendanceStatus());
                     close();
@@ -196,7 +210,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
                     // Records are immutable - we'll let the service call below
                     // handle the actual database update
-                    ParticipantRecord updated = meetupService.markParticipantAttendedAndEnteredRaffle(winner.id());
+                    ParticipantRecord updated = markParticipantAttendedAndEnteredRaffleUseCase.execute(winner.id());
 
                     System.out.println("DEBUG: After update - Attendance status: " + updated.attendanceStatus());
                     close();
@@ -322,11 +336,11 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
                 EventRecord eventRecord = EventRecord.simple(eventId, null, null);
 
                 // For testing, let's get all participants first regardless of eligibility
-                List<ParticipantRecord> allParticipants = meetupService.getParticipantsForEvent(eventRecord);
+                List<ParticipantRecord> allParticipants = getParticipantsForEventUseCase.execute(eventRecord);
                 System.out.println("DEBUG: Total participants for event: " + allParticipants.size());
 
                 // Now get eligible participants
-                List<ParticipantRecord> eligibleParticipants = meetupService.getRaffleEligibleParticipants(eventRecord);
+                List<ParticipantRecord> eligibleParticipants = getRaffleEligibleParticipantsUseCase.execute(eventRecord);
                 System.out.println("DEBUG: Eligible participants: " + eligibleParticipants.size());
 
                     // Clear previous participants

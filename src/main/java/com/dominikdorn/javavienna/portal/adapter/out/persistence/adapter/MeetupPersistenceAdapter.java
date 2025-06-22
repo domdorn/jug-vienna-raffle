@@ -88,7 +88,7 @@ public class MeetupPersistenceAdapter implements MeetupPort {
                     // Check if event already exists
                     Optional<Event> existing = eventRepository.findByMeetupId(meetupId);
                     Event entity = existing.orElse(new Event());
-                    
+
                     // Update entity with data from Meetup
                     entity.setMeetupId(meetupId);
                     entity.setTitle(event.title());
@@ -96,7 +96,7 @@ public class MeetupPersistenceAdapter implements MeetupPort {
                     entity.setStartDateTime(event.eventDate());
                     entity.setVenueId(event.venue());
                     entity.setMeetupEventUrl(event.link());
-                    
+
                     return mapper.toEventRecord(eventRepository.save(entity));
                 })
                 .orElseThrow(() -> new IllegalArgumentException("Event not found on Meetup: " + meetupId));
@@ -124,7 +124,7 @@ public class MeetupPersistenceAdapter implements MeetupPort {
                                 return eventRepository.findByMeetupId(meetupId)
                                         .orElseThrow(() -> new IllegalStateException("Failed to import event"));
                             });
-                    
+
                     int syncedCount = 0;
                     // Process RSVPs
                     for (var rsvp : eventWithRsvps.members()) {
@@ -137,7 +137,7 @@ public class MeetupPersistenceAdapter implements MeetupPort {
                                     newMember.setEmail(rsvp.email());
                                     return memberRepository.save(newMember);
                                 });
-                        
+
                         // Find or create participant
                         participantRepository.findByEventAndMember(event, member)
                                 .orElseGet(() -> {
@@ -193,42 +193,14 @@ public class MeetupPersistenceAdapter implements MeetupPort {
                 .orElseThrow(() -> new IllegalArgumentException("Participant not found: " + participantId));
     }
 
-    @Override
-    @Transactional
-    public void resetRaffleEntryForEvent(EventRecord event) {
-        eventRepository.findById(event.id())
-                .map(participantRepository::findByEvent)
-                .orElse(List.of())
-                .forEach(participant -> {
-                    participant.setHasEnteredRaffle(false);
-                    participantRepository.save(participant);
-                });
-    }
-
-    @Override
+  @Override
     @Transactional(readOnly = true)
     public Optional<EventRecord> getEventById(Long id) {
         return eventRepository.findById(id)
                 .map(mapper::toEventRecord);
     }
 
-    @Override
-    @Transactional
-    public EventRecord saveEvent(EventRecord event) {
-        Event entity = eventRepository.findById(event.id())
-                .orElseThrow(() -> new IllegalArgumentException("Event not found: " + event.id()));
-        
-        // Update entity fields from record
-        entity.setTitle(event.title());
-        entity.setDescription(event.description());
-        entity.setStartDateTime(event.eventDate());
-        // EventRecord doesn't have endDateTime, set a default duration if needed
-        // Add more field mappings as needed
-        
-        return mapper.toEventRecord(eventRepository.save(entity));
-    }
-
-    @Override
+  @Override
     @Transactional(readOnly = true)
     public Optional<ParticipantRecord> getParticipantById(Long id) {
         return participantRepository.findById(id)
@@ -246,29 +218,7 @@ public class MeetupPersistenceAdapter implements MeetupPort {
                 .orElseThrow(() -> new IllegalArgumentException("Participant not found: " + participantId));
     }
 
-    @Override
-    @Transactional
-    public ParticipantRecord markParticipantAttended(Long participantId) {
-        return participantRepository.findById(participantId)
-                .map(participant -> {
-                    participant.setAttendanceStatus(AttendanceStatus.ATTENDED);
-                    return mapper.toParticipantRecord(participantRepository.save(participant));
-                })
-                .orElseThrow(() -> new IllegalArgumentException("Participant not found: " + participantId));
-    }
-
-    @Override
-    @Transactional
-    public ParticipantRecord markParticipantNoShow(Long participantId) {
-        return participantRepository.findById(participantId)
-                .map(participant -> {
-                    participant.setAttendanceStatus(AttendanceStatus.NO_SHOW);
-                    return mapper.toParticipantRecord(participantRepository.save(participant));
-                })
-                .orElseThrow(() -> new IllegalArgumentException("Participant not found: " + participantId));
-    }
-
-    @Override
+  @Override
     @Transactional
     public ParticipantRecord resetParticipantAttendanceStatus(Long participantId) {
         return participantRepository.findById(participantId)
@@ -285,24 +235,24 @@ public class MeetupPersistenceAdapter implements MeetupPort {
                                          String idColumn, String nameColumn, String emailColumn, boolean skipDuplicates) {
         Event eventEntity = eventRepository.findById(event.id())
                 .orElseThrow(() -> new IllegalArgumentException("Event not found: " + event.id()));
-        
+
         int imported = 0;
         for (Map<String, String> row : csvData) {
             String email = row.get(emailColumn);
             String name = row.get(nameColumn);
             String id = row.get(idColumn);
-            
+
             if (email == null || email.trim().isEmpty()) {
                 continue;
             }
-            
+
             // Find or create member
             // Try to find member by email or meetup ID
             Optional<Member> existingMember = Optional.empty();
             if (id != null && !id.trim().isEmpty()) {
                 existingMember = memberRepository.findByMeetupId(id);
             }
-            
+
             Member member = existingMember
                     .orElseGet(() -> {
                         Member newMember = new Member();
@@ -311,13 +261,13 @@ public class MeetupPersistenceAdapter implements MeetupPort {
                         newMember.setMeetupId(id);
                         return memberRepository.save(newMember);
                     });
-            
+
             // Check if participant already exists
             Optional<Participant> existing = participantRepository.findByEventAndMember(eventEntity, member);
             if (existing.isPresent() && skipDuplicates) {
                 continue;
             }
-            
+
             // Create or update participant
             Participant participant = existing.orElse(new Participant());
             participant.setEvent(eventEntity);
@@ -326,11 +276,11 @@ public class MeetupPersistenceAdapter implements MeetupPort {
             participant.setAttendanceStatus(AttendanceStatus.UNKNOWN);
             participant.setIsOrganizer(false);
             participant.setHasEnteredRaffle(false);
-            
+
             participantRepository.save(participant);
             imported++;
         }
-        
+
         return imported;
     }
 }

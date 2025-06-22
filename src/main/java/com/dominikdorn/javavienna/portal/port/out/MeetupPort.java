@@ -65,19 +65,9 @@ public interface MeetupPort {
     ParticipantRecord markParticipantNoShowAndEnteredRaffle(Long participantId);
 
     /**
-     * Reset raffle entry status for all participants of an event
-     */
-    void resetRaffleEntryForEvent(EventRecord event);
-
-    /**
      * Get an event by ID (needed for UI form handling)
      */
     Optional<EventRecord> getEventById(Long id);
-
-    /**
-     * Save an event (needed for UI form handling)
-     */
-    EventRecord saveEvent(EventRecord event);
 
     /**
      * Get a participant by ID (needed for UI form handling)
@@ -90,16 +80,6 @@ public interface MeetupPort {
     ParticipantRecord markParticipantNotEnteredRaffle(Long participantId);
 
     /**
-     * Mark a participant as attended (without affecting raffle status)
-     */
-    ParticipantRecord markParticipantAttended(Long participantId);
-
-    /**
-     * Mark a participant as no-show (without affecting raffle status)
-     */
-    ParticipantRecord markParticipantNoShow(Long participantId);
-
-    /**
      * Reset a participant's attendance status to unknown
      */
     ParticipantRecord resetParticipantAttendanceStatus(Long participantId);
@@ -107,6 +87,6 @@ public interface MeetupPort {
     /**
      * Import participants from CSV data
      */
-    int importParticipantsFromCsv(EventRecord event, List<Map<String, String>> csvData, 
+    int importParticipantsFromCsv(EventRecord event, List<Map<String, String>> csvData,
         String idColumn, String nameColumn, String emailColumn, boolean skipDuplicates);
 }

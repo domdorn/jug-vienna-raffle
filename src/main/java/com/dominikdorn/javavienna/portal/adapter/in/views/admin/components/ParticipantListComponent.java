@@ -4,7 +4,10 @@ import com.dominikdorn.javavienna.portal.adapter.in.views.util.PrivacyUtil;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.AttendanceStatus;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStatus;
-import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.participant.SyncEventMembersUseCase;
+import com.dominikdorn.javavienna.portal.usecase.participant.GetEventByMeetupIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.participant.GetParticipantsForEventUseCase;
+import com.dominikdorn.javavienna.portal.usecase.participant.ImportParticipantsFromCsvUseCase;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
@@ -31,7 +34,10 @@ import java.util.Set;
 
 public class ParticipantListComponent extends VerticalLayout {
     
-    private final ParticipantApplicationService participantApplicationService;
+    private final SyncEventMembersUseCase syncEventMembersUseCase;
+    private final GetEventByMeetupIdUseCase getEventByMeetupIdUseCase;
+    private final GetParticipantsForEventUseCase getParticipantsForEventUseCase;
+    private final ImportParticipantsFromCsvUseCase importParticipantsFromCsvUseCase;
     private final Grid<ParticipantRecord> participantGrid = new Grid<>(ParticipantRecord.class);
     private final TextField searchField = new TextField();
     private final ComboBox<RsvpStatus> rsvpFilter = new ComboBox<>("RSVP Status");
@@ -47,11 +53,17 @@ public class ParticipantListComponent extends VerticalLayout {
     private final String meetupEventId;
     private final Runnable refreshCallback;
     
-    public ParticipantListComponent(ParticipantApplicationService participantApplicationService,
+    public ParticipantListComponent(SyncEventMembersUseCase syncEventMembersUseCase,
+                                  GetEventByMeetupIdUseCase getEventByMeetupIdUseCase,
+                                  GetParticipantsForEventUseCase getParticipantsForEventUseCase,
+                                  ImportParticipantsFromCsvUseCase importParticipantsFromCsvUseCase,
                                   String meetupEventId,
                                   List<ParticipantRecord> participants,
                                   Runnable refreshCallback) {
-        this.participantApplicationService = participantApplicationService;
+        this.syncEventMembersUseCase = syncEventMembersUseCase;
+        this.getEventByMeetupIdUseCase = getEventByMeetupIdUseCase;
+        this.getParticipantsForEventUseCase = getParticipantsForEventUseCase;
+        this.importParticipantsFromCsvUseCase = importParticipantsFromCsvUseCase;
         this.meetupEventId = meetupEventId;
         this.allParticipants = new ArrayList<>(participants);
         this.refreshCallback = refreshCallback;
@@ -342,7 +354,7 @@ public class ParticipantListComponent extends VerticalLayout {
     
     private void syncParticipants() {
         try {
-            int count = participantApplicationService.syncEventMembersByMeetupId(meetupEventId);
+            int count = syncEventMembersUseCase.executeByMeetupId(meetupEventId);
             Notification.show("Synced " + count + " participants", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             
@@ -378,17 +390,31 @@ public class ParticipantListComponent extends VerticalLayout {
     }
     
     private int importFromCsv(CsvImportDialog.CsvImportData csvData) {
-        // For now, we'll just notify that CSV import needs implementation
-        // This would need the participantApplicationService to have an import method
-        Notification.show("CSV import functionality needs to be implemented in the application service", 
-                         5000, Notification.Position.MIDDLE)
-            .addThemeVariants(NotificationVariant.LUMO_WARNING);
-        return 0;
+        return getEventByMeetupIdUseCase.execute(meetupEventId)
+            .map(event -> {
+                ImportParticipantsFromCsvUseCase.Input input = new ImportParticipantsFromCsvUseCase.Input(
+                    event,
+                    csvData.getRecords(),
+                    csvData.getIdColumn(),
+                    csvData.getNameColumn(),
+                    csvData.getEmailColumn(),
+                    csvData.isSkipDuplicates()
+                );
+                
+                ImportParticipantsFromCsvUseCase.Result result = importParticipantsFromCsvUseCase.execute(input);
+                
+                if (!result.success()) {
+                    throw new RuntimeException(result.errorMessage());
+                }
+                
+                return result.importedCount();
+            })
+            .orElseThrow(() -> new RuntimeException("Event not found"));
     }
     
     private void loadParticipants() {
-        participantApplicationService.getEventByMeetupId(meetupEventId).ifPresent(event -> {
-            allParticipants = new ArrayList<>(participantApplicationService.getParticipantsForEvent(event));
+        getEventByMeetupIdUseCase.execute(meetupEventId).ifPresent(event -> {
+            allParticipants = new ArrayList<>(getParticipantsForEventUseCase.execute(event));
             dataProvider = new ListDataProvider<>(allParticipants);
             participantGrid.setDataProvider(dataProvider);
             configureFilters();

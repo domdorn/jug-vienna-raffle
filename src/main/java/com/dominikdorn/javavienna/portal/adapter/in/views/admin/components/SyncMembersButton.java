@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin.components;
 
-import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.participant.SyncEventMembersUseCase;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -14,15 +14,15 @@ import com.vaadin.flow.component.notification.NotificationVariant;
  */
 public class SyncMembersButton extends Button {
 
-    private final ParticipantApplicationService meetupService;
+    private final SyncEventMembersUseCase syncEventMembersUseCase;
     private Runnable afterSyncAction;
 
     /**
      * Create a button for syncing members by Meetup event ID
      */
-    public SyncMembersButton(ParticipantApplicationService meetupService, String meetupEventId) {
+    public SyncMembersButton(SyncEventMembersUseCase syncEventMembersUseCase, String meetupEventId) {
         super("Sync Members", new Icon(VaadinIcon.REFRESH));
-        this.meetupService = meetupService;
+        this.syncEventMembersUseCase = syncEventMembersUseCase;
 
         addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         addClickListener(e -> {
@@ -41,9 +41,9 @@ public class SyncMembersButton extends Button {
     /**
      * Create a button for syncing members by database event ID
      */
-    public SyncMembersButton(ParticipantApplicationService meetupService, Long eventId) {
+    public SyncMembersButton(SyncEventMembersUseCase syncEventMembersUseCase, Long eventId) {
         super("Sync Members", new Icon(VaadinIcon.REFRESH));
-        this.meetupService = meetupService;
+        this.syncEventMembersUseCase = syncEventMembersUseCase;
 
         addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         addClickListener(e -> {
@@ -71,7 +71,7 @@ public class SyncMembersButton extends Button {
             setEnabled(false);
             setText("Syncing...");
 
-            int count = meetupService.syncEventMembers(eventId);
+            int count = syncEventMembersUseCase.execute(eventId);
 
             Notification.show("Members synced: " + count,
                     3000, Notification.Position.MIDDLE)
@@ -91,7 +91,7 @@ public class SyncMembersButton extends Button {
             setEnabled(false);
             setText("Syncing...");
 
-            int count = meetupService.syncEventMembersByMeetupId(meetupEventId);
+            int count = syncEventMembersUseCase.executeByMeetupId(meetupEventId);
 
             Notification.show("Members synced: " + count,
                     3000, Notification.Position.MIDDLE)

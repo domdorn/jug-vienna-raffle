@@ -1,6 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin.components;
 
-import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.participant.GetEventByMeetupIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.participant.ImportEventUseCase;
 import com.dominikdorn.javavienna.portal.port.in.MeetupAPIService;
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.vaadin.flow.component.button.Button;
@@ -33,7 +34,8 @@ import java.util.List;
 public class MeetupImportDialog extends Dialog {
 
     private final MeetupAPIService meetupAPIService;
-    private final ParticipantApplicationService meetupApplicationService;
+    private final GetEventByMeetupIdUseCase getEventByMeetupIdUseCase;
+    private final ImportEventUseCase importEventUseCase;
     private final Runnable onImportComplete;
 
     private final Grid<EventRecord> meetupGrid = new Grid<>();
@@ -49,10 +51,12 @@ public class MeetupImportDialog extends Dialog {
      * @param onImportComplete Callback to run when import is complete
      */
     public MeetupImportDialog(MeetupAPIService meetupAPIService,
-                             ParticipantApplicationService meetupApplicationService,
+                             GetEventByMeetupIdUseCase getEventByMeetupIdUseCase,
+                             ImportEventUseCase importEventUseCase,
                              Runnable onImportComplete) {
         this.meetupAPIService = meetupAPIService;
-        this.meetupApplicationService = meetupApplicationService;
+        this.getEventByMeetupIdUseCase = getEventByMeetupIdUseCase;
+        this.importEventUseCase = importEventUseCase;
         this.onImportComplete = onImportComplete;
 
         setHeaderTitle("Import Meetup Events");
@@ -104,7 +108,7 @@ public class MeetupImportDialog extends Dialog {
 
         // Configure Status column with visual indicators (second column)
         meetupGrid.addComponentColumn(event -> {
-            boolean exists = meetupApplicationService.getEventByMeetupId(event.meetupId()).isPresent();
+            boolean exists = getEventByMeetupIdUseCase.execute(event.meetupId()).isPresent();
             if (exists) {
                 HorizontalLayout statusLayout = new HorizontalLayout();
                 Icon importedIcon = new Icon(VaadinIcon.CHECK_CIRCLE);
@@ -154,7 +158,7 @@ public class MeetupImportDialog extends Dialog {
 
         // Configure Actions column (fifth column)
         meetupGrid.addComponentColumn(event -> {
-            boolean exists = meetupApplicationService.getEventByMeetupId(event.meetupId()).isPresent();
+            boolean exists = getEventByMeetupIdUseCase.execute(event.meetupId()).isPresent();
             if (exists) {
                 Button updateButton = new Button("Update");
                 updateButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_TERTIARY);
@@ -273,6 +277,6 @@ public class MeetupImportDialog extends Dialog {
     }
 
     private EventRecord importEvent(String meetupEventId) {
-        return meetupApplicationService.importEvent(meetupEventId);
+        return importEventUseCase.execute(meetupEventId);
     }
 }

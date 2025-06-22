@@ -9,6 +9,10 @@ import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerComp
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.participant.SyncEventMembersUseCase;
+import com.dominikdorn.javavienna.portal.usecase.participant.GetEventByMeetupIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.participant.GetParticipantsForEventUseCase;
+import com.dominikdorn.javavienna.portal.usecase.participant.ImportParticipantsFromCsvUseCase;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
@@ -86,6 +90,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
     private final GetAllCompaniesUseCase getAllCompaniesUseCase;
     private final GetCompanyByIdUseCase getCompanyByIdUseCase;
+    private final SyncEventMembersUseCase syncEventMembersUseCase;
+    private final GetEventByMeetupIdUseCase getEventByMeetupIdUseCase;
+    private final GetParticipantsForEventUseCase getParticipantsForEventUseCase;
+    private final ImportParticipantsFromCsvUseCase importParticipantsFromCsvUseCase;
     private final SpeakerBadgeApplicationService speakerBadgeApplicationService;
     private final DisplayTalkListUseCase displayTalkListUseCase;
     private final CreateTalkUseCase createTalkUseCase;
@@ -154,6 +162,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase,
             GetAllCompaniesUseCase getAllCompaniesUseCase,
             GetCompanyByIdUseCase getCompanyByIdUseCase,
+            SyncEventMembersUseCase syncEventMembersUseCase,
+            GetEventByMeetupIdUseCase getEventByMeetupIdUseCase,
+            GetParticipantsForEventUseCase getParticipantsForEventUseCase,
+            ImportParticipantsFromCsvUseCase importParticipantsFromCsvUseCase,
             SpeakerBadgeApplicationService speakerBadgeApplicationService,
             DisplayTalkListUseCase displayTalkListUseCase,
             CreateTalkUseCase createTalkUseCase,
@@ -177,6 +189,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
         this.getAllCompaniesUseCase = getAllCompaniesUseCase;
         this.getCompanyByIdUseCase = getCompanyByIdUseCase;
+        this.syncEventMembersUseCase = syncEventMembersUseCase;
+        this.getEventByMeetupIdUseCase = getEventByMeetupIdUseCase;
+        this.getParticipantsForEventUseCase = getParticipantsForEventUseCase;
+        this.importParticipantsFromCsvUseCase = importParticipantsFromCsvUseCase;
         this.speakerBadgeApplicationService = speakerBadgeApplicationService;
         this.displayTalkListUseCase = displayTalkListUseCase;
         this.createTalkUseCase = createTalkUseCase;
@@ -651,7 +667,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                 
                 // Use the comprehensive ParticipantListComponent
                 ParticipantListComponent participantListComponent = new ParticipantListComponent(
-                    null, // Will be replaced when refactoring ParticipantListComponent
+                    syncEventMembersUseCase,
+                    getEventByMeetupIdUseCase,
+                    getParticipantsForEventUseCase,
+                    importParticipantsFromCsvUseCase,
                     currentEvent.meetupEventId(),
                     participants,
                     () -> {
