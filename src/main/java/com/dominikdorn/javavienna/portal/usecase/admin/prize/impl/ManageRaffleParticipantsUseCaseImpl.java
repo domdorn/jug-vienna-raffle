@@ -1,9 +1,8 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.prize.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
-import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
-import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
+import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.ManageRaffleParticipantsUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -20,7 +19,7 @@ public class ManageRaffleParticipantsUseCaseImpl implements ManageRaffleParticip
     
     private static final Logger logger = LoggerFactory.getLogger(ManageRaffleParticipantsUseCaseImpl.class);
     
-    private final ParticipantApplicationService participantService;
+    private final MeetupPort meetupPort;
     
     @Override
     public Result execute(Input input) {
@@ -35,8 +34,8 @@ public class ManageRaffleParticipantsUseCaseImpl implements ManageRaffleParticip
             }
             
             // Check if participant exists
-            var participantFormOpt = participantService.getParticipantFormById(input.participantId());
-            if (participantFormOpt.isEmpty()) {
+            var participantOpt = meetupPort.getParticipantById(input.participantId());
+            if (participantOpt.isEmpty()) {
                 return Result.createFailure("Participant not found with ID: " + input.participantId());
             }
             
@@ -44,28 +43,23 @@ public class ManageRaffleParticipantsUseCaseImpl implements ManageRaffleParticip
             
             switch (input.action()) {
                 case ENTER_RAFFLE:
-                    updatedParticipant = participantService.markParticipantEnteredRaffle(input.participantId());
+                    updatedParticipant = meetupPort.markParticipantEnteredRaffle(input.participantId());
                     logger.info("Marked participant {} as entered raffle", input.participantId());
                     break;
                     
                 case MARK_ATTENDED_AND_ENTER_RAFFLE:
-                    updatedParticipant = participantService.markParticipantAttendedAndEnteredRaffle(input.participantId());
+                    updatedParticipant = meetupPort.markParticipantAttendedAndEnteredRaffle(input.participantId());
                     logger.info("Marked participant {} as attended and entered raffle", input.participantId());
                     break;
                     
                 case MARK_NO_SHOW_AND_ENTER_RAFFLE:
-                    updatedParticipant = participantService.markParticipantNoShowAndEnteredRaffle(input.participantId());
+                    updatedParticipant = meetupPort.markParticipantNoShowAndEnteredRaffle(input.participantId());
                     logger.info("Marked participant {} as no-show and entered raffle", input.participantId());
                     break;
                     
                 case RESET_STATUS:
-                    // Reset raffle entry status by updating status
-                    var form = participantService.updateParticipantRaffleStatus(input.participantId(), false);
-                    // Convert back to ParticipantRecord
-                    EventRecord event = EventRecord.simple(form.eventId(), null, form.eventTitle());
-                    MemberRecord member = MemberRecord.simple(form.memberId(), null, form.memberName());
-                    
-                    updatedParticipant = form.toParticipantRecord(member, event);
+                    // Reset raffle entry status
+                    updatedParticipant = meetupPort.markParticipantNotEnteredRaffle(input.participantId());
                     logger.info("Reset raffle status for participant {}", input.participantId());
                     break;
                     
@@ -88,21 +82,15 @@ public class ManageRaffleParticipantsUseCaseImpl implements ManageRaffleParticip
             return List.of();
         }
         
-        // Get event from service
-        var eventFormOpt = participantService.getEventFormById(eventId);
-        if (eventFormOpt.isEmpty()) {
+        // Get event from port
+        var eventOpt = meetupPort.getEventById(eventId);
+        if (eventOpt.isEmpty()) {
             logger.warn("Event not found with ID: {}", eventId);
             return List.of();
         }
         
-        var eventForm = eventFormOpt.get();
-        // Create EventRecord for the service call
-        EventRecord event = EventRecord.simple(
-            eventForm.id(),
-            eventForm.meetupId(),
-            eventForm.title()
-        );
+        EventRecord event = eventOpt.get();
         
-        return participantService.getRaffleEligibleParticipants(event);
+        return meetupPort.getRaffleEligibleParticipants(event);
     }
 }

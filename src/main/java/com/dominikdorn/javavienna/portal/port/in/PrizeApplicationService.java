@@ -25,8 +25,4 @@ public interface PrizeApplicationService {
   PrizeRecord createPrizeFromTemplateForEvent(Long templateId, Long eventId,
       String voucherCode);
 
-  PrizeTemplateRecord savePrizeTemplateRecord(PrizeTemplateRecord prizeTemplate);
-
-  void deletePrizeTemplate(Long templateId);
-
 }

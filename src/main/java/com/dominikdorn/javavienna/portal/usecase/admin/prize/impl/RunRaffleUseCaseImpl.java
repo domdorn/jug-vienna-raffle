@@ -2,9 +2,7 @@ package com.dominikdorn.javavienna.portal.usecase.admin.prize.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
-import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
-import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
-import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
+import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.port.out.PrizePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.RunRaffleUseCase;
 import lombok.RequiredArgsConstructor;
@@ -21,7 +19,7 @@ public class RunRaffleUseCaseImpl implements RunRaffleUseCase {
     private static final Logger logger = LoggerFactory.getLogger(RunRaffleUseCaseImpl.class);
     
     private final PrizePort prizePort;
-    private final ParticipantApplicationService participantService;
+    private final MeetupPort meetupPort;
     
     @Override
     public Result execute(Input input) {
@@ -50,16 +48,12 @@ public class RunRaffleUseCaseImpl implements RunRaffleUseCase {
             }
             
             // Check if participant exists
-            var participantFormOpt = participantService.getParticipantFormById(input.participantId());
-            if (participantFormOpt.isEmpty()) {
+            var participantOpt = meetupPort.getParticipantById(input.participantId());
+            if (participantOpt.isEmpty()) {
                 return Result.createFailure("Participant not found with ID: " + input.participantId());
             }
             
-            var participantForm = participantFormOpt.get();
-            // Convert to ParticipantRecord
-            EventRecord event = EventRecord.simple(participantForm.eventId(), null, participantForm.eventTitle());
-            MemberRecord member = MemberRecord.simple(participantForm.memberId(), null, participantForm.memberName());
-            ParticipantRecord participant = participantForm.toParticipantRecord(member, event);
+            ParticipantRecord participant = participantOpt.get();
             
             // Check if participant is eligible for raffle
             if (!participant.hasEnteredRaffle()) {

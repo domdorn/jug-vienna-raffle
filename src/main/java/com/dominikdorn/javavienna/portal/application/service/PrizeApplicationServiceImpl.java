@@ -65,19 +65,4 @@ public class PrizeApplicationServiceImpl implements PrizeApplicationService {
     }
 
 
-    /**
-     * Save a prize template record
-     */
-    @Override
-    public PrizeTemplateRecord savePrizeTemplateRecord(PrizeTemplateRecord prizeTemplate) {
-        return prizePort.savePrizeTemplateRecord(prizeTemplate);
-    }
-
-    /**
-     * Delete a prize template
-     */
-    @Override
-    public void deletePrizeTemplate(Long templateId) {
-        prizePort.deletePrizeTemplate(templateId);
-    }
 }

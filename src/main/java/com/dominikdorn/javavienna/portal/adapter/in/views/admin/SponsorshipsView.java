@@ -3,8 +3,8 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.SponsorshipApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.DisplaySponsorshipListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.CreateSponsorshipUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.UpdateSponsorshipUseCase;
@@ -46,22 +46,22 @@ public class SponsorshipsView extends VerticalLayout {
     
     private final Grid<SponsorshipListAdminViewData.SponsorshipAdminItem> sponsorshipGrid = new Grid<>(SponsorshipListAdminViewData.SponsorshipAdminItem.class);
     private final TextField searchField = new TextField();
-    private final SponsorshipApplicationService sponsorshipService;
-    private final CompanyApplicationService companyService;
+    private final GetAllCompaniesUseCase getAllCompaniesUseCase;
+    private final GetCompanyByIdUseCase getCompanyByIdUseCase;
     private final DisplaySponsorshipListUseCase displaySponsorshipListUseCase;
     private final CreateSponsorshipUseCase createSponsorshipUseCase;
     private final UpdateSponsorshipUseCase updateSponsorshipUseCase;
     private final DeleteSponsorshipUseCase deleteSponsorshipUseCase;
     private List<SponsorshipListAdminViewData.SponsorshipAdminItem> allSponsorships;
 
-    public SponsorshipsView(SponsorshipApplicationService sponsorshipService,
-                           CompanyApplicationService companyService,
+    public SponsorshipsView(GetAllCompaniesUseCase getAllCompaniesUseCase,
+                           GetCompanyByIdUseCase getCompanyByIdUseCase,
                            DisplaySponsorshipListUseCase displaySponsorshipListUseCase,
                            CreateSponsorshipUseCase createSponsorshipUseCase,
                            UpdateSponsorshipUseCase updateSponsorshipUseCase,
                            DeleteSponsorshipUseCase deleteSponsorshipUseCase) {
-        this.sponsorshipService = sponsorshipService;
-        this.companyService = companyService;
+        this.getAllCompaniesUseCase = getAllCompaniesUseCase;
+        this.getCompanyByIdUseCase = getCompanyByIdUseCase;
         this.displaySponsorshipListUseCase = displaySponsorshipListUseCase;
         this.createSponsorshipUseCase = createSponsorshipUseCase;
         this.updateSponsorshipUseCase = updateSponsorshipUseCase;
@@ -215,7 +215,8 @@ public class SponsorshipsView extends VerticalLayout {
         SponsorshipDialog dialog = new SponsorshipDialog(
             sponsorshipRecord,
             this::saveSponsorship,
-            companyService
+            getAllCompaniesUseCase,
+            getCompanyByIdUseCase
         );
         dialog.open();
     }

@@ -1,6 +1,8 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.port.in.PrizeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.DisplayPrizeTemplateListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.SavePrizeTemplateUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.DeletePrizeTemplateUseCase;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeDialogFormRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
@@ -30,10 +32,17 @@ import java.time.format.DateTimeFormatter;
 public class PrizeTemplatesView extends VerticalLayout {
 
     private final Grid<PrizeTemplateRecord> templateGrid = new Grid<>(PrizeTemplateRecord.class);
-    private final PrizeApplicationService prizeService;
+    private final DisplayPrizeTemplateListUseCase displayPrizeTemplateListUseCase;
+    private final SavePrizeTemplateUseCase savePrizeTemplateUseCase;
+    private final DeletePrizeTemplateUseCase deletePrizeTemplateUseCase;
 
-    public PrizeTemplatesView(PrizeApplicationService prizeService) {
-        this.prizeService = prizeService;
+    public PrizeTemplatesView(
+            DisplayPrizeTemplateListUseCase displayPrizeTemplateListUseCase,
+            SavePrizeTemplateUseCase savePrizeTemplateUseCase,
+            DeletePrizeTemplateUseCase deletePrizeTemplateUseCase) {
+        this.displayPrizeTemplateListUseCase = displayPrizeTemplateListUseCase;
+        this.savePrizeTemplateUseCase = savePrizeTemplateUseCase;
+        this.deletePrizeTemplateUseCase = deletePrizeTemplateUseCase;
 
         // Breadcrumb navigation
         HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -144,18 +153,36 @@ public class PrizeTemplatesView extends VerticalLayout {
     private void saveTemplate(PrizeDialogFormRecord formRecord) {
         // Convert to PrizeTemplateRecord and save
         PrizeTemplateRecord templateRecord = formRecord.toPrizeTemplateRecord();
-        prizeService.savePrizeTemplateRecord(templateRecord);
+        SavePrizeTemplateUseCase.Input input = new SavePrizeTemplateUseCase.Input(templateRecord);
+        SavePrizeTemplateUseCase.Result result = savePrizeTemplateUseCase.execute(input);
+        
+        if (!result.success()) {
+            com.vaadin.flow.component.notification.Notification.show(
+                result.errorMessage(), 
+                3000, 
+                com.vaadin.flow.component.notification.Notification.Position.MIDDLE
+            ).addThemeVariants(com.vaadin.flow.component.notification.NotificationVariant.LUMO_ERROR);
+        }
         refreshTemplates();
     }
 
     private void deleteTemplate(PrizeDialogFormRecord formRecord) {
         if (formRecord.id() != null) {
-            prizeService.deletePrizeTemplate(formRecord.id());
+            DeletePrizeTemplateUseCase.Input input = new DeletePrizeTemplateUseCase.Input(formRecord.id());
+            DeletePrizeTemplateUseCase.Result result = deletePrizeTemplateUseCase.execute(input);
+            
+            if (!result.success()) {
+                com.vaadin.flow.component.notification.Notification.show(
+                    result.errorMessage(), 
+                    3000, 
+                    com.vaadin.flow.component.notification.Notification.Position.MIDDLE
+                ).addThemeVariants(com.vaadin.flow.component.notification.NotificationVariant.LUMO_ERROR);
+            }
         }
         refreshTemplates();
     }
 
     private void refreshTemplates() {
-        templateGrid.setItems(prizeService.getAllPrizeTemplateRecords());
+        templateGrid.setItems(displayPrizeTemplateListUseCase.execute());
     }
 }

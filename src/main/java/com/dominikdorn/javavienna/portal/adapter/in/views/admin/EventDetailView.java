@@ -4,7 +4,10 @@ import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.ParticipantListComponent;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.PrizeListComponent;
 import com.dominikdorn.javavienna.portal.domain.model.*;
-import com.dominikdorn.javavienna.portal.port.in.*;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.PrizeApplicationService;
+import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.UpdateTalkUseCase;
@@ -16,6 +19,8 @@ import com.dominikdorn.javavienna.portal.usecase.admin.prize.UpdatePrizeUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.DeletePrizeUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventDraftByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.SaveEventDraftUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventParticipantsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.event.GenerateEventDescriptionUseCase;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -69,11 +74,11 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
 
     private final GetEventDraftByIdUseCase getEventDraftByIdUseCase;
     private final SaveEventDraftUseCase saveEventDraftUseCase;
+    private final GetEventParticipantsUseCase getEventParticipantsUseCase;
+    private final GenerateEventDescriptionUseCase generateEventDescriptionUseCase;
     private final SpeakerApplicationService speakerApplicationService;
     private final CompanyApplicationService companyApplicationService;
-    private final DescriptionGeneratorService descriptionGenerator;
     private final PrizeApplicationService prizeApplicationService;
-    private final ParticipantApplicationService participantApplicationService;
     private final SpeakerBadgeApplicationService speakerBadgeApplicationService;
     private final DisplayTalkListUseCase displayTalkListUseCase;
     private final CreateTalkUseCase createTalkUseCase;
@@ -132,11 +137,11 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     public EventDetailView(
             GetEventDraftByIdUseCase getEventDraftByIdUseCase,
             SaveEventDraftUseCase saveEventDraftUseCase,
+            GetEventParticipantsUseCase getEventParticipantsUseCase,
+            GenerateEventDescriptionUseCase generateEventDescriptionUseCase,
             SpeakerApplicationService speakerApplicationService,
             CompanyApplicationService companyApplicationService,
-            DescriptionGeneratorService descriptionGenerator,
             PrizeApplicationService prizeApplicationService,
-            ParticipantApplicationService participantApplicationService,
             SpeakerBadgeApplicationService speakerBadgeApplicationService,
             DisplayTalkListUseCase displayTalkListUseCase,
             CreateTalkUseCase createTalkUseCase,
@@ -150,11 +155,11 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         
         this.getEventDraftByIdUseCase = getEventDraftByIdUseCase;
         this.saveEventDraftUseCase = saveEventDraftUseCase;
+        this.getEventParticipantsUseCase = getEventParticipantsUseCase;
+        this.generateEventDescriptionUseCase = generateEventDescriptionUseCase;
         this.speakerApplicationService = speakerApplicationService;
         this.companyApplicationService = companyApplicationService;
-        this.descriptionGenerator = descriptionGenerator;
         this.prizeApplicationService = prizeApplicationService;
-        this.participantApplicationService = participantApplicationService;
         this.speakerBadgeApplicationService = speakerBadgeApplicationService;
         this.displayTalkListUseCase = displayTalkListUseCase;
         this.createTalkUseCase = createTalkUseCase;
@@ -609,15 +614,19 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             
             // Get participants for this event
             List<ParticipantRecord> participants = List.of();
+            EventRecord eventRecord = null;
             if (currentEvent.meetupEventId() != null) {
-                Optional<EventRecord> eventOpt = participantApplicationService.getEventByMeetupId(currentEvent.meetupEventId());
-                if (eventOpt.isPresent()) {
-                    participants = participantApplicationService.getParticipantsForEvent(eventOpt.get());
+                GetEventParticipantsUseCase.Input input = new GetEventParticipantsUseCase.Input(currentEvent.meetupEventId());
+                GetEventParticipantsUseCase.Result result = getEventParticipantsUseCase.execute(input);
+                
+                if (result.success()) {
+                    eventRecord = result.event();
+                    participants = result.participants();
                 }
                 
                 // Use the comprehensive ParticipantListComponent
                 ParticipantListComponent participantListComponent = new ParticipantListComponent(
-                    participantApplicationService,
+                    null, // Will be replaced when refactoring ParticipantListComponent
                     currentEvent.meetupEventId(),
                     participants,
                     () -> {
@@ -958,47 +967,18 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             return;
         }
         
-        DisplayTalkListUseCase.Input input = new DisplayTalkListUseCase.Input(currentEvent.id());
-        var talkListResult = displayTalkListUseCase.execute(input);
-        if (talkListResult.talks().isEmpty()) {
-            Notification.show("No talks found. Add talks first to generate description.", 
-                3000, Notification.Position.MIDDLE)
+        // Use the new use case to generate description
+        GenerateEventDescriptionUseCase.Input input = new GenerateEventDescriptionUseCase.Input(currentEvent.id());
+        GenerateEventDescriptionUseCase.Result result = generateEventDescriptionUseCase.execute(input);
+        
+        if (result.success()) {
+            descriptionField.setValue(result.generatedDescription());
+            Notification.show("Description generated from talks", 3000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+        } else {
+            Notification.show(result.errorMessage(), 3000, Notification.Position.MIDDLE)
                 .addThemeVariants(NotificationVariant.LUMO_WARNING);
-            return;
         }
-        
-        List<TalkRecord> talks = talkListResult.talks().stream()
-            .map(talkItem -> new TalkRecord(
-                talkItem.id(),
-                talkItem.title(),
-                talkItem.description(),
-                60, // Default duration
-                talkItem.orderPosition(),
-                talkItem.speakers().stream().map(SpeakerRecord::id).collect(Collectors.toList()),
-                "en", // Default language
-                "en", // Default language
-                talkItem.createdAt(),
-                talkItem.updatedAt(),
-                List.of() // Empty resources
-            ))
-            .collect(Collectors.toList());
-        
-        // Get speakers for talks
-        Map<Long, SpeakerRecord> speakerMap = new HashMap<>();
-        for (TalkRecord talk : talks) {
-            for (Long speakerId : talk.speakerIds()) {
-                if (!speakerMap.containsKey(speakerId)) {
-                    speakerApplicationService.getSpeakerById(speakerId)
-                        .ifPresent(speaker -> speakerMap.put(speakerId, speaker));
-                }
-            }
-        }
-        
-        String generatedDesc = descriptionGenerator.generateDescription(currentEvent, talks, speakerMap);
-        descriptionField.setValue(generatedDesc);
-        
-        Notification.show("Description generated from talks", 3000, Notification.Position.BOTTOM_CENTER)
-            .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
     }
 
     private void navigateBack() {

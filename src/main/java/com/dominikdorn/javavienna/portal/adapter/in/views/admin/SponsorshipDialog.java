@@ -2,7 +2,8 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -30,14 +31,17 @@ public class SponsorshipDialog extends Dialog {
     
     private final Binder<SponsorshipFormBean> binder = new Binder<>(SponsorshipFormBean.class);
     private final Consumer<SponsorshipRecord> saveHandler;
-    private final CompanyApplicationService companyService;
+    private final GetAllCompaniesUseCase getAllCompaniesUseCase;
+    private final GetCompanyByIdUseCase getCompanyByIdUseCase;
     private SponsorshipRecord originalSponsorship;
 
     public SponsorshipDialog(SponsorshipRecord sponsorship, 
                            Consumer<SponsorshipRecord> saveHandler,
-                           CompanyApplicationService companyService) {
+                           GetAllCompaniesUseCase getAllCompaniesUseCase,
+                           GetCompanyByIdUseCase getCompanyByIdUseCase) {
         this.saveHandler = saveHandler;
-        this.companyService = companyService;
+        this.getAllCompaniesUseCase = getAllCompaniesUseCase;
+        this.getCompanyByIdUseCase = getCompanyByIdUseCase;
         this.originalSponsorship = sponsorship;
         
         setHeaderTitle(sponsorship == null ? "Add Sponsorship" : "Edit Sponsorship");
@@ -117,15 +121,17 @@ public class SponsorshipDialog extends Dialog {
     }
     
     private void loadCompanies() {
-        List<CompanyRecord> companies = companyService.getAllCompanies();
+        List<CompanyRecord> companies = getAllCompaniesUseCase.execute();
         companyField.setItems(companies);
     }
     
     private void populateForm(SponsorshipRecord sponsorship) {
         SponsorshipFormBean bean = new SponsorshipFormBean();
         
-        companyService.getCompanyById(sponsorship.companyId())
-            .ifPresent(bean::setCompany);
+        CompanyRecord company = getCompanyByIdUseCase.execute(new GetCompanyByIdUseCase.Input(sponsorship.companyId()));
+        if (company != null) {
+            bean.setCompany(company);
+        }
         
         bean.setFromDate(sponsorship.fromDate());
         bean.setToDate(sponsorship.toDate());
