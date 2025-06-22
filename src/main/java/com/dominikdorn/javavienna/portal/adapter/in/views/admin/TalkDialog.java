@@ -1,7 +1,10 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
@@ -54,20 +57,29 @@ public class TalkDialog extends Dialog {
     private final Binder<TalkFormBean> binder = new Binder<>(TalkFormBean.class);
     private final Consumer<TalkRecord> saveHandler;
     private final SpeakerApplicationService speakerApplicationService;
-    private final CompanyApplicationService companyApplicationService;
+    private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
+    private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
+    private final GetAllCompaniesUseCase getAllCompaniesUseCase;
+    private final GetCompanyByIdUseCase getCompanyByIdUseCase;
     private final SpeakerBadgeApplicationService speakerBadgeApplicationService;
     private final TalkRecord originalTalk;
     private final String eventDescription;
 
     public TalkDialog(TalkRecord talk, String eventDescription, 
                      SpeakerApplicationService speakerApplicationService,
-                     CompanyApplicationService companyApplicationService,
+                     ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
+                     GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase,
+                     GetAllCompaniesUseCase getAllCompaniesUseCase,
+                     GetCompanyByIdUseCase getCompanyByIdUseCase,
                      SpeakerBadgeApplicationService speakerBadgeApplicationService,
                      Consumer<TalkRecord> saveHandler) {
         this.originalTalk = talk;
         this.eventDescription = eventDescription;
         this.speakerApplicationService = speakerApplicationService;
-        this.companyApplicationService = companyApplicationService;
+        this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
+        this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
+        this.getAllCompaniesUseCase = getAllCompaniesUseCase;
+        this.getCompanyByIdUseCase = getCompanyByIdUseCase;
         this.speakerBadgeApplicationService = speakerBadgeApplicationService;
         this.saveHandler = saveHandler;
         
@@ -311,13 +323,17 @@ public class TalkDialog extends Dialog {
                     // Then save the company relationships using the saved speaker's ID
                     if (saved.id() != null && !speakerWithCompanies.companyRelationships().isEmpty()) {
                         for (var companyRel : speakerWithCompanies.companyRelationships()) {
-                            companyApplicationService.addSpeakerToCompany(
+                            ManageSpeakerCompanyUseCase.Input addInput = ManageSpeakerCompanyUseCase.Input.add(
                                 saved.id(),
                                 companyRel.company.id(),
                                 companyRel.speakerCompany.jobTitle(),
                                 companyRel.speakerCompany.startDate(),
                                 companyRel.speakerCompany.endDate()
                             );
+                            ManageSpeakerCompanyUseCase.Result addResult = manageSpeakerCompanyUseCase.execute(addInput);
+                            if (!addResult.success()) {
+                                throw new Exception(addResult.errorMessage());
+                            }
                         }
                     }
                     
@@ -348,7 +364,9 @@ public class TalkDialog extends Dialog {
                 }
             },
             speakerApplicationService,
-            companyApplicationService,
+            getCompaniesForSpeakerUseCase,
+            getAllCompaniesUseCase,
+            getCompanyByIdUseCase,
             speakerBadgeApplicationService
         );
         dialog.open();

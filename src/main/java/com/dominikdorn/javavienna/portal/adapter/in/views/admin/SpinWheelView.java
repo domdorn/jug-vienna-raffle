@@ -9,7 +9,7 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStat
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.AttendanceStatus;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.PrizeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.GetPrizeByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.RunRaffleUseCase;
 import com.dominikdorn.javavienna.portal.adapter.in.views.spinwheel.component.ReactSpinWheel;
 import com.vaadin.flow.component.UI;
@@ -35,7 +35,7 @@ import java.util.stream.Collectors;
 @com.vaadin.flow.server.auth.AnonymousAllowed
 public class SpinWheelView extends Div implements BeforeEnterObserver {
 
-    private final PrizeApplicationService prizeService;
+    private final GetPrizeByIdUseCase getPrizeByIdUseCase;
     private final ParticipantApplicationService meetupService;
     private final RunRaffleUseCase runRaffleUseCase;
     private final ReactSpinWheel reactSpinWheel;
@@ -47,8 +47,8 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
     private Long prizeId;
     private VerticalLayout mainLayout;
 
-    public SpinWheelView(PrizeApplicationService prizeService, ParticipantApplicationService meetupService, RunRaffleUseCase runRaffleUseCase) {
-        this.prizeService = prizeService;
+    public SpinWheelView(GetPrizeByIdUseCase getPrizeByIdUseCase, ParticipantApplicationService meetupService, RunRaffleUseCase runRaffleUseCase) {
+        this.getPrizeByIdUseCase = getPrizeByIdUseCase;
         this.meetupService = meetupService;
         this.runRaffleUseCase = runRaffleUseCase;
 
@@ -298,7 +298,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
             this.prizeId = Long.parseLong(prizeIdParam.get());
 
             // Get the prize from the database
-            Optional<PrizeRecord> optionalPrize = prizeService.getPrizeById(prizeId);
+            Optional<PrizeRecord> optionalPrize = getPrizeByIdUseCase.execute(new GetPrizeByIdUseCase.Input(prizeId));
             if (optionalPrize.isEmpty()) {
                 Notification.show("Prize not found: " + prizeId, 3000, Notification.Position.MIDDLE);
                 event.forwardTo("admin/raffle-admin");

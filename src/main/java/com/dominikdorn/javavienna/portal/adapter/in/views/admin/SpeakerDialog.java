@@ -1,7 +1,9 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
@@ -59,17 +61,23 @@ public class SpeakerDialog extends Dialog {
     private final Binder<SpeakerFormBean> binder = new Binder<>(SpeakerFormBean.class);
     private final Consumer<SpeakerWithCompanies> saveHandler;
     private final SpeakerApplicationService speakerApplicationService;
-    private final CompanyApplicationService companyApplicationService;
+    private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
+    private final GetAllCompaniesUseCase getAllCompaniesUseCase;
+    private final GetCompanyByIdUseCase getCompanyByIdUseCase;
     private final SpeakerBadgeApplicationService badgeApplicationService;
     private SpeakerRecord originalSpeaker;
 
     public SpeakerDialog(SpeakerRecord speaker, Consumer<SpeakerWithCompanies> saveHandler, 
                         SpeakerApplicationService speakerApplicationService,
-                        CompanyApplicationService companyApplicationService,
+                        GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase,
+                        GetAllCompaniesUseCase getAllCompaniesUseCase,
+                        GetCompanyByIdUseCase getCompanyByIdUseCase,
                         SpeakerBadgeApplicationService badgeApplicationService) {
         this.saveHandler = saveHandler;
         this.speakerApplicationService = speakerApplicationService;
-        this.companyApplicationService = companyApplicationService;
+        this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
+        this.getAllCompaniesUseCase = getAllCompaniesUseCase;
+        this.getCompanyByIdUseCase = getCompanyByIdUseCase;
         this.badgeApplicationService = badgeApplicationService;
         this.originalSpeaker = speaker;
         
@@ -103,11 +111,11 @@ public class SpeakerDialog extends Dialog {
     
     private void loadCompanyRelationships(Long speakerId) {
         if (speakerId != null) {
-            List<SpeakerCompanyRecord> speakerCompanies = companyApplicationService.getCompaniesForSpeaker(speakerId);
+            List<SpeakerCompanyRecord> speakerCompanies = getCompaniesForSpeakerUseCase.execute(speakerId);
             companyRelationships.clear();
             for (SpeakerCompanyRecord sc : speakerCompanies) {
-                Optional<CompanyRecord> company = companyApplicationService.getCompanyById(sc.companyId());
-                company.ifPresent(c -> companyRelationships.add(new CompanyRelationship(sc, c)));
+                CompanyRecord company = getCompanyByIdUseCase.execute(new GetCompanyByIdUseCase.Input(sc.companyId()));
+                companyRelationships.add(new CompanyRelationship(sc, company));
             }
             companyGrid.setItems(companyRelationships);
         }
@@ -233,7 +241,7 @@ public class SpeakerDialog extends Dialog {
     
     private void configureCompanyForm() {
         // Load all companies for the combo box
-        List<CompanyRecord> allCompanies = companyApplicationService.getAllCompanies();
+        List<CompanyRecord> allCompanies = getAllCompaniesUseCase.execute();
         companyComboBox.setItems(allCompanies);
         companyComboBox.setItemLabelGenerator(CompanyRecord::name);
         companyComboBox.setWidthFull();

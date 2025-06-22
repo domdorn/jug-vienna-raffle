@@ -4,7 +4,10 @@ import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.*;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData.SpeakerAdminItem;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
@@ -48,7 +51,10 @@ public class SpeakerView extends VerticalLayout {
     private final UpdateSpeakerUseCase updateSpeakerUseCase;
     private final DeleteSpeakerUseCase deleteSpeakerUseCase;
     private final ManageSpeakerBadgesUseCase manageSpeakerBadgesUseCase;
-    private final CompanyApplicationService companyApplicationService;
+    private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
+    private final GetAllCompaniesUseCase getAllCompaniesUseCase;
+    private final GetCompanyByIdUseCase getCompanyByIdUseCase;
+    private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
     private final SpeakerBadgeApplicationService badgeApplicationService;
     private SpeakerListAdminViewData currentViewData;
 
@@ -57,14 +63,20 @@ public class SpeakerView extends VerticalLayout {
                        UpdateSpeakerUseCase updateSpeakerUseCase,
                        DeleteSpeakerUseCase deleteSpeakerUseCase,
                        ManageSpeakerBadgesUseCase manageSpeakerBadgesUseCase,
-                       CompanyApplicationService companyApplicationService,
+                       GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase,
+                       GetAllCompaniesUseCase getAllCompaniesUseCase,
+                       GetCompanyByIdUseCase getCompanyByIdUseCase,
+                       ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
                        SpeakerBadgeApplicationService badgeApplicationService) {
         this.displaySpeakerListAdminUseCase = displaySpeakerListAdminUseCase;
         this.createSpeakerUseCase = createSpeakerUseCase;
         this.updateSpeakerUseCase = updateSpeakerUseCase;
         this.deleteSpeakerUseCase = deleteSpeakerUseCase;
         this.manageSpeakerBadgesUseCase = manageSpeakerBadgesUseCase;
-        this.companyApplicationService = companyApplicationService;
+        this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
+        this.getAllCompaniesUseCase = getAllCompaniesUseCase;
+        this.getCompanyByIdUseCase = getCompanyByIdUseCase;
+        this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
         this.badgeApplicationService = badgeApplicationService;
 
         // Breadcrumb navigation
@@ -225,7 +237,9 @@ public class SpeakerView extends VerticalLayout {
             speakerRecord,
             this::saveSpeaker,
             null, // Will be replaced with use cases
-            companyApplicationService,
+            getCompaniesForSpeakerUseCase,
+            getAllCompaniesUseCase,
+            getCompanyByIdUseCase,
             badgeApplicationService
         );
         dialog.open();
@@ -275,7 +289,7 @@ public class SpeakerView extends VerticalLayout {
             // Handle company relationships
             if (savedSpeaker.id() != null) {
                 // Get existing relationships for updating speakers
-                List<SpeakerCompanyRecord> existingRelations = companyApplicationService.getCompaniesForSpeaker(savedSpeaker.id());
+                List<SpeakerCompanyRecord> existingRelations = getCompaniesForSpeakerUseCase.execute(savedSpeaker.id());
                 
                 // Delete removed relationships
                 for (SpeakerCompanyRecord existing : existingRelations) {
@@ -283,7 +297,11 @@ public class SpeakerView extends VerticalLayout {
                         .anyMatch(cr -> cr.speakerCompany.id() != null && 
                                        cr.speakerCompany.id().equals(existing.id()));
                     if (!stillExists) {
-                        companyApplicationService.removeSpeakerFromCompany(existing.id());
+                        ManageSpeakerCompanyUseCase.Input removeInput = ManageSpeakerCompanyUseCase.Input.remove(existing.id());
+                        ManageSpeakerCompanyUseCase.Result removeResult = manageSpeakerCompanyUseCase.execute(removeInput);
+                        if (!removeResult.success()) {
+                            throw new Exception(removeResult.errorMessage());
+                        }
                     }
                 }
                 
@@ -291,13 +309,17 @@ public class SpeakerView extends VerticalLayout {
                 for (var companyRel : speakerWithCompanies.companyRelationships()) {
                     if (companyRel.speakerCompany.id() == null) {
                         // Only add new relationships (existing ones are already in DB)
-                        companyApplicationService.addSpeakerToCompany(
+                        ManageSpeakerCompanyUseCase.Input addInput = ManageSpeakerCompanyUseCase.Input.add(
                             savedSpeaker.id(),
                             companyRel.company.id(),
                             companyRel.speakerCompany.jobTitle(),
                             companyRel.speakerCompany.startDate(),
                             companyRel.speakerCompany.endDate()
                         );
+                        ManageSpeakerCompanyUseCase.Result addResult = manageSpeakerCompanyUseCase.execute(addInput);
+                        if (!addResult.success()) {
+                            throw new Exception(addResult.errorMessage());
+                        }
                     }
                 }
                 

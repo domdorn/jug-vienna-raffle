@@ -5,8 +5,10 @@ import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.Parti
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.PrizeListComponent;
 import com.dominikdorn.javavienna.portal.domain.model.*;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.PrizeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
@@ -17,6 +19,9 @@ import com.dominikdorn.javavienna.portal.usecase.admin.prize.DisplayPrizeListUse
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.CreatePrizeUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.UpdatePrizeUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.DeletePrizeUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.SavePrizeFormUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.CreatePrizeFromTemplateUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.GetAllPrizeTemplatesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventDraftByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.SaveEventDraftUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventParticipantsUseCase;
@@ -77,8 +82,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private final GetEventParticipantsUseCase getEventParticipantsUseCase;
     private final GenerateEventDescriptionUseCase generateEventDescriptionUseCase;
     private final SpeakerApplicationService speakerApplicationService;
-    private final CompanyApplicationService companyApplicationService;
-    private final PrizeApplicationService prizeApplicationService;
+    private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
+    private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
+    private final GetAllCompaniesUseCase getAllCompaniesUseCase;
+    private final GetCompanyByIdUseCase getCompanyByIdUseCase;
     private final SpeakerBadgeApplicationService speakerBadgeApplicationService;
     private final DisplayTalkListUseCase displayTalkListUseCase;
     private final CreateTalkUseCase createTalkUseCase;
@@ -89,6 +96,9 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private final CreatePrizeUseCase createPrizeUseCase;
     private final UpdatePrizeUseCase updatePrizeUseCase;
     private final DeletePrizeUseCase deletePrizeUseCase;
+    private final SavePrizeFormUseCase savePrizeFormUseCase;
+    private final CreatePrizeFromTemplateUseCase createPrizeFromTemplateUseCase;
+    private final GetAllPrizeTemplatesUseCase getAllPrizeTemplatesUseCase;
 
     private Long eventId;
     private EventDraftRecord currentEvent;
@@ -140,8 +150,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             GetEventParticipantsUseCase getEventParticipantsUseCase,
             GenerateEventDescriptionUseCase generateEventDescriptionUseCase,
             SpeakerApplicationService speakerApplicationService,
-            CompanyApplicationService companyApplicationService,
-            PrizeApplicationService prizeApplicationService,
+            ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
+            GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase,
+            GetAllCompaniesUseCase getAllCompaniesUseCase,
+            GetCompanyByIdUseCase getCompanyByIdUseCase,
             SpeakerBadgeApplicationService speakerBadgeApplicationService,
             DisplayTalkListUseCase displayTalkListUseCase,
             CreateTalkUseCase createTalkUseCase,
@@ -151,15 +163,20 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             DisplayPrizeListUseCase displayPrizeListUseCase,
             CreatePrizeUseCase createPrizeUseCase,
             UpdatePrizeUseCase updatePrizeUseCase,
-            DeletePrizeUseCase deletePrizeUseCase) {
+            DeletePrizeUseCase deletePrizeUseCase,
+            SavePrizeFormUseCase savePrizeFormUseCase,
+            CreatePrizeFromTemplateUseCase createPrizeFromTemplateUseCase,
+            GetAllPrizeTemplatesUseCase getAllPrizeTemplatesUseCase) {
         
         this.getEventDraftByIdUseCase = getEventDraftByIdUseCase;
         this.saveEventDraftUseCase = saveEventDraftUseCase;
         this.getEventParticipantsUseCase = getEventParticipantsUseCase;
         this.generateEventDescriptionUseCase = generateEventDescriptionUseCase;
         this.speakerApplicationService = speakerApplicationService;
-        this.companyApplicationService = companyApplicationService;
-        this.prizeApplicationService = prizeApplicationService;
+        this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
+        this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
+        this.getAllCompaniesUseCase = getAllCompaniesUseCase;
+        this.getCompanyByIdUseCase = getCompanyByIdUseCase;
         this.speakerBadgeApplicationService = speakerBadgeApplicationService;
         this.displayTalkListUseCase = displayTalkListUseCase;
         this.createTalkUseCase = createTalkUseCase;
@@ -170,6 +187,9 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         this.createPrizeUseCase = createPrizeUseCase;
         this.updatePrizeUseCase = updatePrizeUseCase;
         this.deletePrizeUseCase = deletePrizeUseCase;
+        this.savePrizeFormUseCase = savePrizeFormUseCase;
+        this.createPrizeFromTemplateUseCase = createPrizeFromTemplateUseCase;
+        this.getAllPrizeTemplatesUseCase = getAllPrizeTemplatesUseCase;
 
         setSizeFull();
         setSpacing(false);
@@ -472,7 +492,10 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                 eventId != null ? eventId : 0L,
                 currentEvent != null ? currentEvent.description() : null,
                 speakerApplicationService,
-                companyApplicationService,
+                manageSpeakerCompanyUseCase,
+                getCompaniesForSpeakerUseCase,
+                getAllCompaniesUseCase,
+                getCompanyByIdUseCase,
                 speakerBadgeApplicationService,
                 displayTalkListUseCase,
                 createTalkUseCase,
@@ -581,11 +604,13 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             
             // Use the comprehensive PrizeListComponent with Event ID directly
             PrizeListComponent prizeListComponent = new PrizeListComponent(
-                prizeApplicationService,
                 displayPrizeListUseCase,
                 createPrizeUseCase,
                 updatePrizeUseCase,
                 deletePrizeUseCase,
+                savePrizeFormUseCase,
+                createPrizeFromTemplateUseCase,
+                getAllPrizeTemplatesUseCase,
                 eventId,
                 () -> {
                     // Only reload the event data, don't refresh the UI content

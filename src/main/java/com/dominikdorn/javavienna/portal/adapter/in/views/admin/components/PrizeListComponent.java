@@ -3,7 +3,9 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin.components;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeFormRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
-import com.dominikdorn.javavienna.portal.port.in.PrizeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.SavePrizeFormUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.CreatePrizeFromTemplateUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.GetAllPrizeTemplatesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.DisplayPrizeListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.CreatePrizeUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.UpdatePrizeUseCase;
@@ -30,27 +32,33 @@ import java.util.List;
 
 public class PrizeListComponent extends VerticalLayout {
     
-    private final PrizeApplicationService prizeApplicationService;
     private final DisplayPrizeListUseCase displayPrizeListUseCase;
     private final CreatePrizeUseCase createPrizeUseCase;
     private final UpdatePrizeUseCase updatePrizeUseCase;
     private final DeletePrizeUseCase deletePrizeUseCase;
+    private final SavePrizeFormUseCase savePrizeFormUseCase;
+    private final CreatePrizeFromTemplateUseCase createPrizeFromTemplateUseCase;
+    private final GetAllPrizeTemplatesUseCase getAllPrizeTemplatesUseCase;
     private final Long eventId;
     private final Grid<PrizeListAdminViewData.PrizeAdminItem> prizeGrid = new Grid<>(PrizeListAdminViewData.PrizeAdminItem.class);
     private final Runnable refreshCallback;
     
-    public PrizeListComponent(PrizeApplicationService prizeApplicationService,
-                              DisplayPrizeListUseCase displayPrizeListUseCase,
+    public PrizeListComponent(DisplayPrizeListUseCase displayPrizeListUseCase,
                               CreatePrizeUseCase createPrizeUseCase,
                               UpdatePrizeUseCase updatePrizeUseCase,
                               DeletePrizeUseCase deletePrizeUseCase,
+                              SavePrizeFormUseCase savePrizeFormUseCase,
+                              CreatePrizeFromTemplateUseCase createPrizeFromTemplateUseCase,
+                              GetAllPrizeTemplatesUseCase getAllPrizeTemplatesUseCase,
                               Long eventId,
                               Runnable refreshCallback) {
-        this.prizeApplicationService = prizeApplicationService;
         this.displayPrizeListUseCase = displayPrizeListUseCase;
         this.createPrizeUseCase = createPrizeUseCase;
         this.updatePrizeUseCase = updatePrizeUseCase;
         this.deletePrizeUseCase = deletePrizeUseCase;
+        this.savePrizeFormUseCase = savePrizeFormUseCase;
+        this.createPrizeFromTemplateUseCase = createPrizeFromTemplateUseCase;
+        this.getAllPrizeTemplatesUseCase = getAllPrizeTemplatesUseCase;
         this.eventId = eventId;
         this.refreshCallback = refreshCallback;
         
@@ -223,7 +231,7 @@ public class PrizeListComponent extends VerticalLayout {
         templateDialog.setHeaderTitle("Select Prize Template");
         templateDialog.setWidth("600px");
         
-        List<PrizeTemplateRecord> templates = prizeApplicationService.getAllPrizeTemplateRecords();
+        List<PrizeTemplateRecord> templates = getAllPrizeTemplatesUseCase.execute();
         
         if (templates.isEmpty()) {
             templateDialog.add(new Span("No templates available. Please create templates in the Prize Templates section."));
@@ -291,8 +299,12 @@ public class PrizeListComponent extends VerticalLayout {
         Button cancelButton = new Button("Cancel", e -> voucherDialog.close());
         Button createButton = new Button("Create Prize", e -> {
             try {
-                prizeApplicationService.createPrizeFromTemplateForEvent(
-                    template.id(), eventId, voucherField.getValue());
+                var result = createPrizeFromTemplateUseCase.execute(
+                    new CreatePrizeFromTemplateUseCase.Input(template.id(), eventId, voucherField.getValue()));
+                
+                if (!result.success()) {
+                    throw new RuntimeException(result.errorMessage());
+                }
                     
                 Notification.show("Prize created from template", 3000, Notification.Position.BOTTOM_CENTER)
                     .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
@@ -317,7 +329,11 @@ public class PrizeListComponent extends VerticalLayout {
         PrizeFormDialog dialog = new PrizeFormDialog(
             prizeFormRecord -> {
                 try {
-                    prizeApplicationService.savePrizeFormForEvent(prizeFormRecord, eventId);
+                    var result = savePrizeFormUseCase.execute(
+                        new SavePrizeFormUseCase.Input(prizeFormRecord, eventId));
+                    if (!result.success()) {
+                        throw new RuntimeException(result.errorMessage());
+                    }
                     Notification.show("Prize created successfully", 3000, Notification.Position.BOTTOM_CENTER)
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                     loadPrizes();
@@ -349,7 +365,11 @@ public class PrizeListComponent extends VerticalLayout {
         PrizeFormDialog dialog = new PrizeFormDialog(
             updatedFormRecord -> {
                 try {
-                    prizeApplicationService.savePrizeFormForEvent(updatedFormRecord, eventId);
+                    var result = savePrizeFormUseCase.execute(
+                        new SavePrizeFormUseCase.Input(updatedFormRecord, eventId));
+                    if (!result.success()) {
+                        throw new RuntimeException(result.errorMessage());
+                    }
                     Notification.show("Prize updated successfully", 3000, Notification.Position.BOTTOM_CENTER)
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                     loadPrizes();
@@ -414,7 +434,11 @@ public class PrizeListComponent extends VerticalLayout {
         PrizeFormDialog dialog = new PrizeFormDialog(
             formRecord -> {
                 try {
-                    prizeApplicationService.savePrizeFormForEvent(formRecord, eventId);
+                    var result = savePrizeFormUseCase.execute(
+                        new SavePrizeFormUseCase.Input(formRecord, eventId));
+                    if (!result.success()) {
+                        throw new RuntimeException(result.errorMessage());
+                    }
                     Notification.show("Prize duplicated successfully", 3000, Notification.Position.BOTTOM_CENTER)
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                     loadPrizes();

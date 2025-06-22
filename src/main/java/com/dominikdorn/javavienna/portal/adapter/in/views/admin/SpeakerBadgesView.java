@@ -2,7 +2,10 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
-import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.SaveSpeakerBadgeUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.DeleteSpeakerBadgeUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.CheckBadgeNameUniqueUseCase;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.confirmdialog.ConfirmDialog;
@@ -36,11 +39,21 @@ public class SpeakerBadgesView extends VerticalLayout {
     
     private final Grid<SpeakerBadgeRecord> badgeGrid = new Grid<>(SpeakerBadgeRecord.class);
     private final TextField searchField = new TextField();
-    private final SpeakerBadgeApplicationService badgeService;
+    private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
+    private final SaveSpeakerBadgeUseCase saveSpeakerBadgeUseCase;
+    private final DeleteSpeakerBadgeUseCase deleteSpeakerBadgeUseCase;
+    private final CheckBadgeNameUniqueUseCase checkBadgeNameUniqueUseCase;
     private List<SpeakerBadgeRecord> allBadges;
 
-    public SpeakerBadgesView(SpeakerBadgeApplicationService badgeService) {
-        this.badgeService = badgeService;
+    public SpeakerBadgesView(
+            DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
+            SaveSpeakerBadgeUseCase saveSpeakerBadgeUseCase,
+            DeleteSpeakerBadgeUseCase deleteSpeakerBadgeUseCase,
+            CheckBadgeNameUniqueUseCase checkBadgeNameUniqueUseCase) {
+        this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
+        this.saveSpeakerBadgeUseCase = saveSpeakerBadgeUseCase;
+        this.deleteSpeakerBadgeUseCase = deleteSpeakerBadgeUseCase;
+        this.checkBadgeNameUniqueUseCase = checkBadgeNameUniqueUseCase;
         
         // Breadcrumb navigation
         HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -151,19 +164,21 @@ public class SpeakerBadgesView extends VerticalLayout {
         SpeakerBadgeDialog dialog = new SpeakerBadgeDialog(
             badge,
             this::saveBadge,
-            badgeService
+            checkBadgeNameUniqueUseCase
         );
         dialog.open();
     }
 
     private void saveBadge(SpeakerBadgeRecord badge) {
-        try {
-            badgeService.saveBadge(badge);
+        SaveSpeakerBadgeUseCase.Input input = new SaveSpeakerBadgeUseCase.Input(badge);
+        SaveSpeakerBadgeUseCase.Result result = saveSpeakerBadgeUseCase.execute(input);
+        
+        if (result.success()) {
             Notification.show("Badge saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             refreshBadges();
-        } catch (Exception e) {
-            Notification.show("Error saving badge: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+        } else {
+            Notification.show("Error saving badge: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
         }
     }
@@ -180,19 +195,21 @@ public class SpeakerBadgesView extends VerticalLayout {
     }
 
     private void deleteBadge(SpeakerBadgeRecord badge) {
-        try {
-            badgeService.deleteBadge(badge.id());
+        DeleteSpeakerBadgeUseCase.Input input = new DeleteSpeakerBadgeUseCase.Input(badge.id());
+        DeleteSpeakerBadgeUseCase.Result result = deleteSpeakerBadgeUseCase.execute(input);
+        
+        if (result.success()) {
             Notification.show("Badge deleted successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             refreshBadges();
-        } catch (Exception e) {
-            Notification.show("Error deleting badge: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+        } else {
+            Notification.show("Error deleting badge: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
         }
     }
 
     private void refreshBadges() {
-        allBadges = badgeService.getAllBadges();
+        allBadges = displaySpeakerBadgeListUseCase.execute();
         badgeGrid.setItems(allBadges);
     }
 }

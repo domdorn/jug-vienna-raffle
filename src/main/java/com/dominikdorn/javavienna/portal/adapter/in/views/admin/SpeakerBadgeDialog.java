@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
-import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.CheckBadgeNameUniqueUseCase;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -23,14 +23,14 @@ public class SpeakerBadgeDialog extends Dialog {
     
     private final Binder<SpeakerBadgeFormBean> binder = new Binder<>(SpeakerBadgeFormBean.class);
     private final Consumer<SpeakerBadgeRecord> saveHandler;
-    private final SpeakerBadgeApplicationService badgeService;
+    private final CheckBadgeNameUniqueUseCase checkBadgeNameUniqueUseCase;
     private final SpeakerBadgeRecord originalBadge;
 
     public SpeakerBadgeDialog(SpeakerBadgeRecord badge, 
                             Consumer<SpeakerBadgeRecord> saveHandler,
-                            SpeakerBadgeApplicationService badgeService) {
+                            CheckBadgeNameUniqueUseCase checkBadgeNameUniqueUseCase) {
         this.saveHandler = saveHandler;
-        this.badgeService = badgeService;
+        this.checkBadgeNameUniqueUseCase = checkBadgeNameUniqueUseCase;
         this.originalBadge = badge;
         
         setHeaderTitle(badge == null ? "Add Speaker Badge" : "Edit Speaker Badge");
@@ -81,7 +81,8 @@ public class SpeakerBadgeDialog extends Dialog {
             .withValidator(name -> name != null && !name.trim().isEmpty(), "Name cannot be empty")
             .withValidator(name -> {
                 Long excludeId = originalBadge != null ? originalBadge.id() : null;
-                return badgeService.isBadgeNameUnique(name, excludeId);
+                CheckBadgeNameUniqueUseCase.Input input = new CheckBadgeNameUniqueUseCase.Input(name, excludeId);
+                return checkBadgeNameUniqueUseCase.execute(input);
             }, "A badge with this name already exists")
             .bind(SpeakerBadgeFormBean::getName, SpeakerBadgeFormBean::setName);
             

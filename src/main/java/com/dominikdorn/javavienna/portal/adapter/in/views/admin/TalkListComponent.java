@@ -1,7 +1,10 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
 import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
@@ -41,7 +44,10 @@ public class TalkListComponent extends VerticalLayout {
     
     private final Long eventDraftId;
     private final SpeakerApplicationService speakerApplicationService;
-    private final CompanyApplicationService companyApplicationService;
+    private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
+    private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
+    private final GetAllCompaniesUseCase getAllCompaniesUseCase;
+    private final GetCompanyByIdUseCase getCompanyByIdUseCase;
     private final SpeakerBadgeApplicationService speakerBadgeApplicationService;
     private final DisplayTalkListUseCase displayTalkListUseCase;
     private final CreateTalkUseCase createTalkUseCase;
@@ -54,7 +60,10 @@ public class TalkListComponent extends VerticalLayout {
 
     public TalkListComponent(Long eventDraftId, String eventDescription, 
                            SpeakerApplicationService speakerApplicationService, 
-                           CompanyApplicationService companyApplicationService,
+                           ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
+                           GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase,
+                           GetAllCompaniesUseCase getAllCompaniesUseCase,
+                           GetCompanyByIdUseCase getCompanyByIdUseCase,
                            SpeakerBadgeApplicationService speakerBadgeApplicationService,
                            DisplayTalkListUseCase displayTalkListUseCase,
                            CreateTalkUseCase createTalkUseCase,
@@ -64,7 +73,10 @@ public class TalkListComponent extends VerticalLayout {
         this.eventDraftId = eventDraftId;
         this.eventDescription = eventDescription;
         this.speakerApplicationService = speakerApplicationService;
-        this.companyApplicationService = companyApplicationService;
+        this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
+        this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
+        this.getAllCompaniesUseCase = getAllCompaniesUseCase;
+        this.getCompanyByIdUseCase = getCompanyByIdUseCase;
         this.speakerBadgeApplicationService = speakerBadgeApplicationService;
         this.displayTalkListUseCase = displayTalkListUseCase;
         this.createTalkUseCase = createTalkUseCase;
@@ -287,7 +299,10 @@ public class TalkListComponent extends VerticalLayout {
             talk,
             eventDescription,
             speakerApplicationService,
-            companyApplicationService,
+            manageSpeakerCompanyUseCase,
+            getCompaniesForSpeakerUseCase,
+            getAllCompaniesUseCase,
+            getCompanyByIdUseCase,
             speakerBadgeApplicationService,
             updatedTalk -> {
                 if (talk == null) {
