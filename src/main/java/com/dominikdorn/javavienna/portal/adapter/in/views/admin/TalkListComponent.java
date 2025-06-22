@@ -1,21 +1,21 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
-import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
-import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
-import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
-import com.dominikdorn.javavienna.portal.usecase.speaker.CheckSpeakerNameExistsUseCase;
-import com.dominikdorn.javavienna.portal.usecase.speaker.SaveSpeakerUseCase;
-import com.dominikdorn.javavienna.portal.usecase.speaker.GetAllActiveSpeakersUseCase;
-import com.dominikdorn.javavienna.portal.usecase.speaker.UpdateSpeakerBadgesUseCase;
-import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakersByIdsUseCase;
-import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
-import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.UpdateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DeleteTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.ReorderTalksUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.CheckSpeakerNameExistsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.SaveSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.GetAllActiveSpeakersUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.UpdateSpeakerBadgesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakersByIdsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
@@ -48,27 +48,29 @@ public class TalkListComponent extends VerticalLayout {
     private final Map<Long, List<SpeakerRecord>> speakerCache = new HashMap<>();
     
     private final Long eventDraftId;
+    private final String eventDescription;
+    private final DisplayTalkListUseCase displayTalkListUseCase;
+    private final CreateTalkUseCase createTalkUseCase;
+    private final UpdateTalkUseCase updateTalkUseCase;
+    private final DeleteTalkUseCase deleteTalkUseCase;
+    private final ReorderTalksUseCase reorderTalksUseCase;
+    
+    // These are still needed for the TalkDialog
+    private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
+    private final GetAllCompaniesUseCase getAllCompaniesUseCase;
+    private final GetCompanyByIdUseCase getCompanyByIdUseCase;
+    private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
+    private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
     private final CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase;
     private final SaveSpeakerUseCase saveSpeakerUseCase;
     private final GetAllActiveSpeakersUseCase getAllActiveSpeakersUseCase;
     private final UpdateSpeakerBadgesUseCase updateSpeakerBadgesUseCase;
     private final GetSpeakersByIdsUseCase getSpeakersByIdsUseCase;
     private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
-    private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
-    private final GetAllCompaniesUseCase getAllCompaniesUseCase;
-    private final GetCompanyByIdUseCase getCompanyByIdUseCase;
-    private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
-    private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
-    private final DisplayTalkListUseCase displayTalkListUseCase;
-    private final CreateTalkUseCase createTalkUseCase;
-    private final UpdateTalkUseCase updateTalkUseCase;
-    private final DeleteTalkUseCase deleteTalkUseCase;
-    private final ReorderTalksUseCase reorderTalksUseCase;
-    private final String eventDescription;
     
     private TalkRecord draggedItem;
 
-    public TalkListComponent(Long eventDraftId, String eventDescription, 
+    public TalkListComponent(Long eventDraftId, String eventDescription,
                            CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase,
                            SaveSpeakerUseCase saveSpeakerUseCase,
                            GetAllActiveSpeakersUseCase getAllActiveSpeakersUseCase,
@@ -118,29 +120,39 @@ public class TalkListComponent extends VerticalLayout {
         toolbar.setJustifyContentMode(JustifyContentMode.END);
         
         add(toolbar, talkGrid);
+        
+        expand(talkGrid);
     }
     
     private void configureGrid() {
         talkGrid.removeAllColumns();
         talkGrid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
         
-        // Drag handle column
+        // Reorder handle column
         talkGrid.addComponentColumn(talk -> {
             Icon dragHandle = VaadinIcon.MENU.create();
             dragHandle.getStyle().set("cursor", "move");
             return dragHandle;
         }).setWidth("50px").setFlexGrow(0);
         
-        // Order column
-        talkGrid.addColumn(talk -> talks.indexOf(talk) + 1)
-            .setHeader("#")
-            .setWidth("50px")
-            .setFlexGrow(0);
-        
         // Title column
         talkGrid.addColumn(TalkRecord::title)
             .setHeader("Title")
-            .setAutoWidth(true);
+            .setFlexGrow(2);
+        
+        // Speakers column
+        talkGrid.addColumn(new ComponentRenderer<>(talk -> {
+            List<SpeakerRecord> speakers = getSpeakersForTalk(talk);
+            if (speakers.isEmpty()) {
+                return new Span("No speakers");
+            }
+            
+            String speakerNames = speakers.stream()
+                .map(SpeakerRecord::name)
+                .collect(Collectors.joining(", "));
+            
+            return new Span(speakerNames);
+        })).setHeader("Speakers").setFlexGrow(1);
         
         // Duration column
         talkGrid.addColumn(talk -> talk.durationMinutes() + " min")
@@ -148,78 +160,28 @@ public class TalkListComponent extends VerticalLayout {
             .setWidth("100px")
             .setFlexGrow(0);
         
-        // Speakers column
-        talkGrid.addColumn(new ComponentRenderer<>(talk -> {
-            List<SpeakerRecord> speakers = getSpeakersForTalk(talk);
-            if (speakers.isEmpty()) {
-                Span noSpeakers = new Span("No speakers");
-                noSpeakers.getStyle().set("color", "var(--lumo-secondary-text-color)");
-                return noSpeakers;
-            }
-            
-            HorizontalLayout speakerLayout = new HorizontalLayout();
-            speakerLayout.setSpacing(false);
-            speakers.forEach(speaker -> {
-                Span badge = new Span(speaker.getDisplayName());
-                badge.getElement().getThemeList().add("badge");
-                badge.getElement().getThemeList().add("pill");
-                speakerLayout.add(badge);
-            });
-            return speakerLayout;
-        })).setHeader("Speakers").setAutoWidth(true);
-        
         // Resources column
-        talkGrid.addColumn(new ComponentRenderer<>(talk -> {
+        talkGrid.addComponentColumn(talk -> {
             HorizontalLayout resourceLayout = new HorizontalLayout();
             resourceLayout.setSpacing(false);
+            resourceLayout.setPadding(false);
             
-            if (talk.resources() != null && !talk.resources().isEmpty()) {
-                // Count resources by type
-                Map<TalkResourceRecord.ResourceType, Integer> resourceCounts = talk.resources().stream()
-                    .collect(Collectors.groupingBy(
-                        TalkResourceRecord::resourceType,
-                        Collectors.collectingAndThen(Collectors.counting(), Long::intValue)
-                    ));
-                
-                // Show slides icon if present
-                if (resourceCounts.containsKey(TalkResourceRecord.ResourceType.SLIDES)) {
-                    Icon slidesIcon = VaadinIcon.PRESENTATION.create();
-                    slidesIcon.setSize("16px");
-                    int count = resourceCounts.get(TalkResourceRecord.ResourceType.SLIDES);
-                    slidesIcon.setTooltipText(count > 1 ? count + " slide decks" : "Has slides");
-                    slidesIcon.getStyle().set("color", "var(--lumo-primary-color)");
-                    resourceLayout.add(slidesIcon);
+            List<TalkResourceRecord> resources = talk.resources();
+            if (resources != null && !resources.isEmpty()) {
+                for (TalkResourceRecord resource : resources) {
+                    Icon icon = getResourceIcon(resource.resourceType().name());
+                    icon.setSize("16px");
+                    icon.getElement().setAttribute("title", resource.resourceType() + ": " + resource.url());
+                    resourceLayout.add(icon);
                 }
-                
-                // Show code icon if present
-                if (resourceCounts.containsKey(TalkResourceRecord.ResourceType.CODE)) {
-                    Icon codeIcon = VaadinIcon.CODE.create();
-                    codeIcon.setSize("16px");
-                    int count = resourceCounts.get(TalkResourceRecord.ResourceType.CODE);
-                    codeIcon.setTooltipText(count > 1 ? count + " code repositories" : "Has source code");
-                    codeIcon.getStyle().set("color", "var(--lumo-primary-color)");
-                    resourceLayout.add(codeIcon);
-                }
-                
-                // Show video icon if present
-                if (resourceCounts.containsKey(TalkResourceRecord.ResourceType.VIDEO)) {
-                    Icon videoIcon = VaadinIcon.MOVIE.create();
-                    videoIcon.setSize("16px");
-                    int count = resourceCounts.get(TalkResourceRecord.ResourceType.VIDEO);
-                    videoIcon.setTooltipText(count > 1 ? count + " videos" : "Has video");
-                    videoIcon.getStyle().set("color", "var(--lumo-primary-color)");
-                    resourceLayout.add(videoIcon);
-                }
-            }
-            
-            if (resourceLayout.getComponentCount() == 0) {
+            } else {
                 Span noResources = new Span("-");
                 noResources.getStyle().set("color", "var(--lumo-secondary-text-color)");
-                return noResources;
+                resourceLayout.add(noResources);
             }
             
             return resourceLayout;
-        })).setHeader("Resources").setWidth("120px").setFlexGrow(0);
+        }).setHeader("Resources").setWidth("120px").setFlexGrow(0);
         
         // Actions column
         talkGrid.addComponentColumn(talk -> {
@@ -271,41 +233,110 @@ public class TalkListComponent extends VerticalLayout {
             }
             
             // Insert at new position
-            talks.add(newIndex, draggedItem);
-            
-            // Update order indices and save if we have an event ID
-            if (eventDraftId != null && eventDraftId > 0) {
-                updateTalkOrderIndices();
-                saveTalkOrder();
+            if (newIndex >= 0 && newIndex <= talks.size()) {
+                talks.add(newIndex, draggedItem);
             }
             
             // Update grid
             talkGrid.setItems(talks);
-        });
-        
-        talkGrid.addDragEndListener(e -> {
+            
+            // Save new order
+            saveOrder();
+            
             draggedItem = null;
         });
+    }
+    
+    private Icon getResourceIcon(String type) {
+        return switch (type) {
+            case "VIDEO" -> VaadinIcon.FILM.create();
+            case "SLIDES" -> VaadinIcon.PRESENTATION.create();
+            case "CODE" -> VaadinIcon.CODE.create();
+            case "BLOG" -> VaadinIcon.NEWSPAPER.create();
+            default -> VaadinIcon.LINK.create();
+        };
+    }
+    
+    private void confirmDelete(TalkRecord talk) {
+        ConfirmDialog dialog = new ConfirmDialog();
+        dialog.setHeader("Delete Talk");
+        dialog.setText("Are you sure you want to delete \"" + talk.title() + "\"?");
+        dialog.setCancelable(true);
+        dialog.setConfirmText("Delete");
+        dialog.setConfirmButtonTheme("error primary");
         
-        talkGrid.setSizeFull();
-        
-        // Set initial items
+        dialog.addConfirmListener(e -> deleteTalk(talk));
+        dialog.open();
+    }
+    
+    private void deleteTalk(TalkRecord talk) {
+        if (talk.id() != null) {
+            var result = deleteTalkUseCase.execute(talk.id());
+            
+            if (result.success()) {
+                talks.remove(talk);
+                talkGrid.setItems(talks);
+                Notification.show("Talk deleted", 3000, Notification.Position.BOTTOM_CENTER);
+            } else {
+                Notification.show("Error deleting talk: " + result.errorMessage(), 
+                    5000, Notification.Position.BOTTOM_CENTER)
+                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            }
+        } else {
+            // Remove unsaved talk
+            talks.remove(talk);
+            talkGrid.setItems(talks);
+        }
+    }
+    
+    private void saveOrder() {
+        if (eventDraftId != null && eventDraftId > 0) {
+            List<Long> talkIds = talks.stream()
+                .map(TalkRecord::id)
+                .filter(id -> id != null)
+                .toList();
+            
+            if (!talkIds.isEmpty()) {
+                var result = reorderTalksUseCase.execute(
+                    new ReorderTalksUseCase.Input(eventDraftId, talkIds)
+                );
+                
+                if (!result.success()) {
+                    Notification.show("Error reordering talks: " + result.errorMessage(), 
+                        5000, Notification.Position.BOTTOM_CENTER)
+                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                }
+            }
+        }
+    }
+    
+    public void loadTalks(List<TalkRecord> eventTalks) {
+        talks.clear();
+        talks.addAll(eventTalks);
         talkGrid.setItems(talks);
+        
+        // Pre-cache speakers for all talks
+        for (TalkRecord talk : talks) {
+            if (talk.id() != null) {
+                List<SpeakerRecord> speakers = getSpeakersForTalk(talk);
+                speakerCache.put(talk.id(), speakers);
+            }
+        }
+    }
+    
+    public List<TalkRecord> getTalks() {
+        return new ArrayList<>(talks);
     }
     
     private List<SpeakerRecord> getSpeakersForTalk(TalkRecord talk) {
-        if (talk.speakerIds() == null || talk.speakerIds().isEmpty()) {
-            return List.of();
-        }
-        
         // Check cache first
         if (talk.id() != null && speakerCache.containsKey(talk.id())) {
             return speakerCache.get(talk.id());
         }
         
-        // Load speakers
-        List<SpeakerRecord> speakers = getSpeakersByIdsUseCase.execute(
-            new GetSpeakersByIdsUseCase.Input(talk.speakerIds()));
+        List<SpeakerRecord> speakers = talk.speakerIds() != null && !talk.speakerIds().isEmpty() 
+            ? getSpeakersByIdsUseCase.execute(new GetSpeakersByIdsUseCase.Input(talk.speakerIds()))
+            : List.of();
         
         // Cache if talk has ID
         if (talk.id() != null) {
@@ -334,20 +365,22 @@ public class TalkListComponent extends VerticalLayout {
                 if (talk == null) {
                     // New talk - save it immediately if we have an event ID
                     if (eventDraftId != null && eventDraftId > 0) {
-                        CreateTalkUseCase.Input input = new CreateTalkUseCase.Input(
-                            eventDraftId,
-                            updatedTalk.title(),
-                            updatedTalk.description(),
-                            updatedTalk.speakerIds()
+                        var result = createTalkUseCase.execute(
+                            new CreateTalkUseCase.Input(
+                                eventDraftId,
+                                updatedTalk.title(),
+                                updatedTalk.description(),
+                                updatedTalk.speakerIds()
+                            )
                         );
-                        CreateTalkUseCase.Result result = createTalkUseCase.execute(input);
                         
                         if (result.success()) {
                             talks.add(result.talk());
                             Notification.show("Talk created successfully", 3000, Notification.Position.BOTTOM_CENTER)
                                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                         } else {
-                            Notification.show("Error creating talk: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                            Notification.show("Error creating talk: " + result.errorMessage(), 
+                                5000, Notification.Position.BOTTOM_CENTER)
                                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
                             talks.add(updatedTalk); // Add to list anyway for now
                         }
@@ -357,15 +390,17 @@ public class TalkListComponent extends VerticalLayout {
                 } else {
                     // Update existing talk - save it immediately
                     if (updatedTalk.id() != null) {
-                        UpdateTalkUseCase.Input input = new UpdateTalkUseCase.Input(
-                            updatedTalk.id(),
-                            updatedTalk.title(),
-                            updatedTalk.description(),
-                            updatedTalk.speakerIds()
+                        var result = updateTalkUseCase.execute(
+                            new UpdateTalkUseCase.Input(
+                                updatedTalk.id(),
+                                updatedTalk.title(),
+                                updatedTalk.description(),
+                                updatedTalk.speakerIds()
+                            )
                         );
-                        UpdateTalkUseCase.Result result = updateTalkUseCase.execute(input);
                         
                         if (result.success()) {
+                            // Update in list
                             int index = talks.indexOf(talk);
                             if (index >= 0) {
                                 talks.set(index, result.talk());
@@ -373,110 +408,32 @@ public class TalkListComponent extends VerticalLayout {
                             Notification.show("Talk updated successfully", 3000, Notification.Position.BOTTOM_CENTER)
                                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                         } else {
-                            Notification.show("Error updating talk: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                            Notification.show("Error updating talk: " + result.errorMessage(), 
+                                5000, Notification.Position.BOTTOM_CENTER)
                                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                            // Update in list anyway
                             int index = talks.indexOf(talk);
                             if (index >= 0) {
-                                talks.set(index, updatedTalk); // Update in list anyway
+                                talks.set(index, updatedTalk);
                             }
                         }
                     } else {
+                        // Update unsaved talk
                         int index = talks.indexOf(talk);
                         if (index >= 0) {
                             talks.set(index, updatedTalk);
                         }
                     }
                 }
-                // Clear cache for this talk
+                
+                // Clear speaker cache for this talk
                 if (updatedTalk.id() != null) {
                     speakerCache.remove(updatedTalk.id());
                 }
-                // Refresh grid by setting items again
+                
                 talkGrid.setItems(talks);
             }
         );
         dialog.open();
-    }
-    
-    private void confirmDelete(TalkRecord talk) {
-        ConfirmDialog dialog = new ConfirmDialog(
-            "Delete Talk",
-            "Are you sure you want to delete \"" + talk.title() + "\"?",
-            "Delete",
-            e -> deleteTalk(talk),
-            "Cancel",
-            e -> {}
-        );
-        dialog.setConfirmButtonTheme("error primary");
-        dialog.open();
-    }
-    
-    private void deleteTalk(TalkRecord talk) {
-        talks.remove(talk);
-        talkGrid.setItems(talks);
-        
-        // If talk has ID, delete from database
-        if (talk.id() != null && eventDraftId != null) {
-            DeleteTalkUseCase.Result result = deleteTalkUseCase.execute(talk.id());
-            
-            if (result.success()) {
-                Notification.show("Talk deleted", 3000, Notification.Position.BOTTOM_CENTER);
-            } else {
-                Notification.show("Error deleting talk: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
-                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
-            }
-        }
-    }
-    
-    public void setTalks(List<TalkRecord> talks) {
-        this.talks.clear();
-        if (talks != null) {
-            this.talks.addAll(talks);
-            // Preload speakers for all talks
-            talks.forEach(this::getSpeakersForTalk);
-        }
-        talkGrid.setItems(this.talks);
-    }
-    
-    public List<TalkRecord> getTalks() {
-        return new ArrayList<>(talks);
-    }
-    
-    private void updateTalkOrderIndices() {
-        for (int i = 0; i < talks.size(); i++) {
-            TalkRecord talk = talks.get(i);
-            if (talk.orderIndex() != i + 1) {
-                // Create updated talk with new order index
-                TalkRecord updatedTalk = talk.withOrderIndex(i + 1);
-                talks.set(i, updatedTalk);
-            }
-        }
-    }
-    
-    private void saveTalkOrder() {
-        if (eventDraftId == null || eventDraftId <= 0) {
-            return;
-        }
-        
-        // Get the IDs of talks in their current order
-        List<Long> talkIds = talks.stream()
-            .map(TalkRecord::id)
-            .filter(id -> id != null)
-            .collect(Collectors.toList());
-            
-        if (talkIds.isEmpty()) {
-            return;
-        }
-        
-        ReorderTalksUseCase.Input input = new ReorderTalksUseCase.Input(eventDraftId, talkIds);
-        ReorderTalksUseCase.Result result = reorderTalksUseCase.execute(input);
-        
-        if (result.success()) {
-            Notification.show("Talk order updated", 3000, Notification.Position.BOTTOM_CENTER)
-                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
-        } else {
-            Notification.show("Error updating talk order: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
-                .addThemeVariants(NotificationVariant.LUMO_ERROR);
-        }
     }
 }

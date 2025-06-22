@@ -1,7 +1,9 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.masterdetail;
 
-import com.dominikdorn.javavienna.portal.port.in.MemberApplicationService;
 import com.dominikdorn.javavienna.portal.domain.model.MemberFormRecord;
+import com.dominikdorn.javavienna.portal.usecase.member.GetMemberByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.member.ListMembersUseCase;
+import com.dominikdorn.javavienna.portal.usecase.member.SaveMemberUseCase;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.PrivacyToggle;
 import com.dominikdorn.javavienna.portal.adapter.in.views.util.PrivacyUtil;
 import com.vaadin.flow.component.UI;
@@ -52,11 +54,18 @@ public class MasterDetailView extends Div implements BeforeEnterObserver {
 
     private MemberFormRecord memberForm;
 
-    private final MemberApplicationService memberApplicationService;
+    private final GetMemberByIdUseCase getMemberByIdUseCase;
+    private final ListMembersUseCase listMembersUseCase;
+    private final SaveMemberUseCase saveMemberUseCase;
     private boolean privacyMode = true; // Default to privacy mode enabled
 
-    public MasterDetailView(MemberApplicationService memberApplicationService) {
-        this.memberApplicationService = memberApplicationService;
+    public MasterDetailView(
+            GetMemberByIdUseCase getMemberByIdUseCase,
+            ListMembersUseCase listMembersUseCase,
+            SaveMemberUseCase saveMemberUseCase) {
+        this.getMemberByIdUseCase = getMemberByIdUseCase;
+        this.listMembersUseCase = listMembersUseCase;
+        this.saveMemberUseCase = saveMemberUseCase;
         addClassNames("master-detail-view");
 
         // Create privacy toggle
@@ -85,7 +94,7 @@ public class MasterDetailView extends Div implements BeforeEnterObserver {
                 member.lastUpdated().toLocalDate().toString() : "")
             .setHeader("Last Updated").setAutoWidth(true);
 
-        grid.setItems(query -> memberApplicationService.listMemberForms(
+        grid.setItems(query -> listMembersUseCase.execute(
                 VaadinSpringDataHelpers.toSpringPageRequest(query)).stream());
         grid.addThemeVariants(GridVariant.LUMO_NO_BORDER);
 
@@ -126,7 +135,7 @@ public class MasterDetailView extends Div implements BeforeEnterObserver {
                 );
 
                 // Save the updated form
-                memberApplicationService.saveMemberForm(updatedForm);
+                saveMemberUseCase.execute(updatedForm);
 
                 clearForm();
                 refreshGrid();
@@ -147,7 +156,7 @@ public class MasterDetailView extends Div implements BeforeEnterObserver {
     public void beforeEnter(BeforeEnterEvent event) {
         Optional<Long> memberId = event.getRouteParameters().get(MEMBER_ID).map(Long::parseLong);
         if (memberId.isPresent()) {
-            Optional<MemberFormRecord> memberFormFromBackend = memberApplicationService.getMemberFormById(memberId.get());
+            Optional<MemberFormRecord> memberFormFromBackend = getMemberByIdUseCase.execute(memberId.get());
             if (memberFormFromBackend.isPresent()) {
                 populateForm(memberFormFromBackend.get());
             } else {

@@ -1,6 +1,13 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.meetupsample;
 
-import com.dominikdorn.javavienna.portal.port.in.MeetupAPIService;
+import com.dominikdorn.javavienna.portal.usecase.meetup.GetExternalEventsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.meetup.GetExternalEventUseCase;
+import com.dominikdorn.javavienna.portal.usecase.meetup.GetExternalEventWithRSVPsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.meetup.GetMeetupCurrentUserUseCase;
+import com.dominikdorn.javavienna.portal.usecase.meetup.GetMeetupCurrentUserInGroupUseCase;
+import com.dominikdorn.javavienna.portal.usecase.meetup.GetMeetupCurrentUserGroupsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.meetup.ExecuteMeetupLegacyQueryUseCase;
+import com.dominikdorn.javavienna.portal.usecase.meetup.ExecuteMeetupNewQueryUseCase;
 import com.vaadin.flow.component.Unit;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.html.Div;
@@ -12,7 +19,6 @@ import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import jakarta.annotation.security.PermitAll;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 @PageTitle("Meetup Sample")
@@ -21,12 +27,35 @@ import org.vaadin.lineawesome.LineAwesomeIconUrl;
 @PermitAll
 public class MeetupSampleView extends HorizontalLayout {
 
-    @Autowired
-    MeetupAPIService service;
+    private final GetMeetupCurrentUserUseCase getMeetupCurrentUserUseCase;
+    private final GetMeetupCurrentUserInGroupUseCase getMeetupCurrentUserInGroupUseCase;
+    private final GetMeetupCurrentUserGroupsUseCase getMeetupCurrentUserGroupsUseCase;
+    private final ExecuteMeetupLegacyQueryUseCase executeMeetupLegacyQueryUseCase;
+    private final ExecuteMeetupNewQueryUseCase executeMeetupNewQueryUseCase;
+    private final GetExternalEventsUseCase getExternalEventsUseCase;
+    private final GetExternalEventUseCase getExternalEventUseCase;
+    private final GetExternalEventWithRSVPsUseCase getExternalEventWithRSVPsUseCase;
 
-    private Div content;
+    private final Div content;
 
-    public MeetupSampleView() {
+    public MeetupSampleView(
+            GetMeetupCurrentUserUseCase getMeetupCurrentUserUseCase,
+            GetMeetupCurrentUserInGroupUseCase getMeetupCurrentUserInGroupUseCase,
+            GetMeetupCurrentUserGroupsUseCase getMeetupCurrentUserGroupsUseCase,
+            ExecuteMeetupLegacyQueryUseCase executeMeetupLegacyQueryUseCase,
+            ExecuteMeetupNewQueryUseCase executeMeetupNewQueryUseCase,
+            GetExternalEventsUseCase getExternalEventsUseCase,
+            GetExternalEventUseCase getExternalEventUseCase,
+            GetExternalEventWithRSVPsUseCase getExternalEventWithRSVPsUseCase) {
+        
+        this.getMeetupCurrentUserUseCase = getMeetupCurrentUserUseCase;
+        this.getMeetupCurrentUserInGroupUseCase = getMeetupCurrentUserInGroupUseCase;
+        this.getMeetupCurrentUserGroupsUseCase = getMeetupCurrentUserGroupsUseCase;
+        this.executeMeetupLegacyQueryUseCase = executeMeetupLegacyQueryUseCase;
+        this.executeMeetupNewQueryUseCase = executeMeetupNewQueryUseCase;
+        this.getExternalEventsUseCase = getExternalEventsUseCase;
+        this.getExternalEventUseCase = getExternalEventUseCase;
+        this.getExternalEventWithRSVPsUseCase = getExternalEventWithRSVPsUseCase;
 
         var getMe = new Button("Get Me");
         var getMeInGroups = new Button("Get me in Group");
@@ -34,26 +63,26 @@ public class MeetupSampleView extends HorizontalLayout {
         content = new Div();
 
         getMe.addClickListener(e -> {
-            content.add(service.getCurrentUser());
+            content.add(getMeetupCurrentUserUseCase.execute());
         });
 
         getMeInGroups.addClickListener(e -> {
-            content.add(service.getCurrentUserInGroup());
+            content.add(getMeetupCurrentUserInGroupUseCase.execute());
         });
 
         getMyGroups.addClickListener(e -> {
-            content.add(service.getCurrentUserGroups());
+            content.add(getMeetupCurrentUserGroupsUseCase.execute());
         });
 
         var query = new TextField("Query");
         query.setWidth(500, Unit.PIXELS);
         var legacyQueryButton = new Button("Query absenden (legacy)");
         legacyQueryButton.addClickListener(e -> {
-            content.add(service.executeLegacyQuery(query.getValue()));
+            content.add(executeMeetupLegacyQueryUseCase.execute(query.getValue()));
         });
         var queryButton = new Button("Query absenden (new)");
         queryButton.addClickListener(e -> {
-            content.add(service.executeNewQuery(query.getValue()));
+            content.add(executeMeetupNewQueryUseCase.execute(query.getValue()));
         });
 
 
@@ -61,18 +90,18 @@ public class MeetupSampleView extends HorizontalLayout {
 
         var getEventsButton = new Button("Get events");
         getEventsButton.addClickListener(e -> {
-                content.add(service.getExternalEvents().toString());
+                content.add(getExternalEventsUseCase.execute().toString());
         });
 
         var eventId = new TextField("Event ID");
         var getEventButton = new Button("Get event");
         getEventButton.addClickListener(e -> {
-            content.add(service.getExternalEvent(eventId.getValue()).toString());
+            content.add(getExternalEventUseCase.execute(eventId.getValue()).toString());
         });
 
         var getEventWithRSVPsButton = new Button("Get event with RSVPs");
         getEventWithRSVPsButton.addClickListener(e -> {
-            content.add(service.getExternalEventWithRSVPs(eventId.getValue()).toString());
+            content.add(getExternalEventWithRSVPsUseCase.execute(eventId.getValue()).toString());
         });
 
         var commands = new VerticalLayout();

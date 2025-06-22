@@ -5,6 +5,11 @@ import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.Parti
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.PrizeListComponent;
 import com.dominikdorn.javavienna.portal.domain.model.*;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.CheckSpeakerNameExistsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.SaveSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.GetAllActiveSpeakersUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.UpdateSpeakerBadgesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakersByIdsUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
@@ -12,11 +17,6 @@ import com.dominikdorn.javavienna.portal.usecase.participant.SyncEventMembersUse
 import com.dominikdorn.javavienna.portal.usecase.participant.GetEventByMeetupIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.participant.GetParticipantsForEventUseCase;
 import com.dominikdorn.javavienna.portal.usecase.participant.ImportParticipantsFromCsvUseCase;
-import com.dominikdorn.javavienna.portal.usecase.speaker.CheckSpeakerNameExistsUseCase;
-import com.dominikdorn.javavienna.portal.usecase.speaker.SaveSpeakerUseCase;
-import com.dominikdorn.javavienna.portal.usecase.speaker.GetAllActiveSpeakersUseCase;
-import com.dominikdorn.javavienna.portal.usecase.speaker.UpdateSpeakerBadgesUseCase;
-import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakersByIdsUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
@@ -90,13 +90,13 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private final SaveEventDraftUseCase saveEventDraftUseCase;
     private final GetEventParticipantsUseCase getEventParticipantsUseCase;
     private final GenerateEventDescriptionUseCase generateEventDescriptionUseCase;
+    private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
+    private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
     private final CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase;
     private final SaveSpeakerUseCase saveSpeakerUseCase;
     private final GetAllActiveSpeakersUseCase getAllActiveSpeakersUseCase;
     private final UpdateSpeakerBadgesUseCase updateSpeakerBadgesUseCase;
     private final GetSpeakersByIdsUseCase getSpeakersByIdsUseCase;
-    private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
-    private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
     private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
     private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
     private final GetAllCompaniesUseCase getAllCompaniesUseCase;
@@ -167,13 +167,13 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             SaveEventDraftUseCase saveEventDraftUseCase,
             GetEventParticipantsUseCase getEventParticipantsUseCase,
             GenerateEventDescriptionUseCase generateEventDescriptionUseCase,
+            DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
+            GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
             CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase,
             SaveSpeakerUseCase saveSpeakerUseCase,
             GetAllActiveSpeakersUseCase getAllActiveSpeakersUseCase,
             UpdateSpeakerBadgesUseCase updateSpeakerBadgesUseCase,
             GetSpeakersByIdsUseCase getSpeakersByIdsUseCase,
-            DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
-            GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
             ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
             GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase,
             GetAllCompaniesUseCase getAllCompaniesUseCase,
@@ -199,13 +199,13 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         this.saveEventDraftUseCase = saveEventDraftUseCase;
         this.getEventParticipantsUseCase = getEventParticipantsUseCase;
         this.generateEventDescriptionUseCase = generateEventDescriptionUseCase;
+        this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
+        this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
         this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
         this.saveSpeakerUseCase = saveSpeakerUseCase;
         this.getAllActiveSpeakersUseCase = getAllActiveSpeakersUseCase;
         this.updateSpeakerBadgesUseCase = updateSpeakerBadgesUseCase;
         this.getSpeakersByIdsUseCase = getSpeakersByIdsUseCase;
-        this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
-        this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
         this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
         this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
         this.getAllCompaniesUseCase = getAllCompaniesUseCase;
@@ -565,7 +565,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                     List.of() // Empty resources
                 ))
                 .collect(Collectors.toList());
-            talkListComponent.setTalks(talks);
+            talkListComponent.loadTalks(talks);
         }
         
         contentLayout.add(talkListComponent);

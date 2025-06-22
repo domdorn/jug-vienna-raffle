@@ -17,7 +17,7 @@ import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadge
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
 import com.vaadin.flow.component.dialog.Dialog;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
 import java.util.function.Consumer;
 
@@ -31,7 +31,7 @@ import java.util.function.Consumer;
  * - Using constructor injection for all dependencies
  * - Creating dialogs with direct constructor calls
  */
-@Service
+@Component
 public class DialogService {
     
     // Dependencies for TalkDialog

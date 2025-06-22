@@ -1,10 +1,10 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.MeetupImportDialog;
-import com.dominikdorn.javavienna.portal.port.in.MeetupAPIService;
+import com.dominikdorn.javavienna.portal.usecase.meetup.GetExternalEventsUseCase;
 import com.dominikdorn.javavienna.portal.usecase.participant.GetEventByMeetupIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.participant.ImportEventUseCase;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
 /**
  * Service dedicated to creating Meetup-related dialogs.
@@ -13,18 +13,18 @@ import org.springframework.stereotype.Service;
  * - Makes it easier to configure reflection hints if needed
  * - Allows for better dead code elimination
  */
-@Service
+@Component
 public class MeetupDialogService {
     
-    private final MeetupAPIService meetupAPIService;
+    private final GetExternalEventsUseCase getExternalEventsUseCase;
     private final GetEventByMeetupIdUseCase getEventByMeetupIdUseCase;
     private final ImportEventUseCase importEventUseCase;
     
     public MeetupDialogService(
-            MeetupAPIService meetupAPIService,
+            GetExternalEventsUseCase getExternalEventsUseCase,
             GetEventByMeetupIdUseCase getEventByMeetupIdUseCase,
             ImportEventUseCase importEventUseCase) {
-        this.meetupAPIService = meetupAPIService;
+        this.getExternalEventsUseCase = getExternalEventsUseCase;
         this.getEventByMeetupIdUseCase = getEventByMeetupIdUseCase;
         this.importEventUseCase = importEventUseCase;
     }
@@ -32,7 +32,7 @@ public class MeetupDialogService {
     public MeetupImportDialog createImportDialog(Runnable onImportComplete) {
         // Direct instantiation - no reflection
         return new MeetupImportDialog(
-            meetupAPIService,
+            getExternalEventsUseCase,
             getEventByMeetupIdUseCase,
             importEventUseCase,
             onImportComplete

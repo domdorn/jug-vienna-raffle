@@ -7,19 +7,18 @@ import com.dominikdorn.javavienna.portal.usecase.UseCase;
  * Returns the ID of the newly created event.
  */
 public interface DuplicateEventUseCase extends UseCase<Long, DuplicateEventUseCase.Result> {
-    
+
     record Result(
-        Long newEventId,
+        boolean success, Long newEventId,
         String newEventTitle,
-        boolean success,
         String errorMessage
     ) {
         public static Result success(Long newEventId, String newEventTitle) {
-            return new Result(newEventId, newEventTitle, true, null);
+            return new Result(true, newEventId, newEventTitle, null);
         }
-        
+
         public static Result failure(String errorMessage) {
-            return new Result(null, null, false, errorMessage);
+            return new Result(false, null, null, errorMessage);
         }
     }
 }

@@ -12,7 +12,7 @@ import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
 import java.util.function.Consumer;
 
@@ -23,7 +23,7 @@ import java.util.function.Consumer;
  * - Makes it easier to configure reflection hints if needed
  * - Allows for better dead code elimination
  */
-@Service
+@Component
 public class TalkDialogService {
     
     private final CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase;

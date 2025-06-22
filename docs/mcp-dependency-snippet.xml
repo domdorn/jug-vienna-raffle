@@ -1,0 +1,20 @@
+<!-- Add this to your pom.xml dependencies section -->
+
+<!-- Spring AI MCP Server for WebMVC (use this for your Vaadin app) -->
+<dependency>
+    <groupId>org.springframework.ai</groupId>
+    <artifactId>spring-ai-mcp-server-webmvc-spring-boot-starter</artifactId>
+    <version>1.0.0-M6</version>
+</dependency>
+
+<!-- Note: You may need to add the Spring AI repository if not already present -->
+<repositories>
+    <repository>
+        <id>spring-milestones</id>
+        <name>Spring Milestones</name>
+        <url>https://repo.spring.io/milestone</url>
+        <snapshots>
+            <enabled>false</enabled>
+        </snapshots>
+    </repository>
+</repositories>

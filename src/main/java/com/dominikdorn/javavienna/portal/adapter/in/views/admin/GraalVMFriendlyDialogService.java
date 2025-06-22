@@ -2,7 +2,7 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.MeetupImportDialog;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import org.springframework.stereotype.Service;
+import org.springframework.stereotype.Component;
 
 import java.util.function.Consumer;
 
@@ -18,7 +18,7 @@ import java.util.function.Consumer;
  * This service uses a modular approach where each dialog type has its own
  * dedicated service to avoid a single service with too many dependencies.
  */
-@Service
+@Component
 public class GraalVMFriendlyDialogService {
     
     private final TalkDialogService talkDialogService;

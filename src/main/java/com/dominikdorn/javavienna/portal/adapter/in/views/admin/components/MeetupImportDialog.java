@@ -2,7 +2,7 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin.components;
 
 import com.dominikdorn.javavienna.portal.usecase.participant.GetEventByMeetupIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.participant.ImportEventUseCase;
-import com.dominikdorn.javavienna.portal.port.in.MeetupAPIService;
+import com.dominikdorn.javavienna.portal.usecase.meetup.GetExternalEventsUseCase;
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -33,7 +33,7 @@ import java.util.List;
 @Slf4j
 public class MeetupImportDialog extends Dialog {
 
-    private final MeetupAPIService meetupAPIService;
+    private final GetExternalEventsUseCase getExternalEventsUseCase;
     private final GetEventByMeetupIdUseCase getEventByMeetupIdUseCase;
     private final ImportEventUseCase importEventUseCase;
     private final Runnable onImportComplete;
@@ -46,15 +46,16 @@ public class MeetupImportDialog extends Dialog {
     /**
      * Create a new Meetup import dialog
      *
-     * @param meetupAPIService The service for fetching external meetup data
-     * @param meetupApplicationService The application service for handling domain operations
+     * @param getExternalEventsUseCase The use case for fetching external meetup events
+     * @param getEventByMeetupIdUseCase The use case for checking if event exists
+     * @param importEventUseCase The use case for importing events
      * @param onImportComplete Callback to run when import is complete
      */
-    public MeetupImportDialog(MeetupAPIService meetupAPIService,
+    public MeetupImportDialog(GetExternalEventsUseCase getExternalEventsUseCase,
                              GetEventByMeetupIdUseCase getEventByMeetupIdUseCase,
                              ImportEventUseCase importEventUseCase,
                              Runnable onImportComplete) {
-        this.meetupAPIService = meetupAPIService;
+        this.getExternalEventsUseCase = getExternalEventsUseCase;
         this.getEventByMeetupIdUseCase = getEventByMeetupIdUseCase;
         this.importEventUseCase = importEventUseCase;
         this.onImportComplete = onImportComplete;
@@ -177,7 +178,7 @@ public class MeetupImportDialog extends Dialog {
 
     private void loadMeetupEvents() {
         try {
-            List<EventRecord> events = meetupAPIService.getExternalEvents();
+            List<EventRecord> events = getExternalEventsUseCase.execute();
             meetupGrid.setItems(events);
             
             // Sort by date (newest first) by default
