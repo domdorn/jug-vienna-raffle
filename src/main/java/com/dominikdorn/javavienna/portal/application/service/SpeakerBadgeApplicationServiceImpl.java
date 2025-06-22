@@ -18,43 +18,10 @@ public class SpeakerBadgeApplicationServiceImpl implements SpeakerBadgeApplicati
     private final SpeakerBadgePort badgePort;
 
     @Override
-    @Transactional
-    public SpeakerBadgeRecord saveBadge(SpeakerBadgeRecord badge) {
-        log.debug("Saving speaker badge: {}", badge.name());
-
-        // Validate uniqueness
-        if (badge.id() == null && badgePort.existsByName(badge.name())) {
-            throw new IllegalArgumentException("Badge with name '" + badge.name() + "' already exists");
-        } else if (badge.id() != null && badgePort.existsByNameAndNotId(badge.name(), badge.id())) {
-            throw new IllegalArgumentException("Badge with name '" + badge.name() + "' already exists");
-        }
-
-        return badgePort.save(badge);
-    }
-
-    @Override
     @Transactional(readOnly = true)
     public List<SpeakerBadgeRecord> getAllBadges() {
         log.debug("Getting all speaker badges");
         return badgePort.findAll();
-    }
-
-    @Override
-    @Transactional
-    public void deleteBadge(Long id) {
-        log.debug("Deleting speaker badge: {}", id);
-        badgePort.deleteById(id);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public boolean isBadgeNameUnique(String name, Long excludeId) {
-        log.debug("Checking badge name uniqueness: {}", name);
-        if (excludeId == null) {
-            return !badgePort.existsByName(name);
-        } else {
-            return !badgePort.existsByNameAndNotId(name, excludeId);
-        }
     }
 
     @Override

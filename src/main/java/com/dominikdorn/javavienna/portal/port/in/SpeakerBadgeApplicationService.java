@@ -5,11 +5,9 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
 import java.util.List;
 
 public interface SpeakerBadgeApplicationService {
-    SpeakerBadgeRecord saveBadge(SpeakerBadgeRecord badge);
 
     List<SpeakerBadgeRecord> getAllBadges();
-    void deleteBadge(Long id);
-    boolean isBadgeNameUnique(String name, Long excludeId);
+
     List<SpeakerBadgeRecord> getBadgesForSpeaker(Long speakerId);
     void assignBadgesToSpeaker(Long speakerId, List<Long> badgeIds);
 }
