@@ -1,11 +1,16 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
-import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.speaker.CheckSpeakerNameExistsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.SaveSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.GetAllActiveSpeakersUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.UpdateSpeakerBadgesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakersByIdsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.UpdateTalkUseCase;
@@ -43,12 +48,17 @@ public class TalkListComponent extends VerticalLayout {
     private final Map<Long, List<SpeakerRecord>> speakerCache = new HashMap<>();
     
     private final Long eventDraftId;
-    private final SpeakerApplicationService speakerApplicationService;
+    private final CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase;
+    private final SaveSpeakerUseCase saveSpeakerUseCase;
+    private final GetAllActiveSpeakersUseCase getAllActiveSpeakersUseCase;
+    private final UpdateSpeakerBadgesUseCase updateSpeakerBadgesUseCase;
+    private final GetSpeakersByIdsUseCase getSpeakersByIdsUseCase;
     private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
     private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
     private final GetAllCompaniesUseCase getAllCompaniesUseCase;
     private final GetCompanyByIdUseCase getCompanyByIdUseCase;
-    private final SpeakerBadgeApplicationService speakerBadgeApplicationService;
+    private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
+    private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
     private final DisplayTalkListUseCase displayTalkListUseCase;
     private final CreateTalkUseCase createTalkUseCase;
     private final UpdateTalkUseCase updateTalkUseCase;
@@ -59,12 +69,17 @@ public class TalkListComponent extends VerticalLayout {
     private TalkRecord draggedItem;
 
     public TalkListComponent(Long eventDraftId, String eventDescription, 
-                           SpeakerApplicationService speakerApplicationService, 
+                           CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase,
+                           SaveSpeakerUseCase saveSpeakerUseCase,
+                           GetAllActiveSpeakersUseCase getAllActiveSpeakersUseCase,
+                           UpdateSpeakerBadgesUseCase updateSpeakerBadgesUseCase,
+                           GetSpeakersByIdsUseCase getSpeakersByIdsUseCase,
                            ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
                            GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase,
                            GetAllCompaniesUseCase getAllCompaniesUseCase,
                            GetCompanyByIdUseCase getCompanyByIdUseCase,
-                           SpeakerBadgeApplicationService speakerBadgeApplicationService,
+                           DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
+                           GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
                            DisplayTalkListUseCase displayTalkListUseCase,
                            CreateTalkUseCase createTalkUseCase,
                            UpdateTalkUseCase updateTalkUseCase,
@@ -72,12 +87,17 @@ public class TalkListComponent extends VerticalLayout {
                            ReorderTalksUseCase reorderTalksUseCase) {
         this.eventDraftId = eventDraftId;
         this.eventDescription = eventDescription;
-        this.speakerApplicationService = speakerApplicationService;
+        this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
+        this.saveSpeakerUseCase = saveSpeakerUseCase;
+        this.getAllActiveSpeakersUseCase = getAllActiveSpeakersUseCase;
+        this.updateSpeakerBadgesUseCase = updateSpeakerBadgesUseCase;
+        this.getSpeakersByIdsUseCase = getSpeakersByIdsUseCase;
         this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
         this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
         this.getAllCompaniesUseCase = getAllCompaniesUseCase;
         this.getCompanyByIdUseCase = getCompanyByIdUseCase;
-        this.speakerBadgeApplicationService = speakerBadgeApplicationService;
+        this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
+        this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
         this.displayTalkListUseCase = displayTalkListUseCase;
         this.createTalkUseCase = createTalkUseCase;
         this.updateTalkUseCase = updateTalkUseCase;
@@ -284,7 +304,8 @@ public class TalkListComponent extends VerticalLayout {
         }
         
         // Load speakers
-        List<SpeakerRecord> speakers = speakerApplicationService.getSpeakersByIds(talk.speakerIds());
+        List<SpeakerRecord> speakers = getSpeakersByIdsUseCase.execute(
+            new GetSpeakersByIdsUseCase.Input(talk.speakerIds()));
         
         // Cache if talk has ID
         if (talk.id() != null) {
@@ -298,12 +319,17 @@ public class TalkListComponent extends VerticalLayout {
         TalkDialog dialog = new TalkDialog(
             talk,
             eventDescription,
-            speakerApplicationService,
+            checkSpeakerNameExistsUseCase,
+            saveSpeakerUseCase,
+            getAllActiveSpeakersUseCase,
+            updateSpeakerBadgesUseCase,
+            getSpeakersByIdsUseCase,
             manageSpeakerCompanyUseCase,
             getCompaniesForSpeakerUseCase,
             getAllCompaniesUseCase,
             getCompanyByIdUseCase,
-            speakerBadgeApplicationService,
+            displaySpeakerBadgeListUseCase,
+            getBadgesForSpeakerUseCase,
             updatedTalk -> {
                 if (talk == null) {
                     // New talk - save it immediately if we have an event ID

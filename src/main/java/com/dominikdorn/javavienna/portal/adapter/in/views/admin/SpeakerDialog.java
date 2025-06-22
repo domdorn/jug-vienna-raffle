@@ -1,10 +1,11 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
-import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.speaker.CheckSpeakerNameExistsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
@@ -60,25 +61,28 @@ public class SpeakerDialog extends Dialog {
     
     private final Binder<SpeakerFormBean> binder = new Binder<>(SpeakerFormBean.class);
     private final Consumer<SpeakerWithCompanies> saveHandler;
-    private final SpeakerApplicationService speakerApplicationService;
+    private final CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase;
     private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
     private final GetAllCompaniesUseCase getAllCompaniesUseCase;
     private final GetCompanyByIdUseCase getCompanyByIdUseCase;
-    private final SpeakerBadgeApplicationService badgeApplicationService;
+    private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
+    private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
     private SpeakerRecord originalSpeaker;
 
     public SpeakerDialog(SpeakerRecord speaker, Consumer<SpeakerWithCompanies> saveHandler, 
-                        SpeakerApplicationService speakerApplicationService,
+                        CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase,
                         GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase,
                         GetAllCompaniesUseCase getAllCompaniesUseCase,
                         GetCompanyByIdUseCase getCompanyByIdUseCase,
-                        SpeakerBadgeApplicationService badgeApplicationService) {
+                        DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
+                        GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase) {
         this.saveHandler = saveHandler;
-        this.speakerApplicationService = speakerApplicationService;
+        this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
         this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
         this.getAllCompaniesUseCase = getAllCompaniesUseCase;
         this.getCompanyByIdUseCase = getCompanyByIdUseCase;
-        this.badgeApplicationService = badgeApplicationService;
+        this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
+        this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
         this.originalSpeaker = speaker;
         
         setHeaderTitle(speaker == null ? "Add Speaker" : "Edit Speaker");
@@ -318,8 +322,9 @@ public class SpeakerDialog extends Dialog {
                 if (originalSpeaker != null && originalSpeaker.name().equals(name)) {
                     return true; // Same name as original is OK
                 }
-                return !speakerApplicationService.existsByNameAndNotId(name, 
-                    originalSpeaker != null ? originalSpeaker.id() : null);
+                return !checkSpeakerNameExistsUseCase.execute(
+                    new CheckSpeakerNameExistsUseCase.Input(name, 
+                        originalSpeaker != null ? originalSpeaker.id() : null));
             }, "A speaker with this name already exists")
             .bind(SpeakerFormBean::getName, SpeakerFormBean::setName);
             
@@ -455,13 +460,14 @@ public class SpeakerDialog extends Dialog {
     }
     
     private void loadAvailableBadges() {
-        List<SpeakerBadgeRecord> allBadges = badgeApplicationService.getAllBadges();
+        List<SpeakerBadgeRecord> allBadges = displaySpeakerBadgeListUseCase.execute();
         badgesField.setItems(allBadges);
     }
     
     private void loadSpeakerBadges(Long speakerId) {
         if (speakerId != null) {
-            List<SpeakerBadgeRecord> speakerBadges = badgeApplicationService.getBadgesForSpeaker(speakerId);
+            List<SpeakerBadgeRecord> speakerBadges = getBadgesForSpeakerUseCase.execute(
+                new GetBadgesForSpeakerUseCase.Input(speakerId));
             badgesField.setValue(new HashSet<>(speakerBadges));
         }
     }

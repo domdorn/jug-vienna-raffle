@@ -1,11 +1,16 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
-import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.speaker.CheckSpeakerNameExistsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.SaveSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.GetAllActiveSpeakersUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.UpdateSpeakerBadgesUseCase;
+import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakersByIdsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
@@ -37,6 +42,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -56,31 +62,46 @@ public class TalkDialog extends Dialog {
     
     private final Binder<TalkFormBean> binder = new Binder<>(TalkFormBean.class);
     private final Consumer<TalkRecord> saveHandler;
-    private final SpeakerApplicationService speakerApplicationService;
+    private final CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase;
+    private final SaveSpeakerUseCase saveSpeakerUseCase;
+    private final GetAllActiveSpeakersUseCase getAllActiveSpeakersUseCase;
+    private final UpdateSpeakerBadgesUseCase updateSpeakerBadgesUseCase;
+    private final GetSpeakersByIdsUseCase getSpeakersByIdsUseCase;
     private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
     private final GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase;
     private final GetAllCompaniesUseCase getAllCompaniesUseCase;
     private final GetCompanyByIdUseCase getCompanyByIdUseCase;
-    private final SpeakerBadgeApplicationService speakerBadgeApplicationService;
+    private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
+    private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
     private final TalkRecord originalTalk;
     private final String eventDescription;
 
     public TalkDialog(TalkRecord talk, String eventDescription, 
-                     SpeakerApplicationService speakerApplicationService,
+                     CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase,
+                     SaveSpeakerUseCase saveSpeakerUseCase,
+                     GetAllActiveSpeakersUseCase getAllActiveSpeakersUseCase,
+                     UpdateSpeakerBadgesUseCase updateSpeakerBadgesUseCase,
+                     GetSpeakersByIdsUseCase getSpeakersByIdsUseCase,
                      ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
                      GetCompaniesForSpeakerUseCase getCompaniesForSpeakerUseCase,
                      GetAllCompaniesUseCase getAllCompaniesUseCase,
                      GetCompanyByIdUseCase getCompanyByIdUseCase,
-                     SpeakerBadgeApplicationService speakerBadgeApplicationService,
+                     DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
+                     GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
                      Consumer<TalkRecord> saveHandler) {
         this.originalTalk = talk;
         this.eventDescription = eventDescription;
-        this.speakerApplicationService = speakerApplicationService;
+        this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
+        this.saveSpeakerUseCase = saveSpeakerUseCase;
+        this.getAllActiveSpeakersUseCase = getAllActiveSpeakersUseCase;
+        this.updateSpeakerBadgesUseCase = updateSpeakerBadgesUseCase;
+        this.getSpeakersByIdsUseCase = getSpeakersByIdsUseCase;
         this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
         this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
         this.getAllCompaniesUseCase = getAllCompaniesUseCase;
         this.getCompanyByIdUseCase = getCompanyByIdUseCase;
-        this.speakerBadgeApplicationService = speakerBadgeApplicationService;
+        this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
+        this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
         this.saveHandler = saveHandler;
         
         setHeaderTitle(talk == null ? "Add Talk" : "Edit Talk");
@@ -189,7 +210,7 @@ public class TalkDialog extends Dialog {
     }
     
     private void configureSpeakersField() {
-        List<SpeakerRecord> speakers = speakerApplicationService.getAllActiveSpeakers();
+        List<SpeakerRecord> speakers = getAllActiveSpeakersUseCase.execute();
         speakersField.setItems(speakers);
         speakersField.setItemLabelGenerator(SpeakerRecord::getDisplayName);
         
@@ -245,10 +266,9 @@ public class TalkDialog extends Dialog {
         
         // Load speakers
         if (talk.speakerIds() != null && !talk.speakerIds().isEmpty()) {
-            Set<SpeakerRecord> selectedSpeakers = talk.speakerIds().stream()
-                .map(id -> speakerApplicationService.getSpeakerById(id).orElse(null))
-                .filter(speaker -> speaker != null)
-                .collect(Collectors.toSet());
+            List<SpeakerRecord> speakersList = getSpeakersByIdsUseCase.execute(
+                new GetSpeakersByIdsUseCase.Input(new ArrayList<>(talk.speakerIds())));
+            Set<SpeakerRecord> selectedSpeakers = new HashSet<>(speakersList);
             bean.setSpeakers(selectedSpeakers);
         }
         
@@ -318,7 +338,12 @@ public class TalkDialog extends Dialog {
             speakerWithCompanies -> {
                 try {
                     // First save the speaker
-                    SpeakerRecord saved = speakerApplicationService.saveSpeaker(speakerWithCompanies.speaker());
+                    SaveSpeakerUseCase.Result saveResult = saveSpeakerUseCase.execute(
+                        new SaveSpeakerUseCase.Input(speakerWithCompanies.speaker()));
+                    if (!saveResult.success()) {
+                        throw new Exception(saveResult.errorMessage());
+                    }
+                    SpeakerRecord saved = saveResult.savedSpeaker();
                     
                     // Then save the company relationships using the saved speaker's ID
                     if (saved.id() != null && !speakerWithCompanies.companyRelationships().isEmpty()) {
@@ -342,14 +367,15 @@ public class TalkDialog extends Dialog {
                         List<Long> badgeIds = speakerWithCompanies.badges().stream()
                             .map(SpeakerBadgeRecord::id)
                             .collect(Collectors.toList());
-                        speakerBadgeApplicationService.assignBadgesToSpeaker(saved.id(), badgeIds);
+                        updateSpeakerBadgesUseCase.execute(
+                            new UpdateSpeakerBadgesUseCase.Input(saved.id(), badgeIds));
                     }
                     
                     Notification.show("Speaker created successfully", 3000, Notification.Position.BOTTOM_CENTER)
                         .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
                     
                     // Refresh speakers list and select the new speaker
-                    List<SpeakerRecord> speakers = speakerApplicationService.getAllActiveSpeakers();
+                    List<SpeakerRecord> speakers = getAllActiveSpeakersUseCase.execute();
                     speakersField.setItems(speakers);
                     
                     // Create a new set with the current selection plus the new speaker
@@ -363,11 +389,12 @@ public class TalkDialog extends Dialog {
                         .addThemeVariants(NotificationVariant.LUMO_ERROR);
                 }
             },
-            speakerApplicationService,
+            checkSpeakerNameExistsUseCase,
             getCompaniesForSpeakerUseCase,
             getAllCompaniesUseCase,
             getCompanyByIdUseCase,
-            speakerBadgeApplicationService
+            displaySpeakerBadgeListUseCase,
+            getBadgesForSpeakerUseCase
         );
         dialog.open();
     }

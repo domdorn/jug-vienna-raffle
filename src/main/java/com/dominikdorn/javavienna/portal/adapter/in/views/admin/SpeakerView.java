@@ -8,7 +8,9 @@ import com.dominikdorn.javavienna.portal.usecase.company.GetCompaniesForSpeakerU
 import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
-import com.dominikdorn.javavienna.portal.port.in.SpeakerBadgeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.speaker.CheckSpeakerNameExistsUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
@@ -55,7 +57,9 @@ public class SpeakerView extends VerticalLayout {
     private final GetAllCompaniesUseCase getAllCompaniesUseCase;
     private final GetCompanyByIdUseCase getCompanyByIdUseCase;
     private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
-    private final SpeakerBadgeApplicationService badgeApplicationService;
+    private final CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase;
+    private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
+    private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
     private SpeakerListAdminViewData currentViewData;
 
     public SpeakerView(DisplaySpeakerListAdminUseCase displaySpeakerListAdminUseCase,
@@ -67,7 +71,9 @@ public class SpeakerView extends VerticalLayout {
                        GetAllCompaniesUseCase getAllCompaniesUseCase,
                        GetCompanyByIdUseCase getCompanyByIdUseCase,
                        ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
-                       SpeakerBadgeApplicationService badgeApplicationService) {
+                       CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase,
+                       DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
+                       GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase) {
         this.displaySpeakerListAdminUseCase = displaySpeakerListAdminUseCase;
         this.createSpeakerUseCase = createSpeakerUseCase;
         this.updateSpeakerUseCase = updateSpeakerUseCase;
@@ -77,7 +83,9 @@ public class SpeakerView extends VerticalLayout {
         this.getAllCompaniesUseCase = getAllCompaniesUseCase;
         this.getCompanyByIdUseCase = getCompanyByIdUseCase;
         this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
-        this.badgeApplicationService = badgeApplicationService;
+        this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
+        this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
+        this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
 
         // Breadcrumb navigation
         HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -236,11 +244,12 @@ public class SpeakerView extends VerticalLayout {
         SpeakerDialog dialog = new SpeakerDialog(
             speakerRecord,
             this::saveSpeaker,
-            null, // Will be replaced with use cases
+            checkSpeakerNameExistsUseCase,
             getCompaniesForSpeakerUseCase,
             getAllCompaniesUseCase,
             getCompanyByIdUseCase,
-            badgeApplicationService
+            displaySpeakerBadgeListUseCase,
+            getBadgesForSpeakerUseCase
         );
         dialog.open();
     }
