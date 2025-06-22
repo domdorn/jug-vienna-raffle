@@ -1,6 +1,5 @@
 package com.dominikdorn.javavienna.portal.port.in;
 
-import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeFormRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
@@ -17,14 +16,8 @@ public interface PrizeApplicationService {
   // - Use DeletePrizeUseCase instead of deletePrize
   Optional<PrizeRecord> getPrizeById(Long id);
 
-  List<PrizeRecord> getPrizesForEvent(Long eventId);
-
   // Still used by PrizeListComponent
   PrizeFormRecord savePrizeFormForEvent(PrizeFormRecord prizeForm, Long eventId);
-
-  void deletePrize(Long prizeId);
-
-  PrizeRecord awardPrize(PrizeRecord prize, ParticipantRecord participant);
 
   // Prize template management
   List<PrizeTemplateRecord> getAllPrizeTemplateRecords();

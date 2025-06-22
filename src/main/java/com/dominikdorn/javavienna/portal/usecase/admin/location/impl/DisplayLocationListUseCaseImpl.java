@@ -1,10 +1,11 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.location.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.LocationRecord;
-import com.dominikdorn.javavienna.portal.port.in.LocationApplicationService;
+import com.dominikdorn.javavienna.portal.port.out.LocationPersistencePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.DisplayLocationListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.dto.LocationListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.dto.LocationListAdminViewData.LocationAdminItem;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,24 +13,21 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplayLocationListUseCaseImpl implements DisplayLocationListUseCase {
     
-    private final LocationApplicationService locationApplicationService;
-    
-    public DisplayLocationListUseCaseImpl(LocationApplicationService locationApplicationService) {
-        this.locationApplicationService = locationApplicationService;
-    }
+    private final LocationPersistencePort locationPort;
     
     @Override
     public LocationListAdminViewData execute() {
-        List<LocationRecord> locations = locationApplicationService.getAllLocations();
+        List<LocationRecord> locations = locationPort.findAll();
         
         List<LocationAdminItem> locationItems = locations.stream()
             .map(this::toAdminItem)
             .collect(Collectors.toList());
         
-        LocationAdminItem defaultLocation = locationApplicationService.getDefaultLocation()
+        LocationAdminItem defaultLocation = locationPort.findDefaultLocation()
             .map(this::toAdminItem)
             .orElse(null);
         

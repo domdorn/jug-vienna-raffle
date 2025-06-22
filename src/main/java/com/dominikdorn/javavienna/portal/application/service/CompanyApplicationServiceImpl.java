@@ -57,23 +57,9 @@ public class CompanyApplicationServiceImpl implements CompanyApplicationService 
 
     @Override
     @Transactional(readOnly = true)
-    public List<SpeakerCompanyRecord> getCurrentSpeakersForCompany(Long companyId) {
-        log.debug("Getting current speakers for company: {}", companyId);
-        return companyPort.findCurrentSpeakersByCompanyId(companyId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
     public List<SpeakerCompanyRecord> getCompaniesForSpeaker(Long speakerId) {
         log.debug("Getting all companies for speaker: {}", speakerId);
         return companyPort.findSpeakerCompaniesBySpeakerId(speakerId);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<SpeakerCompanyRecord> getAllSpeakersForCompany(Long companyId) {
-        log.debug("Getting all speakers for company: {}", companyId);
-        return companyPort.findSpeakerCompaniesByCompanyId(companyId);
     }
 
 }

@@ -1,14 +1,10 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.companies;
 
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
-import com.dominikdorn.javavienna.portal.usecase.event.GetAllEventsSortedUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyDetailsWithSpeakersUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyDetailsWithSpeakersViewData;
+import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyDetailsWithSpeakersViewData.SpeakerWithEmployment;
+import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyDetailsWithSpeakersViewData.TalkSummary;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -19,26 +15,21 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 
-import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 
 public class CompanyDetailDialog extends Dialog {
 
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("MMM yyyy");
 
-    private final GetAllEventsSortedUseCase getAllEventsSortedUseCase;
-
     public CompanyDetailDialog(CompanyRecord company,
-                             CompanyApplicationService companyService,
-                             SpeakerApplicationService speakerService,
-                             TalkApplicationService talkService,
-                             GetAllEventsSortedUseCase getAllEventsSortedUseCase) {
-        this.getAllEventsSortedUseCase = getAllEventsSortedUseCase;
+                             GetCompanyDetailsWithSpeakersUseCase getCompanyDetailsUseCase) {
 
-        setHeaderTitle(company.name());
+        // Load all company details in one call
+        CompanyDetailsWithSpeakersViewData viewData = getCompanyDetailsUseCase.execute(
+            new GetCompanyDetailsWithSpeakersUseCase.Input(company.id())
+        );
+
+        setHeaderTitle(viewData.company().name());
         setModal(true);
         setDraggable(true);
         setResizable(true);
@@ -50,24 +41,24 @@ public class CompanyDetailDialog extends Dialog {
         content.setSpacing(true);
 
         // Company logo and website
-        if (company.logoUrl() != null || company.websiteUrl() != null) {
+        if (viewData.company().logoUrl() != null || viewData.company().websiteUrl() != null) {
             HorizontalLayout header = new HorizontalLayout();
             header.setAlignItems(VerticalLayout.Alignment.CENTER);
             header.setWidthFull();
 
-            if (company.logoUrl() != null && !company.logoUrl().isEmpty()) {
-                Image logo = new Image(company.logoUrl(), company.name());
+            if (viewData.company().logoUrl() != null && !viewData.company().logoUrl().isEmpty()) {
+                Image logo = new Image(viewData.company().logoUrl(), viewData.company().name());
                 logo.setMaxHeight("80px");
                 logo.setMaxWidth("240px");
                 logo.getStyle().set("object-fit", "contain");
                 header.add(logo);
             }
 
-            if (company.websiteUrl() != null && !company.websiteUrl().isEmpty()) {
+            if (viewData.company().websiteUrl() != null && !viewData.company().websiteUrl().isEmpty()) {
                 Button websiteButton = new Button("Visit Website", VaadinIcon.EXTERNAL_LINK.create());
                 websiteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
                 websiteButton.addClickListener(e ->
-                    getUI().ifPresent(ui -> ui.getPage().open(company.websiteUrl(), "_blank"))
+                    getUI().ifPresent(ui -> ui.getPage().open(viewData.company().websiteUrl(), "_blank"))
                 );
                 header.add(websiteButton);
             }
@@ -76,9 +67,9 @@ public class CompanyDetailDialog extends Dialog {
         }
 
         // Description
-        if (company.description() != null && !company.description().isEmpty()) {
+        if (viewData.company().description() != null && !viewData.company().description().isEmpty()) {
             Div descriptionDiv = new Div();
-            String htmlDescription = convertMarkdownToHtml(company.description());
+            String htmlDescription = convertMarkdownToHtml(viewData.company().description());
             descriptionDiv.getElement().setProperty("innerHTML", htmlDescription);
             descriptionDiv.addClassNames(
                 LumoUtility.Padding.MEDIUM,
@@ -90,8 +81,7 @@ public class CompanyDetailDialog extends Dialog {
         }
 
         // Current speakers section
-        List<SpeakerCompanyRecord> currentSpeakers = companyService.getCurrentSpeakersForCompany(company.id());
-        if (!currentSpeakers.isEmpty()) {
+        if (!viewData.currentSpeakers().isEmpty()) {
             H3 currentTitle = new H3("Current Speakers");
             currentTitle.addClassName(LumoUtility.Margin.Top.LARGE);
             content.add(currentTitle);
@@ -99,31 +89,15 @@ public class CompanyDetailDialog extends Dialog {
             VerticalLayout currentSpeakersList = new VerticalLayout();
             currentSpeakersList.setPadding(false);
 
-            for (SpeakerCompanyRecord speakerCompany : currentSpeakers) {
-                Optional<SpeakerRecord> speaker = speakerService.getSpeakerById(speakerCompany.speakerId());
-                if (speaker.isPresent()) {
-                    currentSpeakersList.add(createSpeakerCard(speaker.get(), speakerCompany, talkService));
-                }
+            for (SpeakerWithEmployment speaker : viewData.currentSpeakers()) {
+                currentSpeakersList.add(createSpeakerCard(speaker));
             }
 
             content.add(currentSpeakersList);
         }
 
-        // Past speakers section - only show speakers who gave talks during their employment
-        List<SpeakerCompanyRecord> allSpeakerCompanies = companyService.getAllSpeakersForCompany(company.id());
-        List<SpeakerCompanyRecord> pastSpeakers = allSpeakerCompanies.stream()
-            .filter(sc -> !Boolean.TRUE.equals(sc.current()))
-            .toList();
-
-        // Filter past speakers to only include those who gave talks during their employment
-        List<SpeakerCompanyRecord> pastSpeakersWithTalks = new ArrayList<>();
-        for (SpeakerCompanyRecord speakerCompany : pastSpeakers) {
-            if (hasTalksDuringEmployment(speakerCompany, talkService)) {
-                pastSpeakersWithTalks.add(speakerCompany);
-            }
-        }
-
-        if (!pastSpeakersWithTalks.isEmpty()) {
+        // Past speakers section - already filtered by use case
+        if (!viewData.pastSpeakersWithTalks().isEmpty()) {
             H3 pastTitle = new H3("Past Speakers");
             pastTitle.addClassName(LumoUtility.Margin.Top.LARGE);
             content.add(pastTitle);
@@ -131,11 +105,8 @@ public class CompanyDetailDialog extends Dialog {
             VerticalLayout pastSpeakersList = new VerticalLayout();
             pastSpeakersList.setPadding(false);
 
-            for (SpeakerCompanyRecord speakerCompany : pastSpeakersWithTalks) {
-                Optional<SpeakerRecord> speaker = speakerService.getSpeakerById(speakerCompany.speakerId());
-                if (speaker.isPresent()) {
-                    pastSpeakersList.add(createSpeakerCard(speaker.get(), speakerCompany, talkService));
-                }
+            for (SpeakerWithEmployment speaker : viewData.pastSpeakersWithTalks()) {
+                pastSpeakersList.add(createSpeakerCard(speaker));
             }
 
             content.add(pastSpeakersList);
@@ -147,7 +118,7 @@ public class CompanyDetailDialog extends Dialog {
         getFooter().add(closeButton);
     }
 
-    private Div createSpeakerCard(SpeakerRecord speaker, SpeakerCompanyRecord speakerCompany, TalkApplicationService talkService) {
+    private Div createSpeakerCard(SpeakerWithEmployment speaker) {
         Div card = new Div();
         card.addClassNames(
             LumoUtility.Padding.MEDIUM,
@@ -177,7 +148,7 @@ public class CompanyDetailDialog extends Dialog {
         );
 
         card.addClickListener(e -> {
-            getUI().ifPresent(ui -> ui.navigate("speaker/" + speaker.id()));
+            getUI().ifPresent(ui -> ui.navigate("speaker/" + speaker.speakerId()));
             this.close(); // Close the dialog first
         });
 
@@ -194,25 +165,25 @@ public class CompanyDetailDialog extends Dialog {
         speakerInfo.setPadding(false);
         speakerInfo.setSpacing(false);
 
-        H4 speakerName = new H4(speaker.name());
+        H4 speakerName = new H4(speaker.speakerName());
         speakerName.addClassName(LumoUtility.Margin.NONE);
         speakerInfo.add(speakerName);
 
-        if (speakerCompany.jobTitle() != null) {
-            Span jobTitle = new Span(speakerCompany.jobTitle());
+        if (speaker.jobTitle() != null) {
+            Span jobTitle = new Span(speaker.jobTitle());
             jobTitle.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
             speakerInfo.add(jobTitle);
         }
 
         // Date range
-        if (speakerCompany.startDate() != null || speakerCompany.endDate() != null) {
+        if (speaker.startDate() != null || speaker.endDate() != null) {
             String dateRange = "";
-            if (speakerCompany.startDate() != null) {
-                dateRange = speakerCompany.startDate().format(DATE_FORMATTER);
+            if (speaker.startDate() != null) {
+                dateRange = speaker.startDate().format(DATE_FORMATTER);
             }
-            if (speakerCompany.endDate() != null) {
-                dateRange += " - " + speakerCompany.endDate().format(DATE_FORMATTER);
-            } else if (Boolean.TRUE.equals(speakerCompany.current())) {
+            if (speaker.endDate() != null) {
+                dateRange += " - " + speaker.endDate().format(DATE_FORMATTER);
+            } else if (speaker.current()) {
                 dateRange += " - Present";
             }
 
@@ -252,8 +223,8 @@ public class CompanyDetailDialog extends Dialog {
         card.add(speakerHeader);
 
         // Speaker bio
-        if (speaker.bio() != null && !speaker.bio().isEmpty()) {
-            Paragraph bio = new Paragraph(speaker.bio());
+        if (speaker.speakerBio() != null && !speaker.speakerBio().isEmpty()) {
+            Paragraph bio = new Paragraph(speaker.speakerBio());
             bio.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.FontSize.SMALL);
             bio.getStyle().set("display", "-webkit-box");
             bio.getStyle().set("-webkit-line-clamp", "2");
@@ -263,9 +234,18 @@ public class CompanyDetailDialog extends Dialog {
         }
 
         // Talks
-        List<TalkRecord> talks = talkService.getTalksBySpeakerId(speaker.id());
-        if (!talks.isEmpty()) {
-            Span talksLabel = new Span("Talks at our events: " + talks.size());
+        if (speaker.talkCount() > 0) {
+            // Count talks during employment
+            long talksDuringEmployment = speaker.talks().stream()
+                .filter(TalkSummary::duringEmployment)
+                .count();
+            
+            String talksText = "Talks at our events: " + speaker.talkCount();
+            if (!speaker.current() && talksDuringEmployment > 0) {
+                talksText += " (" + talksDuringEmployment + " during employment)";
+            }
+            
+            Span talksLabel = new Span(talksText);
             talksLabel.addClassNames(
                 LumoUtility.TextColor.PRIMARY,
                 LumoUtility.FontSize.SMALL,
@@ -278,50 +258,7 @@ public class CompanyDetailDialog extends Dialog {
     }
 
     /**
-     * Check if a speaker gave any talks during their employment period at the company
-     */
-    private boolean hasTalksDuringEmployment(SpeakerCompanyRecord speakerCompany, TalkApplicationService talkService) {
-        // Get all talks by this speaker
-        List<TalkRecord> talks = talkService.getTalksBySpeakerId(speakerCompany.speakerId());
-
-        if (talks.isEmpty()) {
-            return false;
-        }
-
-        // Get all events to check talk dates
-        List<EventDraftRecord> allEvents = getAllEventsSortedUseCase.execute(null);
-
-        // For each talk, check if it happened during the employment period
-        for (TalkRecord talk : talks) {
-            // Find the event for this talk
-            Long eventId = talkService.getEventIdForTalk(talk.id());
-            if (eventId != null) {
-                // Find the event
-                Optional<EventDraftRecord> event = allEvents.stream()
-                    .filter(e -> e.id().equals(eventId))
-                    .findFirst();
-
-                if (event.isPresent() && event.get().startDateTime() != null) {
-                    LocalDate eventDate = event.get().startDateTime().toLocalDate();
-
-                    // Check if event date is within employment period
-                    boolean afterStart = speakerCompany.startDate() == null ||
-                        !eventDate.isBefore(speakerCompany.startDate());
-                    boolean beforeEnd = speakerCompany.endDate() == null ||
-                        !eventDate.isAfter(speakerCompany.endDate());
-
-                    if (afterStart && beforeEnd) {
-                        return true; // Found at least one talk during employment
-                    }
-                }
-            }
-        }
-
-        return false; // No talks found during employment period
-    }
-
-    /**
-     * Simple markdown to HTML converter (copied from EventDetailView)
+     * Simple markdown to HTML converter
      */
     private String convertMarkdownToHtml(String markdown) {
         if (markdown == null || markdown.isEmpty()) {

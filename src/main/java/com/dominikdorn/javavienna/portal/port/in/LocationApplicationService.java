@@ -15,22 +15,17 @@ import java.util.Optional;
  */
 @Deprecated
 public interface LocationApplicationService {
-    
+
     LocationRecord saveLocation(LocationRecord location);
-    
+
     Optional<LocationRecord> getLocationById(Long id);
-    
+
     Optional<LocationRecord> getLocationByMeetupVenueId(String meetupVenueId);
-    
+
     List<LocationRecord> getAllLocations();
-    
+
     Optional<LocationRecord> getDefaultLocation();
-    
+
     void deleteLocation(Long id);
-    
-    LocationRecord importFromMeetup(String meetupVenueId);
-    
-    List<LocationRecord> importAvailableFromMeetup();
-    
-    LocationRecord setAsDefault(Long id);
+
 }

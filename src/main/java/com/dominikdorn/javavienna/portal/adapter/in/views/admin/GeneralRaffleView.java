@@ -4,14 +4,12 @@ import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.Confe
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.PrivacyToggle;
 import com.dominikdorn.javavienna.portal.adapter.in.views.util.PrivacyUtil;
 import com.dominikdorn.javavienna.portal.adapter.in.views.spinwheel.component.ReactSpinWheel;
-import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
-import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
-import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.AttendanceStatus;
-import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStatus;
-import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
-import com.dominikdorn.javavienna.portal.port.in.EventDraftApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.ParticipantApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.PrizeApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.raffle.GetRaffleDataUseCase;
+import com.dominikdorn.javavienna.portal.usecase.raffle.AwardPrizeToParticipantUseCase;
+import com.dominikdorn.javavienna.portal.usecase.raffle.UpdateParticipantRaffleStatusUseCase;
+import com.dominikdorn.javavienna.portal.usecase.raffle.dto.RaffleDataViewData;
+import com.dominikdorn.javavienna.portal.usecase.raffle.dto.RaffleDataViewData.ParticipantData;
+import com.dominikdorn.javavienna.portal.usecase.raffle.dto.RaffleDataViewData.PrizeData;
 import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -33,36 +31,34 @@ import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 @PageTitle("General Raffle - JUG Vienna")
 @Route("admin/raffle-admin/general/:eventId([0-9]+)")
 @AnonymousAllowed
 public class GeneralRaffleView extends Div implements BeforeEnterObserver {
 
-    private final PrizeApplicationService prizeService;
-    private final ParticipantApplicationService participantService;
-    private final EventDraftApplicationService eventDraftService;
+    private final GetRaffleDataUseCase getRaffleDataUseCase;
+    private final AwardPrizeToParticipantUseCase awardPrizeUseCase;
+    private final UpdateParticipantRaffleStatusUseCase updateParticipantStatusUseCase;
     private final ReactSpinWheel reactSpinWheel;
     private final PrivacyToggle privacyToggle;
 
-    private Map<String, ParticipantRecord> participants = new HashMap<>();
+    private Map<String, ParticipantData> participants;
     private Long eventId;
     private String eventTitle;
-    private List<PrizeRecord> availablePrizes;
+    private List<PrizeData> availablePrizes;
     private VerticalLayout mainLayout;
     private boolean privacyMode = true; // Default to privacy mode enabled
 
-    public GeneralRaffleView(PrizeApplicationService prizeService, 
-                           ParticipantApplicationService participantService,
-                           EventDraftApplicationService eventDraftService) {
-        this.prizeService = prizeService;
-        this.participantService = participantService;
-        this.eventDraftService = eventDraftService;
+    public GeneralRaffleView(GetRaffleDataUseCase getRaffleDataUseCase,
+                           AwardPrizeToParticipantUseCase awardPrizeUseCase,
+                           UpdateParticipantRaffleStatusUseCase updateParticipantStatusUseCase) {
+        this.getRaffleDataUseCase = getRaffleDataUseCase;
+        this.awardPrizeUseCase = awardPrizeUseCase;
+        this.updateParticipantStatusUseCase = updateParticipantStatusUseCase;
 
         // Create privacy toggle
         this.privacyToggle = new PrivacyToggle("Hide Sensitive Data", true);
@@ -93,12 +89,12 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
 
     public class PrizeSelectionDialog extends Dialog {
         private final H1 winnerTitle;
-        private final ParticipantRecord winner;
-        private final List<PrizeRecord> prizes;
+        private final ParticipantData winner;
+        private final List<PrizeData> prizes;
         private boolean dialogPrivacyMode;
-        private Grid<PrizeRecord> prizeGrid;
+        private Grid<PrizeData> prizeGrid;
         
-        public PrizeSelectionDialog(ParticipantRecord winner, List<PrizeRecord> prizes, boolean privacyMode) {
+        public PrizeSelectionDialog(ParticipantData winner, List<PrizeData> prizes, boolean privacyMode) {
             this.winner = winner;
             this.prizes = prizes;
             this.dialogPrivacyMode = privacyMode;
@@ -123,12 +119,12 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
             H2 instruction = new H2("Please select a prize:");
             
             // Create prize grid
-            prizeGrid = new Grid<>(PrizeRecord.class);
+            prizeGrid = new Grid<>(PrizeData.class);
             prizeGrid.removeAllColumns();
             prizeGrid.addThemeVariants(GridVariant.LUMO_ROW_STRIPES);
             prizeGrid.setSelectionMode(Grid.SelectionMode.SINGLE);
             
-            prizeGrid.addColumn(PrizeRecord::name)
+            prizeGrid.addColumn(PrizeData::name)
                 .setHeader("Prize Name")
                 .setAutoWidth(true);
                 
@@ -162,7 +158,7 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
                     ButtonVariant.LUMO_LARGE);
 
             var acceptButton = new Button("Accept Selected Prize", e -> {
-                PrizeRecord selectedPrize = prizeGrid.asSingleSelect().getValue();
+                PrizeData selectedPrize = prizeGrid.asSingleSelect().getValue();
                 if (selectedPrize != null) {
                     handleAcceptPrize(selectedPrize);
                 } else {
@@ -200,8 +196,8 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
         }
         
         private void updateWinnerDisplay() {
-            String rawName = winner.member() != null ? winner.member().name() : "Unknown";
-            String rawMemberId = winner.member() != null ? winner.member().meetupId() : "Unknown";
+            String rawName = winner.name();
+            String rawMemberId = winner.meetupId();
             
             String memberName = PrivacyUtil.applyNamePrivacy(rawName, dialogPrivacyMode);
             String memberId = PrivacyUtil.applyMeetupIdPrivacy(rawMemberId, dialogPrivacyMode);
@@ -209,10 +205,13 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
             winnerTitle.setText("Winner: " + memberName + " (" + memberId + ")");
         }
         
-        private void handleAcceptPrize(PrizeRecord selectedPrize) {
+        private void handleAcceptPrize(PrizeData selectedPrize) {
             try {
                 // Award the selected prize to the winner
-                prizeService.awardPrize(selectedPrize, winner);
+                awardPrizeUseCase.execute(new AwardPrizeToParticipantUseCase.Input(
+                    selectedPrize.id(),
+                    winner.id()
+                ));
                 
                 playConfettiAnimation();
                 close();
@@ -231,7 +230,10 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
         
         private void handleDecline() {
             try {
-                participantService.markParticipantAttendedAndEnteredRaffle(winner.id());
+                updateParticipantStatusUseCase.execute(new UpdateParticipantRaffleStatusUseCase.Input(
+                    winner.id(),
+                    UpdateParticipantRaffleStatusUseCase.RaffleAction.MARK_ATTENDED_AND_ENTERED
+                ));
                 close();
                 
                 // Restart the raffle
@@ -245,7 +247,10 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
         
         private void handleNoShow() {
             try {
-                participantService.markParticipantNoShowAndEnteredRaffle(winner.id());
+                updateParticipantStatusUseCase.execute(new UpdateParticipantRaffleStatusUseCase.Input(
+                    winner.id(),
+                    UpdateParticipantRaffleStatusUseCase.RaffleAction.MARK_NO_SHOW
+                ));
                 close();
                 
                 // Restart the raffle
@@ -259,7 +264,10 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
         
         private void handleDoesntMeetRequirements() {
             try {
-                participantService.markParticipantAttendedAndEnteredRaffle(winner.id());
+                updateParticipantStatusUseCase.execute(new UpdateParticipantRaffleStatusUseCase.Input(
+                    winner.id(),
+                    UpdateParticipantRaffleStatusUseCase.RaffleAction.MARK_ATTENDED_AND_ENTERED
+                ));
                 close();
                 
                 // Restart the raffle
@@ -323,44 +331,17 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
     }
     
     private void loadParticipants() {
-        // Get the event's meetup ID to load participants
-        eventDraftService.getEventDraftById(eventId).ifPresent(eventDraft -> {
-            this.eventTitle = eventDraft.title();
-            if (eventDraft.meetupEventId() != null) {
-                // Get event record
-                Optional<EventRecord> eventOpt = participantService.getEventByMeetupId(eventDraft.meetupEventId());
-                if (eventOpt.isPresent()) {
-                    EventRecord eventRecord = eventOpt.get();
-                    
-                    // Get all participants for the event
-                    List<ParticipantRecord> allParticipants = participantService.getParticipantsForEvent(eventRecord);
-                    
-                    // Clear previous participants
-                    this.participants.clear();
-                    
-                    // Add all participants to the map
-                    for (ParticipantRecord participant : allParticipants) {
-                        if (participant.member() != null && participant.member().meetupId() != null) {
-                            this.participants.put(participant.member().meetupId(), participant);
-                        }
-                    }
-                    
-                    // Filter participants for the raffle - only those who RSVP'd YES and haven't been in raffle already
-                    List<String> eligibleMemberIds = allParticipants.stream()
-                        .filter(p -> p.member() != null)
-                        .filter(p -> p.rsvpStatus() == RsvpStatus.YES) // Only include YES RSVPs
-                        .filter(p -> !p.isOrganizer()) // Exclude organizers
-                        .filter(p -> !p.hasEnteredRaffle()) // Exclude those who already participated (declined, no-show, etc.)
-                        .filter(p -> p.attendanceStatus() != AttendanceStatus.NO_SHOW) // Exclude no-shows
-                        .filter(p -> p.wonPrize() == null) // Exclude those who already won a prize
-                        .map(p -> p.member().meetupId())
-                        .collect(Collectors.toList());
-                    
-                    // Set the wheel with our eligible participants
-                    reactSpinWheel.setItems(eligibleMemberIds);
-                }
-            }
-        });
+        // Load all raffle data in one call
+        RaffleDataViewData raffleData = getRaffleDataUseCase.execute(
+            new GetRaffleDataUseCase.Input(eventId)
+        );
+        
+        this.eventTitle = raffleData.eventTitle();
+        this.participants = raffleData.allParticipants();
+        this.availablePrizes = raffleData.availablePrizes();
+        
+        // Set the wheel with eligible participants
+        reactSpinWheel.setItems(raffleData.eligibleParticipantIds());
     }
 
     @Override
@@ -377,11 +358,15 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
         try {
             this.eventId = Long.parseLong(eventIdParam.get());
 
-            // Load available prizes for the event (not yet won)
-            availablePrizes = prizeService.getPrizesForEvent(eventId).stream()
-                .filter(prize -> prize.winner() == null) // Only available prizes
-                .collect(Collectors.toList());
-                
+            // Load raffle data
+            RaffleDataViewData raffleData = getRaffleDataUseCase.execute(
+                new GetRaffleDataUseCase.Input(eventId)
+            );
+            
+            this.eventTitle = raffleData.eventTitle();
+            this.participants = raffleData.allParticipants();
+            this.availablePrizes = raffleData.availablePrizes();
+            
             if (availablePrizes.isEmpty()) {
                 Notification.show("No available prizes for this event", 3000, Notification.Position.MIDDLE)
                     .addThemeVariants(NotificationVariant.LUMO_WARNING);
@@ -389,8 +374,8 @@ public class GeneralRaffleView extends Div implements BeforeEnterObserver {
                 return;
             }
             
-            // Load participants
-            loadParticipants();
+            // Set the wheel with eligible participants
+            reactSpinWheel.setItems(raffleData.eligibleParticipantIds());
             
             // Setup UI after loading data
             setupUI();

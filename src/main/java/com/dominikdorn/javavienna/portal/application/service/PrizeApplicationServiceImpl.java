@@ -34,15 +34,6 @@ public class PrizeApplicationServiceImpl implements PrizeApplicationService {
     }
 
 
-
-    /**
-     * Get prizes for an event by event ID
-     */
-    @Override
-    public List<PrizeRecord> getPrizesForEvent(Long eventId) {
-        return prizePort.getPrizesForEvent(eventId);
-    }
-
     /**
      * Get all prize templates as PrizeTemplateRecord objects
      */
@@ -80,22 +71,6 @@ public class PrizeApplicationServiceImpl implements PrizeApplicationService {
     @Override
     public PrizeTemplateRecord savePrizeTemplateRecord(PrizeTemplateRecord prizeTemplate) {
         return prizePort.savePrizeTemplateRecord(prizeTemplate);
-    }
-
-    /**
-     * Award a prize to a participant
-     */
-    @Override
-    public PrizeRecord awardPrize(PrizeRecord prize, ParticipantRecord participant) {
-        return prizePort.awardPrize(prize, participant);
-    }
-
-    /**
-     * Delete a prize
-     */
-    @Override
-    public void deletePrize(Long prizeId) {
-        prizePort.deletePrize(prizeId);
     }
 
     /**

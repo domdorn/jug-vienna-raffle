@@ -9,7 +9,6 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
@@ -31,13 +30,6 @@ public class SpeakerBadgeApplicationServiceImpl implements SpeakerBadgeApplicati
         }
 
         return badgePort.save(badge);
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public Optional<SpeakerBadgeRecord> getBadgeById(Long id) {
-        log.debug("Getting speaker badge by id: {}", id);
-        return badgePort.findById(id);
     }
 
     @Override

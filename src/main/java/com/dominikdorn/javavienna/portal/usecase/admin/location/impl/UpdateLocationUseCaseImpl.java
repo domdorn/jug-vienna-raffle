@@ -1,20 +1,18 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.location.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.LocationRecord;
-import com.dominikdorn.javavienna.portal.port.in.LocationApplicationService;
+import com.dominikdorn.javavienna.portal.port.out.LocationPersistencePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.UpdateLocationUseCase;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class UpdateLocationUseCaseImpl implements UpdateLocationUseCase {
     
-    private final LocationApplicationService locationApplicationService;
-    
-    public UpdateLocationUseCaseImpl(LocationApplicationService locationApplicationService) {
-        this.locationApplicationService = locationApplicationService;
-    }
+    private final LocationPersistencePort locationPort;
     
     @Override
     public Result execute(Input input) {
@@ -37,7 +35,7 @@ public class UpdateLocationUseCaseImpl implements UpdateLocationUseCase {
             }
             
             // Find the location to update
-            var locationOpt = locationApplicationService.getLocationById(input.locationId());
+            var locationOpt = locationPort.findById(input.locationId());
             if (locationOpt.isEmpty()) {
                 return Result.updateFailure("Location not found");
             }
@@ -46,7 +44,7 @@ public class UpdateLocationUseCaseImpl implements UpdateLocationUseCase {
             
             // If this location should be default, unset the current default (if different)
             if (input.isDefault()) {
-                var currentDefault = locationApplicationService.getDefaultLocation();
+                var currentDefault = locationPort.findDefaultLocation();
                 if (currentDefault.isPresent() && !currentDefault.get().id().equals(input.locationId())) {
                     var updated = currentDefault.get().withUpdatedDetails(
                         currentDefault.get().name(),
@@ -60,7 +58,7 @@ public class UpdateLocationUseCaseImpl implements UpdateLocationUseCase {
                         currentDefault.get().accessNotes(),
                         false
                     );
-                    locationApplicationService.saveLocation(updated);
+                    locationPort.save(updated);
                 }
             }
             
@@ -78,7 +76,7 @@ public class UpdateLocationUseCaseImpl implements UpdateLocationUseCase {
                 input.isDefault()
             );
             
-            LocationRecord savedLocation = locationApplicationService.saveLocation(updatedLocation);
+            LocationRecord savedLocation = locationPort.save(updatedLocation);
             
             return Result.updateSuccess(savedLocation);
         } catch (Exception e) {

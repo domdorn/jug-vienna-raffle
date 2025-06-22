@@ -1,25 +1,20 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.SponsorshipApplicationService;
+import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.SponsorshipPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.UpdateSponsorshipUseCase;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class UpdateSponsorshipUseCaseImpl implements UpdateSponsorshipUseCase {
     
-    private final SponsorshipApplicationService sponsorshipApplicationService;
-    private final CompanyApplicationService companyApplicationService;
-    
-    public UpdateSponsorshipUseCaseImpl(
-            SponsorshipApplicationService sponsorshipApplicationService,
-            CompanyApplicationService companyApplicationService) {
-        this.sponsorshipApplicationService = sponsorshipApplicationService;
-        this.companyApplicationService = companyApplicationService;
-    }
+    private final SponsorshipPort sponsorshipPort;
+    private final CompanyPort companyPort;
     
     @Override
     public Result execute(Input input) {
@@ -38,13 +33,13 @@ public class UpdateSponsorshipUseCaseImpl implements UpdateSponsorshipUseCase {
             }
             
             // Find the sponsorship to update
-            var sponsorshipOpt = sponsorshipApplicationService.getSponsorshipById(input.sponsorshipId());
+            var sponsorshipOpt = sponsorshipPort.findById(input.sponsorshipId());
             if (sponsorshipOpt.isEmpty()) {
                 return Result.updateFailure("Sponsorship not found");
             }
             
             // Validate company exists
-            var companyOpt = companyApplicationService.getCompanyById(input.companyId());
+            var companyOpt = companyPort.findById(input.companyId());
             if (companyOpt.isEmpty()) {
                 return Result.updateFailure("Company not found");
             }
@@ -56,7 +51,7 @@ public class UpdateSponsorshipUseCaseImpl implements UpdateSponsorshipUseCase {
             }
             
             // Check for overlapping sponsorships (excluding current sponsorship)
-            var existingSponsorships = sponsorshipApplicationService.getSponsorshipsByCompany(input.companyId());
+            var existingSponsorships = sponsorshipPort.findByCompanyId(input.companyId());
             for (SponsorshipRecord existing : existingSponsorships) {
                 if (!existing.id().equals(input.sponsorshipId()) && 
                     datesOverlap(existing, input.fromDate(), input.toDate())) {
@@ -76,7 +71,7 @@ public class UpdateSponsorshipUseCaseImpl implements UpdateSponsorshipUseCase {
                 java.time.LocalDateTime.now()
             );
             
-            SponsorshipRecord savedSponsorship = sponsorshipApplicationService.saveSponsorship(updatedSponsorship);
+            SponsorshipRecord savedSponsorship = sponsorshipPort.save(updatedSponsorship);
             
             return Result.updateSuccess(savedSponsorship);
         } catch (Exception e) {

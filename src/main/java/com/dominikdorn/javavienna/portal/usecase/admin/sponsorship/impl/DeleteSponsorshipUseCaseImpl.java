@@ -1,19 +1,17 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.impl;
 
-import com.dominikdorn.javavienna.portal.port.in.SponsorshipApplicationService;
+import com.dominikdorn.javavienna.portal.port.out.SponsorshipPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.DeleteSponsorshipUseCase;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class DeleteSponsorshipUseCaseImpl implements DeleteSponsorshipUseCase {
     
-    private final SponsorshipApplicationService sponsorshipApplicationService;
-    
-    public DeleteSponsorshipUseCaseImpl(SponsorshipApplicationService sponsorshipApplicationService) {
-        this.sponsorshipApplicationService = sponsorshipApplicationService;
-    }
+    private final SponsorshipPort sponsorshipPort;
     
     @Override
     public Result execute(Input input) {
@@ -24,7 +22,7 @@ public class DeleteSponsorshipUseCaseImpl implements DeleteSponsorshipUseCase {
             }
             
             // Check if the sponsorship exists
-            var sponsorshipOpt = sponsorshipApplicationService.getSponsorshipById(input.sponsorshipId());
+            var sponsorshipOpt = sponsorshipPort.findById(input.sponsorshipId());
             if (sponsorshipOpt.isEmpty()) {
                 return Result.deleteFailure("Sponsorship not found");
             }
@@ -37,7 +35,7 @@ public class DeleteSponsorshipUseCaseImpl implements DeleteSponsorshipUseCase {
             }
             
             // Delete the sponsorship
-            sponsorshipApplicationService.deleteSponsorship(input.sponsorshipId());
+            sponsorshipPort.deleteById(input.sponsorshipId());
             
             return Result.deleteSuccess();
         } catch (Exception e) {

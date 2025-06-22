@@ -2,13 +2,12 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.companies;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.SpeakerApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.SponsorshipApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.TalkApplicationService;
+import com.dominikdorn.javavienna.portal.usecase.company.DisplayCompanyCardsWithSpeakersUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyDetailsWithSpeakersUseCase;
+import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyCardsWithSpeakersViewData;
+import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyCardsWithSpeakersViewData.CompanyCardData;
+import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyCardsWithSpeakersViewData.CurrentSpeakerData;
 import com.vaadin.flow.component.html.*;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -22,14 +21,6 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
-import com.dominikdorn.javavienna.portal.usecase.event.GetAllEventsSortedUseCase;
-
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 @Route(value = "companies", layout = MainLayout.class)
 @PageTitle("Companies")
@@ -37,26 +28,20 @@ import java.util.Optional;
 @AnonymousAllowed
 public class CompaniesView extends VerticalLayout {
 
-    private final CompanyApplicationService companyService;
-    private final SpeakerApplicationService speakerService;
-    private final TalkApplicationService talkService;
-    private final SponsorshipApplicationService sponsorshipService;
-    private final GetAllEventsSortedUseCase getAllEventsSortedUseCase;
+    private final DisplayCompanyCardsWithSpeakersUseCase displayCompanyCardsUseCase;
+    private final GetCompanyByIdUseCase getCompanyByIdUseCase;
+    private final GetCompanyDetailsWithSpeakersUseCase getCompanyDetailsUseCase;
     
     private final Div companiesContainer;
     private final Tab allTab;
     private final Tab hallOfFameTab;
 
-    public CompaniesView(CompanyApplicationService companyService, 
-                        SpeakerApplicationService speakerService,
-                        TalkApplicationService talkService,
-                        SponsorshipApplicationService sponsorshipService,
-                        GetAllEventsSortedUseCase getAllEventsSortedUseCase) {
-        this.companyService = companyService;
-        this.speakerService = speakerService;
-        this.talkService = talkService;
-        this.sponsorshipService = sponsorshipService;
-        this.getAllEventsSortedUseCase = getAllEventsSortedUseCase;
+    public CompaniesView(DisplayCompanyCardsWithSpeakersUseCase displayCompanyCardsUseCase,
+                        GetCompanyByIdUseCase getCompanyByIdUseCase,
+                        GetCompanyDetailsWithSpeakersUseCase getCompanyDetailsUseCase) {
+        this.displayCompanyCardsUseCase = displayCompanyCardsUseCase;
+        this.getCompanyByIdUseCase = getCompanyByIdUseCase;
+        this.getCompanyDetailsUseCase = getCompanyDetailsUseCase;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -95,17 +80,13 @@ public class CompaniesView extends VerticalLayout {
             .set("gap", "1.5rem")
             .set("justify-content", "flex-start");
         
-        List<CompanyRecord> companies = companyService.getAllCompanies();
-        Map<Long, Integer> companyTalkCounts = calculateTalkCounts(companies);
-        
         // Initially show all companies
-        displayCompanies(companies, companyTalkCounts);
+        updateCompanyList(allTab);
         
         add(companiesContainer);
     }
     
-    private Div createCompanyCard(CompanyRecord company, Integer totalTalks, 
-                                 boolean isCurrentSponsor, boolean wasSponsor) {
+    private Div createCompanyCard(CompanyCardData company) {
         Div card = new Div();
         card.addClassNames(
             LumoUtility.Padding.LARGE,
@@ -127,7 +108,7 @@ public class CompaniesView extends VerticalLayout {
             card.getStyle().remove("transform").remove("box-shadow"));
         
         // Add sponsor badges
-        if (isCurrentSponsor || wasSponsor) {
+        if (company.isCurrentSponsor() || company.wasSponsor()) {
             HorizontalLayout badgeLayout = new HorizontalLayout();
             badgeLayout.setWidthFull();
             badgeLayout.setJustifyContentMode(JustifyContentMode.END);
@@ -135,7 +116,7 @@ public class CompaniesView extends VerticalLayout {
             Span badge = new Span();
             badge.getElement().getThemeList().add("badge");
             
-            if (isCurrentSponsor) {
+            if (company.isCurrentSponsor()) {
                 badge.setText("Active Sponsor");
                 badge.getElement().getThemeList().add("success");
                 badge.addClassNames(LumoUtility.FontSize.XSMALL);
@@ -202,8 +183,7 @@ public class CompaniesView extends VerticalLayout {
         }
         
         // Current speakers
-        List<SpeakerCompanyRecord> currentSpeakers = companyService.getCurrentSpeakersForCompany(company.id());
-        if (!currentSpeakers.isEmpty()) {
+        if (!company.currentSpeakers().isEmpty()) {
             Hr separator = new Hr();
             separator.addClassName(LumoUtility.Margin.Vertical.MEDIUM);
             card.add(separator);
@@ -217,45 +197,42 @@ public class CompaniesView extends VerticalLayout {
             speakersList.setSpacing(false);
             speakersList.addClassName(LumoUtility.Margin.Top.SMALL);
             
-            for (SpeakerCompanyRecord speakerCompany : currentSpeakers) {
-                Optional<SpeakerRecord> speaker = speakerService.getSpeakerById(speakerCompany.speakerId());
-                if (speaker.isPresent()) {
-                    HorizontalLayout speakerInfo = new HorizontalLayout();
-                    speakerInfo.setAlignItems(Alignment.CENTER);
-                    speakerInfo.addClassName(LumoUtility.Margin.Top.XSMALL);
-                    
-                    Icon userIcon = VaadinIcon.USER.create();
-                    userIcon.setSize("16px");
-                    speakerInfo.add(userIcon);
-                    
-                    Span speakerName = new Span(speaker.get().name());
-                    speakerName.addClassName(LumoUtility.FontSize.SMALL);
-                    
-                    if (speakerCompany.jobTitle() != null) {
-                        speakerName.setText(speaker.get().name() + " - " + speakerCompany.jobTitle());
-                    }
-                    
-                    speakerInfo.add(speakerName);
-                    speakersList.add(speakerInfo);
-                    
-                    // Get talks by this speaker
-                    List<TalkRecord> talks = talkService.getTalksBySpeakerId(speaker.get().id());
-                    if (!talks.isEmpty()) {
-                        Span talksCount = new Span(" (" + talks.size() + " talks)");
-                        talksCount.addClassNames(
-                            LumoUtility.TextColor.SECONDARY,
-                            LumoUtility.FontSize.XSMALL
-                        );
-                        speakerInfo.add(talksCount);
-                    }
+            for (CurrentSpeakerData speaker : company.currentSpeakers()) {
+                HorizontalLayout speakerInfo = new HorizontalLayout();
+                speakerInfo.setAlignItems(Alignment.CENTER);
+                speakerInfo.addClassName(LumoUtility.Margin.Top.XSMALL);
+                
+                Icon userIcon = VaadinIcon.USER.create();
+                userIcon.setSize("16px");
+                speakerInfo.add(userIcon);
+                
+                String speakerText = speaker.speakerName();
+                if (speaker.jobTitle() != null) {
+                    speakerText += " - " + speaker.jobTitle();
                 }
+                
+                Span speakerName = new Span(speakerText);
+                speakerName.addClassName(LumoUtility.FontSize.SMALL);
+                speakerInfo.add(speakerName);
+                
+                // Add talk count
+                if (speaker.talkCount() > 0) {
+                    Span talksCount = new Span(" (" + speaker.talkCount() + " talks)");
+                    talksCount.addClassNames(
+                        LumoUtility.TextColor.SECONDARY,
+                        LumoUtility.FontSize.XSMALL
+                    );
+                    speakerInfo.add(talksCount);
+                }
+                
+                speakersList.add(speakerInfo);
             }
             
             card.add(speakersList);
         }
         
         // Total talks count at bottom of card
-        if (totalTalks != null && totalTalks > 0) {
+        if (company.totalTalkCount() > 0) {
             Hr totalSeparator = new Hr();
             totalSeparator.addClassName(LumoUtility.Margin.Vertical.MEDIUM);
             card.add(totalSeparator);
@@ -268,7 +245,7 @@ public class CompaniesView extends VerticalLayout {
             talkIcon.setSize("20px");
             talkIcon.setColor("var(--lumo-primary-color)");
             
-            Span talkCount = new Span(totalTalks + " Total Talks");
+            Span talkCount = new Span(company.totalTalkCount() + " Total Talks");
             talkCount.addClassNames(
                 LumoUtility.FontWeight.MEDIUM,
                 LumoUtility.TextColor.PRIMARY
@@ -279,86 +256,37 @@ public class CompaniesView extends VerticalLayout {
         }
         
         // Click handler to show company details
-        card.addClickListener(e -> showCompanyDetails(company));
+        card.addClickListener(e -> showCompanyDetails(company.id()));
         
         return card;
     }
     
     private void updateCompanyList(Tab selectedTab) {
-        List<CompanyRecord> companies = companyService.getAllCompanies();
+        boolean filterSponsorsOnly = selectedTab == hallOfFameTab;
         
-        if (selectedTab == hallOfFameTab) {
-            // Filter to show only companies that were or are sponsors
-            companies = companies.stream()
-                .filter(company -> sponsorshipService.wasCompanyEverSponsor(company.id()))
-                .toList();
-        }
+        // Use the use case to get all data in one call
+        CompanyCardsWithSpeakersViewData viewData = displayCompanyCardsUseCase.execute(
+            new DisplayCompanyCardsWithSpeakersUseCase.Input(filterSponsorsOnly)
+        );
         
-        Map<Long, Integer> companyTalkCounts = calculateTalkCounts(companies);
-        displayCompanies(companies, companyTalkCounts);
+        displayCompanies(viewData.companies());
     }
     
-    private Map<Long, Integer> calculateTalkCounts(List<CompanyRecord> companies) {
-        Map<Long, Integer> companyTalkCounts = new HashMap<>();
-        
-        for (CompanyRecord company : companies) {
-            // Use a set to track unique talk IDs to avoid counting the same talk multiple times
-            java.util.Set<Long> uniqueTalkIds = new java.util.HashSet<>();
-            
-            List<SpeakerCompanyRecord> speakerCompanies = companyService.getAllSpeakersForCompany(company.id());
-            
-            for (SpeakerCompanyRecord speakerCompany : speakerCompanies) {
-                List<TalkRecord> talks = talkService.getTalksBySpeakerId(speakerCompany.speakerId());
-                // Add all talk IDs to the set - duplicates will be automatically ignored
-                for (TalkRecord talk : talks) {
-                    if (talk.id() != null) {
-                        uniqueTalkIds.add(talk.id());
-                    }
-                }
-            }
-            
-            // The size of the set is the number of unique talks
-            companyTalkCounts.put(company.id(), uniqueTalkIds.size());
-        }
-        
-        return companyTalkCounts;
-    }
-    
-    private void displayCompanies(List<CompanyRecord> companies, Map<Long, Integer> companyTalkCounts) {
+    private void displayCompanies(java.util.List<CompanyCardData> companies) {
         // Clear existing content
         companiesContainer.removeAll();
         
-        // Create a mutable copy for sorting
-        List<CompanyRecord> sortedCompanies = new ArrayList<>(companies);
-        
-        // Sort companies: sponsors first, then by number of talks (descending)
-        sortedCompanies.sort((c1, c2) -> {
-            boolean isSponsor1 = sponsorshipService.isCompanyCurrentSponsor(c1.id());
-            boolean isSponsor2 = sponsorshipService.isCompanyCurrentSponsor(c2.id());
-            
-            if (isSponsor1 && !isSponsor2) return -1;
-            if (!isSponsor1 && isSponsor2) return 1;
-            
-            int talks1 = companyTalkCounts.getOrDefault(c1.id(), 0);
-            int talks2 = companyTalkCounts.getOrDefault(c2.id(), 0);
-            return Integer.compare(talks2, talks1);
-        });
-        
-        // Create cards for each company
-        for (CompanyRecord company : sortedCompanies) {
-            Integer talkCount = companyTalkCounts.get(company.id());
-            boolean isCurrentSponsor = sponsorshipService.isCompanyCurrentSponsor(company.id());
-            boolean wasSponsor = sponsorshipService.wasCompanyEverSponsor(company.id());
-            
-            Div card = createCompanyCard(company, talkCount, isCurrentSponsor, wasSponsor);
+        // Create cards for each company (already sorted by the use case)
+        for (CompanyCardData company : companies) {
+            Div card = createCompanyCard(company);
             companiesContainer.add(card);
         }
     }
     
-    private void showCompanyDetails(CompanyRecord company) {
-        // Navigate to company detail view or open a dialog
-        // For now, we'll create a simple dialog
-        CompanyDetailDialog dialog = new CompanyDetailDialog(company, companyService, speakerService, talkService, getAllEventsSortedUseCase);
+    private void showCompanyDetails(Long companyId) {
+        // Load company and show detail dialog
+        CompanyRecord company = getCompanyByIdUseCase.execute(new GetCompanyByIdUseCase.Input(companyId));
+        CompanyDetailDialog dialog = new CompanyDetailDialog(company, getCompanyDetailsUseCase);
         dialog.open();
     }
 }

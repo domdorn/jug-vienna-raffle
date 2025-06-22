@@ -2,11 +2,12 @@ package com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.SponsorshipApplicationService;
+import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.SponsorshipPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.DisplaySponsorshipListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.dto.SponsorshipListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.dto.SponsorshipListAdminViewData.SponsorshipAdminItem;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -17,22 +18,16 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
+@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplaySponsorshipListUseCaseImpl implements DisplaySponsorshipListUseCase {
     
-    private final SponsorshipApplicationService sponsorshipApplicationService;
-    private final CompanyApplicationService companyApplicationService;
-    
-    public DisplaySponsorshipListUseCaseImpl(
-            SponsorshipApplicationService sponsorshipApplicationService,
-            CompanyApplicationService companyApplicationService) {
-        this.sponsorshipApplicationService = sponsorshipApplicationService;
-        this.companyApplicationService = companyApplicationService;
-    }
+    private final SponsorshipPort sponsorshipPort;
+    private final CompanyPort companyPort;
     
     @Override
     public SponsorshipListAdminViewData execute() {
-        List<SponsorshipRecord> sponsorships = sponsorshipApplicationService.getAllSponsorships();
+        List<SponsorshipRecord> sponsorships = sponsorshipPort.findAll();
         
         // Batch load all companies to avoid N+1 queries
         Map<Long, CompanyRecord> companyMap = loadCompanies(sponsorships);
@@ -63,7 +58,7 @@ public class DisplaySponsorshipListUseCaseImpl implements DisplaySponsorshipList
             .map(SponsorshipRecord::companyId)
             .distinct()
             .forEach(companyId -> {
-                companyApplicationService.getCompanyById(companyId)
+                companyPort.findById(companyId)
                     .ifPresent(company -> companyMap.put(companyId, company));
             });
         

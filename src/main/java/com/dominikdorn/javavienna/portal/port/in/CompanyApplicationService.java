@@ -21,8 +21,4 @@ public interface CompanyApplicationService {
 
     List<SpeakerCompanyRecord> getCompaniesForSpeaker(Long speakerId);
 
-    List<SpeakerCompanyRecord> getCurrentSpeakersForCompany(Long companyId);
-
-    List<SpeakerCompanyRecord> getAllSpeakersForCompany(Long companyId);
-
 }

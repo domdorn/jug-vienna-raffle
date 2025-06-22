@@ -1,25 +1,20 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
-import com.dominikdorn.javavienna.portal.port.in.CompanyApplicationService;
-import com.dominikdorn.javavienna.portal.port.in.SponsorshipApplicationService;
+import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.SponsorshipPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.CreateSponsorshipUseCase;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class CreateSponsorshipUseCaseImpl implements CreateSponsorshipUseCase {
     
-    private final SponsorshipApplicationService sponsorshipApplicationService;
-    private final CompanyApplicationService companyApplicationService;
-    
-    public CreateSponsorshipUseCaseImpl(
-            SponsorshipApplicationService sponsorshipApplicationService,
-            CompanyApplicationService companyApplicationService) {
-        this.sponsorshipApplicationService = sponsorshipApplicationService;
-        this.companyApplicationService = companyApplicationService;
-    }
+    private final SponsorshipPort sponsorshipPort;
+    private final CompanyPort companyPort;
     
     @Override
     public Result execute(Input input) {
@@ -34,7 +29,7 @@ public class CreateSponsorshipUseCaseImpl implements CreateSponsorshipUseCase {
             }
             
             // Validate company exists
-            var companyOpt = companyApplicationService.getCompanyById(input.companyId());
+            var companyOpt = companyPort.findById(input.companyId());
             if (companyOpt.isEmpty()) {
                 return Result.createFailure("Company not found");
             }
@@ -46,7 +41,7 @@ public class CreateSponsorshipUseCaseImpl implements CreateSponsorshipUseCase {
             }
             
             // Check for overlapping sponsorships
-            var existingSponsorships = sponsorshipApplicationService.getSponsorshipsByCompany(input.companyId());
+            var existingSponsorships = sponsorshipPort.findByCompanyId(input.companyId());
             for (SponsorshipRecord existing : existingSponsorships) {
                 if (datesOverlap(existing, input.fromDate(), input.toDate())) {
                     return Result.createFailure("This company already has a sponsorship during this period");
@@ -62,7 +57,7 @@ public class CreateSponsorshipUseCaseImpl implements CreateSponsorshipUseCase {
                 input.notes()
             );
             
-            SponsorshipRecord savedSponsorship = sponsorshipApplicationService.saveSponsorship(newSponsorship);
+            SponsorshipRecord savedSponsorship = sponsorshipPort.save(newSponsorship);
             
             return Result.createSuccess(savedSponsorship);
         } catch (Exception e) {

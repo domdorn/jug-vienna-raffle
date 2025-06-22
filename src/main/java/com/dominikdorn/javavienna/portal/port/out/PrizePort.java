@@ -17,9 +17,23 @@ public interface PrizePort {
     Optional<PrizeRecord> getPrizeById(Long id);
     
     /**
+     * Find a prize by ID (alias for getPrizeById)
+     */
+    default Optional<PrizeRecord> findById(Long id) {
+        return getPrizeById(id);
+    }
+    
+    /**
      * Get prizes for an event
      */
     List<PrizeRecord> getPrizesForEvent(Long eventId);
+    
+    /**
+     * Find prizes by event ID (alias for getPrizesForEvent)
+     */
+    default List<PrizeRecord> findByEventId(Long eventId) {
+        return getPrizesForEvent(eventId);
+    }
 
 
     /**

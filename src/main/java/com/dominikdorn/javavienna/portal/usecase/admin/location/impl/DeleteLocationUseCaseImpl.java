@@ -1,19 +1,17 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.location.impl;
 
-import com.dominikdorn.javavienna.portal.port.in.LocationApplicationService;
+import com.dominikdorn.javavienna.portal.port.out.LocationPersistencePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.DeleteLocationUseCase;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class DeleteLocationUseCaseImpl implements DeleteLocationUseCase {
     
-    private final LocationApplicationService locationApplicationService;
-    
-    public DeleteLocationUseCaseImpl(LocationApplicationService locationApplicationService) {
-        this.locationApplicationService = locationApplicationService;
-    }
+    private final LocationPersistencePort locationPort;
     
     @Override
     public Result execute(Input input) {
@@ -24,7 +22,7 @@ public class DeleteLocationUseCaseImpl implements DeleteLocationUseCase {
             }
             
             // Check if the location exists
-            var locationOpt = locationApplicationService.getLocationById(input.locationId());
+            var locationOpt = locationPort.findById(input.locationId());
             if (locationOpt.isEmpty()) {
                 return Result.deleteFailure("Location not found");
             }
@@ -37,11 +35,11 @@ public class DeleteLocationUseCaseImpl implements DeleteLocationUseCase {
             }
             
             // TODO: Check if location is being used by any events
-            // This would require a check with EventApplicationService or EventPort
+            // This would require a check with EventDraftPort
             // For now, we'll proceed with deletion
             
             // Delete the location
-            locationApplicationService.deleteLocation(input.locationId());
+            locationPort.deleteById(input.locationId());
             
             return Result.deleteSuccess();
         } catch (Exception e) {

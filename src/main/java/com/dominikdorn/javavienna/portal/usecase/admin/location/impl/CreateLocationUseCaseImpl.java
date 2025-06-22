@@ -1,20 +1,18 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.location.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.LocationRecord;
-import com.dominikdorn.javavienna.portal.port.in.LocationApplicationService;
+import com.dominikdorn.javavienna.portal.port.out.LocationPersistencePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.CreateLocationUseCase;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 @Service
+@RequiredArgsConstructor
 @Transactional
 public class CreateLocationUseCaseImpl implements CreateLocationUseCase {
     
-    private final LocationApplicationService locationApplicationService;
-    
-    public CreateLocationUseCaseImpl(LocationApplicationService locationApplicationService) {
-        this.locationApplicationService = locationApplicationService;
-    }
+    private final LocationPersistencePort locationPort;
     
     @Override
     public Result execute(Input input) {
@@ -34,7 +32,7 @@ public class CreateLocationUseCaseImpl implements CreateLocationUseCase {
             
             // Check if a location with the same Meetup venue ID already exists
             if (input.meetupVenueId() != null && !input.meetupVenueId().isBlank()) {
-                var existing = locationApplicationService.getLocationByMeetupVenueId(input.meetupVenueId());
+                var existing = locationPort.findByMeetupVenueId(input.meetupVenueId());
                 if (existing.isPresent()) {
                     return Result.createFailure("A location with this Meetup venue ID already exists");
                 }
@@ -42,7 +40,7 @@ public class CreateLocationUseCaseImpl implements CreateLocationUseCase {
             
             // If this location should be default, unset the current default
             if (input.isDefault()) {
-                var currentDefault = locationApplicationService.getDefaultLocation();
+                var currentDefault = locationPort.findDefaultLocation();
                 if (currentDefault.isPresent()) {
                     var updated = currentDefault.get().withUpdatedDetails(
                         currentDefault.get().name(),
@@ -56,7 +54,7 @@ public class CreateLocationUseCaseImpl implements CreateLocationUseCase {
                         currentDefault.get().accessNotes(),
                         false
                     );
-                    locationApplicationService.saveLocation(updated);
+                    locationPort.save(updated);
                 }
             }
             
@@ -75,7 +73,7 @@ public class CreateLocationUseCaseImpl implements CreateLocationUseCase {
                 input.isDefault()
             );
             
-            LocationRecord savedLocation = locationApplicationService.saveLocation(newLocation);
+            LocationRecord savedLocation = locationPort.save(newLocation);
             
             return Result.createSuccess(savedLocation);
         } catch (Exception e) {
