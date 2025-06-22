@@ -1,15 +1,11 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.MeetupImportDialog;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.DisplayEventListAdminUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.DuplicateEventUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.PublishEventToMeetupUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.SyncEventWithMeetupUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.dto.EventListAdminViewData;
-import com.dominikdorn.javavienna.portal.port.in.MeetupAPIService;
-import com.dominikdorn.javavienna.portal.usecase.participant.GetEventByMeetupIdUseCase;
-import com.dominikdorn.javavienna.portal.usecase.participant.ImportEventUseCase;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -49,9 +45,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
     private final DuplicateEventUseCase duplicateEventUseCase;
     private final PublishEventToMeetupUseCase publishEventToMeetupUseCase;
     private final SyncEventWithMeetupUseCase syncEventWithMeetupUseCase;
-    private final MeetupAPIService meetupAPIService;
-    private final GetEventByMeetupIdUseCase getEventByMeetupIdUseCase;
-    private final ImportEventUseCase importEventUseCase;
+    private final GraalVMFriendlyDialogService dialogService;
     
     private EventListAdminViewData currentViewData;
 
@@ -60,16 +54,12 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
             DuplicateEventUseCase duplicateEventUseCase,
             PublishEventToMeetupUseCase publishEventToMeetupUseCase,
             SyncEventWithMeetupUseCase syncEventWithMeetupUseCase,
-            MeetupAPIService meetupAPIService,
-            GetEventByMeetupIdUseCase getEventByMeetupIdUseCase,
-            ImportEventUseCase importEventUseCase) {
+            GraalVMFriendlyDialogService dialogService) {
         this.displayEventListAdminUseCase = displayEventListAdminUseCase;
         this.duplicateEventUseCase = duplicateEventUseCase;
         this.publishEventToMeetupUseCase = publishEventToMeetupUseCase;
         this.syncEventWithMeetupUseCase = syncEventWithMeetupUseCase;
-        this.meetupAPIService = meetupAPIService;
-        this.getEventByMeetupIdUseCase = getEventByMeetupIdUseCase;
-        this.importEventUseCase = importEventUseCase;
+        this.dialogService = dialogService;
 
         // Header with breadcrumb
         VerticalLayout headerContainer = new VerticalLayout();
@@ -295,12 +285,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
 
 
     private void openImportDialog() {
-        MeetupImportDialog importDialog = new MeetupImportDialog(
-            meetupAPIService,
-            getEventByMeetupIdUseCase,
-            importEventUseCase,
-            this::refreshEvents
-        );
+        var importDialog = dialogService.createMeetupImportDialog(this::refreshEvents);
         importDialog.open();
     }
 
