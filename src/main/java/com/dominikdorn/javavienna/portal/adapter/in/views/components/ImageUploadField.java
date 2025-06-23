@@ -23,6 +23,7 @@ import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Base64;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -133,9 +134,20 @@ public class ImageUploadField extends VerticalLayout {
     
     private void processCroppedImage(String croppedData) {
         try {
+            log.debug("Processing cropped image data: {}", croppedData != null ? croppedData.substring(0, Math.min(50, croppedData.length())) + "..." : "null");
+            
+            if (croppedData == null || croppedData.isEmpty()) {
+                log.error("Cropped data is null or empty");
+                Notification.show("No cropped data received", 3000, Notification.Position.BOTTOM_CENTER)
+                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                return;
+            }
+            
             // Extract base64 data
             String base64Data = croppedData.substring(croppedData.indexOf(",") + 1);
             byte[] imageBytes = Base64.getDecoder().decode(base64Data);
+            
+            log.debug("Decoded image bytes: {} bytes", imageBytes.length);
             
             // Save image through service
             ImageRecord savedImage = imageService.saveImage(
@@ -144,6 +156,8 @@ public class ImageUploadField extends VerticalLayout {
                 "image/jpeg",
                 imageBytes.length
             );
+            
+            log.info("Saved image with UUID: {}", savedImage.uuid());
             
             // Update current image
             setCurrentImage(savedImage);
@@ -240,8 +254,16 @@ public class ImageUploadField extends VerticalLayout {
                 ImageRecord image = imageService.getImage(imageUuid);
                 setCurrentImage(image);
                 
-                // Store image data for potential re-cropping
-                tempImageData = "/api/images/" + imageUuid;
+                // Convert image to base64 for potential re-cropping
+                Optional<byte[]> imageBytesOpt = imageService.getImageData(imageUuid);
+                if (imageBytesOpt.isPresent()) {
+                    byte[] imageBytes = imageBytesOpt.get();
+                    String mimeType = image.contentType() != null ? image.contentType() : "image/jpeg";
+                    tempImageData = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(imageBytes);
+                } else {
+                    log.warn("Could not load image data for UUID: {}", imageUuid);
+                    tempImageData = null;
+                }
             } catch (Exception e) {
                 log.error("Error loading image: " + imageUuid, e);
                 clearImage();

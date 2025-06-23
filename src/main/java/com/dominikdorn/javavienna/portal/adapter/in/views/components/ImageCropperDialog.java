@@ -13,6 +13,8 @@ import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import elemental.json.Json;
 import elemental.json.JsonObject;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.util.Base64;
 import java.util.function.Consumer;
@@ -22,6 +24,8 @@ import java.util.function.Consumer;
  * This provides a Vaadin wrapper around the React component for image cropping functionality.
  */
 public class ImageCropperDialog extends Dialog {
+    
+    private static final Logger log = LoggerFactory.getLogger(ImageCropperDialog.class);
     
     private final ImageCropperComponent cropper;
     private final Consumer<String> onCropComplete;
@@ -35,14 +39,14 @@ public class ImageCropperDialog extends Dialog {
         setModal(true);
         setDraggable(false);
         setResizable(false);
-        setWidth("800px");
-        setHeight("600px");
+        setWidth("1400px");
+        setHeight("700px");
         
         // Create the React cropper component
         cropper = new ImageCropperComponent();
         cropper.setImageSrc(imageData);
         cropper.setWidthFull();
-        cropper.setHeight("500px");
+        cropper.setHeight("600px");
         
         // Create container
         VerticalLayout content = new VerticalLayout();
@@ -62,11 +66,14 @@ public class ImageCropperDialog extends Dialog {
     }
     
     private void performCrop() {
+        log.debug("Performing crop operation");
         cropper.getCroppedImage(croppedData -> {
+            log.debug("Received cropped data: {}", croppedData != null ? croppedData.substring(0, Math.min(50, croppedData.length())) + "..." : "null");
             if (croppedData != null && !croppedData.isEmpty()) {
                 onCropComplete.accept(croppedData);
                 close();
             } else {
+                log.error("Cropped data is null or empty");
                 Notification.show("Failed to crop image", 3000, Notification.Position.BOTTOM_CENTER);
             }
         });
@@ -77,7 +84,7 @@ public class ImageCropperDialog extends Dialog {
      */
     @Tag("image-cropper")
     @JsModule("./components/image-cropper/ImageCropperWrapper.tsx")
-    @NpmPackage(value = "react-image-crop", version = "10.1.8")
+    @NpmPackage(value = "react-image-crop", version = "11.0.7")
     public static class ImageCropperComponent extends Component implements HasSize {
         
         public ImageCropperComponent() {
@@ -90,12 +97,15 @@ public class ImageCropperDialog extends Dialog {
         
         public void getCroppedImage(Consumer<String> callback) {
             getElement().callJsFunction("getCroppedImage").then(result -> {
-                if (result != null) {
+                if (result != null && !result.asString().equals("null")) {
                     String croppedData = result.asString();
                     callback.accept(croppedData);
                 } else {
                     callback.accept(null);
                 }
+            }, error -> {
+                // Log the error and call callback with null
+                callback.accept(null);
             });
         }
         

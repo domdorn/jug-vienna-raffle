@@ -21,7 +21,7 @@
     "proj4": "2.15.0",
     "react": "18.3.1",
     "react-dom": "18.3.1",
-    "react-image-crop": "10.1.8",
+    "react-image-crop": "11.0.7",
     "react-router": "7.2.0",
     "react-spin-wheel": "0.0.7"
   },
@@ -66,7 +66,7 @@
       "proj4": "2.15.0",
       "react": "18.3.1",
       "react-dom": "18.3.1",
-      "react-image-crop": "10.1.8",
+      "react-image-crop": "11.0.7",
       "react-router": "7.2.0",
       "react-spin-wheel": "0.0.7"
     },
@@ -91,7 +91,7 @@
       "workbox-core": "7.3.0",
       "workbox-precaching": "7.3.0"
     },
-    "hash": "d469f04f95275b576a25e90faccf851a367c535a56d4cd418396590513f3742b"
+    "hash": "aac140f917187126b979998af9354f374da987d17077752a088721feaaebfd9c"
   },
   "overrides": {
     "@vaadin/bundles": "$@vaadin/bundles",
@@ -107,13 +107,13 @@
     "@polymer/polymer": "$@polymer/polymer",
     "react": "$react",
     "react-router": "$react-router",
-    "react-image-crop": "$react-image-crop",
     "date-fns": "$date-fns",
     "proj4": "$proj4",
     "@vaadin/vaadin-themable-mixin": "$@vaadin/vaadin-themable-mixin",
     "@vaadin/vaadin-lumo-styles": "$@vaadin/vaadin-lumo-styles",
     "@vaadin/vaadin-material-styles": "$@vaadin/vaadin-material-styles",
     "react-spin-wheel": "$react-spin-wheel",
-    "@lottiefiles/dotlottie-wc": "$@lottiefiles/dotlottie-wc"
+    "@lottiefiles/dotlottie-wc": "$@lottiefiles/dotlottie-wc",
+    "react-image-crop": "$react-image-crop"
   }
 }
