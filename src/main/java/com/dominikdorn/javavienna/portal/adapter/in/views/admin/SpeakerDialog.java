@@ -99,7 +99,7 @@ public class SpeakerDialog extends Dialog {
         setModal(true);
         setDraggable(false);
         setResizable(false);
-        setWidth("800px");
+        setWidth("900px");
         setMaxHeight("90vh");
         
         add(createFormLayout());
@@ -194,15 +194,31 @@ public class SpeakerDialog extends Dialog {
         configureCompanyGrid();
         configureCompanyForm();
         
-        HorizontalLayout companyFormLayout = new HorizontalLayout();
-        companyFormLayout.setWidthFull();
-        companyFormLayout.setAlignItems(FlexComponent.Alignment.END);
-        companyFormLayout.add(companyComboBox, jobTitleField, startDatePicker, endDatePicker);
+        // Use FormLayout for better responsive design
+        FormLayout companyFormLayout = new FormLayout();
+        companyFormLayout.setResponsiveSteps(
+            new FormLayout.ResponsiveStep("0", 1),
+            new FormLayout.ResponsiveStep("400px", 2),
+            new FormLayout.ResponsiveStep("600px", 4)
+        );
         
-        Button addCompanyButton = new Button("Add", VaadinIcon.PLUS.create());
+        companyComboBox.setLabel("Company");
+        jobTitleField.setLabel("Job Title");
+        startDatePicker.setLabel("Start Date");
+        endDatePicker.setLabel("End Date");
+        
+        companyFormLayout.add(companyComboBox, 2);
+        companyFormLayout.add(jobTitleField, 2);
+        companyFormLayout.add(startDatePicker);
+        companyFormLayout.add(endDatePicker);
+        
+        Button addCompanyButton = new Button("Add Company", VaadinIcon.PLUS.create());
         addCompanyButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
         addCompanyButton.addClickListener(e -> addCompanyRelationship());
-        companyFormLayout.add(addCompanyButton);
+        
+        HorizontalLayout buttonLayout = new HorizontalLayout(addCompanyButton);
+        buttonLayout.setWidthFull();
+        buttonLayout.setJustifyContentMode(FlexComponent.JustifyContentMode.END);
         
         VerticalLayout layout = new VerticalLayout(
             formLayout, 
@@ -210,6 +226,7 @@ public class SpeakerDialog extends Dialog {
             socialLayout,
             companyHeader,
             companyFormLayout,
+            buttonLayout,
             companyGrid
         );
         layout.setPadding(false);
@@ -264,6 +281,10 @@ public class SpeakerDialog extends Dialog {
         jobTitleField.setWidthFull();
         startDatePicker.setWidthFull();
         endDatePicker.setWidthFull();
+        
+        // Set date format to DD.MM.YYYY (German/Austrian format)
+        startDatePicker.setLocale(java.util.Locale.GERMAN);
+        endDatePicker.setLocale(java.util.Locale.GERMAN);
         
         // Set end date to null when marking as current
         endDatePicker.addValueChangeListener(e -> {
