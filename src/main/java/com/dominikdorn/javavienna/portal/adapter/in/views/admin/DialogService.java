@@ -15,6 +15,7 @@ import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
 import com.vaadin.flow.component.dialog.Dialog;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -46,6 +47,7 @@ public class DialogService {
     private final GetCompanyByIdUseCase getCompanyByIdUseCase;
     private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
     private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
+    private final ImageServicePort imageServicePort;
     
     @Autowired
     public DialogService(
@@ -59,7 +61,8 @@ public class DialogService {
             GetAllCompaniesUseCase getAllCompaniesUseCase,
             GetCompanyByIdUseCase getCompanyByIdUseCase,
             DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
-            GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase) {
+            GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
+            ImageServicePort imageServicePort) {
         
         this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
         this.saveSpeakerUseCase = saveSpeakerUseCase;
@@ -72,6 +75,7 @@ public class DialogService {
         this.getCompanyByIdUseCase = getCompanyByIdUseCase;
         this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
         this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
+        this.imageServicePort = imageServicePort;
     }
     
     /**
@@ -94,6 +98,7 @@ public class DialogService {
             getCompanyByIdUseCase,
             displaySpeakerBadgeListUseCase,
             getBadgesForSpeakerUseCase,
+            imageServicePort,
             saveHandler
         );
     }
@@ -112,7 +117,8 @@ public class DialogService {
             getAllCompaniesUseCase,
             getCompanyByIdUseCase,
             displaySpeakerBadgeListUseCase,
-            getBadgesForSpeakerUseCase
+            getBadgesForSpeakerUseCase,
+            imageServicePort
         );
     }
     

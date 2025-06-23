@@ -26,6 +26,10 @@ public class Speaker extends AbstractEntity {
 
     @Column(name = "profile_pic_url")
     private String profilePicUrl;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "profile_image_id")
+    private Image profileImage;
 
     @Size(max = 255)
     @Column(name = "linkedin_url")

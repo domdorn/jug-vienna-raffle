@@ -26,6 +26,10 @@ public class Company extends AbstractEntity {
     @Size(max = 500)
     @Column(name = "logo_url")
     private String logoUrl;
+    
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "logo_image_id")
+    private Image logoImage;
 
     @Size(max = 500)
     @Column(name = "website_url")

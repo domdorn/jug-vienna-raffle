@@ -1,12 +1,14 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record SpeakerRecord(
     Long id,
     String name,
     String bio,
     String profilePicUrl,
+    UUID profileImageUuid,
     String linkedinUrl,
     String twitterHandle,
     String githubHandle,
@@ -30,6 +32,7 @@ public record SpeakerRecord(
             null,
             null,
             null,
+            null,
             true,
             LocalDateTime.now(),
             LocalDateTime.now()
@@ -38,7 +41,7 @@ public record SpeakerRecord(
     
     public SpeakerRecord withId(Long id) {
         return new SpeakerRecord(
-            id, name, bio, profilePicUrl,
+            id, name, bio, profilePicUrl, profileImageUuid,
             linkedinUrl, twitterHandle, githubHandle, websiteUrl,
             active, createdAt, updatedAt
         );
@@ -46,7 +49,7 @@ public record SpeakerRecord(
     
     public SpeakerRecord withUpdatedAt(LocalDateTime updatedAt) {
         return new SpeakerRecord(
-            id, name, bio, profilePicUrl,
+            id, name, bio, profilePicUrl, profileImageUuid,
             linkedinUrl, twitterHandle, githubHandle, websiteUrl,
             active, createdAt, updatedAt
         );
@@ -54,7 +57,7 @@ public record SpeakerRecord(
     
     public SpeakerRecord deactivate() {
         return new SpeakerRecord(
-            id, name, bio, profilePicUrl,
+            id, name, bio, profilePicUrl, profileImageUuid,
             linkedinUrl, twitterHandle, githubHandle, websiteUrl,
             false, createdAt, LocalDateTime.now()
         );

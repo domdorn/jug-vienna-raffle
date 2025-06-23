@@ -156,6 +156,7 @@ class DisplayTalkListUseCaseImplTest {
             name,
             null, // bio
             null, // profilePicUrl
+            null, // profileImageUuid
             null, // linkedinUrl
             null, // twitterHandle
             null, // githubHandle

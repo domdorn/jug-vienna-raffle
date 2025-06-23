@@ -241,9 +241,10 @@ class DisplayCompanyListWithStatsUseCaseImplTest {
         return new CompanyRecord(
             id,
             name,
-            "Description of " + name,
-            null,
+            null, // logoUrl
+            null, // logoImageUuid
             "https://example.com",
+            "Description of " + name,
             LocalDateTime.now(),
             LocalDateTime.now()
         );

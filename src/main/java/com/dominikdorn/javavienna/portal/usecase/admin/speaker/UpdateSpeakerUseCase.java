@@ -2,6 +2,7 @@ package com.dominikdorn.javavienna.portal.usecase.admin.speaker;
 
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.usecase.UseCase;
+import java.util.UUID;
 
 /**
  * Use case for updating an existing speaker.
@@ -13,6 +14,7 @@ public interface UpdateSpeakerUseCase extends UseCase<UpdateSpeakerUseCase.Input
         String name,
         String bio,
         String profilePicUrl,
+        UUID profileImageUuid,
         String linkedinUrl,
         String twitterHandle,
         String githubHandle,

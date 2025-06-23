@@ -10,6 +10,8 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
+import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
+import com.dominikdorn.javavienna.portal.adapter.in.views.components.ImageUploadField;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -52,6 +54,7 @@ public class SpeakerDialog extends Dialog {
     private final DatePicker endDatePicker = new DatePicker("End Date");
     private final List<CompanyRelationship> companyRelationships = new ArrayList<>();
     private final TextField profilePicUrlField = new TextField("Profile Picture URL");
+    private ImageUploadField profileImageField;
     private final TextArea bioField = new TextArea("Bio");
     private final TextField linkedinUrlField = new TextField("LinkedIn URL");
     private final TextField twitterHandleField = new TextField("Twitter Handle");
@@ -75,7 +78,8 @@ public class SpeakerDialog extends Dialog {
                         GetAllCompaniesUseCase getAllCompaniesUseCase,
                         GetCompanyByIdUseCase getCompanyByIdUseCase,
                         DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
-                        GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase) {
+                        GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
+                        ImageServicePort imageService) {
         this.saveHandler = saveHandler;
         this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
         this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
@@ -84,6 +88,12 @@ public class SpeakerDialog extends Dialog {
         this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
         this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
         this.originalSpeaker = speaker;
+        this.profileImageField = new ImageUploadField(imageService);
+        this.profileImageField.setOnImageChange(image -> {
+            if (binder.getBean() != null) {
+                binder.getBean().setProfileImageUuid(image != null ? image.uuid() : null);
+            }
+        });
         
         setHeaderTitle(speaker == null ? "Add Speaker" : "Edit Speaker");
         setModal(true);
@@ -131,6 +141,7 @@ public class SpeakerDialog extends Dialog {
         
         profilePicUrlField.setWidthFull();
         profilePicUrlField.setPlaceholder("https://example.com/profile.jpg");
+        profilePicUrlField.setVisible(false); // Hide the URL field, keep for backward compatibility
         
         bioField.setWidthFull();
         bioField.setHeight("100px");
@@ -157,7 +168,7 @@ public class SpeakerDialog extends Dialog {
         );
         
         formLayout.add(nameField, 2);
-        formLayout.add(profilePicUrlField, 2);
+        formLayout.add(profileImageField, 2);
         formLayout.add(bioField, 2);
         formLayout.add(badgesField, 2);
         
@@ -362,6 +373,7 @@ public class SpeakerDialog extends Dialog {
         SpeakerFormBean bean = new SpeakerFormBean();
         bean.setName(speaker.name());
         bean.setProfilePicUrl(speaker.profilePicUrl());
+        bean.setProfileImageUuid(speaker.profileImageUuid());
         bean.setBio(speaker.bio());
         bean.setLinkedinUrl(speaker.linkedinUrl());
         bean.setTwitterHandle(speaker.twitterHandle());
@@ -369,6 +381,11 @@ public class SpeakerDialog extends Dialog {
         bean.setWebsiteUrl(speaker.websiteUrl());
         
         binder.setBean(bean);
+        
+        // Set the image in the upload field if available
+        if (speaker.profileImageUuid() != null) {
+            profileImageField.setImage(speaker.profileImageUuid());
+        }
     }
     
     private void save() {
@@ -390,6 +407,7 @@ public class SpeakerDialog extends Dialog {
                     bean.getName(),
                     bean.getBio(),
                     bean.getProfilePicUrl(),
+                    profileImageField.getCurrentImageUuid(),
                     bean.getLinkedinUrl(),
                     bean.getTwitterHandle(),
                     bean.getGithubHandle(),
@@ -405,6 +423,7 @@ public class SpeakerDialog extends Dialog {
                     bean.getName(),
                     bean.getBio(),
                     bean.getProfilePicUrl(),
+                    profileImageField.getCurrentImageUuid(),
                     bean.getLinkedinUrl(),
                     bean.getTwitterHandle(),
                     bean.getGithubHandle(),
@@ -430,6 +449,7 @@ public class SpeakerDialog extends Dialog {
     public static class SpeakerFormBean {
         private String name;
         private String profilePicUrl;
+        private java.util.UUID profileImageUuid;
         private String bio;
         private String linkedinUrl;
         private String twitterHandle;
@@ -457,6 +477,9 @@ public class SpeakerDialog extends Dialog {
         
         public String getWebsiteUrl() { return websiteUrl; }
         public void setWebsiteUrl(String websiteUrl) { this.websiteUrl = websiteUrl; }
+        
+        public java.util.UUID getProfileImageUuid() { return profileImageUuid; }
+        public void setProfileImageUuid(java.util.UUID profileImageUuid) { this.profileImageUuid = profileImageUuid; }
     }
     
     private void loadAvailableBadges() {

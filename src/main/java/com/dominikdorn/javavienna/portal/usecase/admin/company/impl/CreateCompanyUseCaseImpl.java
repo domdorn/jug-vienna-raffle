@@ -38,9 +38,10 @@ public class CreateCompanyUseCaseImpl implements CreateCompanyUseCase {
             CompanyRecord newCompany = new CompanyRecord(
                 null,
                 input.name().trim(),
-                input.description(),
                 input.logoUrl(),
+                input.logoImageUuid(),
                 input.websiteUrl(),
+                input.description(),
                 LocalDateTime.now(),
                 LocalDateTime.now()
             );

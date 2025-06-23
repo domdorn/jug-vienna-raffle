@@ -1,0 +1,31 @@
+.image-cropper-container {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.crop-area {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: auto;
+}
+
+.crop-preview {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 100px;
+}
+
+.preview-container {
+  text-align: center;
+}
+
+.preview-container h4 {
+  margin: 0 0 10px 0;
+  color: var(--lumo-secondary-text-color);
+}

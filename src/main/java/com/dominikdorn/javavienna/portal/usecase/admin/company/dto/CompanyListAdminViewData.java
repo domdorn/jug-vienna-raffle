@@ -19,6 +19,7 @@ public record CompanyListAdminViewData(
         String name,
         String description,
         String logoUrl,
+        java.util.UUID logoImageUuid,
         String websiteUrl,
         int currentSpeakerCount,
         int totalSpeakerCount,

@@ -12,6 +12,7 @@ import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
 import org.springframework.stereotype.Component;
 
 import java.util.function.Consumer;
@@ -37,6 +38,7 @@ public class TalkDialogService {
     private final GetCompanyByIdUseCase getCompanyByIdUseCase;
     private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
     private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
+    private final ImageServicePort imageServicePort;
     
     public TalkDialogService(
             CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase,
@@ -49,7 +51,8 @@ public class TalkDialogService {
             GetAllCompaniesUseCase getAllCompaniesUseCase,
             GetCompanyByIdUseCase getCompanyByIdUseCase,
             DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
-            GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase) {
+            GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
+            ImageServicePort imageServicePort) {
         
         this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
         this.saveSpeakerUseCase = saveSpeakerUseCase;
@@ -62,6 +65,7 @@ public class TalkDialogService {
         this.getCompanyByIdUseCase = getCompanyByIdUseCase;
         this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
         this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
+        this.imageServicePort = imageServicePort;
     }
     
     public TalkDialog createDialog(TalkRecord talk, String eventDescription, Consumer<TalkRecord> saveHandler) {
@@ -80,6 +84,7 @@ public class TalkDialogService {
             getCompanyByIdUseCase,
             displaySpeakerBadgeListUseCase,
             getBadgesForSpeakerUseCase,
+            imageServicePort,
             saveHandler
         );
     }

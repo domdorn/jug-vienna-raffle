@@ -1,0 +1,276 @@
+package com.dominikdorn.javavienna.portal.adapter.in.views.components;
+
+import com.dominikdorn.javavienna.portal.domain.model.ImageRecord;
+import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
+import com.vaadin.flow.component.button.Button;
+import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.html.Div;
+import com.vaadin.flow.component.html.Image;
+import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.icon.Icon;
+import com.vaadin.flow.component.icon.VaadinIcon;
+import com.vaadin.flow.component.notification.Notification;
+import com.vaadin.flow.component.notification.NotificationVariant;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
+import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.upload.Upload;
+import com.vaadin.flow.component.upload.receivers.MemoryBuffer;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+import java.io.ByteArrayInputStream;
+import java.io.IOException;
+import java.io.InputStream;
+import java.util.Base64;
+import java.util.UUID;
+import java.util.function.Consumer;
+
+/**
+ * Custom field for uploading and managing images with cropping support.
+ */
+public class ImageUploadField extends VerticalLayout {
+    
+    private static final Logger log = LoggerFactory.getLogger(ImageUploadField.class);
+    private static final long MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+    
+    private final ImageServicePort imageService;
+    private final Upload upload;
+    private final MemoryBuffer buffer;
+    private final Div previewContainer;
+    private final Button cropButton;
+    private final Button removeButton;
+    
+    private ImageRecord currentImage;
+    private String tempImageData;
+    private Consumer<ImageRecord> onImageChange;
+    
+    public ImageUploadField(ImageServicePort imageService) {
+        this.imageService = imageService;
+        this.buffer = new MemoryBuffer();
+        this.upload = new Upload(buffer);
+        this.previewContainer = new Div();
+        this.cropButton = new Button("Crop", VaadinIcon.CROP.create());
+        this.removeButton = new Button("Remove", VaadinIcon.TRASH.create());
+        
+        configureUpload();
+        configureLayout();
+    }
+    
+    private void configureUpload() {
+        upload.setMaxFiles(1);
+        upload.setMaxFileSize((int) MAX_FILE_SIZE);
+        upload.setAcceptedFileTypes("image/jpeg", "image/jpg", "image/png", "image/gif");
+        
+        upload.addSucceededListener(event -> {
+            try {
+                String fileName = event.getFileName();
+                String mimeType = event.getMIMEType();
+                InputStream inputStream = buffer.getInputStream();
+                
+                // Read the file data
+                byte[] imageBytes = inputStream.readAllBytes();
+                
+                // Convert to base64 for temporary storage and cropping
+                tempImageData = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(imageBytes);
+                
+                // Show cropper dialog
+                openCropperDialog(tempImageData);
+                
+            } catch (IOException e) {
+                log.error("Error processing uploaded file", e);
+                Notification.show("Error uploading file: " + e.getMessage(), 3000, Notification.Position.BOTTOM_CENTER)
+                    .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            }
+        });
+        
+        upload.addFileRejectedListener(event -> {
+            String errorMessage = event.getErrorMessage();
+            Notification.show(errorMessage, 3000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        });
+        
+        upload.getElement().addEventListener("file-remove", e -> {
+            clearImage();
+        });
+    }
+    
+    private void configureLayout() {
+        setPadding(false);
+        setSpacing(true);
+        
+        previewContainer.addClassName("image-preview-container");
+        previewContainer.getStyle()
+            .set("border", "1px solid var(--lumo-contrast-20pct)")
+            .set("border-radius", "var(--lumo-border-radius)")
+            .set("padding", "var(--lumo-space-m)")
+            .set("background-color", "var(--lumo-contrast-5pct)");
+        
+        cropButton.addThemeVariants(ButtonVariant.LUMO_SMALL);
+        cropButton.setVisible(false);
+        cropButton.addClickListener(e -> {
+            if (tempImageData != null) {
+                openCropperDialog(tempImageData);
+            }
+        });
+        
+        removeButton.addThemeVariants(ButtonVariant.LUMO_SMALL, ButtonVariant.LUMO_ERROR);
+        removeButton.setVisible(false);
+        removeButton.addClickListener(e -> clearImage());
+        
+        updatePreview();
+        
+        add(upload, previewContainer);
+    }
+    
+    private void openCropperDialog(String imageData) {
+        ImageCropperDialog dialog = new ImageCropperDialog(imageData, croppedData -> {
+            // Handle cropped image
+            processCroppedImage(croppedData);
+        });
+        dialog.open();
+    }
+    
+    private void processCroppedImage(String croppedData) {
+        try {
+            // Extract base64 data
+            String base64Data = croppedData.substring(croppedData.indexOf(",") + 1);
+            byte[] imageBytes = Base64.getDecoder().decode(base64Data);
+            
+            // Save image through service
+            ImageRecord savedImage = imageService.saveImage(
+                new ByteArrayInputStream(imageBytes),
+                "profile-image.jpg",
+                "image/jpeg",
+                imageBytes.length
+            );
+            
+            // Update current image
+            setCurrentImage(savedImage);
+            
+            // Clear temp data
+            tempImageData = null;
+            
+            Notification.show("Image uploaded successfully", 3000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                
+        } catch (Exception e) {
+            log.error("Error saving cropped image", e);
+            Notification.show("Error saving image: " + e.getMessage(), 3000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        }
+    }
+    
+    private void updatePreview() {
+        previewContainer.removeAll();
+        
+        if (currentImage != null) {
+            VerticalLayout content = new VerticalLayout();
+            content.setPadding(false);
+            content.setSpacing(true);
+            content.setDefaultHorizontalComponentAlignment(FlexComponent.Alignment.CENTER);
+            
+            // Image preview
+            Image preview = new Image();
+            preview.setSrc("/api/images/" + currentImage.uuid());
+            preview.setAlt("Uploaded image");
+            preview.setMaxWidth("200px");
+            preview.setMaxHeight("200px");
+            preview.getStyle()
+                .set("border-radius", "var(--lumo-border-radius)")
+                .set("object-fit", "cover");
+            
+            // Image info
+            Span info = new Span(String.format("Size: %.1f KB", currentImage.fileSize() / 1024.0));
+            info.getStyle().set("font-size", "var(--lumo-font-size-s)");
+            
+            // Action buttons
+            HorizontalLayout actions = new HorizontalLayout();
+            actions.setSpacing(true);
+            actions.add(cropButton, removeButton);
+            
+            content.add(preview, info, actions);
+            previewContainer.add(content);
+            
+            // Show buttons
+            cropButton.setVisible(true);
+            removeButton.setVisible(true);
+            
+            // Hide upload
+            upload.setVisible(false);
+        } else {
+            // Show upload when no image
+            upload.setVisible(true);
+            cropButton.setVisible(false);
+            removeButton.setVisible(false);
+            
+            Span placeholder = new Span("No image uploaded");
+            placeholder.getStyle()
+                .set("color", "var(--lumo-secondary-text-color)")
+                .set("font-style", "italic");
+            previewContainer.add(placeholder);
+        }
+    }
+    
+    private void clearImage() {
+        currentImage = null;
+        tempImageData = null;
+        updatePreview();
+        
+        if (onImageChange != null) {
+            onImageChange.accept(null);
+        }
+    }
+    
+    private void setCurrentImage(ImageRecord image) {
+        this.currentImage = image;
+        updatePreview();
+        
+        if (onImageChange != null) {
+            onImageChange.accept(image);
+        }
+    }
+    
+    /**
+     * Set the image by UUID
+     */
+    public void setImage(UUID imageUuid) {
+        if (imageUuid != null) {
+            try {
+                ImageRecord image = imageService.getImage(imageUuid);
+                setCurrentImage(image);
+                
+                // Store image data for potential re-cropping
+                tempImageData = "/api/images/" + imageUuid;
+            } catch (Exception e) {
+                log.error("Error loading image: " + imageUuid, e);
+                clearImage();
+            }
+        } else {
+            clearImage();
+        }
+    }
+    
+    /**
+     * Get the current image UUID
+     */
+    public UUID getCurrentImageUuid() {
+        return currentImage != null ? currentImage.uuid() : null;
+    }
+    
+    /**
+     * Set listener for image changes
+     */
+    public void setOnImageChange(Consumer<ImageRecord> listener) {
+        this.onImageChange = listener;
+    }
+    
+    /**
+     * Enable/disable the field
+     */
+    public void setEnabled(boolean enabled) {
+        upload.setVisible(enabled && currentImage == null);
+        cropButton.setEnabled(enabled);
+        removeButton.setEnabled(enabled);
+    }
+}

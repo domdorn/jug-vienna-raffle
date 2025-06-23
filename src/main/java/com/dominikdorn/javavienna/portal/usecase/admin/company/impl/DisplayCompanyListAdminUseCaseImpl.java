@@ -55,6 +55,7 @@ public class DisplayCompanyListAdminUseCaseImpl implements DisplayCompanyListAdm
                     company.name(),
                     company.description(),
                     company.logoUrl(),
+                    company.logoImageUuid(),
                     company.websiteUrl(),
                     currentSpeakerCount,
                     totalSpeakerCount,

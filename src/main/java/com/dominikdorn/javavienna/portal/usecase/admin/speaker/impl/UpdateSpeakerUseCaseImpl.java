@@ -50,6 +50,7 @@ public class UpdateSpeakerUseCaseImpl implements UpdateSpeakerUseCase {
                 input.name().trim(),
                 input.bio(),
                 input.profilePicUrl(),
+                input.profileImageUuid(),
                 input.linkedinUrl(),
                 input.twitterHandle(),
                 input.githubHandle(),

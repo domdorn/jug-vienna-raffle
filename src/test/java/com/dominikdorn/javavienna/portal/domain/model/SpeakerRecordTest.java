@@ -25,7 +25,7 @@ class SpeakerRecordTest {
 
         // When
         SpeakerRecord speaker = new SpeakerRecord(
-            id, name, bio, profilePicUrl,
+            id, name, bio, profilePicUrl, null,
             linkedinUrl, twitterHandle, githubHandle, websiteUrl,
             active, createdAt, updatedAt
         );
@@ -106,7 +106,7 @@ class SpeakerRecordTest {
     void testDeactivate() {
         // Given
         SpeakerRecord activeSpeaker = new SpeakerRecord(
-            1L, "Active Speaker", "Bio", null,
+            1L, "Active Speaker", "Bio", null, null,
             null, null, null, null, true,
             LocalDateTime.now().minusDays(1), LocalDateTime.now().minusDays(1)
         );
@@ -125,7 +125,7 @@ class SpeakerRecordTest {
     void testGetDisplayName() {
         // Given
         SpeakerRecord speaker = new SpeakerRecord(
-            1L, "John Smith", "Bio", null,
+            1L, "John Smith", "Bio", null, null,
             null, null, null, null, true,
             LocalDateTime.now(), LocalDateTime.now()
         );
@@ -143,15 +143,15 @@ class SpeakerRecordTest {
         // Given
         LocalDateTime now = LocalDateTime.now();
         SpeakerRecord speaker1 = new SpeakerRecord(
-            1L, "Speaker", "Bio", null,
+            1L, "Speaker", "Bio", null, null,
             null, null, null, null, true, now, now
         );
         SpeakerRecord speaker2 = new SpeakerRecord(
-            1L, "Speaker", "Bio", null,
+            1L, "Speaker", "Bio", null, null,
             null, null, null, null, true, now, now
         );
         SpeakerRecord speaker3 = new SpeakerRecord(
-            2L, "Speaker", "Bio", null,
+            2L, "Speaker", "Bio", null, null,
             null, null, null, null, true, now, now
         );
 

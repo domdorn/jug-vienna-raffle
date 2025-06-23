@@ -38,6 +38,7 @@ public class CreateSpeakerUseCaseImpl implements CreateSpeakerUseCase {
                 input.name().trim(),
                 input.bio(),
                 input.profilePicUrl(),
+                input.profileImageUuid(),
                 input.linkedinUrl(),
                 input.twitterHandle(),
                 input.githubHandle(),

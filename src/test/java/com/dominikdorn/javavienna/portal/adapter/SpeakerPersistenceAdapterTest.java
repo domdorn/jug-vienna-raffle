@@ -58,7 +58,7 @@ class SpeakerPersistenceAdapterTest {
         
         testSpeakerRecord = new SpeakerRecord(
             1L, "Jane Smith", "Experienced Java developer",
-            "https://example.com/jane.jpg", null, null, null, null, true, now, now
+            "https://example.com/jane.jpg", null, null, null, null, null, true, now, now
         );
     }
 
@@ -80,7 +80,7 @@ class SpeakerPersistenceAdapterTest {
         
         SpeakerRecord savedRecord = new SpeakerRecord(
             2L, "John Doe", "Spring Boot expert",
-            "https://example.com/john.jpg", null, null, null, null, true, now, now
+            "https://example.com/john.jpg", null, null, null, null, null, true, now, now
         );
         
         when(mapper.toSpeakerEntity(newSpeaker)).thenReturn(savedEntity);
@@ -162,7 +162,7 @@ class SpeakerPersistenceAdapterTest {
         speaker2.setUpdatedAt(now);
         
         SpeakerRecord speaker2Record = new SpeakerRecord(
-            2L, "John Doe", null, null, null, null, null, null, true, now, now
+            2L, "John Doe", null, null, null, null, null, null, null, true, now, now
         );
         
         when(speakerRepository.findAll()).thenReturn(Arrays.asList(testSpeaker, speaker2));
@@ -277,7 +277,7 @@ class SpeakerPersistenceAdapterTest {
         
         SpeakerRecord deactivatedRecord = new SpeakerRecord(
             1L, "Jane Smith", "Experienced Java developer",
-            "https://example.com/jane.jpg", null, null, null, null, false, now, now
+            "https://example.com/jane.jpg", null, null, null, null, null, false, now, now
         );
         
         when(mapper.toSpeakerRecord(any(Speaker.class))).thenReturn(deactivatedRecord);

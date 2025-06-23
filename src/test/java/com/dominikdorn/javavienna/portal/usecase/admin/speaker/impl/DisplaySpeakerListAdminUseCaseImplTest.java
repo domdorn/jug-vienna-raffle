@@ -140,6 +140,7 @@ class DisplaySpeakerListAdminUseCaseImplTest {
             name,
             bio,
             null, // profilePicUrl
+            null, // profileImageUuid
             null, // linkedinUrl
             null, // twitterHandle
             null, // githubHandle

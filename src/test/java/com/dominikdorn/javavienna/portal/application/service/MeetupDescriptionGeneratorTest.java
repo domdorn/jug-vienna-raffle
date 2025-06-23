@@ -45,6 +45,7 @@ class MeetupDescriptionGeneratorTest {
             "Jane Smith",
             "Jane is a Spring Framework committer with 10 years of experience.",
             "https://example.com/jane.jpg",
+            null, // profileImageUuid
             "https://linkedin.com/jane",
             "@janesmith",
             "janesmith",
@@ -224,7 +225,7 @@ class MeetupDescriptionGeneratorTest {
     
     private SpeakerRecord createSpeaker(Long id, String name, String bio, String company, String title) {
         return new SpeakerRecord(
-            id, name, bio, null, null, null, null, null, true,
+            id, name, bio, null, null, null, null, null, null, true,
             LocalDateTime.now(), LocalDateTime.now()
         );
     }

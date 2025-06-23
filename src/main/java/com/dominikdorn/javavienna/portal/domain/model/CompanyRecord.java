@@ -1,11 +1,13 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 public record CompanyRecord(
     Long id,
     String name,
     String logoUrl,
+    UUID logoImageUuid,
     String websiteUrl,
     String description,
     LocalDateTime createdAt,
@@ -20,6 +22,7 @@ public record CompanyRecord(
             null,
             name,
             logoUrl,
+            null,
             websiteUrl,
             description,
             LocalDateTime.now(),
@@ -35,6 +38,7 @@ public record CompanyRecord(
             this.id,
             name,
             logoUrl,
+            this.logoImageUuid,
             websiteUrl,
             description,
             this.createdAt,

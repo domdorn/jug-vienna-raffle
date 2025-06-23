@@ -113,9 +113,10 @@ class DisplayCompanyListAdminUseCaseImplTest {
         return new CompanyRecord(
             id,
             name,
-            "Description for " + name,
             "https://logo.url/" + id,
+            null, // logoImageUuid
             "https://website.url/" + id,
+            "Description for " + name,
             LocalDateTime.now(),
             LocalDateTime.now()
         );

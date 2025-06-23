@@ -16,6 +16,7 @@ import com.dominikdorn.javavienna.portal.usecase.speaker.GetAllActiveSpeakersUse
 import com.dominikdorn.javavienna.portal.usecase.speaker.UpdateSpeakerBadgesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakersByIdsUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
+import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
@@ -67,6 +68,7 @@ public class TalkListComponent extends VerticalLayout {
     private final UpdateSpeakerBadgesUseCase updateSpeakerBadgesUseCase;
     private final GetSpeakersByIdsUseCase getSpeakersByIdsUseCase;
     private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
+    private final ImageServicePort imageServicePort;
     
     private TalkRecord draggedItem;
 
@@ -86,7 +88,8 @@ public class TalkListComponent extends VerticalLayout {
                            CreateTalkUseCase createTalkUseCase,
                            UpdateTalkUseCase updateTalkUseCase,
                            DeleteTalkUseCase deleteTalkUseCase,
-                           ReorderTalksUseCase reorderTalksUseCase) {
+                           ReorderTalksUseCase reorderTalksUseCase,
+                           ImageServicePort imageServicePort) {
         this.eventDraftId = eventDraftId;
         this.eventDescription = eventDescription;
         this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
@@ -105,6 +108,7 @@ public class TalkListComponent extends VerticalLayout {
         this.updateTalkUseCase = updateTalkUseCase;
         this.deleteTalkUseCase = deleteTalkUseCase;
         this.reorderTalksUseCase = reorderTalksUseCase;
+        this.imageServicePort = imageServicePort;
         
         setSizeFull();
         setPadding(false);
@@ -361,6 +365,7 @@ public class TalkListComponent extends VerticalLayout {
             getCompanyByIdUseCase,
             displaySpeakerBadgeListUseCase,
             getBadgesForSpeakerUseCase,
+            imageServicePort,
             updatedTalk -> {
                 if (talk == null) {
                     // New talk - save it immediately if we have an event ID

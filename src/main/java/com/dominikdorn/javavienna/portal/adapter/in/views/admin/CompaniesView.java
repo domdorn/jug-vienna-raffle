@@ -5,6 +5,7 @@ import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.*;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData.CompanyAdminItem;
+import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -43,18 +44,21 @@ public class CompaniesView extends VerticalLayout {
     private final UpdateCompanyUseCase updateCompanyUseCase;
     private final DeleteCompanyUseCase deleteCompanyUseCase;
     private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
+    private final ImageServicePort imageServicePort;
     private CompanyListAdminViewData currentViewData;
 
     public CompaniesView(DisplayCompanyListAdminUseCase displayCompanyListAdminUseCase,
                         CreateCompanyUseCase createCompanyUseCase,
                         UpdateCompanyUseCase updateCompanyUseCase,
                         DeleteCompanyUseCase deleteCompanyUseCase,
-                        ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase) {
+                        ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
+                        ImageServicePort imageServicePort) {
         this.displayCompanyListAdminUseCase = displayCompanyListAdminUseCase;
         this.createCompanyUseCase = createCompanyUseCase;
         this.updateCompanyUseCase = updateCompanyUseCase;
         this.deleteCompanyUseCase = deleteCompanyUseCase;
         this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
+        this.imageServicePort = imageServicePort;
 
         // Breadcrumb navigation
         HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -181,9 +185,10 @@ public class CompaniesView extends VerticalLayout {
             companyRecord = new CompanyRecord(
                 company.id(),
                 company.name(),
-                company.description(),
                 company.logoUrl(),
+                company.logoImageUuid(),
                 company.websiteUrl(),
+                company.description(),
                 company.createdAt(),
                 company.updatedAt()
             );
@@ -191,7 +196,8 @@ public class CompaniesView extends VerticalLayout {
         
         CompanyDialog dialog = new CompanyDialog(
             companyRecord,
-            this::saveCompany
+            this::saveCompany,
+            imageServicePort
         );
         dialog.open();
     }
@@ -204,6 +210,7 @@ public class CompaniesView extends VerticalLayout {
                     company.name(),
                     company.description(),
                     company.logoUrl(),
+                    company.logoImageUuid(),
                     company.websiteUrl()
                 );
                 CreateCompanyUseCase.Result result = createCompanyUseCase.execute(input);
@@ -217,6 +224,7 @@ public class CompaniesView extends VerticalLayout {
                     company.name(),
                     company.description(),
                     company.logoUrl(),
+                    company.logoImageUuid(),
                     company.websiteUrl()
                 );
                 UpdateCompanyUseCase.Result result = updateCompanyUseCase.execute(input);

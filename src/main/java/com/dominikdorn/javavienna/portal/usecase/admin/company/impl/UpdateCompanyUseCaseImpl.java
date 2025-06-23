@@ -52,9 +52,10 @@ public class UpdateCompanyUseCaseImpl implements UpdateCompanyUseCase {
             CompanyRecord updatedCompany = new CompanyRecord(
                 input.id(),
                 input.name().trim(),
-                input.description(),
                 input.logoUrl(),
+                input.logoImageUuid(),
                 input.websiteUrl(),
+                input.description(),
                 existingCompany.get().createdAt(),
                 LocalDateTime.now()
             );

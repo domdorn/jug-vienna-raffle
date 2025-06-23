@@ -15,6 +15,7 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.SpeakerDialog.SpeakerWithCompanies;
+import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
@@ -60,6 +61,7 @@ public class SpeakerView extends VerticalLayout {
     private final CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase;
     private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
     private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
+    private final ImageServicePort imageService;
     private SpeakerListAdminViewData currentViewData;
 
     public SpeakerView(DisplaySpeakerListAdminUseCase displaySpeakerListAdminUseCase,
@@ -73,7 +75,8 @@ public class SpeakerView extends VerticalLayout {
                        ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
                        CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase,
                        DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
-                       GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase) {
+                       GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
+                       ImageServicePort imageService) {
         this.displaySpeakerListAdminUseCase = displaySpeakerListAdminUseCase;
         this.createSpeakerUseCase = createSpeakerUseCase;
         this.updateSpeakerUseCase = updateSpeakerUseCase;
@@ -86,6 +89,7 @@ public class SpeakerView extends VerticalLayout {
         this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
         this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
         this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
+        this.imageService = imageService;
 
         // Breadcrumb navigation
         HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -231,6 +235,7 @@ public class SpeakerView extends VerticalLayout {
                 speaker.name(),
                 speaker.bio(),
                 speaker.profilePicUrl(),
+                null, // profileImageUuid
                 speaker.linkedinUrl(),
                 speaker.twitterHandle(),
                 speaker.githubHandle(),
@@ -249,7 +254,8 @@ public class SpeakerView extends VerticalLayout {
             getAllCompaniesUseCase,
             getCompanyByIdUseCase,
             displaySpeakerBadgeListUseCase,
-            getBadgesForSpeakerUseCase
+            getBadgesForSpeakerUseCase,
+            imageService
         );
         dialog.open();
     }
@@ -264,6 +270,7 @@ public class SpeakerView extends VerticalLayout {
                     speakerWithCompanies.speaker().name(),
                     speakerWithCompanies.speaker().bio(),
                     speakerWithCompanies.speaker().profilePicUrl(),
+                    speakerWithCompanies.speaker().profileImageUuid(),
                     speakerWithCompanies.speaker().linkedinUrl(),
                     speakerWithCompanies.speaker().twitterHandle(),
                     speakerWithCompanies.speaker().githubHandle(),
@@ -282,6 +289,7 @@ public class SpeakerView extends VerticalLayout {
                     speakerWithCompanies.speaker().name(),
                     speakerWithCompanies.speaker().bio(),
                     speakerWithCompanies.speaker().profilePicUrl(),
+                    speakerWithCompanies.speaker().profileImageUuid(),
                     speakerWithCompanies.speaker().linkedinUrl(),
                     speakerWithCompanies.speaker().twitterHandle(),
                     speakerWithCompanies.speaker().githubHandle(),
@@ -373,6 +381,7 @@ public class SpeakerView extends VerticalLayout {
                     speaker.name(),
                     speaker.bio(),
                     speaker.profilePicUrl(),
+                    null, // profileImageUuid - not available in SpeakerAdminItem
                     speaker.linkedinUrl(),
                     speaker.twitterHandle(),
                     speaker.githubHandle(),

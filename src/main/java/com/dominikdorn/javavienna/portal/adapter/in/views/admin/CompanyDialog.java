@@ -1,8 +1,11 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
+import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
+import com.dominikdorn.javavienna.portal.adapter.in.views.components.ImageUploadField;
 import java.time.LocalDateTime;
 import java.util.function.Consumer;
+import java.util.UUID;
 import com.vaadin.flow.component.ComponentEvent;
 import com.vaadin.flow.component.ComponentEventListener;
 import com.vaadin.flow.component.button.Button;
@@ -21,10 +24,17 @@ public class CompanyDialog extends Dialog {
     private final Binder<CompanyFormBean> binder = new Binder<>(CompanyFormBean.class);
     private final CompanyRecord originalCompany;
     private final Consumer<CompanyRecord> saveHandler;
+    private final ImageUploadField logoImageField;
     
-    public CompanyDialog(CompanyRecord company, Consumer<CompanyRecord> saveHandler) {
+    public CompanyDialog(CompanyRecord company, Consumer<CompanyRecord> saveHandler, ImageServicePort imageService) {
         this.originalCompany = company;
         this.saveHandler = saveHandler;
+        this.logoImageField = new ImageUploadField(imageService);
+        this.logoImageField.setOnImageChange(image -> {
+            if (binder.getBean() != null) {
+                binder.getBean().setLogoImageUuid(image != null ? image.uuid() : null);
+            }
+        });
         
         setHeaderTitle(company == null ? "Add Company" : "Edit Company");
         setModal(true);
@@ -60,6 +70,7 @@ public class CompanyDialog extends Dialog {
         TextField logoUrlField = new TextField("Logo URL");
         logoUrlField.setWidthFull();
         logoUrlField.setPlaceholder("https://example.com/logo.png");
+        logoUrlField.setVisible(false); // Hide the URL field, keep for backward compatibility
         binder.forField(logoUrlField)
             .withValidator(url -> url == null || url.isEmpty() || url.length() <= 500, 
                 "URL must be less than 500 characters")
@@ -79,7 +90,9 @@ public class CompanyDialog extends Dialog {
         descriptionArea.setMaxLength(5000);
         binder.bind(descriptionArea, CompanyFormBean::getDescription, CompanyFormBean::setDescription);
         
-        form.add(nameField, logoUrlField, websiteUrlField);
+        form.add(nameField, 2);
+        form.add(logoImageField, 2);
+        form.add(websiteUrlField, 2);
         form.add(descriptionArea, 2);
         
         form.setResponsiveSteps(
@@ -94,9 +107,15 @@ public class CompanyDialog extends Dialog {
         CompanyFormBean bean = new CompanyFormBean();
         bean.setName(originalCompany.name());
         bean.setLogoUrl(originalCompany.logoUrl());
+        bean.setLogoImageUuid(originalCompany.logoImageUuid());
         bean.setWebsiteUrl(originalCompany.websiteUrl());
         bean.setDescription(originalCompany.description());
         binder.setBean(bean);
+        
+        // Set the image in the upload field if available
+        if (originalCompany.logoImageUuid() != null) {
+            logoImageField.setImage(originalCompany.logoImageUuid());
+        }
     }
     
     private void save() {
@@ -109,9 +128,10 @@ public class CompanyDialog extends Dialog {
                 company = new CompanyRecord(
                     null,
                     bean.getName(),
-                    bean.getDescription(),
                     bean.getLogoUrl(),
+                    logoImageField.getCurrentImageUuid(),
                     bean.getWebsiteUrl(),
+                    bean.getDescription(),
                     LocalDateTime.now(),
                     LocalDateTime.now()
                 );
@@ -119,9 +139,10 @@ public class CompanyDialog extends Dialog {
                 company = new CompanyRecord(
                     originalCompany.id(),
                     bean.getName(),
-                    bean.getDescription(),
                     bean.getLogoUrl(),
+                    logoImageField.getCurrentImageUuid(),
                     bean.getWebsiteUrl(),
+                    bean.getDescription(),
                     originalCompany.createdAt(),
                     LocalDateTime.now()
                 );
@@ -153,6 +174,7 @@ public class CompanyDialog extends Dialog {
     private static class CompanyFormBean {
         private String name;
         private String logoUrl;
+        private UUID logoImageUuid;
         private String websiteUrl;
         private String description;
         
@@ -168,5 +190,8 @@ public class CompanyDialog extends Dialog {
         
         public String getDescription() { return description; }
         public void setDescription(String description) { this.description = description; }
+        
+        public UUID getLogoImageUuid() { return logoImageUuid; }
+        public void setLogoImageUuid(UUID logoImageUuid) { this.logoImageUuid = logoImageUuid; }
     }
 }

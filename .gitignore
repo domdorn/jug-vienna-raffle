@@ -37,3 +37,6 @@ src/main/bundles
 .claude-trace
 _postgres-data
 *.swp
+
+# Uploaded images directory
+/images/

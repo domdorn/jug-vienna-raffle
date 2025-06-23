@@ -11,6 +11,7 @@ import com.dominikdorn.javavienna.portal.usecase.speaker.UpdateSpeakerBadgesUseC
 import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakersByIdsUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.DisplaySpeakerBadgeListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
+import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
@@ -73,6 +74,7 @@ public class TalkDialog extends Dialog {
     private final GetCompanyByIdUseCase getCompanyByIdUseCase;
     private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
     private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
+    private final ImageServicePort imageServicePort;
     private final TalkRecord originalTalk;
     private final String eventDescription;
 
@@ -88,6 +90,7 @@ public class TalkDialog extends Dialog {
                      GetCompanyByIdUseCase getCompanyByIdUseCase,
                      DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
                      GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
+                     ImageServicePort imageServicePort,
                      Consumer<TalkRecord> saveHandler) {
         this.originalTalk = talk;
         this.eventDescription = eventDescription;
@@ -102,6 +105,7 @@ public class TalkDialog extends Dialog {
         this.getCompanyByIdUseCase = getCompanyByIdUseCase;
         this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
         this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
+        this.imageServicePort = imageServicePort;
         this.saveHandler = saveHandler;
         
         setHeaderTitle(talk == null ? "Add Talk" : "Edit Talk");
@@ -394,7 +398,8 @@ public class TalkDialog extends Dialog {
             getAllCompaniesUseCase,
             getCompanyByIdUseCase,
             displaySpeakerBadgeListUseCase,
-            getBadgesForSpeakerUseCase
+            getBadgesForSpeakerUseCase,
+            imageServicePort
         );
         dialog.open();
     }

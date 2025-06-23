@@ -35,6 +35,7 @@ import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventDraftByIdUs
 import com.dominikdorn.javavienna.portal.usecase.admin.event.SaveEventDraftUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventParticipantsUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.GenerateEventDescriptionUseCase;
+import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
 import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -117,6 +118,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
     private final SavePrizeFormUseCase savePrizeFormUseCase;
     private final CreatePrizeFromTemplateUseCase createPrizeFromTemplateUseCase;
     private final GetAllPrizeTemplatesUseCase getAllPrizeTemplatesUseCase;
+    private final ImageServicePort imageServicePort;
 
     private Long eventId;
     private EventDraftRecord currentEvent;
@@ -193,7 +195,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
             DeletePrizeUseCase deletePrizeUseCase,
             SavePrizeFormUseCase savePrizeFormUseCase,
             CreatePrizeFromTemplateUseCase createPrizeFromTemplateUseCase,
-            GetAllPrizeTemplatesUseCase getAllPrizeTemplatesUseCase) {
+            GetAllPrizeTemplatesUseCase getAllPrizeTemplatesUseCase,
+            ImageServicePort imageServicePort) {
         
         this.getEventDraftByIdUseCase = getEventDraftByIdUseCase;
         this.saveEventDraftUseCase = saveEventDraftUseCase;
@@ -226,6 +229,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
         this.savePrizeFormUseCase = savePrizeFormUseCase;
         this.createPrizeFromTemplateUseCase = createPrizeFromTemplateUseCase;
         this.getAllPrizeTemplatesUseCase = getAllPrizeTemplatesUseCase;
+        this.imageServicePort = imageServicePort;
 
         setSizeFull();
         setSpacing(false);
@@ -542,7 +546,8 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<S
                 createTalkUseCase,
                 updateTalkUseCase,
                 deleteTalkUseCase,
-                reorderTalksUseCase
+                reorderTalksUseCase,
+                imageServicePort
             );
         }
         
