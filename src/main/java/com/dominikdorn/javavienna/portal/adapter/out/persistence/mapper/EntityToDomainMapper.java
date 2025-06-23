@@ -508,6 +508,8 @@ public class EntityToDomainMapper {
     entity.setName(record.name());
     entity.setBio(record.bio());
     entity.setProfilePicUrl(record.profilePicUrl());
+    // Note: profileImage relationship needs to be handled separately by the persistence adapter
+    // since it requires loading the Image entity from the database
     entity.setLinkedinUrl(record.linkedinUrl());
     entity.setTwitterHandle(record.twitterHandle());
     entity.setGithubHandle(record.githubHandle());

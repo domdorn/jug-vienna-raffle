@@ -44,6 +44,10 @@ public class UpdateSpeakerUseCaseImpl implements UpdateSpeakerUseCase {
                 return Result.createFailure("Another speaker with this name already exists");
             }
             
+            // Log input values
+            logger.info("Updating speaker {} with profileImageUuid: {}, profilePicUrl: {}", 
+                input.id(), input.profileImageUuid(), input.profilePicUrl());
+            
             // Create updated speaker record
             SpeakerRecord updatedSpeaker = new SpeakerRecord(
                 input.id(),
@@ -63,7 +67,8 @@ public class UpdateSpeakerUseCaseImpl implements UpdateSpeakerUseCase {
             // Save the updated speaker
             SpeakerRecord savedSpeaker = speakerPort.save(updatedSpeaker);
             
-            logger.info("Updated speaker with ID: {}", savedSpeaker.id());
+            logger.info("Updated speaker with ID: {}, saved profileImageUuid: {}, saved profilePicUrl: {}", 
+                savedSpeaker.id(), savedSpeaker.profileImageUuid(), savedSpeaker.profilePicUrl());
             
             return Result.createSuccess(savedSpeaker);
             

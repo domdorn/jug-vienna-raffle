@@ -1,6 +1,8 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.adapter;
 
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.SpeakerBadge;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.data.Image;
+import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.ImageRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.SpeakerBadgeRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.repository.SpeakerRepository;
 import com.dominikdorn.javavienna.portal.adapter.out.persistence.mapper.EntityToDomainMapper;
@@ -25,19 +27,39 @@ public class SpeakerPersistenceAdapter implements SpeakerPort {
     
     private final SpeakerRepository speakerRepository;
     private final SpeakerBadgeRepository badgeRepository;
+    private final ImageRepository imageRepository;
     private final EntityToDomainMapper mapper;
     
     @Override
     public SpeakerRecord save(SpeakerRecord speaker) {
-        log.debug("Saving speaker: {}", speaker.name());
+        log.info("Saving speaker: {} with profileImageUuid: {}, profilePicUrl: {}", 
+            speaker.name(), speaker.profileImageUuid(), speaker.profilePicUrl());
         var entity = speaker.id() != null
             ? speakerRepository.findById(speaker.id())
                 .map(existing -> mapper.updateSpeakerEntity(existing, speaker))
                 .orElse(mapper.toSpeakerEntity(speaker))
             : mapper.toSpeakerEntity(speaker);
         
+        // Handle profileImage relationship
+        if (speaker.profileImageUuid() != null) {
+            Image image = imageRepository.findByUuid(speaker.profileImageUuid())
+                .orElse(null);
+            entity.setProfileImage(image);
+            log.info("Set profileImage with UUID: {}", speaker.profileImageUuid());
+        } else {
+            entity.setProfileImage(null);
+            log.info("Cleared profileImage");
+        }
+        
+        log.info("Entity before save - profileImage: {}, profilePicUrl: {}", 
+            entity.getProfileImage() != null ? entity.getProfileImage().getUuid() : null, 
+            entity.getProfilePicUrl());
+        
         var saved = speakerRepository.save(entity);
-        log.info("Saved speaker with id: {}", saved.getId());
+        log.info("Saved speaker with id: {}, profileImageUuid: {}, profilePicUrl: {}", 
+            saved.getId(), 
+            saved.getProfileImage() != null ? saved.getProfileImage().getUuid() : null, 
+            saved.getProfilePicUrl());
         return mapper.toSpeakerRecord(saved);
     }
     
