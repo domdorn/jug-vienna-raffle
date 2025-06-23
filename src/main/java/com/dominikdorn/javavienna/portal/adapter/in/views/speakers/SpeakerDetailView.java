@@ -78,7 +78,9 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
         Avatar avatar = new Avatar(viewData.name());
         avatar.setThemeName("xlarge");
         avatar.getStyle().set("width", "200px").set("height", "200px");
-        if (viewData.hasProfilePic()) {
+        if (viewData.profileImageUuid() != null) {
+            avatar.setImage("/api/images/" + viewData.profileImageUuid() + "?t=" + System.currentTimeMillis());
+        } else if (viewData.hasProfilePic()) {
             avatar.setImage(viewData.profilePicUrl());
         }
 

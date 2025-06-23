@@ -171,6 +171,7 @@ public class DisplaySpeakerDetailUseCaseImpl implements DisplaySpeakerDetailUseC
             speaker.name(),
             speaker.bio(),
             speaker.profilePicUrl(),
+            speaker.profileImageUuid(),
             currentCompanyName,
             currentJobTitle,
             speaker.linkedinUrl(),
@@ -179,7 +180,7 @@ public class DisplaySpeakerDetailUseCaseImpl implements DisplaySpeakerDetailUseC
             speaker.websiteUrl(),
             talkHistories,
             careerHistories,
-            speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty(),
+            (speaker.profileImageUuid() != null) || (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()),
             hasSocialLinks
         );
     }

@@ -13,6 +13,7 @@ public record SpeakerDetailViewData(
     String name,
     String bio,
     String profilePicUrl,
+    java.util.UUID profileImageUuid,
     String currentCompanyName,
     String currentJobTitle,
     String linkedinUrl,
