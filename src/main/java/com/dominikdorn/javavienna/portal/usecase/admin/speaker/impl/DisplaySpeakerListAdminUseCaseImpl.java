@@ -75,6 +75,7 @@ public class DisplaySpeakerListAdminUseCaseImpl implements DisplaySpeakerListAdm
                 speaker.name(),
                 speaker.bio(),
                 speaker.profilePicUrl(),
+                speaker.profileImageUuid(),
                 speaker.linkedinUrl(),
                 speaker.twitterHandle(),
                 speaker.githubHandle(),

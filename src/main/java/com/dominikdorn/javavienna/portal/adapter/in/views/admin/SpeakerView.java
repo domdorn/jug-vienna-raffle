@@ -133,8 +133,17 @@ public class SpeakerView extends VerticalLayout {
         
         // Profile picture column
         speakerGrid.addColumn(new ComponentRenderer<>(speaker -> {
-            if (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()) {
-                Image img = new Image(speaker.profilePicUrl(), speaker.name());
+            Image img = null;
+            
+            // Prefer profileImageUuid over profilePicUrl
+            if (speaker.profileImageUuid() != null) {
+                // Add timestamp to prevent caching issues
+                img = new Image("/api/images/" + speaker.profileImageUuid() + "?t=" + System.currentTimeMillis(), speaker.name());
+            } else if (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()) {
+                img = new Image(speaker.profilePicUrl(), speaker.name());
+            }
+            
+            if (img != null) {
                 img.setHeight("40px");
                 img.setWidth("40px");
                 img.getStyle().set("border-radius", "50%");
@@ -235,7 +244,7 @@ public class SpeakerView extends VerticalLayout {
                 speaker.name(),
                 speaker.bio(),
                 speaker.profilePicUrl(),
-                null, // profileImageUuid
+                speaker.profileImageUuid(),
                 speaker.linkedinUrl(),
                 speaker.twitterHandle(),
                 speaker.githubHandle(),
@@ -381,7 +390,7 @@ public class SpeakerView extends VerticalLayout {
                     speaker.name(),
                     speaker.bio(),
                     speaker.profilePicUrl(),
-                    null, // profileImageUuid - not available in SpeakerAdminItem
+                    speaker.profileImageUuid(),
                     speaker.linkedinUrl(),
                     speaker.twitterHandle(),
                     speaker.githubHandle(),

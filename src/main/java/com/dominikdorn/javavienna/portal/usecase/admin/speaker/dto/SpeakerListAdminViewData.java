@@ -22,6 +22,7 @@ public record SpeakerListAdminViewData(
         String name,
         String bio,
         String profilePicUrl,
+        java.util.UUID profileImageUuid,
         String linkedinUrl,
         String twitterHandle,
         String githubHandle,
