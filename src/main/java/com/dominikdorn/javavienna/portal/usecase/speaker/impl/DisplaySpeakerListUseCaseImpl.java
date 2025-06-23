@@ -80,6 +80,7 @@ public class DisplaySpeakerListUseCaseImpl implements DisplaySpeakerListUseCase 
                     speaker.id(),
                     speaker.name(),
                     speaker.profilePicUrl(),
+                    speaker.profileImageUuid(),
                     speaker.bio(),
                     companyName,
                     jobTitle,
@@ -87,7 +88,7 @@ public class DisplaySpeakerListUseCaseImpl implements DisplaySpeakerListUseCase 
                     speaker.githubHandle(),
                     speaker.websiteUrl(),
                     speaker.linkedinUrl(),
-                    speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty(),
+                    (speaker.profileImageUuid() != null) || (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()),
                     hasSocialLinks
                 );
             })

@@ -237,6 +237,7 @@ public class ImageUploadField extends VerticalLayout {
     }
     
     private void setCurrentImage(ImageRecord image) {
+        log.info("Setting current image: {}", image != null ? image.uuid() : "null");
         this.currentImage = image;
         updatePreview();
         
@@ -277,7 +278,9 @@ public class ImageUploadField extends VerticalLayout {
      * Get the current image UUID
      */
     public UUID getCurrentImageUuid() {
-        return currentImage != null ? currentImage.uuid() : null;
+        UUID uuid = currentImage != null ? currentImage.uuid() : null;
+        log.info("Getting current image UUID: {}", uuid);
+        return uuid;
     }
     
     /**

@@ -180,7 +180,9 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                             // Avatar
                             Avatar avatar = new Avatar(speaker.name());
                             avatar.setThemeName("large");
-                            if (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()) {
+                            if (speaker.profileImageUuid() != null) {
+                                avatar.setImage("/api/images/" + speaker.profileImageUuid() + "?t=" + System.currentTimeMillis());
+                            } else if (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()) {
                                 avatar.setImage(speaker.profilePicUrl());
                             }
                             avatar.getStyle().set("flex-shrink", "0");

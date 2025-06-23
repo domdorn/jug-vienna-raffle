@@ -414,6 +414,15 @@ public class SpeakerDialog extends Dialog {
             SpeakerFormBean bean = new SpeakerFormBean();
             binder.writeBean(bean);
             
+            // Get the latest image UUID from the field
+            java.util.UUID currentImageUuid = profileImageField.getCurrentImageUuid();
+            System.out.println("Current image UUID from field: " + currentImageUuid);
+            System.out.println("Bean image UUID before update: " + bean.getProfileImageUuid());
+            
+            // Update bean with latest image UUID
+            bean.setProfileImageUuid(currentImageUuid);
+            System.out.println("Bean image UUID after update: " + bean.getProfileImageUuid());
+            
             SpeakerRecord speaker;
             if (originalSpeaker == null) {
                 // Creating new speaker
@@ -428,7 +437,7 @@ public class SpeakerDialog extends Dialog {
                     bean.getName(),
                     bean.getBio(),
                     bean.getProfilePicUrl(),
-                    profileImageField.getCurrentImageUuid(),
+                    bean.getProfileImageUuid(),
                     bean.getLinkedinUrl(),
                     bean.getTwitterHandle(),
                     bean.getGithubHandle(),
@@ -444,7 +453,7 @@ public class SpeakerDialog extends Dialog {
                     bean.getName(),
                     bean.getBio(),
                     bean.getProfilePicUrl(),
-                    profileImageField.getCurrentImageUuid(),
+                    bean.getProfileImageUuid(),
                     bean.getLinkedinUrl(),
                     bean.getTwitterHandle(),
                     bean.getGithubHandle(),

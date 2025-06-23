@@ -95,7 +95,9 @@ public class SpeakersView extends VerticalLayout {
             // Avatar
             Avatar avatar = new Avatar(speaker.name());
             avatar.setThemeName("xlarge");
-            if (speaker.hasProfilePic()) {
+            if (speaker.profileImageUuid() != null) {
+                avatar.setImage("/api/images/" + speaker.profileImageUuid() + "?t=" + System.currentTimeMillis());
+            } else if (speaker.hasProfilePic()) {
                 avatar.setImage(speaker.profilePicUrl());
             }
             

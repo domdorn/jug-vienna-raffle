@@ -17,6 +17,7 @@ public record SpeakerListViewData(
         Long id,
         String name,
         String profilePicUrl,
+        java.util.UUID profileImageUuid,
         String bio,
         String companyName,
         String jobTitle,

@@ -41,6 +41,7 @@ public record EventDetailViewData(
         String name,
         String bio,
         String profilePicUrl,
+        java.util.UUID profileImageUuid,
         String companyName,
         String jobTitle,
         String linkedinUrl,

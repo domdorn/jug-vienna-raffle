@@ -103,6 +103,7 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
                                 speaker.name(),
                                 speaker.bio(),
                                 speaker.profilePicUrl(),
+                                speaker.profileImageUuid(),
                                 companyName,
                                 jobTitle,
                                 speaker.linkedinUrl(),
