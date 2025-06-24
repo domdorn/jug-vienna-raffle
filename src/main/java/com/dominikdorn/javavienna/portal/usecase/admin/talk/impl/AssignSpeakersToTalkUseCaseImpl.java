@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.talk.impl;
 
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.AssignSpeakersToTalkUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -16,8 +16,8 @@ public class AssignSpeakersToTalkUseCaseImpl implements AssignSpeakersToTalkUseC
     
     private static final Logger logger = LoggerFactory.getLogger(AssignSpeakersToTalkUseCaseImpl.class);
     
-    private final TalkPort talkPort;
-    private final SpeakerPort speakerPort;
+    private final TalkWritePort talkWritePort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public Result execute(Input input) {
@@ -28,14 +28,14 @@ public class AssignSpeakersToTalkUseCaseImpl implements AssignSpeakersToTalkUseC
             }
             
             // Check if talk exists
-            var talk = talkPort.findById(input.talkId());
+            var talk = talkWritePort.findById(input.talkId());
             if (talk.isEmpty()) {
                 return Result.createFailure("Talk not found with ID: " + input.talkId());
             }
             
             // Validate speakers if provided
             if (input.speakerIds() != null && !input.speakerIds().isEmpty()) {
-                var speakers = speakerPort.findByIds(input.speakerIds());
+                var speakers = speakerWritePort.findByIds(input.speakerIds());
                 if (speakers.size() != input.speakerIds().size()) {
                     return Result.createFailure("One or more speakers not found");
                 }
@@ -55,7 +55,7 @@ public class AssignSpeakersToTalkUseCaseImpl implements AssignSpeakersToTalkUseC
             }
             
             // Update speaker assignments
-            talkPort.updateSpeakers(input.talkId(), 
+            talkWritePort.assignSpeakers(input.talkId(), 
                 input.speakerIds() != null ? input.speakerIds() : java.util.List.of());
             
             int speakerCount = input.speakerIds() != null ? input.speakerIds().size() : 0;

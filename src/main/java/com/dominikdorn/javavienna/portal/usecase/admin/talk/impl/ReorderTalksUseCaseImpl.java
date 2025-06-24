@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.talk.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.ReorderTalksUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -20,7 +20,7 @@ public class ReorderTalksUseCaseImpl implements ReorderTalksUseCase {
     
     private static final Logger logger = LoggerFactory.getLogger(ReorderTalksUseCaseImpl.class);
     
-    private final TalkPort talkPort;
+    private final TalkWritePort talkWritePort;
     
     @Override
     public Result execute(Input input) {
@@ -35,7 +35,7 @@ public class ReorderTalksUseCaseImpl implements ReorderTalksUseCase {
             }
             
             // Get all talks for the event
-            List<TalkRecord> existingTalks = talkPort.findByEventId(input.eventId());
+            List<TalkRecord> existingTalks = talkWritePort.findByEventId(input.eventId());
             
             // Validate that all provided talk IDs belong to the event
             Map<Long, TalkRecord> talksById = new HashMap<>();
@@ -54,8 +54,8 @@ public class ReorderTalksUseCaseImpl implements ReorderTalksUseCase {
                 return Result.createFailure("All talks must be included in the reordering");
             }
             
-            // Use the reorderTalks method from TalkPort
-            talkPort.reorderTalks(input.eventId(), input.talkIds());
+            // Use the reorderTalks method from TalkWritePort
+            talkWritePort.reorderTalks(input.eventId(), input.talkIds());
             
             logger.info("Reordered {} talks for event {}", input.talkIds().size(), input.eventId());
             

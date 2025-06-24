@@ -4,8 +4,8 @@ import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.dto.TalkListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.dto.TalkListAdminViewData.TalkAdminItem;
@@ -21,9 +21,9 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class DisplayTalkListUseCaseImpl implements DisplayTalkListUseCase {
     
-    private final TalkPort talkPort;
+    private final TalkWritePort talkWritePort;
     private final EventDraftPort eventDraftPort;
-    private final SpeakerPort speakerPort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public TalkListAdminViewData execute(Input input) {
@@ -37,7 +37,7 @@ public class DisplayTalkListUseCaseImpl implements DisplayTalkListUseCase {
         String eventTitle = eventOpt.map(EventDraftRecord::title).orElse("Unknown Event");
         
         // Get talks for the event - wrap in ArrayList to ensure mutability
-        List<TalkRecord> talks = new ArrayList<>(talkPort.findByEventId(input.eventId()));
+        List<TalkRecord> talks = new ArrayList<>(talkWritePort.findByEventId(input.eventId()));
         
         // Sort by order position
         talks.sort(Comparator.comparing(TalkRecord::orderIndex));
@@ -50,7 +50,7 @@ public class DisplayTalkListUseCaseImpl implements DisplayTalkListUseCase {
         // Batch load all speakers
         Map<Long, SpeakerRecord> speakersById = new HashMap<>();
         if (!allSpeakerIds.isEmpty()) {
-            List<SpeakerRecord> speakers = speakerPort.findByIds(new ArrayList<>(allSpeakerIds));
+            List<SpeakerRecord> speakers = speakerWritePort.findByIds(new ArrayList<>(allSpeakerIds));
             for (SpeakerRecord speaker : speakers) {
                 speakersById.put(speaker.id(), speaker);
             }
