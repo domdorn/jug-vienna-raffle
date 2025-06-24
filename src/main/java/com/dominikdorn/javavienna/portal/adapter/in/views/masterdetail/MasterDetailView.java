@@ -25,7 +25,6 @@ import com.vaadin.flow.data.binder.BeanValidationBinder;
 import com.vaadin.flow.router.*;
 import com.vaadin.flow.spring.data.VaadinSpringDataHelpers;
 import jakarta.annotation.security.PermitAll;
-import org.springframework.orm.ObjectOptimisticLockingFailureException;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 import java.util.Optional;
@@ -141,11 +140,6 @@ public class MasterDetailView extends Div implements BeforeEnterObserver {
                 refreshGrid();
                 Notification.show("Member details saved");
                 UI.getCurrent().navigate(MasterDetailView.class);
-            } catch (ObjectOptimisticLockingFailureException exception) {
-                Notification n = Notification.show(
-                        "Error updating the data. Somebody else has updated the record while you were making changes.");
-                n.setPosition(Position.MIDDLE);
-                n.addThemeVariants(NotificationVariant.LUMO_ERROR);
             } catch (Exception validationException) {
                 Notification.show("Failed to update the data. Check again that all values are valid");
             }
