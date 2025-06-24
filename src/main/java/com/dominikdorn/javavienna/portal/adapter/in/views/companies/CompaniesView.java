@@ -135,8 +135,16 @@ public class CompaniesView extends VerticalLayout {
         header.setAlignItems(Alignment.CENTER);
         header.setWidthFull();
         
-        if (company.logoUrl() != null && !company.logoUrl().isEmpty()) {
-            Image logo = new Image(company.logoUrl(), company.name());
+        Image logo = null;
+        
+        // Prefer logoImageUuid over logoUrl
+        if (company.logoImageUuid() != null) {
+            logo = new Image("/api/images/" + company.logoImageUuid() + "?t=" + System.currentTimeMillis(), company.name());
+        } else if (company.logoUrl() != null && !company.logoUrl().isEmpty()) {
+            logo = new Image(company.logoUrl(), company.name());
+        }
+        
+        if (logo != null) {
             logo.setHeight("60px");
             logo.setMaxWidth("180px");
             logo.getStyle().set("object-fit", "contain");

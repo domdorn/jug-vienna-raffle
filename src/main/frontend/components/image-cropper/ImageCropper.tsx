@@ -19,14 +19,8 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
   onCropComplete,
   cropConfig = { unit: '%', width: 30, aspect: 1 }
 }) => {
-  const [crop, setCrop] = useState<Crop>({
-    unit: cropConfig.unit || '%',
-    width: cropConfig.width || 30,
-    height: cropConfig.height || undefined,
-    x: 25,
-    y: 25,
-    aspect: cropConfig.aspect
-  } as Crop);
+  // Initialize with empty crop, will be set properly when image loads
+  const [crop, setCrop] = useState<Crop>();
   
   const [completedCrop, setCompletedCrop] = useState<PixelCrop | null>(null);
   const imgRef = useRef<HTMLImageElement>(null);
@@ -171,26 +165,31 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
               onChange={(_: PixelCrop, percentCrop: PercentCrop) => setCrop(percentCrop)}
               onComplete={(c: PixelCrop) => setCompletedCrop(c)}
               aspect={cropConfig.aspect}
-              style={{ maxHeight: '500px', maxWidth: '100%' }}
+              style={{ maxHeight: '450px', maxWidth: '100%' }}
+              keepSelection={true}
+              minWidth={50}
+              minHeight={50}
             >
               <img
                 ref={imgRef}
                 alt="Crop me"
                 src={imageSrc}
-                style={{ maxWidth: '100%', maxHeight: '500px', display: 'block' }}
+                style={{ maxWidth: '100%', maxHeight: '450px', display: 'block' }}
                 onLoad={(e) => {
                   const { width, height } = e.currentTarget;
-                  // Set initial crop to center
+                  // Set initial crop to center with proper height
                   const cropWidth = cropConfig.width || 30;
+                  const cropHeight = cropConfig.aspect ? cropWidth / cropConfig.aspect : cropWidth;
                   const x = (100 - cropWidth) / 2;
-                  const y = (100 - cropWidth) / 2;
+                  const y = (100 - cropHeight) / 2;
                   setCrop({
                     unit: '%',
                     width: cropWidth,
+                    height: cropHeight,
                     x,
                     y,
                     aspect: cropConfig.aspect
-                  });
+                  } as Crop);
                 }}
               />
             </ReactCrop>

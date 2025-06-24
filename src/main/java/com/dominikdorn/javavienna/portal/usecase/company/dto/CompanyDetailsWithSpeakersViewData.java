@@ -4,6 +4,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * View data for displaying company details with speakers.
@@ -22,6 +23,7 @@ public record CompanyDetailsWithSpeakersViewData(
         String name,
         String description,
         String logoUrl,
+        UUID logoImageUuid,
         String websiteUrl,
         LocalDateTime createdAt,
         LocalDateTime updatedAt

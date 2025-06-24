@@ -41,12 +41,19 @@ public class CompanyDetailDialog extends Dialog {
         content.setSpacing(true);
 
         // Company logo and website
-        if (viewData.company().logoUrl() != null || viewData.company().websiteUrl() != null) {
+        if (viewData.company().logoImageUuid() != null || viewData.company().logoUrl() != null || viewData.company().websiteUrl() != null) {
             HorizontalLayout header = new HorizontalLayout();
             header.setAlignItems(VerticalLayout.Alignment.CENTER);
             header.setWidthFull();
 
-            if (viewData.company().logoUrl() != null && !viewData.company().logoUrl().isEmpty()) {
+            // Prefer logoImageUuid over logoUrl
+            if (viewData.company().logoImageUuid() != null) {
+                Image logo = new Image("/api/images/" + viewData.company().logoImageUuid() + "?t=" + System.currentTimeMillis(), viewData.company().name());
+                logo.setMaxHeight("80px");
+                logo.setMaxWidth("240px");
+                logo.getStyle().set("object-fit", "contain");
+                header.add(logo);
+            } else if (viewData.company().logoUrl() != null && !viewData.company().logoUrl().isEmpty()) {
                 Image logo = new Image(viewData.company().logoUrl(), viewData.company().name());
                 logo.setMaxHeight("80px");
                 logo.setMaxWidth("240px");

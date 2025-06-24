@@ -75,6 +75,7 @@ public class DisplayCompanyCardsWithSpeakersUseCaseImpl implements DisplayCompan
             company.name(),
             company.description(),
             company.logoUrl(),
+            company.logoImageUuid(),
             company.websiteUrl(),
             totalTalkCount,
             isCurrentSponsor,

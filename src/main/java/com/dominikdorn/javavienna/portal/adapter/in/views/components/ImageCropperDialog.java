@@ -42,16 +42,22 @@ public class ImageCropperDialog extends Dialog {
         setWidth("1400px");
         setHeight("700px");
         
+        // Prevent dialog content from scrolling
+        getElement().getStyle().set("display", "flex");
+        getElement().getStyle().set("flex-direction", "column");
+        
         // Create the React cropper component
         cropper = new ImageCropperComponent();
         cropper.setImageSrc(imageData);
         cropper.setWidthFull();
         cropper.setHeight("600px");
         
-        // Create container
+        // Create container with fixed height to prevent scrolling
         VerticalLayout content = new VerticalLayout();
         content.setPadding(false);
         content.setSpacing(false);
+        content.setSizeFull();
+        content.getStyle().set("overflow", "hidden");
         content.add(cropper);
         
         add(content);

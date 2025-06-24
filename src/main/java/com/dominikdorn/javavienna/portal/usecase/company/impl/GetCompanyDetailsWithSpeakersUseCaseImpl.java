@@ -69,6 +69,7 @@ public class GetCompanyDetailsWithSpeakersUseCaseImpl implements GetCompanyDetai
             company.name(),
             company.description(),
             company.logoUrl(),
+            company.logoImageUuid(),
             company.websiteUrl(),
             company.createdAt(),
             company.updatedAt()

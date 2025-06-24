@@ -14,14 +14,19 @@ import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.component.upload.Upload;
 import com.vaadin.flow.component.upload.receivers.MemoryBuffer;
+import com.vaadin.flow.data.value.ValueChangeMode;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.ByteArrayInputStream;
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.net.URL;
+import java.net.URLConnection;
 import java.util.Base64;
 import java.util.Optional;
 import java.util.UUID;
@@ -38,6 +43,8 @@ public class ImageUploadField extends VerticalLayout {
     private final ImageServicePort imageService;
     private final Upload upload;
     private final MemoryBuffer buffer;
+    private final TextField urlField;
+    private final Button fetchButton;
     private final Div previewContainer;
     private final Button cropButton;
     private final Button removeButton;
@@ -50,11 +57,14 @@ public class ImageUploadField extends VerticalLayout {
         this.imageService = imageService;
         this.buffer = new MemoryBuffer();
         this.upload = new Upload(buffer);
+        this.urlField = new TextField();
+        this.fetchButton = new Button("Fetch", VaadinIcon.DOWNLOAD.create());
         this.previewContainer = new Div();
         this.cropButton = new Button("Crop", VaadinIcon.CROP.create());
         this.removeButton = new Button("Remove", VaadinIcon.TRASH.create());
         
         configureUpload();
+        configureUrlField();
         configureLayout();
     }
     
@@ -96,6 +106,24 @@ public class ImageUploadField extends VerticalLayout {
         });
     }
     
+    private void configureUrlField() {
+        urlField.setPlaceholder("Enter image URL");
+        urlField.setPrefixComponent(VaadinIcon.LINK.create());
+        urlField.setWidthFull();
+        urlField.setClearButtonVisible(true);
+        urlField.setValueChangeMode(ValueChangeMode.EAGER);
+        
+        fetchButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        fetchButton.setEnabled(false);
+        
+        urlField.addValueChangeListener(e -> {
+            String url = e.getValue();
+            fetchButton.setEnabled(url != null && !url.trim().isEmpty() && isValidUrl(url));
+        });
+        
+        fetchButton.addClickListener(e -> fetchImageFromUrl(urlField.getValue()));
+    }
+    
     private void configureLayout() {
         setPadding(false);
         setSpacing(true);
@@ -121,7 +149,23 @@ public class ImageUploadField extends VerticalLayout {
         
         updatePreview();
         
-        add(upload, previewContainer);
+        // Create URL input section
+        HorizontalLayout urlSection = new HorizontalLayout();
+        urlSection.setWidthFull();
+        urlSection.setAlignItems(FlexComponent.Alignment.BASELINE);
+        urlSection.add(urlField, fetchButton);
+        urlSection.setFlexGrow(1, urlField);
+        
+        // Add divider
+        Span orLabel = new Span("— OR —");
+        orLabel.getStyle()
+            .set("text-align", "center")
+            .set("color", "var(--lumo-secondary-text-color)")
+            .set("font-size", "var(--lumo-font-size-s)")
+            .set("display", "block")
+            .set("margin", "var(--lumo-space-m) 0");
+        
+        add(upload, orLabel, urlSection, previewContainer);
     }
     
     private void openCropperDialog(String imageData) {
@@ -210,13 +254,25 @@ public class ImageUploadField extends VerticalLayout {
             cropButton.setVisible(true);
             removeButton.setVisible(true);
             
-            // Hide upload
+            // Hide upload and URL section
             upload.setVisible(false);
+            urlField.setVisible(false);
+            fetchButton.setVisible(false);
+            // Hide the OR label
+            getChildren()
+                .filter(c -> c instanceof Span && "— OR —".equals(((Span) c).getText()))
+                .forEach(c -> c.setVisible(false));
         } else {
-            // Show upload when no image
+            // Show upload and URL section when no image
             upload.setVisible(true);
+            urlField.setVisible(true);
+            fetchButton.setVisible(true);
             cropButton.setVisible(false);
             removeButton.setVisible(false);
+            // Show the OR label
+            getChildren()
+                .filter(c -> c instanceof Span && "— OR —".equals(((Span) c).getText()))
+                .forEach(c -> c.setVisible(true));
             
             Span placeholder = new Span("No image uploaded");
             placeholder.getStyle()
@@ -295,7 +351,79 @@ public class ImageUploadField extends VerticalLayout {
      */
     public void setEnabled(boolean enabled) {
         upload.setVisible(enabled && currentImage == null);
+        urlField.setEnabled(enabled);
+        fetchButton.setEnabled(enabled && urlField.getValue() != null && !urlField.getValue().trim().isEmpty());
         cropButton.setEnabled(enabled);
         removeButton.setEnabled(enabled);
+    }
+    
+    private boolean isValidUrl(String url) {
+        try {
+            new URL(url);
+            return true;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+    
+    private void fetchImageFromUrl(String urlString) {
+        if (urlString == null || urlString.trim().isEmpty()) {
+            return;
+        }
+        
+        fetchButton.setEnabled(false);
+        fetchButton.setText("Fetching...");
+        
+        try {
+            URL url = new URL(urlString.trim());
+            URLConnection connection = url.openConnection();
+            connection.setConnectTimeout(5000);
+            connection.setReadTimeout(10000);
+            connection.setRequestProperty("User-Agent", "Mozilla/5.0 (compatible; ImageFetcher/1.0)");
+            
+            String contentType = connection.getContentType();
+            if (contentType == null || !contentType.startsWith("image/")) {
+                throw new IOException("URL does not point to an image");
+            }
+            
+            // Read image data
+            try (InputStream inputStream = connection.getInputStream();
+                 ByteArrayOutputStream outputStream = new ByteArrayOutputStream()) {
+                
+                byte[] buffer = new byte[4096];
+                int bytesRead;
+                long totalBytes = 0;
+                
+                while ((bytesRead = inputStream.read(buffer)) != -1) {
+                    totalBytes += bytesRead;
+                    if (totalBytes > MAX_FILE_SIZE) {
+                        throw new IOException("Image too large (max 5MB)");
+                    }
+                    outputStream.write(buffer, 0, bytesRead);
+                }
+                
+                byte[] imageBytes = outputStream.toByteArray();
+                
+                // Convert to base64 for cropping
+                tempImageData = "data:" + contentType + ";base64," + Base64.getEncoder().encodeToString(imageBytes);
+                
+                // Clear URL field after successful fetch
+                urlField.clear();
+                
+                // Show cropper dialog
+                openCropperDialog(tempImageData);
+                
+                Notification.show("Image fetched successfully", 3000, Notification.Position.BOTTOM_CENTER)
+                    .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+            }
+            
+        } catch (Exception e) {
+            log.error("Error fetching image from URL: " + urlString, e);
+            Notification.show("Error fetching image: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        } finally {
+            fetchButton.setEnabled(true);
+            fetchButton.setText("Fetch");
+        }
     }
 }

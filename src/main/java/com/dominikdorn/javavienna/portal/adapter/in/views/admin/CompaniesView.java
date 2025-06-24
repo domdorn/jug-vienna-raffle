@@ -102,8 +102,16 @@ public class CompaniesView extends VerticalLayout {
         
         // Logo column
         companyGrid.addColumn(new ComponentRenderer<>(company -> {
-            if (company.logoUrl() != null && !company.logoUrl().isEmpty()) {
-                Image img = new Image(company.logoUrl(), company.name());
+            Image img = null;
+            
+            // Prefer logoImageUuid over logoUrl
+            if (company.logoImageUuid() != null) {
+                img = new Image("/api/images/" + company.logoImageUuid() + "?t=" + System.currentTimeMillis(), company.name());
+            } else if (company.logoUrl() != null && !company.logoUrl().isEmpty()) {
+                img = new Image(company.logoUrl(), company.name());
+            }
+            
+            if (img != null) {
                 img.setHeight("40px");
                 img.setMaxWidth("120px");
                 img.getStyle().set("object-fit", "contain");

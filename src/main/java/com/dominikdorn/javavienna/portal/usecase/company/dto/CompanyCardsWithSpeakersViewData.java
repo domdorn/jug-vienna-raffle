@@ -2,6 +2,7 @@ package com.dominikdorn.javavienna.portal.usecase.company.dto;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 /**
  * View data for displaying company cards with current speakers.
@@ -18,6 +19,7 @@ public record CompanyCardsWithSpeakersViewData(
         String name,
         String description,
         String logoUrl,
+        UUID logoImageUuid,
         String websiteUrl,
         int totalTalkCount,
         boolean isCurrentSponsor,
