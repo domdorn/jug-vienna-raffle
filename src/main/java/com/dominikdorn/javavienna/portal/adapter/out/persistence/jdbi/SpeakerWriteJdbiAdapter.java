@@ -8,9 +8,12 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi.JdbiTimestampHelper.*;
 
 @Repository
 public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
@@ -45,8 +48,8 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 .bind("githubHandle", speaker.githubHandle())
                 .bind("websiteUrl", speaker.websiteUrl())
                 .bind("active", speaker.active())
-                .bind("createdAt", speaker.createdAt())
-                .bind("updatedAt", speaker.updatedAt())
+                .bind("createdAt", toOffsetDateTime(speaker.createdAt()))
+                .bind("updatedAt", toOffsetDateTime(speaker.updatedAt()))
                 .executeAndReturnGeneratedKeys("id")
                 .mapTo(Long.class)
                 .one();
@@ -82,14 +85,14 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 .bind("githubHandle", speaker.githubHandle())
                 .bind("websiteUrl", speaker.websiteUrl())
                 .bind("active", speaker.active())
-                .bind("updatedAt", LocalDateTime.now())
+                .bind("updatedAt", now())
                 .execute();
             
             if (rowsUpdated == 0) {
                 throw new IllegalArgumentException("Speaker not found with id: " + speaker.id());
             }
             
-            return speaker.withUpdatedAt(LocalDateTime.now());
+            return speaker.withUpdatedAt(now().toLocalDateTime());
         });
     }
     
@@ -112,7 +115,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 WHERE id = :id
                 """)
                 .bind("id", speakerId)
-                .bind("updatedAt", LocalDateTime.now())
+                .bind("updatedAt", now())
                 .execute();
             return rowsUpdated > 0;
         });
@@ -140,8 +143,8 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                     rs.getString("github_handle"),
                     rs.getString("website_url"),
                     rs.getBoolean("active"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .findOne()
         );
@@ -169,8 +172,8 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                     rs.getString("github_handle"),
                     rs.getString("website_url"),
                     rs.getBoolean("active"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .findOne()
         );
@@ -202,8 +205,8 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                     rs.getString("github_handle"),
                     rs.getString("website_url"),
                     rs.getBoolean("active"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .list()
         );
@@ -230,8 +233,8 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                     rs.getString("github_handle"),
                     rs.getString("website_url"),
                     rs.getBoolean("active"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .list()
         );
@@ -259,8 +262,8 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                     rs.getString("github_handle"),
                     rs.getString("website_url"),
                     rs.getBoolean("active"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .list()
         );
@@ -295,8 +298,8 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                     rs.getString("github_handle"),
                     rs.getString("website_url"),
                     rs.getBoolean("active"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .list()
         );
@@ -347,7 +350,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                     VALUES (:speakerId, :badgeId, :assignedDate)
                     """);
                 
-                LocalDateTime now = LocalDateTime.now();
+                OffsetDateTime now = now();
                 for (Long badgeId : badgeIds) {
                     batch.bind("speakerId", speakerId)
                          .bind("badgeId", badgeId)

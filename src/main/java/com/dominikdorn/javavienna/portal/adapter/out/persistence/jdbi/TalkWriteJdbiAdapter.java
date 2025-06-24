@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import static com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi.JdbiTimestampHelper.*;
+
 @Repository
 public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
     
@@ -44,8 +46,8 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                 .bind("eventId", eventId)
                 .bind("talkLanguage", talk.talkLanguage())
                 .bind("slidesLanguage", talk.slidesLanguage())
-                .bind("createdAt", talk.createdAt() != null ? OffsetDateTime.of(talk.createdAt(), OffsetDateTime.now().getOffset()) : OffsetDateTime.now())
-                .bind("updatedAt", talk.updatedAt() != null ? OffsetDateTime.of(talk.updatedAt(), OffsetDateTime.now().getOffset()) : OffsetDateTime.now())
+                .bind("createdAt", toOffsetDateTime(talk.createdAt()))
+                .bind("updatedAt", toOffsetDateTime(talk.updatedAt()))
                 .executeAndReturnGeneratedKeys("id")
                 .mapTo(Long.class)
                 .one();
@@ -84,8 +86,8 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                         .bind("url", resource.url())
                         .bind("title", resource.title())
                         .bind("orderIndex", resource.orderIndex())
-                        .bind("createdAt", resource.createdAt() != null ? OffsetDateTime.of(resource.createdAt(), OffsetDateTime.now().getOffset()) : OffsetDateTime.now())
-                        .bind("updatedAt", resource.updatedAt() != null ? OffsetDateTime.of(resource.updatedAt(), OffsetDateTime.now().getOffset()) : OffsetDateTime.now())
+                        .bind("createdAt", toOffsetDateTime(resource.createdAt()))
+                        .bind("updatedAt", toOffsetDateTime(resource.updatedAt()))
                         .executeAndReturnGeneratedKeys("id")
                         .mapTo(Long.class)
                         .one();
@@ -123,7 +125,7 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                     .bind("eventId", eventId)
                     .bind("talkLanguage", talk.talkLanguage())
                     .bind("slidesLanguage", talk.slidesLanguage())
-                    .bind("updatedAt", OffsetDateTime.now())
+                    .bind("updatedAt", now())
                     .execute();
             } else {
                 handle.createUpdate("""
@@ -144,7 +146,7 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                     .bind("orderIndex", talk.orderIndex())
                     .bind("talkLanguage", talk.talkLanguage())
                     .bind("slidesLanguage", talk.slidesLanguage())
-                    .bind("updatedAt", OffsetDateTime.now())
+                    .bind("updatedAt", now())
                     .execute();
             }
             
@@ -196,18 +198,18 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                         .bind("url", resource.url())
                         .bind("title", resource.title())
                         .bind("orderIndex", resource.orderIndex())
-                        .bind("createdAt", OffsetDateTime.now())
-                        .bind("updatedAt", OffsetDateTime.now())
+                        .bind("createdAt", now())
+                        .bind("updatedAt", now())
                         .executeAndReturnGeneratedKeys("id")
                         .mapTo(Long.class)
                         .one();
                     
                     savedResources.add(resource.withId(resourceId));
                 }
-                return talk.withUpdatedAt(OffsetDateTime.now().toLocalDateTime()).withResources(savedResources);
+                return talk.withUpdatedAt(now().toLocalDateTime()).withResources(savedResources);
             }
             
-            return talk.withUpdatedAt(OffsetDateTime.now().toLocalDateTime());
+            return talk.withUpdatedAt(now().toLocalDateTime());
         });
     }
     
@@ -251,8 +253,8 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                     new ArrayList<>(), // will be populated below
                     rs.getString("talk_language"),
                     rs.getString("slides_language"),
-                    rs.getObject("created_at", OffsetDateTime.class).toLocalDateTime(),
-                    rs.getObject("updated_at", OffsetDateTime.class).toLocalDateTime(),
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at"),
                     new ArrayList<>() // will be populated below
                 ))
                 .findOne();
@@ -286,8 +288,8 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                         rs.getString("url"),
                         rs.getString("title"),
                         rs.getInt("order_index"),
-                        rs.getObject("created_at", OffsetDateTime.class).toLocalDateTime(),
-                        rs.getObject("updated_at", OffsetDateTime.class).toLocalDateTime()
+                        getTimestamp(rs, "created_at"),
+                        getTimestamp(rs, "updated_at")
                     ))
                     .list();
                 
@@ -330,8 +332,8 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                     new ArrayList<>(),
                     rs.getString("talk_language"),
                     rs.getString("slides_language"),
-                    rs.getObject("created_at", OffsetDateTime.class).toLocalDateTime(),
-                    rs.getObject("updated_at", OffsetDateTime.class).toLocalDateTime(),
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at"),
                     new ArrayList<>()
                 ))
                 .list();
@@ -362,8 +364,8 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                         rs.getString("url"),
                         rs.getString("title"),
                         rs.getInt("order_index"),
-                        rs.getObject("created_at", OffsetDateTime.class).toLocalDateTime(),
-                        rs.getObject("updated_at", OffsetDateTime.class).toLocalDateTime()
+                        getTimestamp(rs, "created_at"),
+                        getTimestamp(rs, "updated_at")
                     ))
                     .list();
                 
@@ -405,8 +407,8 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                     new ArrayList<>(),
                     rs.getString("talk_language"),
                     rs.getString("slides_language"),
-                    rs.getObject("created_at", OffsetDateTime.class).toLocalDateTime(),
-                    rs.getObject("updated_at", OffsetDateTime.class).toLocalDateTime(),
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at"),
                     new ArrayList<>()
                 ))
                 .list();
@@ -434,8 +436,8 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                     new ArrayList<>(),
                     rs.getString("talk_language"),
                     rs.getString("slides_language"),
-                    rs.getObject("created_at", OffsetDateTime.class).toLocalDateTime(),
-                    rs.getObject("updated_at", OffsetDateTime.class).toLocalDateTime(),
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at"),
                     new ArrayList<>()
                 ))
                 .list();
@@ -456,7 +458,7 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                 """)
                 .bind("id", talkId)
                 .bind("orderPosition", orderPosition)
-                .bind("updatedAt", OffsetDateTime.now())
+                .bind("updatedAt", now())
                 .execute();
             
             return null;
@@ -489,7 +491,7 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
             // Update talk timestamp
             handle.createUpdate("UPDATE talk SET updated_at = :updatedAt WHERE id = :id")
                 .bind("id", talkId)
-                .bind("updatedAt", OffsetDateTime.now())
+                .bind("updatedAt", now())
                 .execute();
         });
     }
@@ -535,7 +537,7 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                     .bind("id", talkIds.get(i))
                     .bind("eventId", eventId)
                     .bind("orderIndex", i)
-                    .bind("updatedAt", OffsetDateTime.now())
+                    .bind("updatedAt", now())
                     .execute();
             }
         });
@@ -585,8 +587,8 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                             rsResource.getString("url"),
                             rsResource.getString("title"),
                             rsResource.getInt("order_index"),
-                            rsResource.getObject("created_at", OffsetDateTime.class).toLocalDateTime(),
-                            rsResource.getObject("updated_at", OffsetDateTime.class).toLocalDateTime()
+                            getTimestamp(rsResource, "created_at"),
+                            getTimestamp(rsResource, "updated_at")
                         ))
                         .list();
                     
@@ -599,8 +601,8 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
                         speakerIds,
                         rs.getString("talk_language"),
                         rs.getString("slides_language"),
-                        rs.getObject("created_at", OffsetDateTime.class).toLocalDateTime(),
-                        rs.getObject("updated_at", OffsetDateTime.class).toLocalDateTime(),
+                        getTimestamp(rs, "created_at"),
+                        getTimestamp(rs, "updated_at"),
                         resources
                     );
                 })

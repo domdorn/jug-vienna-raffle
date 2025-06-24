@@ -9,9 +9,12 @@ import org.springframework.stereotype.Repository;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 import java.util.UUID;
+
+import static com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi.JdbiTimestampHelper.*;
 
 @Repository
 public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
@@ -40,8 +43,8 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 .bind("websiteUrl", company.websiteUrl())
                 .bind("logoUrl", company.logoUrl())
                 .bind("logoImageUuid", company.logoImageUuid())
-                .bind("createdAt", company.createdAt())
-                .bind("updatedAt", company.updatedAt())
+                .bind("createdAt", toOffsetDateTime(company.createdAt()))
+                .bind("updatedAt", toOffsetDateTime(company.updatedAt()))
                 .executeAndReturnGeneratedKeys("id")
                 .mapTo(Long.class)
                 .one();
@@ -78,7 +81,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 .bind("websiteUrl", company.websiteUrl())
                 .bind("logoUrl", company.logoUrl())
                 .bind("logoImageUuid", company.logoImageUuid())
-                .bind("updatedAt", LocalDateTime.now())
+                .bind("updatedAt", now())
                 .execute();
             
             if (rowsUpdated == 0) {
@@ -125,8 +128,8 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     rs.getObject("logo_image_uuid", UUID.class),
                     rs.getString("website_url"),
                     rs.getString("description"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .findOne()
         );
@@ -149,8 +152,8 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     rs.getObject("logo_image_uuid", UUID.class),
                     rs.getString("website_url"),
                     rs.getString("description"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .findOne()
         );
@@ -172,8 +175,8 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     rs.getObject("logo_image_uuid", UUID.class),
                     rs.getString("website_url"),
                     rs.getString("description"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .list()
         );
@@ -202,8 +205,8 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     rs.getObject("logo_image_uuid", UUID.class),
                     rs.getString("website_url"),
                     rs.getString("description"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .list()
         );
@@ -262,8 +265,8 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     rs.getObject("end_date", LocalDate.class),
                     rs.getString("job_title"),
                     rs.getBoolean("is_current"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .list()
         );
@@ -292,8 +295,8 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     rs.getObject("end_date", LocalDate.class),
                     rs.getString("job_title"),
                     rs.getBoolean("is_current"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .list()
         );
@@ -314,7 +317,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     VALUES (:speakerId, :companyId, :createdAt, :updatedAt)
                     """);
                 
-                LocalDateTime now = LocalDateTime.now();
+                OffsetDateTime now = now();
                 for (Long companyId : companyIds) {
                     batch.bind("speakerId", speakerId)
                          .bind("companyId", companyId)
@@ -383,7 +386,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     .bind("endDate", speakerCompany.endDate())
                     .bind("jobTitle", speakerCompany.jobTitle())
                     .bind("isCurrent", speakerCompany.current())
-                    .bind("updatedAt", LocalDateTime.now())
+                    .bind("updatedAt", now())
                     .execute();
                 
                 if (rowsUpdated == 0) {
@@ -443,8 +446,8 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     rs.getObject("end_date", LocalDate.class),
                     rs.getString("job_title"),
                     rs.getBoolean("is_current"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .findOne()
         );
@@ -471,8 +474,8 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     rs.getObject("end_date", LocalDate.class),
                     rs.getString("job_title"),
                     rs.getBoolean("is_current"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .findOne()
         );
@@ -498,8 +501,8 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     rs.getObject("end_date", LocalDate.class),
                     rs.getString("job_title"),
                     rs.getBoolean("is_current"),
-                    rs.getObject("created_at", LocalDateTime.class),
-                    rs.getObject("updated_at", LocalDateTime.class)
+                    getTimestamp(rs, "created_at"),
+                    getTimestamp(rs, "updated_at")
                 ))
                 .list()
         );
