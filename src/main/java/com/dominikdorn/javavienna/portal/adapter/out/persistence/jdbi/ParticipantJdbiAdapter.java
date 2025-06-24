@@ -301,8 +301,8 @@ public class ParticipantJdbiAdapter {
         // Map event (simplified)
         EventRecord event = EventRecord.simple(
             rs.getLong("e_id"),
-            rs.getString("e_title"),
-            rs.getObject("e_start_date_time", OffsetDateTime.class)
+            rs.getString("e_meetup_id"),
+            rs.getString("e_title")
         );
         
         // Map participant

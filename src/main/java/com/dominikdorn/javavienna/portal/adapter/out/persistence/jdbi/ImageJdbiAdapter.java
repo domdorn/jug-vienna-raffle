@@ -7,6 +7,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 import java.util.UUID;
@@ -49,7 +50,7 @@ public class ImageJdbiAdapter implements ImagePort {
                 .bind("relativePath", image.relativePath())
                 .bind("altText", image.altText())
                 .bind("caption", image.caption())
-                .bind("uploadedAt", image.uploadedAt() != null ? image.uploadedAt() : OffsetDateTime.now())
+                .bind("uploadedAt", image.uploadedAt() != null ? image.uploadedAt().atOffset(java.time.ZoneOffset.UTC) : OffsetDateTime.now())
                 .bind("uploadedBy", image.uploadedBy())
                 .executeAndReturnGeneratedKeys("id")
                 .mapTo(Long.class)
@@ -68,7 +69,7 @@ public class ImageJdbiAdapter implements ImagePort {
                 image.relativePath(),
                 image.altText(),
                 image.caption(),
-                image.uploadedAt() != null ? image.uploadedAt() : OffsetDateTime.now(),
+                image.uploadedAt() != null ? image.uploadedAt() : Instant.now(),
                 image.uploadedBy()
             );
         });
@@ -99,7 +100,7 @@ public class ImageJdbiAdapter implements ImagePort {
                     rs.getString("relative_path"),
                     rs.getString("alt_text"),
                     rs.getString("caption"),
-                    rs.getObject("uploaded_at", OffsetDateTime.class),
+                    rs.getObject("uploaded_at", OffsetDateTime.class).toInstant(),
                     rs.getString("uploaded_by")
                 ))
                 .findOne()

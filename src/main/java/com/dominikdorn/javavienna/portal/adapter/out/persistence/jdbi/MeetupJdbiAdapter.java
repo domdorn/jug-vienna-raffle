@@ -1,6 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
 import com.dominikdorn.javavienna.portal.domain.model.*;
+import com.dominikdorn.javavienna.portal.domain.model.EventRecordWithRSVPs;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.port.out.MeetupClientPort;
 import org.jdbi.v3.core.Jdbi;
@@ -46,8 +47,8 @@ public class MeetupJdbiAdapter implements MeetupPort {
                 .bind("meetupId", meetupId)
                 .map((rs, ctx) -> EventRecord.simple(
                     rs.getLong("id"),
-                    rs.getString("title"),
-                    rs.getObject("start_date_time", OffsetDateTime.class)
+                    rs.getString("meetup_id"),
+                    rs.getString("title")
                 ))
                 .findOne()
         );
@@ -63,8 +64,8 @@ public class MeetupJdbiAdapter implements MeetupPort {
                 """)
                 .map((rs, ctx) -> EventRecord.simple(
                     rs.getLong("id"),
-                    rs.getString("title"),
-                    rs.getObject("start_date_time", OffsetDateTime.class)
+                    rs.getString("meetup_id"),
+                    rs.getString("title")
                 ))
                 .list()
         );
@@ -86,7 +87,11 @@ public class MeetupJdbiAdapter implements MeetupPort {
         log.info("Importing event from Meetup with ID: {}", meetupId);
         
         // Fetch event from external service
-        ExternalEventRecord externalEvent = meetupClientPort.getExternalEvent(meetupId);
+        Optional<EventRecord> eventOpt = meetupClientPort.getEvent(meetupId);
+        if (eventOpt.isEmpty()) {
+            throw new IllegalArgumentException("Event not found on Meetup: " + meetupId);
+        }
+        EventRecord externalEvent = eventOpt.get();
         
         // Check if event already exists
         Optional<EventRecord> existing = getEventByMeetupId(meetupId);
@@ -101,10 +106,10 @@ public class MeetupJdbiAdapter implements MeetupPort {
             null, // id
             externalEvent.title(),
             externalEvent.description(),
-            externalEvent.dateTime(),
+            externalEvent.eventDate(),
             empty.duration(), // default duration
-            externalEvent.venueId(),
-            externalEvent.howToFindUs(),
+            externalEvent.venue(),
+            null, // howToFindUs not available
             null, // latitude
             null, // longitude
             EventDraftRecord.EventDraftStatus.PUBLISHED,
@@ -147,8 +152,8 @@ public class MeetupJdbiAdapter implements MeetupPort {
         
         return EventRecord.simple(
             savedDraft.id(),
-            savedDraft.title(),
-            savedDraft.startDateTime()
+            savedDraft.meetupId(),
+            savedDraft.title()
         );
     }
     
@@ -184,17 +189,22 @@ public class MeetupJdbiAdapter implements MeetupPort {
         EventRecord event = eventOpt.get();
         
         // Fetch RSVPs from external service
-        ExternalEventWithRsvpsRecord externalData = meetupClientPort.getExternalEventWithRsvps(meetupId);
+        Optional<EventRecordWithRSVPs> externalDataOpt = meetupClientPort.getEventWithRSVPs(meetupId);
+        if (externalDataOpt.isEmpty()) {
+            log.warn("No event with RSVPs found for Meetup ID: {}", meetupId);
+            return 0;
+        }
+        EventRecordWithRSVPs externalData = externalDataOpt.get();
         
         int syncedCount = 0;
         
-        for (ExternalRsvpRecord rsvp : externalData.rsvps()) {
+        for (EventRecordWithRSVPs.RSVPMember rsvp : externalData.members()) {
             // Create or update member
-            MemberRecord member = memberAdapter.getMemberByMeetupId(rsvp.memberId())
+            MemberRecord member = memberAdapter.getMemberByMeetupId(rsvp.id())
                 .orElseGet(() -> memberAdapter.saveMember(new MemberRecord(
                     null,
-                    rsvp.memberId(),
-                    rsvp.memberName(),
+                    rsvp.id(),
+                    rsvp.name(),
                     null, // email not provided by API
                     OffsetDateTime.now()
                 )));
@@ -204,12 +214,10 @@ public class MeetupJdbiAdapter implements MeetupPort {
                 null,
                 member,
                 event,
-                rsvp.rsvpId(),
-                false, // isOrganizer - could be determined from role
-                false, // hasEnteredRaffle - default false
-                rsvp.response() == ExternalRsvpRecord.Response.YES 
-                    ? ParticipantRecord.RsvpStatus.YES 
-                    : ParticipantRecord.RsvpStatus.NO,
+                rsvp.rsvp_id(),
+                rsvp.isOrganizer() != null ? rsvp.isOrganizer() : false,
+                rsvp.hasEnteredRaffle() != null ? rsvp.hasEnteredRaffle() : false,
+                ParticipantRecord.RsvpStatus.YES, // Default to YES for RSVPs
                 ParticipantRecord.AttendanceStatus.UNKNOWN,
                 null, // wonPrize
                 ParticipantRecord.ParticipantSource.MEETUP
@@ -243,8 +251,8 @@ public class MeetupJdbiAdapter implements MeetupPort {
         return eventAdapter.getEventDraftById(id)
             .map(draft -> EventRecord.simple(
                 draft.id(),
-                draft.title(),
-                draft.startDateTime()
+                draft.meetupId(),
+                draft.title()
             ));
     }
     
