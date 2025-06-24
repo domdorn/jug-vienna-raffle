@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.speaker.impl;
 
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.DeleteSpeakerUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -15,7 +15,7 @@ public class DeleteSpeakerUseCaseImpl implements DeleteSpeakerUseCase {
     
     private static final Logger logger = LoggerFactory.getLogger(DeleteSpeakerUseCaseImpl.class);
     
-    private final SpeakerPort speakerPort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public Result execute(Long speakerId) {
@@ -25,13 +25,16 @@ public class DeleteSpeakerUseCaseImpl implements DeleteSpeakerUseCase {
             }
             
             // Check if speaker exists
-            var speaker = speakerPort.findById(speakerId);
+            var speaker = speakerWritePort.findById(speakerId);
             if (speaker.isEmpty()) {
                 return Result.createFailure("Speaker not found with ID: " + speakerId);
             }
             
             // Deactivate the speaker (soft delete)
-            speakerPort.deactivate(speakerId);
+            boolean deactivated = speakerWritePort.deactivate(speakerId);
+            if (!deactivated) {
+                return Result.createFailure("Failed to deactivate speaker");
+            }
             
             logger.info("Deactivated speaker with ID: {}", speakerId);
             

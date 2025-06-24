@@ -102,6 +102,21 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort {
     }
     
     @Override
+    public boolean deactivate(Long speakerId) {
+        return jdbi.withHandle(handle -> {
+            int rowsUpdated = handle.createUpdate("""
+                UPDATE speakers 
+                SET active = false, updated_at = :updatedAt
+                WHERE id = :id
+                """)
+                .bind("id", speakerId)
+                .bind("updatedAt", LocalDateTime.now())
+                .execute();
+            return rowsUpdated > 0;
+        });
+    }
+    
+    @Override
     public Optional<SpeakerRecord> findByName(String name) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
@@ -221,6 +236,35 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort {
     }
     
     @Override
+    public List<SpeakerRecord> findAllActive() {
+        return jdbi.withHandle(handle ->
+            handle.createQuery("""
+                SELECT id, name, bio, profile_pic_url, profile_image_uuid,
+                       linkedin_url, twitter_handle, github_handle, website_url,
+                       active, created_at, updated_at
+                FROM speakers
+                WHERE active = true
+                ORDER BY name
+                """)
+                .map((rs, ctx) -> new SpeakerRecord(
+                    rs.getLong("id"),
+                    rs.getString("name"),
+                    rs.getString("bio"),
+                    rs.getString("profile_pic_url"),
+                    rs.getObject("profile_image_uuid", UUID.class),
+                    rs.getString("linkedin_url"),
+                    rs.getString("twitter_handle"),
+                    rs.getString("github_handle"),
+                    rs.getString("website_url"),
+                    rs.getBoolean("active"),
+                    rs.getObject("created_at", LocalDateTime.class),
+                    rs.getObject("updated_at", LocalDateTime.class)
+                ))
+                .list()
+        );
+    }
+    
+    @Override
     public boolean existsByName(String name) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
@@ -248,5 +292,33 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort {
                 .mapTo(Boolean.class)
                 .one()
         );
+    }
+    
+    @Override
+    public void updateSpeakerBadges(Long speakerId, List<Long> badgeIds) {
+        jdbi.useTransaction(handle -> {
+            // First delete existing speaker badges
+            handle.createUpdate("DELETE FROM speaker_badges WHERE speaker_id = :speakerId")
+                .bind("speakerId", speakerId)
+                .execute();
+            
+            // Then insert new badges if any
+            if (badgeIds != null && !badgeIds.isEmpty()) {
+                var batch = handle.prepareBatch("""
+                    INSERT INTO speaker_badges (speaker_id, badge_id, created_at, updated_at)
+                    VALUES (:speakerId, :badgeId, :createdAt, :updatedAt)
+                    """);
+                
+                LocalDateTime now = LocalDateTime.now();
+                for (Long badgeId : badgeIds) {
+                    batch.bind("speakerId", speakerId)
+                         .bind("badgeId", badgeId)
+                         .bind("createdAt", now)
+                         .bind("updatedAt", now)
+                         .add();
+                }
+                batch.execute();
+            }
+        });
     }
 }

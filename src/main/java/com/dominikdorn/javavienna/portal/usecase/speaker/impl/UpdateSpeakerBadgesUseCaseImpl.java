@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.speaker.impl;
 
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.speaker.UpdateSpeakerBadgesUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -11,12 +11,12 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional
 public class UpdateSpeakerBadgesUseCaseImpl implements UpdateSpeakerBadgesUseCase {
     
-    private final SpeakerPort speakerPort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public void execute(Input input) {
         if (input.speakerId() != null && input.badgeIds() != null) {
-            speakerPort.updateSpeakerBadges(input.speakerId(), input.badgeIds());
+            speakerWritePort.updateSpeakerBadges(input.speakerId(), input.badgeIds());
         }
     }
 }

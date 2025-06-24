@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.speaker.impl;
 
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.speaker.CheckSpeakerNameExistsUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -11,7 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Transactional(readOnly = true)
 public class CheckSpeakerNameExistsUseCaseImpl implements CheckSpeakerNameExistsUseCase {
     
-    private final SpeakerPort speakerPort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public boolean execute(Input input) {
@@ -19,6 +19,10 @@ public class CheckSpeakerNameExistsUseCaseImpl implements CheckSpeakerNameExists
             return false;
         }
         
-        return speakerPort.existsByNameAndNotId(input.name(), input.excludeId());
+        if (input.excludeId() != null) {
+            return speakerWritePort.existsByNameAndNotId(input.name(), input.excludeId());
+        } else {
+            return speakerWritePort.existsByName(input.name());
+        }
     }
 }

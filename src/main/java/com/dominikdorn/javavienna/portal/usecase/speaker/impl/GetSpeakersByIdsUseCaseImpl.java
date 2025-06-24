@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.speaker.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakersByIdsUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -14,13 +14,13 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class GetSpeakersByIdsUseCaseImpl implements GetSpeakersByIdsUseCase {
     
-    private final SpeakerPort speakerPort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public List<SpeakerRecord> execute(Input input) {
         if (input.speakerIds() == null || input.speakerIds().isEmpty()) {
             return List.of();
         }
-        return speakerPort.findByIds(input.speakerIds());
+        return speakerWritePort.findByIds(input.speakerIds());
     }
 }

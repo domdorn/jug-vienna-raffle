@@ -31,6 +31,13 @@ public interface SpeakerWritePort {
     boolean deleteById(Long speakerId);
     
     /**
+     * Deactivate a speaker (soft delete).
+     * @param speakerId the id of the speaker to deactivate
+     * @return true if deactivated, false if not found
+     */
+    boolean deactivate(Long speakerId);
+    
+    /**
      * Find a speaker by name.
      * @param name the exact name to search for
      * @return the speaker if found
@@ -58,6 +65,12 @@ public interface SpeakerWritePort {
     List<SpeakerRecord> findAll();
     
     /**
+     * Find all active speakers.
+     * @return all active speakers
+     */
+    List<SpeakerRecord> findAllActive();
+    
+    /**
      * Check if a speaker name exists.
      * @param name the name to check
      * @return true if exists
@@ -71,4 +84,11 @@ public interface SpeakerWritePort {
      * @return true if exists
      */
     boolean existsByNameAndNotId(String name, Long excludeId);
+    
+    /**
+     * Update speaker badges.
+     * @param speakerId the speaker id
+     * @param badgeIds the badge ids to associate with the speaker
+     */
+    void updateSpeakerBadges(Long speakerId, List<Long> badgeIds);
 }
