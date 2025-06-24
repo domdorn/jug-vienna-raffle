@@ -1,14 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.company.impl;
 
-import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
-import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
-import com.dominikdorn.javavienna.portal.port.out.SponsorshipPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyCardsQueryPort;
 import com.dominikdorn.javavienna.portal.usecase.company.DisplayCompanyCardsWithSpeakersUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyCardsWithSpeakersViewData;
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyCardsWithSpeakersViewData.CompanyCardData;
@@ -25,50 +17,37 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class DisplayCompanyCardsWithSpeakersUseCaseImpl implements DisplayCompanyCardsWithSpeakersUseCase {
     
-    private final CompanyPort companyPort;
-    private final SpeakerPort speakerPort;
-    private final TalkPort talkPort;
-    private final SponsorshipPort sponsorshipPort;
+    private final CompanyCardsQueryPort companyCardsQueryPort;
     
     @Override
     public CompanyCardsWithSpeakersViewData execute(Input input) {
-        // Get all companies
-        List<CompanyRecord> companies = companyPort.findAll();
+        List<CompanyCardsQueryPort.CompanyCard> companies;
         
-        // Filter if needed
         if (input.filterSponsorsOnly()) {
-            companies = companies.stream()
-                .filter(company -> wasCompanyEverSponsor(company.id()))
-                .collect(Collectors.toList());
+            companies = companyCardsQueryPort.findSponsorCompaniesWithSpeakersAndStats();
+        } else {
+            companies = companyCardsQueryPort.findAllCompaniesWithSpeakersAndStats();
         }
         
-        // Create card data for each company
+        // Transform to view data - direct mapping!
         List<CompanyCardData> companyCards = companies.stream()
-            .map(this::createCompanyCardData)
+            .map(this::mapToCompanyCardData)
             .sorted(this::compareCompanies)
             .collect(Collectors.toList());
         
         return new CompanyCardsWithSpeakersViewData(companyCards);
     }
     
-    private CompanyCardData createCompanyCardData(CompanyRecord company) {
-        // Get all speaker-company relationships
-        List<SpeakerCompanyRecord> allSpeakerCompanies = companyPort.findSpeakerCompaniesByCompanyId(company.id());
-        
-        // Calculate total unique talk count
-        int totalTalkCount = calculateUniqueTalkCount(allSpeakerCompanies);
-        
-        // Get current speakers with their details
-        List<CurrentSpeakerData> currentSpeakers = allSpeakerCompanies.stream()
-            .filter(sc -> sc.endDate() == null) // Current speakers only
-            .map(this::createCurrentSpeakerData)
-            .filter(Objects::nonNull)
-            .sorted(Comparator.comparing(CurrentSpeakerData::speakerName))
+    private CompanyCardData mapToCompanyCardData(CompanyCardsQueryPort.CompanyCard company) {
+        // Map current speakers
+        List<CurrentSpeakerData> currentSpeakers = company.currentSpeakers().stream()
+            .map(speaker -> new CurrentSpeakerData(
+                speaker.id(),
+                speaker.name(),
+                speaker.jobTitle(),
+                speaker.talkCount()
+            ))
             .collect(Collectors.toList());
-        
-        // Get sponsorship status
-        boolean isCurrentSponsor = isCompanyCurrentSponsor(company.id());
-        boolean wasSponsor = wasCompanyEverSponsor(company.id());
         
         return new CompanyCardData(
             company.id(),
@@ -77,43 +56,11 @@ public class DisplayCompanyCardsWithSpeakersUseCaseImpl implements DisplayCompan
             company.logoUrl(),
             company.logoImageUuid(),
             company.websiteUrl(),
-            totalTalkCount,
-            isCurrentSponsor,
-            wasSponsor,
+            company.totalTalkCount(),
+            company.currentSponsor(),
+            company.pastSponsor(),
             currentSpeakers
         );
-    }
-    
-    private CurrentSpeakerData createCurrentSpeakerData(SpeakerCompanyRecord speakerCompany) {
-        Optional<SpeakerRecord> speakerOpt = speakerPort.findById(speakerCompany.speakerId());
-        if (speakerOpt.isEmpty()) {
-            return null;
-        }
-        
-        SpeakerRecord speaker = speakerOpt.get();
-        List<TalkRecord> talks = talkPort.findBySpeakerId(speaker.id());
-        
-        return new CurrentSpeakerData(
-            speaker.id(),
-            speaker.name(),
-            speakerCompany.jobTitle(),
-            talks.size()
-        );
-    }
-    
-    private int calculateUniqueTalkCount(List<SpeakerCompanyRecord> speakerCompanies) {
-        Set<Long> uniqueTalkIds = new HashSet<>();
-        
-        for (SpeakerCompanyRecord speakerCompany : speakerCompanies) {
-            List<TalkRecord> talks = talkPort.findBySpeakerId(speakerCompany.speakerId());
-            for (TalkRecord talk : talks) {
-                if (talk.id() != null) {
-                    uniqueTalkIds.add(talk.id());
-                }
-            }
-        }
-        
-        return uniqueTalkIds.size();
     }
     
     private int compareCompanies(CompanyCardData c1, CompanyCardData c2) {
@@ -127,16 +74,5 @@ public class DisplayCompanyCardsWithSpeakersUseCaseImpl implements DisplayCompan
         
         // Finally by name
         return c1.name().compareToIgnoreCase(c2.name());
-    }
-    
-    private boolean isCompanyCurrentSponsor(Long companyId) {
-        List<SponsorshipRecord> currentSponsors = sponsorshipPort.findCurrentSponsors();
-        return currentSponsors.stream()
-            .anyMatch(s -> s.companyId().equals(companyId));
-    }
-    
-    private boolean wasCompanyEverSponsor(Long companyId) {
-        List<SponsorshipRecord> sponsorships = sponsorshipPort.findByCompanyId(companyId);
-        return !sponsorships.isEmpty();
     }
 }
