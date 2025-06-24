@@ -1,11 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.speaker.impl;
 
-import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
-import com.dominikdorn.javavienna.portal.usecase.VoidInput;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerListQueryPort;
 import com.dominikdorn.javavienna.portal.usecase.speaker.DisplaySpeakerListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerListViewData;
 import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerListViewData.SpeakerCard;
@@ -13,68 +8,31 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.List;
 
 @Service
 @RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplaySpeakerListUseCaseImpl implements DisplaySpeakerListUseCase {
     
-    private final SpeakerPort speakerPort;
-    private final CompanyPort companyPort;
+    private final SpeakerListQueryPort speakerListQueryPort;
     
     @Override
-    public SpeakerListViewData execute(VoidInput input) {
-        // Get all active speakers
-        List<SpeakerRecord> speakers = speakerPort.findAll().stream()
-            .filter(s -> Boolean.TRUE.equals(s.active()))
-            .sorted(Comparator.comparing(SpeakerRecord::name))
-            .toList();
+    public SpeakerListViewData execute(Input input) {
+        List<SpeakerListQueryPort.SpeakerListItem> speakers;
         
-        // Collect all speaker IDs to batch fetch company relationships
-        List<Long> speakerIds = speakers.stream()
-            .map(SpeakerRecord::id)
-            .toList();
-        
-        // Batch fetch current companies for all speakers
-        Map<Long, SpeakerCompanyRecord> currentCompaniesBySpeakerId = new HashMap<>();
-        for (Long speakerId : speakerIds) {
-            companyPort.findCurrentCompanyBySpeakerId(speakerId)
-                .ifPresent(sc -> currentCompaniesBySpeakerId.put(speakerId, sc));
+        if (input.searchTerm() != null && !input.searchTerm().isBlank()) {
+            speakers = speakerListQueryPort.searchSpeakersForListView(input.searchTerm());
+        } else {
+            speakers = speakerListQueryPort.findAllActiveSpeakersForListView();
         }
         
-        // Fetch all company records
-        Set<Long> companyIds = currentCompaniesBySpeakerId.values().stream()
-            .map(SpeakerCompanyRecord::companyId)
-            .collect(Collectors.toSet());
-        
-        Map<Long, CompanyRecord> companiesById = new HashMap<>();
-        for (Long companyId : companyIds) {
-            companyPort.findById(companyId)
-                .ifPresent(c -> companiesById.put(companyId, c));
-        }
-        
-        // Transform to view data
-        List<SpeakerCard> speakerCards = speakers.stream()
+        // Direct mapping - no entity conversion needed!
+        List<SpeakerCard> cards = speakers.stream()
             .map(speaker -> {
-                // Get current company info
-                String companyName = null;
-                String jobTitle = null;
-                
-                SpeakerCompanyRecord currentCompany = currentCompaniesBySpeakerId.get(speaker.id());
-                if (currentCompany != null) {
-                    CompanyRecord company = companiesById.get(currentCompany.companyId());
-                    if (company != null) {
-                        companyName = company.name();
-                        jobTitle = currentCompany.jobTitle();
-                    }
-                }
-                
-                boolean hasSocialLinks = (speaker.twitterHandle() != null && !speaker.twitterHandle().isEmpty()) ||
-                    (speaker.githubHandle() != null && !speaker.githubHandle().isEmpty()) ||
-                    (speaker.websiteUrl() != null && !speaker.websiteUrl().isEmpty()) ||
-                    (speaker.linkedinUrl() != null && !speaker.linkedinUrl().isEmpty());
+                boolean hasSocialLinks = speaker.hasTwitter() || 
+                                        speaker.hasGithub() || 
+                                        speaker.hasLinkedIn();
                 
                 return new SpeakerCard(
                     speaker.id(),
@@ -82,18 +40,18 @@ public class DisplaySpeakerListUseCaseImpl implements DisplaySpeakerListUseCase 
                     speaker.profilePicUrl(),
                     speaker.profileImageUuid(),
                     speaker.bio(),
-                    companyName,
-                    jobTitle,
-                    speaker.twitterHandle(),
-                    speaker.githubHandle(),
-                    speaker.websiteUrl(),
-                    speaker.linkedinUrl(),
+                    speaker.currentCompanyName(),
+                    speaker.jobTitle(),
+                    null, // twitterHandle - not included in query for privacy
+                    null, // githubHandle - not included in query for privacy
+                    null, // websiteUrl - not included in query
+                    null, // linkedinUrl - not included in query for privacy
                     (speaker.profileImageUuid() != null) || (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()),
                     hasSocialLinks
                 );
             })
             .toList();
         
-        return new SpeakerListViewData(speakerCards, speakerCards.size());
+        return new SpeakerListViewData(cards, cards.size());
     }
 }

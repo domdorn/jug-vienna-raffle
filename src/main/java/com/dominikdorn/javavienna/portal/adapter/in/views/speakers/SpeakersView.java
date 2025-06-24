@@ -2,7 +2,6 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.speakers;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.usecase.speaker.DisplaySpeakerListUseCase;
-import com.dominikdorn.javavienna.portal.usecase.VoidInput;
 import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerListViewData;
 import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerListViewData.SpeakerCard;
 import com.vaadin.flow.component.avatar.Avatar;
@@ -45,7 +44,7 @@ public class SpeakersView extends VerticalLayout {
 
     private void loadAndDisplaySpeakers() {
         // Get all speaker data from use case
-        SpeakerListViewData viewData = displaySpeakerListUseCase.execute(VoidInput.INSTANCE);
+        SpeakerListViewData viewData = displaySpeakerListUseCase.execute(DisplaySpeakerListUseCase.Input.all());
         
         // Create grid of speaker cards
         HorizontalLayout currentRow = null;
