@@ -17,7 +17,7 @@ public interface CompanyPort {
     
     List<CompanyRecord> findByNameContaining(String searchTerm);
     
-    void deleteById(Long id);
+    boolean deleteById(Long id);
     
     // Speaker-Company relationship methods
     SpeakerCompanyRecord saveSpeakerCompany(SpeakerCompanyRecord speakerCompany);

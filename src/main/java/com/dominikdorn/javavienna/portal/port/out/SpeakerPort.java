@@ -21,9 +21,9 @@ public interface SpeakerPort {
     
     boolean existsByNameAndNotId(String name, Long excludeId);
     
-    void deleteById(Long id);
+    boolean deleteById(Long id);
     
-    SpeakerRecord deactivate(Long id);
+    boolean deactivate(Long id);
     
     List<SpeakerRecord> findByIds(List<Long> ids);
     

@@ -17,7 +17,7 @@ public interface TalkPort {
     
     List<TalkRecord> findBySpeakerIdsContaining(Long speakerId);
     
-    void deleteById(Long id);
+    boolean deleteById(Long id);
     
     void reorderTalks(Long eventId, List<Long> talkIds);
     

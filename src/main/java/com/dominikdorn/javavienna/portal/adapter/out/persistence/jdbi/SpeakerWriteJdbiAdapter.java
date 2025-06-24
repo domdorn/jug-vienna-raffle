@@ -1,6 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import org.jdbi.v3.core.Jdbi;
 import org.springframework.stereotype.Repository;
@@ -12,7 +13,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @Repository
-public class SpeakerWriteJdbiAdapter implements SpeakerWritePort {
+public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     
     private final Jdbi jdbi;
     

@@ -2,6 +2,7 @@ package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
+import com.dominikdorn.javavienna.portal.port.out.TalkPort;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import org.jdbi.v3.core.Jdbi;
 import org.springframework.stereotype.Repository;
@@ -12,7 +13,7 @@ import java.util.List;
 import java.util.Optional;
 
 @Repository
-public class TalkWriteJdbiAdapter implements TalkWritePort {
+public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
     
     private final Jdbi jdbi;
     
@@ -538,4 +539,80 @@ public class TalkWriteJdbiAdapter implements TalkWritePort {
             }
         });
     }
+    
+    // Additional methods from TalkPort interface
+    
+    @Override
+    public List<TalkRecord> findBySpeakerIdsContaining(Long speakerId) {
+        return jdbi.withHandle(handle ->
+            handle.createQuery("""
+                SELECT DISTINCT t.id, t.title, t.description, t.duration_minutes,
+                       t.order_index, t.event_id, t.talk_language, t.slides_language,
+                       t.created_at, t.updated_at
+                FROM talk t
+                JOIN talk_speaker ts ON t.id = ts.talk_id
+                WHERE ts.speaker_id = :speakerId
+                ORDER BY t.created_at DESC
+                """)
+                .bind("speakerId", speakerId)
+                .map((rs, ctx) -> {
+                    Long talkId = rs.getLong("id");
+                    
+                    // Get all speaker ids for this talk
+                    List<Long> speakerIds = handle.createQuery("""
+                        SELECT speaker_id FROM talk_speaker
+                        WHERE talk_id = :talkId
+                        ORDER BY speaker_id
+                        """)
+                        .bind("talkId", talkId)
+                        .mapTo(Long.class)
+                        .list();
+                    
+                    // Get resources
+                    List<TalkResourceRecord> resources = handle.createQuery("""
+                        SELECT id, talk_id, resource_type, url, title, order_index,
+                               created_at, updated_at
+                        FROM talk_resource
+                        WHERE talk_id = :talkId
+                        ORDER BY order_index, id
+                        """)
+                        .bind("talkId", talkId)
+                        .map((rsResource, ctxResource) -> new TalkResourceRecord(
+                            rsResource.getLong("id"),
+                            rsResource.getLong("talk_id"),
+                            TalkResourceRecord.ResourceType.valueOf(rsResource.getString("resource_type")),
+                            rsResource.getString("url"),
+                            rsResource.getString("title"),
+                            rsResource.getInt("order_index"),
+                            rsResource.getObject("created_at", LocalDateTime.class),
+                            rsResource.getObject("updated_at", LocalDateTime.class)
+                        ))
+                        .list();
+                    
+                    return new TalkRecord(
+                        talkId,
+                        rs.getString("title"),
+                        rs.getString("description"),
+                        rs.getInt("duration_minutes"),
+                        rs.getInt("order_index"),
+                        speakerIds,
+                        rs.getString("talk_language"),
+                        rs.getString("slides_language"),
+                        rs.getObject("created_at", LocalDateTime.class),
+                        rs.getObject("updated_at", LocalDateTime.class),
+                        resources
+                    );
+                })
+                .list()
+        );
+    }
+    
+    @Override
+    public TalkRecord updateSpeakers(Long talkId, List<Long> speakerIds) {
+        // This is the same as assignSpeakers but returns the updated talk
+        assignSpeakers(talkId, speakerIds);
+        return findById(talkId).orElseThrow(() -> 
+            new IllegalArgumentException("Talk not found: " + talkId));
+    }
+    
 }
