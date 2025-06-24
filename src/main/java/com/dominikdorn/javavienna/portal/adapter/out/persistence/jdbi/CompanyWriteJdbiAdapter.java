@@ -45,7 +45,16 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort {
                 .mapTo(Long.class)
                 .one();
             
-            return company.withId(generatedId);
+            return new CompanyRecord(
+                generatedId,
+                company.name(),
+                company.logoUrl(),
+                company.logoImageUuid(),
+                company.websiteUrl(),
+                company.description(),
+                company.createdAt(),
+                company.updatedAt()
+            );
         });
     }
     
@@ -75,7 +84,16 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort {
                 throw new IllegalArgumentException("Company not found with id: " + company.id());
             }
             
-            return company.withUpdatedAt(LocalDateTime.now());
+            return new CompanyRecord(
+                company.id(),
+                company.name(),
+                company.logoUrl(),
+                company.logoImageUuid(),
+                company.websiteUrl(),
+                company.description(),
+                company.createdAt(),
+                LocalDateTime.now()
+            );
         });
     }
     
