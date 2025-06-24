@@ -4,8 +4,8 @@ import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.dto.TalkListAdminViewData;
 import org.junit.jupiter.api.BeforeEach;
@@ -28,19 +28,19 @@ import static org.mockito.Mockito.when;
 class DisplayTalkListUseCaseImplTest {
 
     @Mock
-    private TalkPort talkPort;
+    private TalkWritePort talkWritePort;
     
     @Mock
     private EventDraftPort eventDraftPort;
     
     @Mock
-    private SpeakerPort speakerPort;
+    private SpeakerWritePort speakerWritePort;
     
     private DisplayTalkListUseCaseImpl useCase;
     
     @BeforeEach
     void setUp() {
-        useCase = new DisplayTalkListUseCaseImpl(talkPort, eventDraftPort, speakerPort);
+        useCase = new DisplayTalkListUseCaseImpl(talkWritePort, eventDraftPort, speakerWritePort);
     }
     
     @Test
@@ -54,7 +54,7 @@ class DisplayTalkListUseCaseImplTest {
         
         // Return immutable lists
         when(eventDraftPort.findById(eventId)).thenReturn(Optional.of(event));
-        when(talkPort.findByEventId(eventId)).thenReturn(List.of(talk1, talk2));
+        when(talkWritePort.findByEventId(eventId)).thenReturn(List.of(talk1, talk2));
         
         // When & Then - should not throw UnsupportedOperationException
         assertThatNoException().isThrownBy(() -> {
@@ -88,7 +88,7 @@ class DisplayTalkListUseCaseImplTest {
         // Given
         Long eventId = 999L;
         when(eventDraftPort.findById(eventId)).thenReturn(Optional.empty());
-        when(talkPort.findByEventId(eventId)).thenReturn(List.of());
+        when(talkWritePort.findByEventId(eventId)).thenReturn(List.of());
         
         // When
         TalkListAdminViewData result = useCase.execute(
@@ -114,8 +114,8 @@ class DisplayTalkListUseCaseImplTest {
         EventDraftRecord event = createEvent(eventId, "Test Event");
         
         when(eventDraftPort.findById(eventId)).thenReturn(Optional.of(event));
-        when(talkPort.findByEventId(eventId)).thenReturn(List.of(talk));
-        when(speakerPort.findByIds(anyList())).thenReturn(List.of(speaker1, speaker2));
+        when(talkWritePort.findByEventId(eventId)).thenReturn(List.of(talk));
+        when(speakerWritePort.findByIds(anyList())).thenReturn(List.of(speaker1, speaker2));
         
         // When
         TalkListAdminViewData result = useCase.execute(

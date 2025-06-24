@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.company.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.DisplayCompanyListAdminUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData;
 import org.junit.jupiter.api.BeforeEach;
@@ -22,13 +22,13 @@ import static org.mockito.Mockito.when;
 class DisplayCompanyListAdminUseCaseImplTest {
 
     @Mock
-    private CompanyPort companyPort;
+    private CompanyWritePort companyWritePort;
     
     private DisplayCompanyListAdminUseCaseImpl useCase;
     
     @BeforeEach
     void setUp() {
-        useCase = new DisplayCompanyListAdminUseCaseImpl(companyPort);
+        useCase = new DisplayCompanyListAdminUseCaseImpl(companyWritePort);
     }
     
     @Test
@@ -38,8 +38,8 @@ class DisplayCompanyListAdminUseCaseImplTest {
         CompanyRecord company2 = createCompany(2L, "Apple Inc.");
         
         // Return an immutable list (List.of() returns an immutable list)
-        when(companyPort.findAll()).thenReturn(List.of(company1, company2));
-        when(companyPort.findSpeakerCompaniesByCompanyId(anyLong())).thenReturn(List.of());
+        when(companyWritePort.findAll()).thenReturn(List.of(company1, company2));
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(anyLong())).thenReturn(List.of());
         
         // When & Then - should not throw UnsupportedOperationException
         assertThatNoException().isThrownBy(() -> {
@@ -61,8 +61,8 @@ class DisplayCompanyListAdminUseCaseImplTest {
         CompanyRecord company2 = createCompany(2L, "Tech Solutions");
         
         // Return an immutable list
-        when(companyPort.findByNameContaining("Tech")).thenReturn(List.of(company2, company1));
-        when(companyPort.findSpeakerCompaniesByCompanyId(anyLong())).thenReturn(List.of());
+        when(companyWritePort.findByNameContaining("Tech")).thenReturn(List.of(company2, company1));
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(anyLong())).thenReturn(List.of());
         
         // When & Then - should not throw UnsupportedOperationException
         assertThatNoException().isThrownBy(() -> {
@@ -80,7 +80,7 @@ class DisplayCompanyListAdminUseCaseImplTest {
     @Test
     void shouldHandleEmptySearch() {
         // Given
-        when(companyPort.findAll()).thenReturn(List.of());
+        when(companyWritePort.findAll()).thenReturn(List.of());
         
         // When
         CompanyListAdminViewData result = useCase.execute(
@@ -96,8 +96,8 @@ class DisplayCompanyListAdminUseCaseImplTest {
     void shouldHandleBlankSearchTerm() {
         // Given
         CompanyRecord company = createCompany(1L, "Test Company");
-        when(companyPort.findAll()).thenReturn(List.of(company));
-        when(companyPort.findSpeakerCompaniesByCompanyId(1L)).thenReturn(List.of());
+        when(companyWritePort.findAll()).thenReturn(List.of(company));
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(1L)).thenReturn(List.of());
         
         // When
         CompanyListAdminViewData result = useCase.execute(

@@ -1,10 +1,10 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.speaker.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerBadgePort;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.DisplaySpeakerListAdminUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData;
 import org.junit.jupiter.api.BeforeEach;
@@ -24,22 +24,22 @@ import static org.mockito.Mockito.when;
 class DisplaySpeakerListAdminUseCaseImplTest {
 
     @Mock
-    private SpeakerPort speakerPort;
+    private SpeakerWritePort speakerWritePort;
     
     @Mock
-    private CompanyPort companyPort;
+    private CompanyWritePort companyWritePort;
     
     @Mock
     private SpeakerBadgePort speakerBadgePort;
     
     @Mock
-    private TalkPort talkPort;
+    private TalkWritePort talkWritePort;
     
     private DisplaySpeakerListAdminUseCaseImpl useCase;
     
     @BeforeEach
     void setUp() {
-        useCase = new DisplaySpeakerListAdminUseCaseImpl(speakerPort, companyPort, speakerBadgePort, talkPort);
+        useCase = new DisplaySpeakerListAdminUseCaseImpl(speakerWritePort, companyWritePort, speakerBadgePort, talkWritePort);
     }
     
     @Test
@@ -49,7 +49,7 @@ class DisplaySpeakerListAdminUseCaseImplTest {
         SpeakerRecord speaker2 = createSpeaker(2L, "Alice Johnson");
         
         // Return an immutable list (List.of() returns an immutable list)
-        when(speakerPort.findAll()).thenReturn(List.of(speaker1, speaker2));
+        when(speakerWritePort.findAll()).thenReturn(List.of(speaker1, speaker2));
         
         // When & Then - should not throw UnsupportedOperationException
         assertThatNoException().isThrownBy(() -> {
@@ -71,7 +71,7 @@ class DisplaySpeakerListAdminUseCaseImplTest {
         SpeakerRecord speaker2 = createSpeaker(2L, "Anna Davis");
         
         // Return an immutable list
-        when(speakerPort.findAllActive()).thenReturn(List.of(speaker1, speaker2));
+        when(speakerWritePort.findAllActive()).thenReturn(List.of(speaker1, speaker2));
         
         // When & Then - should not throw UnsupportedOperationException
         assertThatNoException().isThrownBy(() -> {
@@ -93,7 +93,7 @@ class DisplaySpeakerListAdminUseCaseImplTest {
         SpeakerRecord speaker2 = createSpeaker(2L, "Jane Doe");
         
         // Return an immutable list
-        when(speakerPort.searchActive("Doe")).thenReturn(List.of(speaker1, speaker2));
+        when(speakerWritePort.searchActive("Doe")).thenReturn(List.of(speaker1, speaker2));
         
         // When & Then - should not throw UnsupportedOperationException
         assertThatNoException().isThrownBy(() -> {
@@ -116,7 +116,7 @@ class DisplaySpeakerListAdminUseCaseImplTest {
         SpeakerRecord speaker3 = createSpeaker(3L, "Bob Wilson", "Expert in JavaScript");
         
         // Return an immutable list
-        when(speakerPort.findAll()).thenReturn(List.of(speaker1, speaker2, speaker3));
+        when(speakerWritePort.findAll()).thenReturn(List.of(speaker1, speaker2, speaker3));
         
         // When - search for "Expert"
         SpeakerListAdminViewData result = useCase.execute(

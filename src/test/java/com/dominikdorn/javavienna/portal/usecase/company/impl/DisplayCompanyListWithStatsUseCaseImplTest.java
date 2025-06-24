@@ -4,9 +4,9 @@ import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.port.out.SponsorshipPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.company.DisplayCompanyListWithStatsUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyListWithStatsViewData;
 import org.junit.jupiter.api.BeforeEach;
@@ -26,10 +26,10 @@ import static org.mockito.Mockito.when;
 class DisplayCompanyListWithStatsUseCaseImplTest {
     
     @Mock
-    private CompanyPort companyPort;
+    private CompanyWritePort companyWritePort;
     
     @Mock
-    private TalkPort talkPort;
+    private TalkWritePort talkWritePort;
     
     @Mock
     private SponsorshipPort sponsorshipPort;
@@ -39,8 +39,8 @@ class DisplayCompanyListWithStatsUseCaseImplTest {
     @BeforeEach
     void setUp() {
         useCase = new DisplayCompanyListWithStatsUseCaseImpl(
-            companyPort,
-            talkPort,
+            companyWritePort,
+            talkWritePort,
             sponsorshipPort
         );
     }
@@ -68,16 +68,16 @@ class DisplayCompanyListWithStatsUseCaseImplTest {
         TalkRecord talk3 = createTalk(3L, "Talk 3", List.of(3L));
         
         // Setup mocks
-        when(companyPort.findAll()).thenReturn(List.of(companyA, companyB));
-        when(companyPort.findSpeakerCompaniesByCompanyId(1L)).thenReturn(List.of(s1AtCompanyA, s2AtCompanyA));
-        when(companyPort.findSpeakerCompaniesByCompanyId(2L)).thenReturn(List.of(s3AtCompanyB));
+        when(companyWritePort.findAll()).thenReturn(List.of(companyA, companyB));
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(1L)).thenReturn(List.of(s1AtCompanyA, s2AtCompanyA));
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(2L)).thenReturn(List.of(s3AtCompanyB));
         
         // Speaker 1 has talk1
-        when(talkPort.findBySpeakerId(1L)).thenReturn(List.of(talk1));
+        when(talkWritePort.findBySpeakerId(1L)).thenReturn(List.of(talk1));
         // Speaker 2 has talk1 and talk2
-        when(talkPort.findBySpeakerId(2L)).thenReturn(List.of(talk1, talk2));
+        when(talkWritePort.findBySpeakerId(2L)).thenReturn(List.of(talk1, talk2));
         // Speaker 3 has talk3
-        when(talkPort.findBySpeakerId(3L)).thenReturn(List.of(talk3));
+        when(talkWritePort.findBySpeakerId(3L)).thenReturn(List.of(talk3));
         
         when(sponsorshipPort.findCurrentSponsors()).thenReturn(List.of());
         when(sponsorshipPort.findByCompanyId(1L)).thenReturn(List.of());
@@ -116,9 +116,9 @@ class DisplayCompanyListWithStatsUseCaseImplTest {
         CompanyRecord company = createCompany(1L, "Company with no talks");
         SpeakerCompanyRecord speaker = createSpeakerCompany(1L, 1L, 1L);
         
-        when(companyPort.findAll()).thenReturn(List.of(company));
-        when(companyPort.findSpeakerCompaniesByCompanyId(1L)).thenReturn(List.of(speaker));
-        when(talkPort.findBySpeakerId(1L)).thenReturn(List.of());
+        when(companyWritePort.findAll()).thenReturn(List.of(company));
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(1L)).thenReturn(List.of(speaker));
+        when(talkWritePort.findBySpeakerId(1L)).thenReturn(List.of());
         when(sponsorshipPort.findCurrentSponsors()).thenReturn(List.of());
         when(sponsorshipPort.findByCompanyId(1L)).thenReturn(List.of());
         
@@ -140,13 +140,13 @@ class DisplayCompanyListWithStatsUseCaseImplTest {
         CompanyRecord companyC = createCompany(3L, "Gamma Company");
         CompanyRecord companyD = createCompany(4L, "Delta Company");
         
-        when(companyPort.findAll()).thenReturn(List.of(companyA, companyB, companyC, companyD));
+        when(companyWritePort.findAll()).thenReturn(List.of(companyA, companyB, companyC, companyD));
         
         // Setup empty speaker lists for simplicity
-        when(companyPort.findSpeakerCompaniesByCompanyId(1L)).thenReturn(List.of());
-        when(companyPort.findSpeakerCompaniesByCompanyId(2L)).thenReturn(List.of());
-        when(companyPort.findSpeakerCompaniesByCompanyId(3L)).thenReturn(List.of());
-        when(companyPort.findSpeakerCompaniesByCompanyId(4L)).thenReturn(List.of());
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(1L)).thenReturn(List.of());
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(2L)).thenReturn(List.of());
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(3L)).thenReturn(List.of());
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(4L)).thenReturn(List.of());
         
         // Company B is current sponsor
         SponsorshipRecord sponsorshipB = createSponsorship(2L, 2L);
@@ -176,8 +176,8 @@ class DisplayCompanyListWithStatsUseCaseImplTest {
         CompanyRecord companySponsor = createCompany(1L, "Sponsor Company");
         CompanyRecord companyNonSponsor = createCompany(2L, "Non-Sponsor Company");
         
-        when(companyPort.findAll()).thenReturn(List.of(companySponsor, companyNonSponsor));
-        when(companyPort.findSpeakerCompaniesByCompanyId(1L)).thenReturn(List.of());
+        when(companyWritePort.findAll()).thenReturn(List.of(companySponsor, companyNonSponsor));
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(1L)).thenReturn(List.of());
         
         SponsorshipRecord pastSponsorship = createSponsorship(1L, 1L);
         when(sponsorshipPort.findByCompanyId(1L)).thenReturn(List.of(pastSponsorship));
@@ -214,14 +214,14 @@ class DisplayCompanyListWithStatsUseCaseImplTest {
             LocalDateTime.now()
         );
         
-        when(companyPort.findAll()).thenReturn(List.of(company));
-        when(companyPort.findSpeakerCompaniesByCompanyId(1L))
+        when(companyWritePort.findAll()).thenReturn(List.of(company));
+        when(companyWritePort.findSpeakerCompaniesByCompanyId(1L))
             .thenReturn(List.of(currentSpeaker1, currentSpeaker2, pastSpeaker));
         
         // No talks for simplicity
-        when(talkPort.findBySpeakerId(1L)).thenReturn(List.of());
-        when(talkPort.findBySpeakerId(2L)).thenReturn(List.of());
-        when(talkPort.findBySpeakerId(3L)).thenReturn(List.of());
+        when(talkWritePort.findBySpeakerId(1L)).thenReturn(List.of());
+        when(talkWritePort.findBySpeakerId(2L)).thenReturn(List.of());
+        when(talkWritePort.findBySpeakerId(3L)).thenReturn(List.of());
         
         when(sponsorshipPort.findCurrentSponsors()).thenReturn(List.of());
         when(sponsorshipPort.findByCompanyId(1L)).thenReturn(List.of());
