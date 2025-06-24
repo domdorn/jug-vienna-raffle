@@ -1,7 +1,10 @@
 package com.dominikdorn.javavienna.portal.usecase.company.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.*;
-import com.dominikdorn.javavienna.portal.port.out.*;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
+import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyDetailsWithSpeakersUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyDetailsWithSpeakersViewData;
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyDetailsWithSpeakersViewData.*;
@@ -20,19 +23,19 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class GetCompanyDetailsWithSpeakersUseCaseImpl implements GetCompanyDetailsWithSpeakersUseCase {
     
-    private final CompanyPort companyPort;
-    private final SpeakerPort speakerPort;
-    private final TalkPort talkPort;
+    private final CompanyWritePort companyWritePort;
+    private final SpeakerWritePort speakerWritePort;
+    private final TalkWritePort talkWritePort;
     private final EventDraftPort eventDraftPort;
     
     @Override
     public CompanyDetailsWithSpeakersViewData execute(Input input) {
         // Get company details
-        CompanyRecord company = companyPort.findById(input.companyId())
+        CompanyRecord company = companyWritePort.findById(input.companyId())
             .orElseThrow(() -> new IllegalArgumentException("Company not found: " + input.companyId()));
         
         // Get all speaker-company relationships
-        List<SpeakerCompanyRecord> allSpeakerCompanies = companyPort.findSpeakerCompaniesByCompanyId(company.id());
+        List<SpeakerCompanyRecord> allSpeakerCompanies = companyWritePort.findSpeakerCompaniesByCompanyId(company.id());
         
         // Separate current and past speakers
         List<SpeakerCompanyRecord> currentSpeakerCompanies = allSpeakerCompanies.stream()
@@ -86,7 +89,7 @@ public class GetCompanyDetailsWithSpeakersUseCaseImpl implements GetCompanyDetai
             SpeakerCompanyRecord speakerCompany, 
             Map<Long, OffsetDateTime> eventDates) {
         
-        Optional<SpeakerRecord> speakerOpt = speakerPort.findById(speakerCompany.speakerId());
+        Optional<SpeakerRecord> speakerOpt = speakerWritePort.findById(speakerCompany.speakerId());
         if (speakerOpt.isEmpty()) {
             return null;
         }
@@ -94,7 +97,7 @@ public class GetCompanyDetailsWithSpeakersUseCaseImpl implements GetCompanyDetai
         SpeakerRecord speaker = speakerOpt.get();
         
         // Get all talks by this speaker
-        List<TalkRecord> talks = talkPort.findBySpeakerId(speaker.id());
+        List<TalkRecord> talks = talkWritePort.findBySpeakerId(speaker.id());
         
         // Convert talks to summaries with employment check
         List<TalkSummary> talkSummaries = talks.stream()
@@ -124,7 +127,7 @@ public class GetCompanyDetailsWithSpeakersUseCaseImpl implements GetCompanyDetai
             Map<Long, OffsetDateTime> eventDates) {
         
         // Find the event for this talk
-        Long eventId = talkPort.findEventIdForTalk(talk.id());
+        Long eventId = talkWritePort.findEventIdForTalk(talk.id());
         if (eventId == null) {
             return null;
         }

@@ -1,7 +1,10 @@
 package com.dominikdorn.javavienna.portal.usecase.event.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.*;
-import com.dominikdorn.javavienna.portal.port.out.*;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
+import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.event.DisplayEventDetailUseCase;
 import com.dominikdorn.javavienna.portal.usecase.event.dto.EventDetailViewData;
 import com.dominikdorn.javavienna.portal.usecase.event.dto.EventDetailViewData.*;
@@ -23,9 +26,9 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
     private static final ZoneId VIENNA_ZONE = ZoneId.of("Europe/Vienna");
     
     private final EventDraftPort eventDraftPort;
-    private final TalkPort talkPort;
-    private final SpeakerPort speakerPort;
-    private final CompanyPort companyPort;
+    private final TalkWritePort talkWritePort;
+    private final SpeakerWritePort speakerWritePort;
+    private final CompanyWritePort companyWritePort;
     
     @Override
     public EventDetailViewData execute(Long eventId) {
@@ -34,7 +37,7 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
             .orElseThrow(() -> new IllegalArgumentException("Event not found: " + eventId));
         
         // Get talks for this event
-        List<TalkRecord> talks = talkPort.findByEventId(eventId);
+        List<TalkRecord> talks = talkWritePort.findByEventId(eventId);
         
         // Collect all speaker IDs
         Set<Long> speakerIds = new HashSet<>();
@@ -47,7 +50,7 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
         // Fetch all speakers
         Map<Long, SpeakerRecord> speakersById = new HashMap<>();
         if (!speakerIds.isEmpty()) {
-            List<SpeakerRecord> speakers = speakerPort.findByIds(new ArrayList<>(speakerIds));
+            List<SpeakerRecord> speakers = speakerWritePort.findByIds(new ArrayList<>(speakerIds));
             for (SpeakerRecord speaker : speakers) {
                 speakersById.put(speaker.id(), speaker);
             }
@@ -85,12 +88,12 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
                             
                             if (event.startDateTime() != null) {
                                 Optional<SpeakerCompanyRecord> companyAtDate = 
-                                    companyPort.findCompanyBySpeakerIdAndDate(speaker.id(), 
+                                    companyWritePort.findCompanyBySpeakerIdAndDate(speaker.id(), 
                                         event.startDateTime().toLocalDate());
                                         
                                 if (companyAtDate.isPresent()) {
                                     Optional<CompanyRecord> company = 
-                                        companyPort.findById(companyAtDate.get().companyId());
+                                        companyWritePort.findById(companyAtDate.get().companyId());
                                     if (company.isPresent()) {
                                         companyName = company.get().name();
                                         jobTitle = companyAtDate.get().jobTitle();

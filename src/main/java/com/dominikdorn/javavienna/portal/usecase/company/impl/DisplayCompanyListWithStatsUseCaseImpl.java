@@ -4,9 +4,9 @@ import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.port.out.SponsorshipPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.company.DisplayCompanyListWithStatsUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyListWithStatsViewData;
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyListWithStatsViewData.CompanyWithStats;
@@ -22,14 +22,14 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class DisplayCompanyListWithStatsUseCaseImpl implements DisplayCompanyListWithStatsUseCase {
     
-    private final CompanyPort companyPort;
-    private final TalkPort talkPort;
+    private final CompanyWritePort companyWritePort;
+    private final TalkWritePort talkWritePort;
     private final SponsorshipPort sponsorshipPort;
     
     @Override
     public CompanyListWithStatsViewData execute(Input input) {
         // Get all companies
-        List<CompanyRecord> companies = companyPort.findAll();
+        List<CompanyRecord> companies = companyWritePort.findAll();
         
         // Filter if needed
         if (input.filterSponsorsOnly()) {
@@ -49,7 +49,7 @@ public class DisplayCompanyListWithStatsUseCaseImpl implements DisplayCompanyLis
     
     private CompanyWithStats createCompanyWithStats(CompanyRecord company) {
         // Get speaker counts
-        List<SpeakerCompanyRecord> allSpeakers = companyPort.findSpeakerCompaniesByCompanyId(company.id());
+        List<SpeakerCompanyRecord> allSpeakers = companyWritePort.findSpeakerCompaniesByCompanyId(company.id());
         int totalSpeakerCount = allSpeakers.size();
         int currentSpeakerCount = (int) allSpeakers.stream()
             .filter(sc -> sc.endDate() == null)
@@ -88,7 +88,7 @@ public class DisplayCompanyListWithStatsUseCaseImpl implements DisplayCompanyLis
         
         for (SpeakerCompanyRecord speakerCompany : speakerCompanies) {
             // Get all talks for this speaker
-            List<TalkRecord> talks = talkPort.findBySpeakerId(speakerCompany.speakerId());
+            List<TalkRecord> talks = talkWritePort.findBySpeakerId(speakerCompany.speakerId());
             
             // Add all talk IDs to the set - duplicates will be automatically ignored
             for (TalkRecord talk : talks) {

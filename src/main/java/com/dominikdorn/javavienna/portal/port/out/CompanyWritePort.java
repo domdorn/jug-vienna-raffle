@@ -106,4 +106,12 @@ public interface CompanyWritePort {
      * @param speakerCompanyId the id of the speaker company relationship to delete
      */
     void deleteSpeakerCompany(Long speakerCompanyId);
+    
+    /**
+     * Find company by speaker id and date.
+     * @param speakerId the speaker id
+     * @param date the date to check
+     * @return the speaker company relationship if found
+     */
+    Optional<SpeakerCompanyRecord> findCompanyBySpeakerIdAndDate(Long speakerId, java.time.LocalDate date);
 }

@@ -400,4 +400,34 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort {
             return null;
         });
     }
+    
+    @Override
+    public Optional<SpeakerCompanyRecord> findCompanyBySpeakerIdAndDate(Long speakerId, LocalDate date) {
+        return jdbi.withHandle(handle ->
+            handle.createQuery("""
+                SELECT sc.id, sc.speaker_id, sc.company_id, sc.job_title, sc.is_current,
+                       sc.start_date, sc.end_date, sc.created_at, sc.updated_at
+                FROM speaker_company sc
+                WHERE sc.speaker_id = :speakerId
+                AND (sc.start_date IS NULL OR sc.start_date <= :date)
+                AND (sc.end_date IS NULL OR sc.end_date >= :date)
+                ORDER BY sc.start_date DESC NULLS LAST
+                LIMIT 1
+                """)
+                .bind("speakerId", speakerId)
+                .bind("date", date)
+                .map((rs, ctx) -> new SpeakerCompanyRecord(
+                    rs.getLong("id"),
+                    rs.getLong("speaker_id"),
+                    rs.getLong("company_id"),
+                    rs.getObject("start_date", LocalDate.class),
+                    rs.getObject("end_date", LocalDate.class),
+                    rs.getString("job_title"),
+                    rs.getBoolean("is_current"),
+                    rs.getObject("created_at", LocalDateTime.class),
+                    rs.getObject("updated_at", LocalDateTime.class)
+                ))
+                .findOne()
+        );
+    }
 }

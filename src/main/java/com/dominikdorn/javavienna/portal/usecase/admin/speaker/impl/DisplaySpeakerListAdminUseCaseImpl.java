@@ -6,7 +6,7 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerBadgePort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.DisplaySpeakerListAdminUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData.SpeakerAdminItem;
@@ -25,7 +25,7 @@ public class DisplaySpeakerListAdminUseCaseImpl implements DisplaySpeakerListAdm
     private final SpeakerWritePort speakerWritePort;
     private final CompanyWritePort companyWritePort;
     private final SpeakerBadgePort speakerBadgePort;
-    private final TalkPort talkPort;
+    private final TalkWritePort talkWritePort;
     
     @Override
     public SpeakerListAdminViewData execute(Input input) {
@@ -65,7 +65,7 @@ public class DisplaySpeakerListAdminUseCaseImpl implements DisplaySpeakerListAdm
         for (Long speakerId : speakerIds) {
             companiesBySpeaker.put(speakerId, companyWritePort.findSpeakerCompaniesBySpeakerId(speakerId));
             badgesBySpeaker.put(speakerId, speakerBadgePort.findBySpeakerId(speakerId));
-            talkCountBySpeaker.put(speakerId, talkPort.findBySpeakerId(speakerId).size());
+            talkCountBySpeaker.put(speakerId, talkWritePort.findBySpeakerId(speakerId).size());
         }
         
         // Transform to view data
