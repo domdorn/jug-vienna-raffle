@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.company.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.CreateCompanyUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -18,7 +18,7 @@ public class CreateCompanyUseCaseImpl implements CreateCompanyUseCase {
     
     private static final Logger logger = LoggerFactory.getLogger(CreateCompanyUseCaseImpl.class);
     
-    private final CompanyPort companyPort;
+    private final CompanyWritePort companyWritePort;
     
     @Override
     public Result execute(Input input) {
@@ -29,7 +29,7 @@ public class CreateCompanyUseCaseImpl implements CreateCompanyUseCase {
             }
             
             // Check if company with same name already exists
-            var existingCompanies = companyPort.findByNameContaining(input.name().trim());
+            var existingCompanies = companyWritePort.findByNameContaining(input.name().trim());
             if (existingCompanies.stream().anyMatch(c -> c.name().equalsIgnoreCase(input.name().trim()))) {
                 return Result.createFailure("A company with this name already exists");
             }
@@ -47,7 +47,7 @@ public class CreateCompanyUseCaseImpl implements CreateCompanyUseCase {
             );
             
             // Save the company
-            CompanyRecord savedCompany = companyPort.save(newCompany);
+            CompanyRecord savedCompany = companyWritePort.save(newCompany);
             
             logger.info("Created new company with ID: {}", savedCompany.id());
             

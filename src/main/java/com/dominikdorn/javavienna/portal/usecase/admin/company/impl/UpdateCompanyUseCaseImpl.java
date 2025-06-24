@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.company.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.UpdateCompanyUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -18,7 +18,7 @@ public class UpdateCompanyUseCaseImpl implements UpdateCompanyUseCase {
     
     private static final Logger logger = LoggerFactory.getLogger(UpdateCompanyUseCaseImpl.class);
     
-    private final CompanyPort companyPort;
+    private final CompanyWritePort companyWritePort;
     
     @Override
     public Result execute(Input input) {
@@ -34,13 +34,13 @@ public class UpdateCompanyUseCaseImpl implements UpdateCompanyUseCase {
             }
             
             // Check if company exists
-            var existingCompany = companyPort.findById(input.id());
+            var existingCompany = companyWritePort.findById(input.id());
             if (existingCompany.isEmpty()) {
                 return Result.createFailure("Company not found with ID: " + input.id());
             }
             
             // Check if another company with same name exists
-            var companiesWithName = companyPort.findByNameContaining(input.name().trim());
+            var companiesWithName = companyWritePort.findByNameContaining(input.name().trim());
             boolean nameConflict = companiesWithName.stream()
                 .anyMatch(c -> c.name().equalsIgnoreCase(input.name().trim()) && !c.id().equals(input.id()));
             
@@ -61,7 +61,7 @@ public class UpdateCompanyUseCaseImpl implements UpdateCompanyUseCase {
             );
             
             // Save the updated company
-            CompanyRecord savedCompany = companyPort.save(updatedCompany);
+            CompanyRecord savedCompany = companyWritePort.update(updatedCompany);
             
             logger.info("Updated company with ID: {}", savedCompany.id());
             
