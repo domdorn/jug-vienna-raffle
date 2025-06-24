@@ -25,7 +25,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     public SpeakerRecord save(SpeakerRecord speaker) {
         return jdbi.withHandle(handle -> {
             Long generatedId = handle.createUpdate("""
-                INSERT INTO speakers (
+                INSERT INTO speaker (
                     name, bio, profile_pic_url, profile_image_uuid,
                     linkedin_url, twitter_handle, github_handle, website_url,
                     active, created_at, updated_at
@@ -59,7 +59,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     public SpeakerRecord update(SpeakerRecord speaker) {
         return jdbi.withHandle(handle -> {
             int rowsUpdated = handle.createUpdate("""
-                UPDATE speakers SET
+                UPDATE speaker SET
                     name = :name,
                     bio = :bio,
                     profile_pic_url = :profilePicUrl,
@@ -96,7 +96,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     @Override
     public boolean deleteById(Long speakerId) {
         return jdbi.withHandle(handle -> {
-            int rowsDeleted = handle.createUpdate("DELETE FROM speakers WHERE id = :id")
+            int rowsDeleted = handle.createUpdate("DELETE FROM speaker WHERE id = :id")
                 .bind("id", speakerId)
                 .execute();
             return rowsDeleted > 0;
@@ -107,7 +107,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     public boolean deactivate(Long speakerId) {
         return jdbi.withHandle(handle -> {
             int rowsUpdated = handle.createUpdate("""
-                UPDATE speakers 
+                UPDATE speaker 
                 SET active = false, updated_at = :updatedAt
                 WHERE id = :id
                 """)
@@ -125,7 +125,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 SELECT id, name, bio, profile_pic_url, profile_image_uuid,
                        linkedin_url, twitter_handle, github_handle, website_url,
                        active, created_at, updated_at
-                FROM speakers
+                FROM speaker
                 WHERE LOWER(name) = LOWER(:name)
                 """)
                 .bind("name", name)
@@ -154,7 +154,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 SELECT id, name, bio, profile_pic_url, profile_image_uuid,
                        linkedin_url, twitter_handle, github_handle, website_url,
                        active, created_at, updated_at
-                FROM speakers
+                FROM speaker
                 WHERE id = :id
                 """)
                 .bind("id", id)
@@ -187,7 +187,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 SELECT id, name, bio, profile_pic_url, profile_image_uuid,
                        linkedin_url, twitter_handle, github_handle, website_url,
                        active, created_at, updated_at
-                FROM speakers
+                FROM speaker
                 WHERE id IN (<ids>)
                 """)
                 .bindList("ids", ids)
@@ -216,7 +216,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 SELECT id, name, bio, profile_pic_url, profile_image_uuid,
                        linkedin_url, twitter_handle, github_handle, website_url,
                        active, created_at, updated_at
-                FROM speakers
+                FROM speaker
                 ORDER BY name
                 """)
                 .map((rs, ctx) -> new SpeakerRecord(
@@ -244,7 +244,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 SELECT id, name, bio, profile_pic_url, profile_image_uuid,
                        linkedin_url, twitter_handle, github_handle, website_url,
                        active, created_at, updated_at
-                FROM speakers
+                FROM speaker
                 WHERE active = true
                 ORDER BY name
                 """)
@@ -278,7 +278,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 SELECT id, name, bio, profile_pic_url, profile_image_uuid,
                        linkedin_url, twitter_handle, github_handle, website_url,
                        active, created_at, updated_at
-                FROM speakers
+                FROM speaker
                 WHERE active = true
                 AND (LOWER(name) LIKE :searchPattern OR LOWER(bio) LIKE :searchPattern)
                 ORDER BY name
@@ -307,7 +307,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
                 SELECT COUNT(*) > 0
-                FROM speakers
+                FROM speaker
                 WHERE LOWER(name) = LOWER(:name)
                 """)
                 .bind("name", name)
@@ -321,7 +321,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
                 SELECT COUNT(*) > 0
-                FROM speakers
+                FROM speaker
                 WHERE LOWER(name) = LOWER(:name)
                 AND id != :excludeId
                 """)

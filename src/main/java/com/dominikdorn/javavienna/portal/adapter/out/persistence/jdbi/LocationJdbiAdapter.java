@@ -31,12 +31,12 @@ public class LocationJdbiAdapter implements LocationPersistencePort {
             return jdbi.withHandle(handle -> {
                 // If setting as default, unset all other defaults first
                 if (location.isDefault() != null && location.isDefault()) {
-                    handle.createUpdate("UPDATE locations SET is_default = false WHERE is_default = true")
+                    handle.createUpdate("UPDATE location SET is_default = false WHERE is_default = true")
                         .execute();
                 }
                 
                 handle.createUpdate("""
-                    UPDATE locations SET
+                    UPDATE location SET
                         meetup_venue_id = :meetupVenueId,
                         name = :name,
                         address = :address,
@@ -74,12 +74,12 @@ public class LocationJdbiAdapter implements LocationPersistencePort {
             return jdbi.withHandle(handle -> {
                 // If setting as default, unset all other defaults first
                 if (location.isDefault() != null && location.isDefault()) {
-                    handle.createUpdate("UPDATE locations SET is_default = false WHERE is_default = true")
+                    handle.createUpdate("UPDATE location SET is_default = false WHERE is_default = true")
                         .execute();
                 }
                 
                 Long generatedId = handle.createUpdate("""
-                    INSERT INTO locations (
+                    INSERT INTO location (
                         meetup_venue_id, name, address, city, country,
                         postal_code, latitude, longitude, directions,
                         access_notes, is_default, created_at, updated_at
@@ -120,7 +120,7 @@ public class LocationJdbiAdapter implements LocationPersistencePort {
                 SELECT id, meetup_venue_id, name, address, city, country,
                        postal_code, latitude, longitude, directions,
                        access_notes, is_default, created_at, updated_at
-                FROM locations
+                FROM location
                 WHERE id = :id
                 """)
                 .bind("id", id)
@@ -151,7 +151,7 @@ public class LocationJdbiAdapter implements LocationPersistencePort {
                 SELECT id, meetup_venue_id, name, address, city, country,
                        postal_code, latitude, longitude, directions,
                        access_notes, is_default, created_at, updated_at
-                FROM locations
+                FROM location
                 WHERE meetup_venue_id = :meetupVenueId
                 """)
                 .bind("meetupVenueId", meetupVenueId)
@@ -182,7 +182,7 @@ public class LocationJdbiAdapter implements LocationPersistencePort {
                 SELECT id, meetup_venue_id, name, address, city, country,
                        postal_code, latitude, longitude, directions,
                        access_notes, is_default, created_at, updated_at
-                FROM locations
+                FROM location
                 ORDER BY name
                 """)
                 .map((rs, ctx) -> new LocationRecord(
@@ -212,7 +212,7 @@ public class LocationJdbiAdapter implements LocationPersistencePort {
                 SELECT id, meetup_venue_id, name, address, city, country,
                        postal_code, latitude, longitude, directions,
                        access_notes, is_default, created_at, updated_at
-                FROM locations
+                FROM location
                 WHERE is_default = true
                 LIMIT 1
                 """)
@@ -255,7 +255,7 @@ public class LocationJdbiAdapter implements LocationPersistencePort {
                 throw new IllegalStateException("Cannot delete location that is used by " + eventCount + " events");
             }
             
-            int rowsDeleted = handle.createUpdate("DELETE FROM locations WHERE id = :id")
+            int rowsDeleted = handle.createUpdate("DELETE FROM location WHERE id = :id")
                 .bind("id", id)
                 .execute();
             
@@ -273,7 +273,7 @@ public class LocationJdbiAdapter implements LocationPersistencePort {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
                 SELECT COUNT(*) > 0
-                FROM locations
+                FROM location
                 WHERE meetup_venue_id = :meetupVenueId
                 """)
                 .bind("meetupVenueId", meetupVenueId)

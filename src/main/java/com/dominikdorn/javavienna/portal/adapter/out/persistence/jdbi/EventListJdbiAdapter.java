@@ -58,9 +58,9 @@ public class EventListJdbiAdapter implements EventListQueryPort {
                     e.prizes_enabled as has_prizes,
                     COUNT(DISTINCT t.id) as talk_count,
                     COUNT(DISTINCT ts.speaker_id) as speaker_count
-                FROM events e
-                LEFT JOIN talks t ON e.id = t.event_id
-                LEFT JOIN talk_speakers ts ON t.id = ts.talk_id
+                FROM event e
+                LEFT JOIN talk t ON e.id = t.event_id
+                LEFT JOIN talk_speaker ts ON t.id = ts.talk_id
                 """ + whereClause + """
                 GROUP BY e.id, e.name, e.description, e.start_date_time, 
                          e.duration, e.venue_type, e.meetup_url, e.prizes_enabled
@@ -107,7 +107,7 @@ public class EventListJdbiAdapter implements EventListQueryPort {
                 SELECT 
                     t.event_id,
                     t.title
-                FROM talks t
+                FROM talk t
                 WHERE t.event_id IN (<eventIds>)
                 ORDER BY t.event_id, t.title
                 """)
@@ -128,9 +128,9 @@ public class EventListJdbiAdapter implements EventListQueryPort {
                 SELECT DISTINCT
                     t.event_id,
                     s.name as speaker_name
-                FROM talks t
-                INNER JOIN talk_speakers ts ON t.id = ts.talk_id
-                INNER JOIN speakers s ON ts.speaker_id = s.id
+                FROM talk t
+                INNER JOIN talk_speaker ts ON t.id = ts.talk_id
+                INNER JOIN speaker s ON ts.speaker_id = s.id
                 WHERE t.event_id IN (<eventIds>)
                 ORDER BY t.event_id, s.name
                 """)

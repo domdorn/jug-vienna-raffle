@@ -26,17 +26,17 @@ public class CompanyCardsJdbiAdapter implements CompanyCardsQueryPort {
                     c.logo_image_uuid,
                     c.website_url,
                     c.description,
-                    EXISTS(SELECT 1 FROM sponsorships sp 
+                    EXISTS(SELECT 1 FROM sponsorship sp 
                            WHERE sp.company_id = c.id 
                            AND CURRENT_DATE BETWEEN sp.start_date AND sp.end_date) as current_sponsor,
-                    EXISTS(SELECT 1 FROM sponsorships sp 
+                    EXISTS(SELECT 1 FROM sponsorship sp 
                            WHERE sp.company_id = c.id) as past_sponsor,
                     COUNT(DISTINCT t.id) as total_talk_count
-                FROM companies c
+                FROM company c
                 LEFT JOIN speaker_company sc ON c.id = sc.company_id
-                LEFT JOIN speakers s ON sc.speaker_id = s.id
-                LEFT JOIN talk_speakers ts ON s.id = ts.speaker_id
-                LEFT JOIN talks t ON ts.talk_id = t.id
+                LEFT JOIN speaker s ON sc.speaker_id = s.id
+                LEFT JOIN talk_speaker ts ON s.id = ts.speaker_id
+                LEFT JOIN talk t ON ts.talk_id = t.id
                 GROUP BY c.id, c.name, c.logo_url, c.logo_image_uuid, 
                          c.website_url, c.description
                 ORDER BY c.name
@@ -67,9 +67,9 @@ public class CompanyCardsJdbiAdapter implements CompanyCardsQueryPort {
                     sc.job_title,
                     COUNT(DISTINCT t.id) as talk_count
                 FROM speaker_company sc
-                INNER JOIN speakers s ON sc.speaker_id = s.id
-                LEFT JOIN talk_speakers ts ON s.id = ts.speaker_id
-                LEFT JOIN talks t ON ts.talk_id = t.id
+                INNER JOIN speaker s ON sc.speaker_id = s.id
+                LEFT JOIN talk_speaker ts ON s.id = ts.speaker_id
+                LEFT JOIN talk t ON ts.talk_id = t.id
                 WHERE sc.current = true AND s.active = true
                 GROUP BY sc.company_id, s.id, s.name, sc.job_title
                 ORDER BY sc.company_id, s.name
@@ -107,17 +107,17 @@ public class CompanyCardsJdbiAdapter implements CompanyCardsQueryPort {
                     c.logo_image_uuid,
                     c.website_url,
                     c.description,
-                    EXISTS(SELECT 1 FROM sponsorships sp 
+                    EXISTS(SELECT 1 FROM sponsorship sp 
                            WHERE sp.company_id = c.id 
                            AND CURRENT_DATE BETWEEN sp.start_date AND sp.end_date) as current_sponsor,
                     true as past_sponsor, -- If they're in sponsorships table, they're past sponsors
                     COUNT(DISTINCT t.id) as total_talk_count
-                FROM companies c
-                INNER JOIN sponsorships sp ON c.id = sp.company_id
+                FROM company c
+                INNER JOIN sponsorship sp ON c.id = sp.company_id
                 LEFT JOIN speaker_company sc ON c.id = sc.company_id
-                LEFT JOIN speakers s ON sc.speaker_id = s.id
-                LEFT JOIN talk_speakers ts ON s.id = ts.speaker_id
-                LEFT JOIN talks t ON ts.talk_id = t.id
+                LEFT JOIN speaker s ON sc.speaker_id = s.id
+                LEFT JOIN talk_speaker ts ON s.id = ts.speaker_id
+                LEFT JOIN talk t ON ts.talk_id = t.id
                 GROUP BY c.id, c.name, c.logo_url, c.logo_image_uuid, 
                          c.website_url, c.description
                 ORDER BY c.name
@@ -152,9 +152,9 @@ public class CompanyCardsJdbiAdapter implements CompanyCardsQueryPort {
                     sc.job_title,
                     COUNT(DISTINCT t.id) as talk_count
                 FROM speaker_company sc
-                INNER JOIN speakers s ON sc.speaker_id = s.id
-                LEFT JOIN talk_speakers ts ON s.id = ts.speaker_id
-                LEFT JOIN talks t ON ts.talk_id = t.id
+                INNER JOIN speaker s ON sc.speaker_id = s.id
+                LEFT JOIN talk_speaker ts ON s.id = ts.speaker_id
+                LEFT JOIN talk t ON ts.talk_id = t.id
                 WHERE sc.current = true 
                     AND s.active = true 
                     AND sc.company_id IN (<companyIds>)

@@ -26,7 +26,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
     public CompanyRecord save(CompanyRecord company) {
         return jdbi.withHandle(handle -> {
             Long generatedId = handle.createUpdate("""
-                INSERT INTO companies (
+                INSERT INTO company (
                     name, description, website_url, logo_url, logo_image_uuid,
                     created_at, updated_at
                 ) VALUES (
@@ -63,7 +63,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
     public CompanyRecord update(CompanyRecord company) {
         return jdbi.withHandle(handle -> {
             int rowsUpdated = handle.createUpdate("""
-                UPDATE companies SET
+                UPDATE company SET
                     name = :name,
                     description = :description,
                     website_url = :websiteUrl,
@@ -101,7 +101,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
     @Override
     public boolean deleteById(Long companyId) {
         return jdbi.withHandle(handle -> {
-            int rowsDeleted = handle.createUpdate("DELETE FROM companies WHERE id = :id")
+            int rowsDeleted = handle.createUpdate("DELETE FROM company WHERE id = :id")
                 .bind("id", companyId)
                 .execute();
             return rowsDeleted > 0;
@@ -114,7 +114,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
             handle.createQuery("""
                 SELECT id, name, logo_url, logo_image_uuid, website_url, description,
                        created_at, updated_at
-                FROM companies
+                FROM company
                 WHERE LOWER(name) = LOWER(:name)
                 """)
                 .bind("name", name)
@@ -138,7 +138,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
             handle.createQuery("""
                 SELECT id, name, logo_url, logo_image_uuid, website_url, description,
                        created_at, updated_at
-                FROM companies
+                FROM company
                 WHERE id = :id
                 """)
                 .bind("id", id)
@@ -162,7 +162,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
             handle.createQuery("""
                 SELECT id, name, logo_url, logo_image_uuid, website_url, description,
                        created_at, updated_at
-                FROM companies
+                FROM company
                 ORDER BY name
                 """)
                 .map((rs, ctx) -> new CompanyRecord(
@@ -190,7 +190,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
             handle.createQuery("""
                 SELECT id, name, logo_url, logo_image_uuid, website_url, description,
                        created_at, updated_at
-                FROM companies
+                FROM company
                 WHERE LOWER(name) LIKE :searchPattern
                 ORDER BY name
                 """)
@@ -214,7 +214,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
                 SELECT COUNT(*) > 0
-                FROM companies
+                FROM company
                 WHERE LOWER(name) = LOWER(:name)
                 """)
                 .bind("name", name)
@@ -228,7 +228,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
                 SELECT COUNT(*) > 0
-                FROM companies
+                FROM company
                 WHERE LOWER(name) = LOWER(:name)
                 AND id != :excludeId
                 """)
@@ -249,7 +249,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                        c.logo_image_uuid as company_logo_image_uuid, c.website_url as company_website_url,
                        c.description as company_description
                 FROM speaker_company sc
-                JOIN companies c ON c.id = sc.company_id
+                JOIN company c ON c.id = sc.company_id
                 WHERE sc.speaker_id = :speakerId
                 ORDER BY sc.start_date DESC NULLS LAST, c.name
                 """)
@@ -279,7 +279,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                        c.logo_image_uuid as company_logo_image_uuid, c.website_url as company_website_url,
                        c.description as company_description
                 FROM speaker_company sc
-                JOIN companies c ON c.id = sc.company_id
+                JOIN company c ON c.id = sc.company_id
                 WHERE sc.company_id = :companyId
                 ORDER BY sc.start_date DESC NULLS LAST
                 """)

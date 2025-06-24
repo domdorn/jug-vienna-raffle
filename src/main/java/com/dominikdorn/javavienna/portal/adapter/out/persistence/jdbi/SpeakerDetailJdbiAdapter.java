@@ -33,9 +33,9 @@ public class SpeakerDetailJdbiAdapter implements SpeakerDetailQueryPort {
                     -- Current company info
                     cc.name as current_company_name,
                     sc.job_title as current_job_title
-                FROM speakers s
+                FROM speaker s
                 LEFT JOIN speaker_company sc ON s.id = sc.speaker_id AND sc.current = true
-                LEFT JOIN companies cc ON sc.company_id = cc.id
+                LEFT JOIN company cc ON sc.company_id = cc.id
                 WHERE s.id = :speakerId
                 """)
                 .bind("speakerId", speakerId)
@@ -75,15 +75,15 @@ public class SpeakerDetailJdbiAdapter implements SpeakerDetailQueryPort {
                         -- Get company at event date using lateral join
                         comp.company_name,
                         comp.job_title
-                    FROM talks t
-                    INNER JOIN talk_speakers ts ON t.id = ts.talk_id
-                    INNER JOIN events e ON t.event_id = e.id
+                    FROM talk t
+                    INNER JOIN talk_speaker ts ON t.id = ts.talk_id
+                    INNER JOIN event e ON t.event_id = e.id
                     LEFT JOIN LATERAL (
                         SELECT 
                             c.name as company_name,
                             sc.job_title
                         FROM speaker_company sc
-                        INNER JOIN companies c ON sc.company_id = c.id
+                        INNER JOIN company c ON sc.company_id = c.id
                         WHERE sc.speaker_id = :speakerId
                         AND sc.start_date <= e.start_date_time::date
                         AND (sc.end_date IS NULL OR sc.end_date >= e.start_date_time::date)
