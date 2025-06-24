@@ -71,6 +71,13 @@ public interface SpeakerWritePort {
     List<SpeakerRecord> findAllActive();
     
     /**
+     * Search active speakers by term.
+     * @param searchTerm the search term
+     * @return list of matching active speakers
+     */
+    List<SpeakerRecord> searchActive(String searchTerm);
+    
+    /**
      * Check if a speaker name exists.
      * @param name the name to check
      * @return true if exists

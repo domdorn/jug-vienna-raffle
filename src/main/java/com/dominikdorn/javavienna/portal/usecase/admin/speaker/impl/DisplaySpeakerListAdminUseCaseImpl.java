@@ -5,7 +5,7 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerBadgePort;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.port.out.TalkPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.DisplaySpeakerListAdminUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData;
@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
 @Transactional(readOnly = true)
 public class DisplaySpeakerListAdminUseCaseImpl implements DisplaySpeakerListAdminUseCase {
     
-    private final SpeakerPort speakerPort;
+    private final SpeakerWritePort speakerWritePort;
     private final CompanyPort companyPort;
     private final SpeakerBadgePort speakerBadgePort;
     private final TalkPort talkPort;
@@ -34,18 +34,18 @@ public class DisplaySpeakerListAdminUseCaseImpl implements DisplaySpeakerListAdm
         
         if (input.searchTerm() != null && !input.searchTerm().isBlank()) {
             speakers = Boolean.TRUE.equals(input.activeOnly()) ?
-                new ArrayList<>(speakerPort.searchActive(input.searchTerm())) :
+                new ArrayList<>(speakerWritePort.searchActive(input.searchTerm())) :
                 // For non-active search, we need to get all and filter manually
-                speakerPort.findAll().stream()
+                speakerWritePort.findAll().stream()
                     .filter(speaker -> 
                         speaker.name().toLowerCase().contains(input.searchTerm().toLowerCase()) ||
                         (speaker.bio() != null && speaker.bio().toLowerCase().contains(input.searchTerm().toLowerCase()))
                     )
                     .collect(Collectors.toList());
         } else if (Boolean.TRUE.equals(input.activeOnly())) {
-            speakers = new ArrayList<>(speakerPort.findAllActive());
+            speakers = new ArrayList<>(speakerWritePort.findAllActive());
         } else {
-            speakers = new ArrayList<>(speakerPort.findAll());
+            speakers = new ArrayList<>(speakerWritePort.findAll());
         }
         
         // Sort by name

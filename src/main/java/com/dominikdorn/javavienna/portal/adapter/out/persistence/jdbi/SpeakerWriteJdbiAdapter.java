@@ -265,6 +265,42 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort {
     }
     
     @Override
+    public List<SpeakerRecord> searchActive(String searchTerm) {
+        if (searchTerm == null || searchTerm.trim().isEmpty()) {
+            return findAllActive();
+        }
+        
+        String searchPattern = "%" + searchTerm.toLowerCase() + "%";
+        return jdbi.withHandle(handle ->
+            handle.createQuery("""
+                SELECT id, name, bio, profile_pic_url, profile_image_uuid,
+                       linkedin_url, twitter_handle, github_handle, website_url,
+                       active, created_at, updated_at
+                FROM speakers
+                WHERE active = true
+                AND (LOWER(name) LIKE :searchPattern OR LOWER(bio) LIKE :searchPattern)
+                ORDER BY name
+                """)
+                .bind("searchPattern", searchPattern)
+                .map((rs, ctx) -> new SpeakerRecord(
+                    rs.getLong("id"),
+                    rs.getString("name"),
+                    rs.getString("bio"),
+                    rs.getString("profile_pic_url"),
+                    rs.getObject("profile_image_uuid", UUID.class),
+                    rs.getString("linkedin_url"),
+                    rs.getString("twitter_handle"),
+                    rs.getString("github_handle"),
+                    rs.getString("website_url"),
+                    rs.getBoolean("active"),
+                    rs.getObject("created_at", LocalDateTime.class),
+                    rs.getObject("updated_at", LocalDateTime.class)
+                ))
+                .list()
+        );
+    }
+    
+    @Override
     public boolean existsByName(String name) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""

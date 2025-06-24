@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.speaker.impl;
 
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.ManageSpeakerBadgesUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -15,7 +15,7 @@ public class ManageSpeakerBadgesUseCaseImpl implements ManageSpeakerBadgesUseCas
     
     private static final Logger logger = LoggerFactory.getLogger(ManageSpeakerBadgesUseCaseImpl.class);
     
-    private final SpeakerPort speakerPort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public Result execute(Input input) {
@@ -25,13 +25,13 @@ public class ManageSpeakerBadgesUseCaseImpl implements ManageSpeakerBadgesUseCas
             }
             
             // Check if speaker exists
-            var speaker = speakerPort.findById(input.speakerId());
+            var speaker = speakerWritePort.findById(input.speakerId());
             if (speaker.isEmpty()) {
                 return Result.createFailure("Speaker not found with ID: " + input.speakerId());
             }
             
             // Update speaker badges
-            speakerPort.updateSpeakerBadges(input.speakerId(), input.badgeIds());
+            speakerWritePort.updateSpeakerBadges(input.speakerId(), input.badgeIds());
             
             int badgeCount = input.badgeIds() != null ? input.badgeIds().size() : 0;
             logger.info("Updated badges for speaker {}: {} badges assigned", input.speakerId(), badgeCount);
