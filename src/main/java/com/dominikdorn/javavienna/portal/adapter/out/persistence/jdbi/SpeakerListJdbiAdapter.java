@@ -23,25 +23,26 @@ public class SpeakerListJdbiAdapter implements SpeakerListQueryPort {
                         s.id,
                         s.name,
                         s.bio,
-                        s.profile_image_uuid,
+                        img.uuid as profile_image_uuid,
                         s.profile_pic_url,
                         s.github_handle,
                         s.linkedin_url,
                         s.twitter_handle,
                         -- Current company (only one due to business rule)
-                        MAX(CASE WHEN sc.current = true THEN c.name END) as current_company_name,
-                        MAX(CASE WHEN sc.current = true THEN sc.job_title END) as job_title,
+                        MAX(CASE WHEN sc.is_current = true THEN c.name END) as current_company_name,
+                        MAX(CASE WHEN sc.is_current = true THEN sc.job_title END) as job_title,
                         -- Talk counts
                         COUNT(DISTINCT t.id) as talk_count,
                         COUNT(DISTINCT CASE 
-                            WHEN e.event_date >= CURRENT_DATE THEN t.id 
+                            WHEN e.start_date_time >= CURRENT_TIMESTAMP THEN t.id 
                         END) as upcoming_talk_count
-                    FROM speakers s
+                    FROM speaker s
+                    LEFT JOIN images img ON s.profile_image_id = img.id
                     LEFT JOIN speaker_company sc ON s.id = sc.speaker_id
-                    LEFT JOIN companies c ON sc.company_id = c.id
-                    LEFT JOIN talk_speakers ts ON s.id = ts.speaker_id
-                    LEFT JOIN talks t ON ts.talk_id = t.id
-                    LEFT JOIN events e ON t.event_id = e.id
+                    LEFT JOIN company c ON sc.company_id = c.id
+                    LEFT JOIN talk_speaker ts ON s.id = ts.speaker_id
+                    LEFT JOIN talk t ON ts.talk_id = t.id
+                    LEFT JOIN event e ON t.event_id = e.id
                     WHERE s.active = true
                     GROUP BY s.id, s.name, s.bio, s.profile_image_uuid, 
                              s.profile_pic_url, s.github_handle, 
@@ -95,18 +96,18 @@ public class SpeakerListJdbiAdapter implements SpeakerListQueryPort {
                         s.id,
                         s.name,
                         s.bio,
-                        s.profile_image_uuid,
+                        img.uuid as profile_image_uuid,
                         s.profile_pic_url,
                         s.github_handle,
                         s.linkedin_url,
                         s.twitter_handle,
                         -- Current company
-                        MAX(CASE WHEN sc.current = true THEN c.name END) as current_company_name,
-                        MAX(CASE WHEN sc.current = true THEN sc.job_title END) as job_title,
+                        MAX(CASE WHEN sc.is_current = true THEN c.name END) as current_company_name,
+                        MAX(CASE WHEN sc.is_current = true THEN sc.job_title END) as job_title,
                         -- Talk counts
                         COUNT(DISTINCT t.id) as talk_count,
                         COUNT(DISTINCT CASE 
-                            WHEN e.event_date >= CURRENT_DATE THEN t.id 
+                            WHEN e.start_date_time >= CURRENT_TIMESTAMP THEN t.id 
                         END) as upcoming_talk_count,
                         -- Search relevance scoring
                         CASE 
@@ -115,12 +116,13 @@ public class SpeakerListJdbiAdapter implements SpeakerListQueryPort {
                             WHEN LOWER(s.bio) LIKE :searchPattern THEN 1
                             ELSE 0
                         END as relevance
-                    FROM speakers s
+                    FROM speaker s
+                    LEFT JOIN images img ON s.profile_image_id = img.id
                     LEFT JOIN speaker_company sc ON s.id = sc.speaker_id
-                    LEFT JOIN companies c ON sc.company_id = c.id
-                    LEFT JOIN talk_speakers ts ON s.id = ts.speaker_id
-                    LEFT JOIN talks t ON ts.talk_id = t.id
-                    LEFT JOIN events e ON t.event_id = e.id
+                    LEFT JOIN company c ON sc.company_id = c.id
+                    LEFT JOIN talk_speaker ts ON s.id = ts.speaker_id
+                    LEFT JOIN talk t ON ts.talk_id = t.id
+                    LEFT JOIN event e ON t.event_id = e.id
                     WHERE s.active = true
                     GROUP BY s.id, s.name, s.bio, s.profile_image_uuid,
                              s.profile_pic_url, s.github_handle,

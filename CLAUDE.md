@@ -39,3 +39,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Run tests (`mvn verify`) before committing to ensure code is working correctly
 - run `mvn compile test-compile` before claiming your work is done. fix all compile errors
 - run `mvn verify` before claiming your work is done. fix all failures/errors
+
+## Database Migration Guidelines
+- Never change a committed database migration
+- Always ensure new database migrations have a higher version number than previous ones
