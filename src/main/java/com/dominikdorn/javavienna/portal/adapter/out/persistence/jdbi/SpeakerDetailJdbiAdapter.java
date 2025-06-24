@@ -116,9 +116,9 @@ public class SpeakerDetailJdbiAdapter implements SpeakerDetailQueryPort {
                     sc.job_title,
                     sc.start_date,
                     sc.end_date,
-                    sc.current as is_current
+                    sc.is_current as is_current
                 FROM speaker_company sc
-                INNER JOIN companies c ON sc.company_id = c.id
+                INNER JOIN company c ON sc.company_id = c.id
                 WHERE sc.speaker_id = :speakerId
                 ORDER BY sc.start_date DESC NULLS LAST
                 """)
