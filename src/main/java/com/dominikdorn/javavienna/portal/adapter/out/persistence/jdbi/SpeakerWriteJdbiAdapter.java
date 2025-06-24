@@ -5,6 +5,7 @@ import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import org.jdbi.v3.core.Jdbi;
 import org.springframework.stereotype.Repository;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -334,23 +335,22 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort {
     public void updateSpeakerBadges(Long speakerId, List<Long> badgeIds) {
         jdbi.useTransaction(handle -> {
             // First delete existing speaker badges
-            handle.createUpdate("DELETE FROM speaker_badges WHERE speaker_id = :speakerId")
+            handle.createUpdate("DELETE FROM speaker_speaker_badge WHERE speaker_id = :speakerId")
                 .bind("speakerId", speakerId)
                 .execute();
             
             // Then insert new badges if any
             if (badgeIds != null && !badgeIds.isEmpty()) {
                 var batch = handle.prepareBatch("""
-                    INSERT INTO speaker_badges (speaker_id, badge_id, created_at, updated_at)
-                    VALUES (:speakerId, :badgeId, :createdAt, :updatedAt)
+                    INSERT INTO speaker_speaker_badge (speaker_id, speaker_badge_id, assigned_date)
+                    VALUES (:speakerId, :badgeId, :assignedDate)
                     """);
                 
                 LocalDateTime now = LocalDateTime.now();
                 for (Long badgeId : badgeIds) {
                     batch.bind("speakerId", speakerId)
                          .bind("badgeId", badgeId)
-                         .bind("createdAt", now)
-                         .bind("updatedAt", now)
+                         .bind("assignedDate", LocalDate.now())
                          .add();
                 }
                 batch.execute();
