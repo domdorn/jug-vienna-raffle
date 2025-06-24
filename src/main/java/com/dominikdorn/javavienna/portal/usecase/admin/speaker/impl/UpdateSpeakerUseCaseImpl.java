@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.speaker.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.UpdateSpeakerUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -18,7 +18,7 @@ public class UpdateSpeakerUseCaseImpl implements UpdateSpeakerUseCase {
     
     private static final Logger logger = LoggerFactory.getLogger(UpdateSpeakerUseCaseImpl.class);
     
-    private final SpeakerPort speakerPort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public Result execute(Input input) {
@@ -34,13 +34,13 @@ public class UpdateSpeakerUseCaseImpl implements UpdateSpeakerUseCase {
             }
             
             // Check if speaker exists
-            var existingSpeaker = speakerPort.findById(input.id());
+            var existingSpeaker = speakerWritePort.findById(input.id());
             if (existingSpeaker.isEmpty()) {
                 return Result.createFailure("Speaker not found with ID: " + input.id());
             }
             
             // Check if another speaker with same name exists (excluding current speaker)
-            if (speakerPort.existsByNameAndNotId(input.name().trim(), input.id())) {
+            if (speakerWritePort.existsByNameAndNotId(input.name().trim(), input.id())) {
                 return Result.createFailure("Another speaker with this name already exists");
             }
             
@@ -64,8 +64,8 @@ public class UpdateSpeakerUseCaseImpl implements UpdateSpeakerUseCase {
                 LocalDateTime.now()
             );
             
-            // Save the updated speaker
-            SpeakerRecord savedSpeaker = speakerPort.save(updatedSpeaker);
+            // Update the speaker
+            SpeakerRecord savedSpeaker = speakerWritePort.update(updatedSpeaker);
             
             logger.info("Updated speaker with ID: {}, saved profileImageUuid: {}, saved profilePicUrl: {}", 
                 savedSpeaker.id(), savedSpeaker.profileImageUuid(), savedSpeaker.profilePicUrl());

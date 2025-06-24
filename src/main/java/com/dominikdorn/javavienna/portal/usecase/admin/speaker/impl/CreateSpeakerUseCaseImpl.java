@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.speaker.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.CreateSpeakerUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -16,7 +16,7 @@ public class CreateSpeakerUseCaseImpl implements CreateSpeakerUseCase {
     
     private static final Logger logger = LoggerFactory.getLogger(CreateSpeakerUseCaseImpl.class);
     
-    private final SpeakerPort speakerPort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public Result execute(Input input) {
@@ -27,7 +27,7 @@ public class CreateSpeakerUseCaseImpl implements CreateSpeakerUseCase {
             }
             
             // Check if speaker with same name already exists
-            var existingSpeaker = speakerPort.findByName(input.name().trim());
+            var existingSpeaker = speakerWritePort.findByName(input.name().trim());
             if (existingSpeaker.isPresent()) {
                 return Result.createFailure("A speaker with this name already exists");
             }
@@ -49,7 +49,7 @@ public class CreateSpeakerUseCaseImpl implements CreateSpeakerUseCase {
             );
             
             // Save the speaker
-            SpeakerRecord savedSpeaker = speakerPort.save(newSpeaker);
+            SpeakerRecord savedSpeaker = speakerWritePort.save(newSpeaker);
             
             logger.info("Created new speaker with ID: {}", savedSpeaker.id());
             
