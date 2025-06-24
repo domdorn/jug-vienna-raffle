@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.talk.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DeleteTalkUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -18,7 +18,7 @@ public class DeleteTalkUseCaseImpl implements DeleteTalkUseCase {
     
     private static final Logger logger = LoggerFactory.getLogger(DeleteTalkUseCaseImpl.class);
     
-    private final TalkPort talkPort;
+    private final TalkWritePort talkWritePort;
     
     @Override
     public Result execute(Long talkId) {
@@ -28,25 +28,25 @@ public class DeleteTalkUseCaseImpl implements DeleteTalkUseCase {
             }
             
             // Check if talk exists
-            var talk = talkPort.findById(talkId);
+            var talk = talkWritePort.findById(talkId);
             if (talk.isEmpty()) {
                 return Result.createFailure("Talk not found with ID: " + talkId);
             }
             
             // Get event ID for the talk
-            Long eventId = talkPort.findEventIdForTalk(talkId);
+            Long eventId = talkWritePort.findEventIdForTalk(talkId);
             
             // Delete the talk
-            talkPort.deleteById(talkId);
+            talkWritePort.deleteById(talkId);
             
             // Reorder remaining talks for the event
             if (eventId != null) {
-                List<TalkRecord> remainingTalks = talkPort.findByEventId(eventId);
+                List<TalkRecord> remainingTalks = talkWritePort.findByEventId(eventId);
                 List<Long> talkIds = remainingTalks.stream()
                     .sorted((a, b) -> Integer.compare(a.orderIndex(), b.orderIndex()))
                     .map(TalkRecord::id)
                     .toList();
-                talkPort.reorderTalks(eventId, talkIds);
+                talkWritePort.reorderTalks(eventId, talkIds);
             }
             
             logger.info("Deleted talk '{}' with ID: {}", talk.get().title(), talkId);

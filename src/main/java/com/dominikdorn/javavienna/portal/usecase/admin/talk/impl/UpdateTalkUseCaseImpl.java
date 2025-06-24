@@ -1,8 +1,8 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.talk.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.UpdateTalkUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -19,8 +19,8 @@ public class UpdateTalkUseCaseImpl implements UpdateTalkUseCase {
     
     private static final Logger logger = LoggerFactory.getLogger(UpdateTalkUseCaseImpl.class);
     
-    private final TalkPort talkPort;
-    private final SpeakerPort speakerPort;
+    private final TalkWritePort talkWritePort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public Result execute(Input input) {
@@ -35,7 +35,7 @@ public class UpdateTalkUseCaseImpl implements UpdateTalkUseCase {
             }
             
             // Check if talk exists
-            var existingTalk = talkPort.findById(input.id());
+            var existingTalk = talkWritePort.findById(input.id());
             if (existingTalk.isEmpty()) {
                 return Result.createFailure("Talk not found with ID: " + input.id());
             }
@@ -44,14 +44,14 @@ public class UpdateTalkUseCaseImpl implements UpdateTalkUseCase {
             
             // Validate speakers if provided
             if (input.speakerIds() != null && !input.speakerIds().isEmpty()) {
-                var speakers = speakerPort.findByIds(input.speakerIds());
+                var speakers = speakerWritePort.findByIds(input.speakerIds());
                 if (speakers.size() != input.speakerIds().size()) {
                     return Result.createFailure("One or more speakers not found");
                 }
             }
             
             // Get event ID for the talk
-            Long eventId = talkPort.findEventIdForTalk(talk.id());
+            Long eventId = talkWritePort.findEventIdForTalk(talk.id());
             if (eventId == null) {
                 return Result.createFailure("Could not find event for talk");
             }
@@ -72,12 +72,9 @@ public class UpdateTalkUseCaseImpl implements UpdateTalkUseCase {
             );
             
             // Save the updated talk
-            TalkRecord savedTalk = talkPort.save(updatedTalk, eventId);
+            TalkRecord savedTalk = talkWritePort.update(updatedTalk, eventId);
             
-            // Update speaker associations
-            if (input.speakerIds() != null) {
-                talkPort.updateSpeakers(savedTalk.id(), input.speakerIds());
-            }
+            // Speaker associations are already handled in the update method
             
             logger.info("Updated talk '{}' with ID: {}", savedTalk.title(), savedTalk.id());
             

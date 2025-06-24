@@ -2,8 +2,8 @@ package com.dominikdorn.javavienna.portal.usecase.admin.talk.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
-import com.dominikdorn.javavienna.portal.port.out.TalkPort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
+import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -21,9 +21,9 @@ public class CreateTalkUseCaseImpl implements CreateTalkUseCase {
     
     private static final Logger logger = LoggerFactory.getLogger(CreateTalkUseCaseImpl.class);
     
-    private final TalkPort talkPort;
+    private final TalkWritePort talkWritePort;
     private final EventDraftPort eventDraftPort;
-    private final SpeakerPort speakerPort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public Result execute(Input input) {
@@ -45,14 +45,14 @@ public class CreateTalkUseCaseImpl implements CreateTalkUseCase {
             
             // Validate speakers if provided
             if (input.speakerIds() != null && !input.speakerIds().isEmpty()) {
-                var speakers = speakerPort.findByIds(input.speakerIds());
+                var speakers = speakerWritePort.findByIds(input.speakerIds());
                 if (speakers.size() != input.speakerIds().size()) {
                     return Result.createFailure("One or more speakers not found");
                 }
             }
             
             // Get current talks to determine order position
-            List<TalkRecord> existingTalks = talkPort.findByEventId(input.eventId());
+            List<TalkRecord> existingTalks = talkWritePort.findByEventId(input.eventId());
             int nextPosition = existingTalks.stream()
                 .mapToInt(TalkRecord::orderIndex)
                 .max()
@@ -74,12 +74,9 @@ public class CreateTalkUseCaseImpl implements CreateTalkUseCase {
             );
             
             // Save the talk
-            TalkRecord savedTalk = talkPort.save(newTalk, input.eventId());
+            TalkRecord savedTalk = talkWritePort.save(newTalk, input.eventId());
             
-            // Update speaker associations if needed
-            if (input.speakerIds() != null && !input.speakerIds().isEmpty()) {
-                talkPort.updateSpeakers(savedTalk.id(), input.speakerIds());
-            }
+            // Speaker associations are already handled in the save method
             
             logger.info("Created new talk '{}' for event {} with ID: {}", 
                 savedTalk.title(), input.eventId(), savedTalk.id());
