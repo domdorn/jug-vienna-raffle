@@ -12,7 +12,7 @@ import javax.sql.DataSource;
 public class TestContainersConfiguration {
     
     @Bean
-    PostgreSQLContainer<?> postgresContainer() {
+    public PostgreSQLContainer<?> postgresContainer() {
         PostgreSQLContainer<?> container = new PostgreSQLContainer<>(DockerImageName.parse("postgres:15"))
                 .withDatabaseName("testdb")
                 .withUsername("test")
@@ -22,12 +22,12 @@ public class TestContainersConfiguration {
     }
     
     @Bean
-    DataSource dataSource(PostgreSQLContainer<?> postgresContainer) {
+    public DataSource dataSource(PostgreSQLContainer<?> postgresContainer) {
         return DataSourceBuilder.create()
+                .driverClassName("org.postgresql.Driver")
                 .url(postgresContainer.getJdbcUrl())
                 .username(postgresContainer.getUsername())
                 .password(postgresContainer.getPassword())
-                .driverClassName(postgresContainer.getDriverClassName())
                 .build();
     }
 }

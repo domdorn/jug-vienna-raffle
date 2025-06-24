@@ -2,66 +2,92 @@ package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
 import com.dominikdorn.javavienna.portal.port.out.SpeakerListQueryPort.SpeakerListItem;
 import org.jdbi.v3.core.Jdbi;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.jdbc.AutoConfigureTestDatabase;
-import org.springframework.boot.test.autoconfigure.jdbc.JdbcTest;
-import org.springframework.context.annotation.Import;
-import org.springframework.test.context.ActiveProfiles;
-import org.springframework.test.context.jdbc.Sql;
-import org.springframework.transaction.annotation.Transactional;
+import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.junit.jupiter.Container;
+import org.testcontainers.junit.jupiter.Testcontainers;
+import org.testcontainers.utility.DockerImageName;
+import org.flywaydb.core.Flyway;
 
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-@JdbcTest
-@AutoConfigureTestDatabase(replace = AutoConfigureTestDatabase.Replace.NONE)
-@Import({JdbiTestConfiguration.class, TestContainersConfiguration.class})
-@ActiveProfiles("test")
-@Transactional
+@Testcontainers
 class SpeakerListJdbiAdapterTest {
     
-    @Autowired
-    private Jdbi jdbi;
+    @Container
+    static PostgreSQLContainer<?> postgres = new PostgreSQLContainer<>(DockerImageName.parse("postgres:15"))
+            .withDatabaseName("testdb")
+            .withUsername("test")
+            .withPassword("test");
+    
+    static Jdbi jdbi;
     
     private SpeakerListJdbiAdapter adapter;
+    
+    @BeforeAll
+    static void setupDatabase() {
+        // Run Flyway migrations
+        Flyway flyway = Flyway.configure()
+                .dataSource(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword())
+                .locations("classpath:db/migration")
+                .load();
+        flyway.migrate();
+        
+        // Create JDBI instance
+        jdbi = Jdbi.create(postgres.getJdbcUrl(), postgres.getUsername(), postgres.getPassword());
+        jdbi.installPlugin(new org.jdbi.v3.postgres.PostgresPlugin());
+    }
     
     @BeforeEach
     void setUp() {
         adapter = new SpeakerListJdbiAdapter(jdbi);
+        
+        // Clean up test data
+        jdbi.useHandle(handle -> {
+            handle.execute("DELETE FROM talk_speaker");
+            handle.execute("DELETE FROM talk");
+            handle.execute("DELETE FROM event");
+            handle.execute("DELETE FROM speaker_company");
+            handle.execute("DELETE FROM speaker");
+            handle.execute("DELETE FROM company");
+        });
     }
     
     @Test
-    @Sql(statements = {
-        "INSERT INTO company (id, name, logo_url, website_url, description) VALUES " +
-        "(100, 'Tech Corp', 'logo.png', 'http://techcorp.com', 'Tech company')",
-        
-        "INSERT INTO speaker (id, name, bio, profile_pic_url, active, github_handle, linkedin_url, twitter_handle) VALUES " +
-        "(1, 'John Doe', 'Java expert', 'john.jpg', true, 'johndoe', 'linkedin.com/johndoe', '@john')," +
-        "(2, 'Jane Smith', 'Spring specialist', 'jane.jpg', true, null, 'linkedin.com/jane', null)," +
-        "(3, 'Bob Wilson', 'Cloud architect', null, false, 'bobwilson', null, '@bob')",
-        
-        "INSERT INTO speaker_company (speaker_id, company_id, job_title, is_current) VALUES " +
-        "(1, 100, 'Senior Developer', true)," +
-        "(2, 100, 'Tech Lead', true)",
-        
-        "INSERT INTO event (id, title, start_date_time) VALUES " +
-        "(1, 'Future Event', CURRENT_TIMESTAMP + INTERVAL '1 day')," +
-        "(2, 'Past Event', CURRENT_TIMESTAMP - INTERVAL '1 day')",
-        
-        "INSERT INTO talk (id, title, event_id) VALUES " +
-        "(1, 'Java 21 Features', 1)," +
-        "(2, 'Spring Boot 3', 1)," +
-        "(3, 'Microservices', 2)",
-        
-        "INSERT INTO talk_speaker (talk_id, speaker_id) VALUES " +
-        "(1, 1)," +
-        "(2, 1)," +
-        "(3, 2)"
-    })
     void shouldFetchAllActiveSpeakersInSingleQuery() {
+        // Insert test data
+        jdbi.useHandle(handle -> {
+            handle.execute("INSERT INTO company (id, name, logo_url, website_url, description) VALUES " +
+                "(100, 'Tech Corp', 'logo.png', 'http://techcorp.com', 'Tech company')");
+            
+            handle.execute("INSERT INTO speaker (id, name, bio, profile_pic_url, active, github_handle, linkedin_url, twitter_handle) VALUES " +
+                "(1, 'John Doe', 'Java expert', 'john.jpg', true, 'johndoe', 'linkedin.com/johndoe', '@john')," +
+                "(2, 'Jane Smith', 'Spring specialist', 'jane.jpg', true, null, 'linkedin.com/jane', null)," +
+                "(3, 'Bob Wilson', 'Cloud architect', null, false, 'bobwilson', null, '@bob')");
+            
+            handle.execute("INSERT INTO speaker_company (speaker_id, company_id, job_title, is_current) VALUES " +
+                "(1, 100, 'Senior Developer', true)," +
+                "(2, 100, 'Tech Lead', true)");
+            
+            handle.execute("INSERT INTO event (id, title, start_date_time) VALUES " +
+                "(1, 'Future Event', CURRENT_TIMESTAMP + INTERVAL '1 day')," +
+                "(2, 'Past Event', CURRENT_TIMESTAMP - INTERVAL '1 day')");
+            
+            handle.execute("INSERT INTO talk (id, title, event_id) VALUES " +
+                "(1, 'Java 21 Features', 1)," +
+                "(2, 'Spring Boot 3', 1)," +
+                "(3, 'Microservices', 2)");
+            
+            handle.execute("INSERT INTO talk_speaker (talk_id, speaker_id) VALUES " +
+                "(1, 1)," +
+                "(2, 1)," +
+                "(3, 2)");
+        });
+        
         // Execute
         List<SpeakerListItem> speakers = adapter.findAllActiveSpeakersForListView();
         
@@ -100,22 +126,24 @@ class SpeakerListJdbiAdapterTest {
     }
     
     @Test
-    @Sql(statements = {
-        "INSERT INTO company (id, name) VALUES " +
-        "(100, 'Tech Corp')," +
-        "(101, 'Data Corp')",
-        
-        "INSERT INTO speaker (id, name, bio, active) VALUES " +
-        "(1, 'John Developer', 'Works with Java', true)," +
-        "(2, 'Jane Tech', 'Python developer', true)," +
-        "(3, 'Bob Data', 'Data scientist at Data Corp', true)",
-        
-        "INSERT INTO speaker_company (speaker_id, company_id, job_title, is_current) VALUES " +
-        "(1, 100, 'Developer', true)," +
-        "(2, 100, 'Senior Developer', true)," +
-        "(3, 101, 'Data Scientist', true)"
-    })
     void shouldSearchSpeakersByNameCompanyAndBio() {
+        // Insert test data
+        jdbi.useHandle(handle -> {
+            handle.execute("INSERT INTO company (id, name) VALUES " +
+                "(100, 'Tech Corp')," +
+                "(101, 'Data Corp')");
+            
+            handle.execute("INSERT INTO speaker (id, name, bio, active) VALUES " +
+                "(1, 'John Developer', 'Works with Java', true)," +
+                "(2, 'Jane Tech', 'Python developer', true)," +
+                "(3, 'Bob Data', 'Data scientist at Data Corp', true)");
+            
+            handle.execute("INSERT INTO speaker_company (speaker_id, company_id, job_title, is_current) VALUES " +
+                "(1, 100, 'Developer', true)," +
+                "(2, 100, 'Senior Developer', true)," +
+                "(3, 101, 'Data Scientist', true)");
+        });
+        
         // Search by name
         List<SpeakerListItem> byName = adapter.searchSpeakersForListView("John");
         assertThat(byName).hasSize(1);

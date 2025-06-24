@@ -44,7 +44,7 @@ public class SpeakerListJdbiAdapter implements SpeakerListQueryPort {
                     LEFT JOIN talk t ON ts.talk_id = t.id
                     LEFT JOIN event e ON t.event_id = e.id
                     WHERE s.active = true
-                    GROUP BY s.id, s.name, s.bio, s.profile_image_uuid, 
+                    GROUP BY s.id, s.name, s.bio, img.id, img.uuid, 
                              s.profile_pic_url, s.github_handle, 
                              s.linkedin_url, s.twitter_handle
                 )
@@ -110,12 +110,12 @@ public class SpeakerListJdbiAdapter implements SpeakerListQueryPort {
                             WHEN e.start_date_time >= CURRENT_TIMESTAMP THEN t.id 
                         END) as upcoming_talk_count,
                         -- Search relevance scoring
-                        CASE 
+                        MAX(CASE 
                             WHEN LOWER(s.name) LIKE :searchPattern THEN 3
                             WHEN LOWER(c.name) LIKE :searchPattern THEN 2
                             WHEN LOWER(s.bio) LIKE :searchPattern THEN 1
                             ELSE 0
-                        END as relevance
+                        END) as relevance
                     FROM speaker s
                     LEFT JOIN images img ON s.profile_image_id = img.id
                     LEFT JOIN speaker_company sc ON s.id = sc.speaker_id
@@ -124,7 +124,7 @@ public class SpeakerListJdbiAdapter implements SpeakerListQueryPort {
                     LEFT JOIN talk t ON ts.talk_id = t.id
                     LEFT JOIN event e ON t.event_id = e.id
                     WHERE s.active = true
-                    GROUP BY s.id, s.name, s.bio, s.profile_image_uuid,
+                    GROUP BY s.id, s.name, s.bio, img.id, img.uuid,
                              s.profile_pic_url, s.github_handle,
                              s.linkedin_url, s.twitter_handle
                     HAVING MAX(CASE 
