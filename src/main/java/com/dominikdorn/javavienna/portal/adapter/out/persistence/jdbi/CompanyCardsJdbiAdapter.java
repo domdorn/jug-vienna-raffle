@@ -70,7 +70,7 @@ public class CompanyCardsJdbiAdapter implements CompanyCardsQueryPort {
                 INNER JOIN speaker s ON sc.speaker_id = s.id
                 LEFT JOIN talk_speaker ts ON s.id = ts.speaker_id
                 LEFT JOIN talk t ON ts.talk_id = t.id
-                WHERE sc.current = true AND s.active = true
+                WHERE sc.is_current = true AND s.active = true
                 GROUP BY sc.company_id, s.id, s.name, sc.job_title
                 ORDER BY sc.company_id, s.name
                 """)
@@ -155,7 +155,7 @@ public class CompanyCardsJdbiAdapter implements CompanyCardsQueryPort {
                 INNER JOIN speaker s ON sc.speaker_id = s.id
                 LEFT JOIN talk_speaker ts ON s.id = ts.speaker_id
                 LEFT JOIN talk t ON ts.talk_id = t.id
-                WHERE sc.current = true 
+                WHERE sc.is_current = true 
                     AND s.active = true 
                     AND sc.company_id IN (<companyIds>)
                 GROUP BY sc.company_id, s.id, s.name, sc.job_title

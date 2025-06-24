@@ -48,12 +48,15 @@ public class EventListJdbiAdapter implements EventListQueryPort {
             Map<Long, EventListItem> eventsById = handle.createQuery("""
                 SELECT 
                     e.id,
-                    e.name as title,
+                    e.title,
                     e.description,
                     e.start_date_time,
                     e.duration,
-                    e.venue_type,
-                    e.meetup_url as meetup_event_url,
+                    CASE 
+                        WHEN e.venue_id IN ('online', 'physical') THEN e.venue_id 
+                        ELSE 'physical' 
+                    END as venue_type,
+                    e.meetup_event_url,
                     (e.start_date_time >= CURRENT_TIMESTAMP) as is_upcoming,
                     e.prizes_enabled as has_prizes,
                     COUNT(DISTINCT t.id) as talk_count,
@@ -62,8 +65,8 @@ public class EventListJdbiAdapter implements EventListQueryPort {
                 LEFT JOIN talk t ON e.id = t.event_id
                 LEFT JOIN talk_speaker ts ON t.id = ts.talk_id
                 """ + whereClause + """
-                GROUP BY e.id, e.name, e.description, e.start_date_time, 
-                         e.duration, e.venue_type, e.meetup_url, e.prizes_enabled
+                GROUP BY e.id, e.title, e.description, e.start_date_time, 
+                         e.duration, e.venue_id, e.meetup_event_url, e.prizes_enabled
                 ORDER BY 
                     CASE 
                         WHEN e.start_date_time >= CURRENT_TIMESTAMP THEN 0 
