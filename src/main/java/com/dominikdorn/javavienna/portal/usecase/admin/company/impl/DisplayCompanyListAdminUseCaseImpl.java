@@ -2,7 +2,7 @@ package com.dominikdorn.javavienna.portal.usecase.admin.company.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.DisplayCompanyListAdminUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData.CompanyAdminItem;
@@ -19,7 +19,7 @@ import java.util.List;
 @Transactional(readOnly = true)
 public class DisplayCompanyListAdminUseCaseImpl implements DisplayCompanyListAdminUseCase {
     
-    private final CompanyPort companyPort;
+    private final CompanyWritePort companyWritePort;
     
     @Override
     public CompanyListAdminViewData execute(Input input) {
@@ -27,9 +27,9 @@ public class DisplayCompanyListAdminUseCaseImpl implements DisplayCompanyListAdm
         List<CompanyRecord> companies;
         
         if (input.searchTerm() != null && !input.searchTerm().isBlank()) {
-            companies = new ArrayList<>(companyPort.findByNameContaining(input.searchTerm()));
+            companies = new ArrayList<>(companyWritePort.findByNameContaining(input.searchTerm()));
         } else {
-            companies = new ArrayList<>(companyPort.findAll());
+            companies = new ArrayList<>(companyWritePort.findAll());
         }
         
         // Sort by name
@@ -40,7 +40,7 @@ public class DisplayCompanyListAdminUseCaseImpl implements DisplayCompanyListAdm
             .map(company -> {
                 // Get all speaker relationships for this company
                 List<SpeakerCompanyRecord> speakerRelations = 
-                    companyPort.findSpeakerCompaniesByCompanyId(company.id());
+                    companyWritePort.findSpeakerCompaniesByCompanyId(company.id());
                 
                 // Count current speakers (no end date)
                 int currentSpeakerCount = (int) speakerRelations.stream()

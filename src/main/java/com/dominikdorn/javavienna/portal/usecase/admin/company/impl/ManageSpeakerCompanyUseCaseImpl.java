@@ -1,8 +1,8 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.company.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
-import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
+import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
@@ -17,8 +17,8 @@ public class ManageSpeakerCompanyUseCaseImpl implements ManageSpeakerCompanyUseC
     
     private static final Logger logger = LoggerFactory.getLogger(ManageSpeakerCompanyUseCaseImpl.class);
     
-    private final CompanyPort companyPort;
-    private final SpeakerPort speakerPort;
+    private final CompanyWritePort companyWritePort;
+    private final SpeakerWritePort speakerWritePort;
     
     @Override
     public Result execute(Input input) {
@@ -44,19 +44,19 @@ public class ManageSpeakerCompanyUseCaseImpl implements ManageSpeakerCompanyUseC
         }
         
         // Check if speaker exists
-        var speaker = speakerPort.findById(input.speakerId());
+        var speaker = speakerWritePort.findById(input.speakerId());
         if (speaker.isEmpty()) {
             return Result.createFailure("Speaker not found with ID: " + input.speakerId());
         }
         
         // Check if company exists
-        var company = companyPort.findById(input.companyId());
+        var company = companyWritePort.findById(input.companyId());
         if (company.isEmpty()) {
             return Result.createFailure("Company not found with ID: " + input.companyId());
         }
         
         // Check for overlapping relationships
-        var existingRelations = companyPort.findSpeakerCompaniesBySpeakerId(input.speakerId());
+        var existingRelations = companyWritePort.findSpeakerCompaniesBySpeakerId(input.speakerId());
         for (var relation : existingRelations) {
             if (relation.companyId().equals(input.companyId()) && hasOverlap(relation, input.startDate(), input.endDate())) {
                 return Result.createFailure("Speaker already has an overlapping relationship with this company");
@@ -73,7 +73,7 @@ public class ManageSpeakerCompanyUseCaseImpl implements ManageSpeakerCompanyUseC
             input.endDate() == null // current if no end date
         );
         
-        SpeakerCompanyRecord saved = companyPort.saveSpeakerCompany(newRelation);
+        SpeakerCompanyRecord saved = companyWritePort.saveSpeakerCompany(newRelation);
         
         logger.info("Added speaker {} to company {} with job title: {}", 
             input.speakerId(), input.companyId(), input.jobTitle());
@@ -87,8 +87,9 @@ public class ManageSpeakerCompanyUseCaseImpl implements ManageSpeakerCompanyUseC
         }
         
         // Find existing relationship
-        var relations = companyPort.findSpeakerCompaniesBySpeakerId(null); // This is not ideal, we need a findById method
-        var existingRelation = relations.stream()
+        // TODO: Add a findSpeakerCompanyById method to avoid this inefficient lookup
+        var allRelations = companyWritePort.findSpeakerCompaniesBySpeakerId(input.speakerId() != null ? input.speakerId() : 0L);
+        var existingRelation = allRelations.stream()
             .filter(r -> r.id() != null && r.id().equals(input.speakerCompanyId()))
             .findFirst();
             
@@ -111,7 +112,7 @@ public class ManageSpeakerCompanyUseCaseImpl implements ManageSpeakerCompanyUseC
             java.time.LocalDateTime.now()
         );
         
-        SpeakerCompanyRecord saved = companyPort.saveSpeakerCompany(updated);
+        SpeakerCompanyRecord saved = companyWritePort.saveSpeakerCompany(updated);
         
         logger.info("Updated speaker-company relationship ID: {}", input.speakerCompanyId());
         
@@ -123,7 +124,7 @@ public class ManageSpeakerCompanyUseCaseImpl implements ManageSpeakerCompanyUseC
             return Result.createFailure("Speaker-company relationship ID is required");
         }
         
-        companyPort.deleteSpeakerCompany(input.speakerCompanyId());
+        companyWritePort.deleteSpeakerCompany(input.speakerCompanyId());
         
         logger.info("Removed speaker-company relationship ID: {}", input.speakerCompanyId());
         

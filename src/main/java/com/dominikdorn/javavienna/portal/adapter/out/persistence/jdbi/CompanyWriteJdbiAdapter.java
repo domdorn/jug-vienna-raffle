@@ -224,12 +224,12 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort {
     public List<SpeakerCompanyRecord> findSpeakerCompaniesBySpeakerId(Long speakerId) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT sc.id, sc.speaker_id, sc.company_id, sc.role,
+                SELECT sc.id, sc.speaker_id, sc.company_id, sc.job_title, sc.is_current,
                        sc.start_date, sc.end_date, sc.created_at, sc.updated_at,
                        c.name as company_name, c.logo_url as company_logo_url,
                        c.logo_image_uuid as company_logo_image_uuid, c.website_url as company_website_url,
                        c.description as company_description
-                FROM speaker_companies sc
+                FROM speaker_company sc
                 JOIN companies c ON c.id = sc.company_id
                 WHERE sc.speaker_id = :speakerId
                 ORDER BY sc.start_date DESC NULLS LAST, c.name
@@ -239,19 +239,10 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort {
                     rs.getLong("id"),
                     rs.getLong("speaker_id"),
                     rs.getLong("company_id"),
-                    rs.getString("role"),
                     rs.getObject("start_date", LocalDate.class),
                     rs.getObject("end_date", LocalDate.class),
-                    new CompanyRecord(
-                        rs.getLong("company_id"),
-                        rs.getString("company_name"),
-                        rs.getString("company_logo_url"),
-                        rs.getObject("company_logo_image_uuid", UUID.class),
-                        rs.getString("company_website_url"),
-                        rs.getString("company_description"),
-                        null, // created_at not needed here
-                        null  // updated_at not needed here
-                    ),
+                    rs.getString("job_title"),
+                    rs.getBoolean("is_current"),
                     rs.getObject("created_at", LocalDateTime.class),
                     rs.getObject("updated_at", LocalDateTime.class)
                 ))
@@ -263,12 +254,12 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort {
     public List<SpeakerCompanyRecord> findSpeakerCompaniesByCompanyId(Long companyId) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT sc.id, sc.speaker_id, sc.company_id, sc.role,
+                SELECT sc.id, sc.speaker_id, sc.company_id, sc.job_title, sc.is_current,
                        sc.start_date, sc.end_date, sc.created_at, sc.updated_at,
                        c.name as company_name, c.logo_url as company_logo_url,
                        c.logo_image_uuid as company_logo_image_uuid, c.website_url as company_website_url,
                        c.description as company_description
-                FROM speaker_companies sc
+                FROM speaker_company sc
                 JOIN companies c ON c.id = sc.company_id
                 WHERE sc.company_id = :companyId
                 ORDER BY sc.start_date DESC NULLS LAST
@@ -278,19 +269,10 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort {
                     rs.getLong("id"),
                     rs.getLong("speaker_id"),
                     rs.getLong("company_id"),
-                    rs.getString("role"),
                     rs.getObject("start_date", LocalDate.class),
                     rs.getObject("end_date", LocalDate.class),
-                    new CompanyRecord(
-                        rs.getLong("company_id"),
-                        rs.getString("company_name"),
-                        rs.getString("company_logo_url"),
-                        rs.getObject("company_logo_image_uuid", UUID.class),
-                        rs.getString("company_website_url"),
-                        rs.getString("company_description"),
-                        null, // created_at not needed here
-                        null  // updated_at not needed here
-                    ),
+                    rs.getString("job_title"),
+                    rs.getBoolean("is_current"),
                     rs.getObject("created_at", LocalDateTime.class),
                     rs.getObject("updated_at", LocalDateTime.class)
                 ))
@@ -302,14 +284,14 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort {
     public void updateSpeakerCompanies(Long speakerId, List<Long> companyIds) {
         jdbi.useTransaction(handle -> {
             // First delete existing speaker companies
-            handle.createUpdate("DELETE FROM speaker_companies WHERE speaker_id = :speakerId")
+            handle.createUpdate("DELETE FROM speaker_company WHERE speaker_id = :speakerId")
                 .bind("speakerId", speakerId)
                 .execute();
             
             // Then insert new companies if any
             if (companyIds != null && !companyIds.isEmpty()) {
                 var batch = handle.prepareBatch("""
-                    INSERT INTO speaker_companies (speaker_id, company_id, created_at, updated_at)
+                    INSERT INTO speaker_company (speaker_id, company_id, created_at, updated_at)
                     VALUES (:speakerId, :companyId, :createdAt, :updatedAt)
                     """);
                 
@@ -323,6 +305,99 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort {
                 }
                 batch.execute();
             }
+        });
+    }
+    
+    @Override
+    public SpeakerCompanyRecord saveSpeakerCompany(SpeakerCompanyRecord speakerCompany) {
+        if (speakerCompany.id() == null) {
+            // Insert new
+            return jdbi.withHandle(handle -> {
+                Long generatedId = handle.createUpdate("""
+                    INSERT INTO speaker_company (
+                        speaker_id, company_id, start_date, end_date,
+                        job_title, is_current, created_at, updated_at
+                    ) VALUES (
+                        :speakerId, :companyId, :startDate, :endDate,
+                        :jobTitle, :isCurrent, :createdAt, :updatedAt
+                    )
+                    RETURNING id
+                    """)
+                    .bind("speakerId", speakerCompany.speakerId())
+                    .bind("companyId", speakerCompany.companyId())
+                    .bind("startDate", speakerCompany.startDate())
+                    .bind("endDate", speakerCompany.endDate())
+                    .bind("jobTitle", speakerCompany.jobTitle())
+                    .bind("isCurrent", speakerCompany.current())
+                    .bind("createdAt", speakerCompany.createdAt())
+                    .bind("updatedAt", speakerCompany.updatedAt())
+                    .executeAndReturnGeneratedKeys("id")
+                    .mapTo(Long.class)
+                    .one();
+                
+                return new SpeakerCompanyRecord(
+                    generatedId,
+                    speakerCompany.speakerId(),
+                    speakerCompany.companyId(),
+                    speakerCompany.startDate(),
+                    speakerCompany.endDate(),
+                    speakerCompany.jobTitle(),
+                    speakerCompany.current(),
+                    speakerCompany.createdAt(),
+                    speakerCompany.updatedAt()
+                );
+            });
+        } else {
+            // Update existing
+            return jdbi.withHandle(handle -> {
+                int rowsUpdated = handle.createUpdate("""
+                    UPDATE speaker_company SET
+                        start_date = :startDate,
+                        end_date = :endDate,
+                        job_title = :jobTitle,
+                        is_current = :isCurrent,
+                        updated_at = :updatedAt
+                    WHERE id = :id
+                    """)
+                    .bind("id", speakerCompany.id())
+                    .bind("startDate", speakerCompany.startDate())
+                    .bind("endDate", speakerCompany.endDate())
+                    .bind("jobTitle", speakerCompany.jobTitle())
+                    .bind("isCurrent", speakerCompany.current())
+                    .bind("updatedAt", LocalDateTime.now())
+                    .execute();
+                
+                if (rowsUpdated == 0) {
+                    throw new IllegalArgumentException("Speaker-company relationship not found with id: " + speakerCompany.id());
+                }
+                
+                return new SpeakerCompanyRecord(
+                    speakerCompany.id(),
+                    speakerCompany.speakerId(),
+                    speakerCompany.companyId(),
+                    speakerCompany.startDate(),
+                    speakerCompany.endDate(),
+                    speakerCompany.jobTitle(),
+                    speakerCompany.current(),
+                    speakerCompany.createdAt(),
+                    LocalDateTime.now()
+                );
+            });
+        }
+    }
+    
+    @Override
+    public void deleteSpeakerCompany(Long speakerCompanyId) {
+        jdbi.withHandle(handle -> {
+            int rowsDeleted = handle.createUpdate("DELETE FROM speaker_company WHERE id = :id")
+                .bind("id", speakerCompanyId)
+                .execute();
+            
+            if (rowsDeleted == 0) {
+                throw new IllegalArgumentException("Speaker-company relationship not found with id: " + speakerCompanyId);
+            }
+            
+            return null;
         });
     }
 }

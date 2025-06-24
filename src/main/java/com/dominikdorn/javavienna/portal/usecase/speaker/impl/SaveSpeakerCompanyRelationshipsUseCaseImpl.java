@@ -1,7 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.speaker.impl;
 
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.usecase.speaker.SaveSpeakerCompanyRelationshipsUseCase;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -16,7 +16,7 @@ import java.util.Set;
 @Transactional
 public class SaveSpeakerCompanyRelationshipsUseCaseImpl implements SaveSpeakerCompanyRelationshipsUseCase {
     
-    private final CompanyPort companyPort;
+    private final CompanyWritePort companyWritePort;
     
     @Override
     public void execute(Input input) {
@@ -25,7 +25,7 @@ public class SaveSpeakerCompanyRelationshipsUseCaseImpl implements SaveSpeakerCo
         }
         
         // Get existing relationships
-        List<SpeakerCompanyRecord> existingRelationships = companyPort.findSpeakerCompaniesBySpeakerId(input.speakerId());
+        List<SpeakerCompanyRecord> existingRelationships = companyWritePort.findSpeakerCompaniesBySpeakerId(input.speakerId());
         
         // Track which relationships to keep
         Set<Long> relationshipsToKeep = new HashSet<>();
@@ -44,7 +44,7 @@ public class SaveSpeakerCompanyRelationshipsUseCaseImpl implements SaveSpeakerCo
                 relationship.updatedAt()
             );
             
-            SpeakerCompanyRecord saved = companyPort.saveSpeakerCompany(toSave);
+            SpeakerCompanyRecord saved = companyWritePort.saveSpeakerCompany(toSave);
             if (saved.id() != null) {
                 relationshipsToKeep.add(saved.id());
             }
@@ -53,7 +53,7 @@ public class SaveSpeakerCompanyRelationshipsUseCaseImpl implements SaveSpeakerCo
         // Delete relationships that are no longer present
         for (SpeakerCompanyRecord existing : existingRelationships) {
             if (existing.id() != null && !relationshipsToKeep.contains(existing.id())) {
-                companyPort.deleteSpeakerCompany(existing.id());
+                companyWritePort.deleteSpeakerCompany(existing.id());
             }
         }
     }

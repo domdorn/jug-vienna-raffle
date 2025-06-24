@@ -93,4 +93,17 @@ public interface CompanyWritePort {
      * @param companyIds the company ids to associate with the speaker
      */
     void updateSpeakerCompanies(Long speakerId, List<Long> companyIds);
+    
+    /**
+     * Save a speaker company relationship.
+     * @param speakerCompany the speaker company relationship to save
+     * @return the saved speaker company relationship
+     */
+    SpeakerCompanyRecord saveSpeakerCompany(SpeakerCompanyRecord speakerCompany);
+    
+    /**
+     * Delete a speaker company relationship by id.
+     * @param speakerCompanyId the id of the speaker company relationship to delete
+     */
+    void deleteSpeakerCompany(Long speakerCompanyId);
 }

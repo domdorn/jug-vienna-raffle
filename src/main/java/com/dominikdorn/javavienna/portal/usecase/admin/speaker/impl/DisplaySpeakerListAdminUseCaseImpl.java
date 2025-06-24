@@ -3,7 +3,7 @@ package com.dominikdorn.javavienna.portal.usecase.admin.speaker.impl;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerBadgePort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.port.out.TalkPort;
@@ -23,7 +23,7 @@ import java.util.stream.Collectors;
 public class DisplaySpeakerListAdminUseCaseImpl implements DisplaySpeakerListAdminUseCase {
     
     private final SpeakerWritePort speakerWritePort;
-    private final CompanyPort companyPort;
+    private final CompanyWritePort companyWritePort;
     private final SpeakerBadgePort speakerBadgePort;
     private final TalkPort talkPort;
     
@@ -63,7 +63,7 @@ public class DisplaySpeakerListAdminUseCaseImpl implements DisplaySpeakerListAdm
         Map<Long, Integer> talkCountBySpeaker = new HashMap<>();
         
         for (Long speakerId : speakerIds) {
-            companiesBySpeaker.put(speakerId, companyPort.findSpeakerCompaniesBySpeakerId(speakerId));
+            companiesBySpeaker.put(speakerId, companyWritePort.findSpeakerCompaniesBySpeakerId(speakerId));
             badgesBySpeaker.put(speakerId, speakerBadgePort.findBySpeakerId(speakerId));
             talkCountBySpeaker.put(speakerId, talkPort.findBySpeakerId(speakerId).size());
         }
