@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
-import com.zaxxer.hikari.HikariDataSource;
+import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 import org.testcontainers.containers.PostgreSQLContainer;
@@ -23,11 +23,11 @@ public class TestContainersConfiguration {
     
     @Bean
     DataSource dataSource(PostgreSQLContainer<?> postgresContainer) {
-        HikariDataSource dataSource = new HikariDataSource();
-        dataSource.setJdbcUrl(postgresContainer.getJdbcUrl());
-        dataSource.setUsername(postgresContainer.getUsername());
-        dataSource.setPassword(postgresContainer.getPassword());
-        dataSource.setDriverClassName(postgresContainer.getDriverClassName());
-        return dataSource;
+        return DataSourceBuilder.create()
+                .url(postgresContainer.getJdbcUrl())
+                .username(postgresContainer.getUsername())
+                .password(postgresContainer.getPassword())
+                .driverClassName(postgresContainer.getDriverClassName())
+                .build();
     }
 }
