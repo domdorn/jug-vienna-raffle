@@ -30,10 +30,16 @@ public class ImageCropperDialog extends Dialog {
     private final ImageCropperComponent cropper;
     private final Consumer<String> onCropComplete;
     private String originalImageData;
+    private final ImageUploadField.CropConfig cropConfig;
     
     public ImageCropperDialog(String imageData, Consumer<String> onCropComplete) {
+        this(imageData, onCropComplete, ImageUploadField.CropConfig.SQUARE);
+    }
+    
+    public ImageCropperDialog(String imageData, Consumer<String> onCropComplete, ImageUploadField.CropConfig cropConfig) {
         this.originalImageData = imageData;
         this.onCropComplete = onCropComplete;
+        this.cropConfig = cropConfig;
         
         setHeaderTitle("Crop Image");
         setModal(true);
@@ -51,6 +57,15 @@ public class ImageCropperDialog extends Dialog {
         cropper.setImageSrc(imageData);
         cropper.setWidthFull();
         cropper.setHeight("600px");
+        
+        // Configure crop settings based on the crop config
+        JsonObject config = Json.createObject();
+        config.put("unit", "%");
+        config.put("width", 30);
+        if (cropConfig.getAspectRatio() != null) {
+            config.put("aspect", cropConfig.getAspectRatio());
+        }
+        cropper.setCropConfig(config);
         
         // Create container with fixed height to prevent scrolling
         VerticalLayout content = new VerticalLayout();

@@ -102,7 +102,13 @@ public class SpeakerDialog extends Dialog {
         setWidth("900px");
         setMaxHeight("90vh");
         
-        add(createFormLayout());
+        // Create a scrollable container for the form
+        VerticalLayout scrollableContent = createFormLayout();
+        scrollableContent.getStyle()
+            .set("overflow-y", "auto")
+            .set("max-height", "calc(90vh - 200px)"); // Account for header and footer
+        
+        add(scrollableContent);
         
         Button saveButton = new Button("Save", e -> save());
         saveButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);

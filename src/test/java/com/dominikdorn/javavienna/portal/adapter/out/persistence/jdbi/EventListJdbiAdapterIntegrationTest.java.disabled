@@ -1,0 +1,325 @@
+package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
+
+import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
+import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
+import com.dominikdorn.javavienna.portal.domain.model.LocationRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
+import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.port.out.EventListQueryPort;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.util.List;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+class EventListJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
+    
+    @Autowired
+    private EventListJdbiAdapter eventListAdapter;
+    
+    @Autowired
+    private EventWriteJdbiAdapter eventAdapter;
+    
+    @Autowired
+    private LocationJdbiAdapter locationAdapter;
+    
+    @Autowired
+    private TalkWriteJdbiAdapter talkAdapter;
+    
+    @Autowired
+    private SpeakerWriteJdbiAdapter speakerAdapter;
+    
+    @Autowired
+    private CompanyWriteJdbiAdapter companyAdapter;
+    
+    @Autowired
+    private SponsorshipJdbiAdapter sponsorshipAdapter;
+    
+    private Long locationId;
+    private Long speaker1Id;
+    private Long speaker2Id;
+    private Long company1Id;
+    private Long company2Id;
+    
+    @BeforeEach
+    void setUp() {
+        clearDatabase();
+        
+        // Create test location
+        LocationRecord location = locationAdapter.save(new LocationRecord(
+            null, "venue-123", "Tech Hub", "Main St 123", "Vienna", "Austria", "1010",
+            48.2082, 16.3738, "Take U1", "Ring bell", true,
+            OffsetDateTime.now(), OffsetDateTime.now()
+        ));
+        locationId = location.id();
+        
+        // Create test speakers
+        SpeakerRecord speaker1 = speakerAdapter.save(new SpeakerRecord(
+            null, "John Doe", "john@example.com", "Developer", "Java expert",
+            null, null, null, null, null, null, null, true,
+            LocalDateTime.now(), LocalDateTime.now()
+        ));
+        speaker1Id = speaker1.id();
+        
+        SpeakerRecord speaker2 = speakerAdapter.save(new SpeakerRecord(
+            null, "Jane Smith", "jane@example.com", "Architect", "Cloud expert",
+            null, null, null, null, null, null, null, true,
+            LocalDateTime.now(), LocalDateTime.now()
+        ));
+        speaker2Id = speaker2.id();
+        
+        // Create test companies
+        CompanyRecord company1 = companyAdapter.save(new CompanyRecord(
+            null, "Tech Corp", null, null, "https://techcorp.com", "Tech company",
+            LocalDateTime.now(), LocalDateTime.now()
+        ));
+        company1Id = company1.id();
+        
+        CompanyRecord company2 = companyAdapter.save(new CompanyRecord(
+            null, "Cloud Inc", null, null, "https://cloudinc.com", "Cloud provider",
+            LocalDateTime.now(), LocalDateTime.now()
+        ));
+        company2Id = company2.id();
+    }
+    
+    @Test
+    void findUpcomingEvents_shouldReturnEventsWithTalksAndSpeakers() {
+        // Given
+        EventRecord event1 = eventAdapter.save(new EventRecord(
+            null, "Future Event 1", "Description 1", LocalDate.now().plusDays(7),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/event1",
+            "physical", locationId, EventRecord.VenueType.PHYSICAL,
+            EventRecord.EventStatus.PUBLISHED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        EventRecord event2 = eventAdapter.save(new EventRecord(
+            null, "Future Event 2", "Description 2", LocalDate.now().plusDays(14),
+            LocalTime.of(19, 0), LocalTime.of(22, 0), "https://meetup.com/event2",
+            "online", null, EventRecord.VenueType.ONLINE,
+            EventRecord.EventStatus.PUBLISHED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        // Add talks to event1
+        TalkRecord talk1 = talkAdapter.save(new TalkRecord(
+            null, "Spring Boot Talk", "About Spring Boot", 45, 1,
+            List.of(speaker1Id), "en", "en", LocalDateTime.now(), LocalDateTime.now(), List.of()
+        ), event1.id());
+        
+        TalkRecord talk2 = talkAdapter.save(new TalkRecord(
+            null, "Cloud Architecture", "About Cloud", 30, 2,
+            List.of(speaker2Id), "en", "en", LocalDateTime.now(), LocalDateTime.now(), List.of()
+        ), event1.id());
+        
+        // Add talks to event2
+        TalkRecord talk3 = talkAdapter.save(new TalkRecord(
+            null, "Microservices", "About Microservices", 60, 1,
+            List.of(speaker1Id, speaker2Id), "en", "en", LocalDateTime.now(), LocalDateTime.now(), List.of()
+        ), event2.id());
+        
+        // When
+        List<EventListQueryPort.EventSummary> events = eventListAdapter.findUpcomingEvents();
+        
+        // Then
+        assertThat(events).hasSize(2);
+        
+        // Check event1
+        EventListQueryPort.EventSummary event1Summary = events.get(0);
+        assertThat(event1Summary.title()).isEqualTo("Future Event 1");
+        assertThat(event1Summary.venueType()).isEqualTo(EventRecord.VenueType.PHYSICAL);
+        assertThat(event1Summary.talks()).hasSize(2);
+        assertThat(event1Summary.talks().get(0).title()).isEqualTo("Spring Boot Talk");
+        assertThat(event1Summary.talks().get(0).speakers()).hasSize(1);
+        assertThat(event1Summary.talks().get(0).speakers().get(0).name()).isEqualTo("John Doe");
+        
+        // Check event2
+        EventListQueryPort.EventSummary event2Summary = events.get(1);
+        assertThat(event2Summary.title()).isEqualTo("Future Event 2");
+        assertThat(event2Summary.venueType()).isEqualTo(EventRecord.VenueType.ONLINE);
+        assertThat(event2Summary.talks()).hasSize(1);
+        assertThat(event2Summary.talks().get(0).speakers()).hasSize(2);
+    }
+    
+    @Test
+    void findPastEvents_shouldReturnPastEventsOrdered() {
+        // Given
+        EventRecord pastEvent1 = eventAdapter.save(new EventRecord(
+            null, "Past Event 1", "Description", LocalDate.now().minusDays(7),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/past1",
+            "online", null, EventRecord.VenueType.ONLINE,
+            EventRecord.EventStatus.COMPLETED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        EventRecord pastEvent2 = eventAdapter.save(new EventRecord(
+            null, "Past Event 2", "Description", LocalDate.now().minusDays(14),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/past2",
+            "physical", locationId, EventRecord.VenueType.PHYSICAL,
+            EventRecord.EventStatus.COMPLETED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        // Add a future event that shouldn't appear
+        eventAdapter.save(new EventRecord(
+            null, "Future Event", "Description", LocalDate.now().plusDays(7),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/future",
+            "online", null, EventRecord.VenueType.ONLINE,
+            EventRecord.EventStatus.PUBLISHED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        // When
+        List<EventListQueryPort.EventSummary> events = eventListAdapter.findPastEvents();
+        
+        // Then
+        assertThat(events).hasSize(2);
+        assertThat(events.get(0).title()).isEqualTo("Past Event 1"); // More recent first
+        assertThat(events.get(1).title()).isEqualTo("Past Event 2");
+    }
+    
+    @Test
+    void findAllEvents_shouldReturnAllEventsWithSponsors() {
+        // Given
+        // Create sponsorship
+        sponsorshipAdapter.createSponsorship(company1Id, LocalDate.now().minusMonths(1), 
+            LocalDate.now().plusMonths(1), "GOLD", "Active sponsor");
+        
+        EventRecord event = eventAdapter.save(new EventRecord(
+            null, "Sponsored Event", "Description", LocalDate.now().plusDays(7),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/sponsored",
+            "physical", locationId, EventRecord.VenueType.PHYSICAL,
+            EventRecord.EventStatus.PUBLISHED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        // When
+        List<EventListQueryPort.EventSummary> events = eventListAdapter.findAllEvents();
+        
+        // Then
+        assertThat(events).hasSize(1);
+        EventListQueryPort.EventSummary eventSummary = events.get(0);
+        assertThat(eventSummary.title()).isEqualTo("Sponsored Event");
+        assertThat(eventSummary.sponsors()).hasSize(1);
+        assertThat(eventSummary.sponsors().get(0).name()).isEqualTo("Tech Corp");
+        assertThat(eventSummary.sponsors().get(0).sponsorshipLevel()).isEqualTo("GOLD");
+    }
+    
+    @Test
+    void findByDateRange_shouldReturnEventsInRange() {
+        // Given
+        LocalDate today = LocalDate.now();
+        
+        eventAdapter.save(new EventRecord(
+            null, "Before Range", "Description", today.minusDays(10),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/before",
+            "online", null, EventRecord.VenueType.ONLINE,
+            EventRecord.EventStatus.COMPLETED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        EventRecord inRange1 = eventAdapter.save(new EventRecord(
+            null, "In Range 1", "Description", today.plusDays(5),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/range1",
+            "online", null, EventRecord.VenueType.ONLINE,
+            EventRecord.EventStatus.PUBLISHED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        EventRecord inRange2 = eventAdapter.save(new EventRecord(
+            null, "In Range 2", "Description", today.plusDays(10),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/range2",
+            "online", null, EventRecord.VenueType.ONLINE,
+            EventRecord.EventStatus.PUBLISHED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        eventAdapter.save(new EventRecord(
+            null, "After Range", "Description", today.plusDays(20),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/after",
+            "online", null, EventRecord.VenueType.ONLINE,
+            EventRecord.EventStatus.DRAFT, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        // When
+        List<EventListQueryPort.EventSummary> events = eventListAdapter.findByDateRange(
+            today.plusDays(1), today.plusDays(15)
+        );
+        
+        // Then
+        assertThat(events).hasSize(2);
+        assertThat(events).extracting(EventListQueryPort.EventSummary::title)
+            .containsExactlyInAnyOrder("In Range 1", "In Range 2");
+    }
+    
+    @Test
+    void shouldHandleEventsWithoutTalks() {
+        // Given
+        EventRecord eventWithoutTalks = eventAdapter.save(new EventRecord(
+            null, "No Talks Event", "Description", LocalDate.now().plusDays(7),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/notalks",
+            "online", null, EventRecord.VenueType.ONLINE,
+            EventRecord.EventStatus.PUBLISHED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        // When
+        List<EventListQueryPort.EventSummary> events = eventListAdapter.findUpcomingEvents();
+        
+        // Then
+        assertThat(events).hasSize(1);
+        assertThat(events.get(0).talks()).isEmpty();
+    }
+    
+    @Test
+    void shouldHandleMultipleSponsorshipsPerEvent() {
+        // Given
+        sponsorshipAdapter.createSponsorship(company1Id, LocalDate.now().minusMonths(1), 
+            LocalDate.now().plusMonths(1), "GOLD", "Gold sponsor");
+        sponsorshipAdapter.createSponsorship(company2Id, LocalDate.now().minusMonths(1), 
+            LocalDate.now().plusMonths(1), "SILVER", "Silver sponsor");
+        
+        EventRecord event = eventAdapter.save(new EventRecord(
+            null, "Multi-Sponsor Event", "Description", LocalDate.now().plusDays(7),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/multisponsor",
+            "physical", locationId, EventRecord.VenueType.PHYSICAL,
+            EventRecord.EventStatus.PUBLISHED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        // When
+        List<EventListQueryPort.EventSummary> events = eventListAdapter.findAllEvents();
+        
+        // Then
+        assertThat(events).hasSize(1);
+        assertThat(events.get(0).sponsors()).hasSize(2);
+        assertThat(events.get(0).sponsors())
+            .extracting(EventListQueryPort.SponsorInfo::name)
+            .containsExactlyInAnyOrder("Tech Corp", "Cloud Inc");
+    }
+    
+    @Test
+    void shouldFilterDraftEventsFromPublicQueries() {
+        // Given
+        eventAdapter.save(new EventRecord(
+            null, "Draft Event", "Description", LocalDate.now().plusDays(7),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/draft",
+            "online", null, EventRecord.VenueType.ONLINE,
+            EventRecord.EventStatus.DRAFT, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        eventAdapter.save(new EventRecord(
+            null, "Published Event", "Description", LocalDate.now().plusDays(7),
+            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/published",
+            "online", null, EventRecord.VenueType.ONLINE,
+            EventRecord.EventStatus.PUBLISHED, LocalDateTime.now(), LocalDateTime.now()
+        ));
+        
+        // When
+        List<EventListQueryPort.EventSummary> upcomingEvents = eventListAdapter.findUpcomingEvents();
+        List<EventListQueryPort.EventSummary> allEvents = eventListAdapter.findAllEvents();
+        
+        // Then
+        assertThat(upcomingEvents).hasSize(1);
+        assertThat(upcomingEvents.get(0).title()).isEqualTo("Published Event");
+        
+        assertThat(allEvents).hasSize(2); // findAllEvents includes drafts
+        assertThat(allEvents).extracting(EventListQueryPort.EventSummary::title)
+            .containsExactlyInAnyOrder("Draft Event", "Published Event");
+    }
+}

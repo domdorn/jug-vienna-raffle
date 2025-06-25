@@ -80,6 +80,7 @@ public class SponsorshipDialog extends Dialog {
         
         levelField.setWidthFull();
         levelField.setPlaceholder("e.g., Gold, Silver, Bronze");
+        levelField.setRequired(true);
         
         notesField.setWidthFull();
         notesField.setHeight("100px");
@@ -112,7 +113,12 @@ public class SponsorshipDialog extends Dialog {
                          "To date must be after or equal to From date")
             .bind(SponsorshipFormBean::getToDate, SponsorshipFormBean::setToDate);
             
-        binder.bind(levelField, SponsorshipFormBean::getLevel, SponsorshipFormBean::setLevel);
+        binder.forField(levelField)
+            .asRequired("Sponsorship level is required")
+            .withValidator(level -> level != null && !level.trim().isEmpty(), 
+                         "Sponsorship level cannot be empty")
+            .bind(SponsorshipFormBean::getLevel, SponsorshipFormBean::setLevel);
+            
         binder.bind(notesField, SponsorshipFormBean::getNotes, SponsorshipFormBean::setNotes);
         
         // Add cross-field validation listeners
@@ -174,7 +180,7 @@ public class SponsorshipDialog extends Dialog {
             }
             
             saveHandler.accept(sponsorship);
-            close();
+            // Note: Dialog will be closed by the saveHandler if save is successful
         } catch (ValidationException e) {
             Notification.show("Please fix the validation errors", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);

@@ -250,6 +250,32 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
     }
     
     @Override
+    public List<SponsorshipRecord> findActiveOnDate(LocalDate date) {
+        return jdbi.withHandle(handle ->
+            handle.createQuery("""
+                SELECT id, company_id, from_date, to_date,
+                       sponsorship_level, notes, created_at, updated_at
+                FROM sponsorship
+                WHERE from_date <= :date
+                AND (to_date IS NULL OR to_date >= :date)
+                ORDER BY sponsorship_level, company_id
+                """)
+                .bind("date", date)
+                .map((rs, ctx) -> new SponsorshipRecord(
+                    rs.getLong("id"),
+                    rs.getLong("company_id"),
+                    rs.getObject("from_date", LocalDate.class),
+                    rs.getObject("to_date", LocalDate.class),
+                    rs.getString("sponsorship_level"),
+                    rs.getString("notes"),
+                    rs.getObject("created_at", LocalDateTime.class),
+                    rs.getObject("updated_at", LocalDateTime.class)
+                ))
+                .list()
+        );
+    }
+    
+    @Override
     public void deleteById(Long id) {
         log.info("Deleting sponsorship with ID: {}", id);
         

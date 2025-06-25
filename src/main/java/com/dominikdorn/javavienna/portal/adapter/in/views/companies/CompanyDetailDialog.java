@@ -39,6 +39,9 @@ public class CompanyDetailDialog extends Dialog {
         VerticalLayout content = new VerticalLayout();
         content.setPadding(false);
         content.setSpacing(true);
+        content.getStyle()
+            .set("overflow-y", "auto")
+            .set("max-height", "calc(90vh - 150px)"); // Account for header and footer
 
         // Company logo and website
         if (viewData.company().logoImageUuid() != null || viewData.company().logoUrl() != null || viewData.company().websiteUrl() != null) {

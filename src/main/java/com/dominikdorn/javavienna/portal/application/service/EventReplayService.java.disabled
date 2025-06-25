@@ -1,0 +1,488 @@
+package com.dominikdorn.javavienna.portal.application.service;
+
+import com.dominikdorn.javavienna.portal.domain.model.*;
+import com.dominikdorn.javavienna.portal.port.out.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.time.OffsetDateTime;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
+
+/**
+ * Service that can replay domain events to recreate database state.
+ * This is useful for testing and for rebuilding state from the audit log.
+ */
+@Service
+public class EventReplayService {
+    
+    private static final Logger logger = LoggerFactory.getLogger(EventReplayService.class);
+    
+    private final DomainEventPort domainEventPort;
+    private final SpeakerWritePort speakerWritePort;
+    private final CompanyWritePort companyWritePort;
+    private final TalkWritePort talkWritePort;
+    private final LocationPersistencePort locationPort;
+    private final EventDraftPort eventDraftPort;
+    
+    public EventReplayService(
+            DomainEventPort domainEventPort,
+            SpeakerWritePort speakerWritePort,
+            CompanyWritePort companyWritePort,
+            TalkWritePort talkWritePort,
+            LocationPersistencePort locationPort,
+            EventDraftPort eventDraftPort) {
+        this.domainEventPort = domainEventPort;
+        this.speakerWritePort = speakerWritePort;
+        this.companyWritePort = companyWritePort;
+        this.talkWritePort = talkWritePort;
+        this.locationPort = locationPort;
+        this.eventDraftPort = eventDraftPort;
+    }
+    
+    /**
+     * Replay a single domain event.
+     */
+    @Transactional
+    public void replayEvent(DomainEventRecord event) {
+        logger.info("Replaying event: {} for {} {}", 
+            event.eventType(), event.aggregateType(), event.aggregateId());
+        
+        try {
+            switch (event.eventType()) {
+                case DomainEventRecord.EventTypes.SPEAKER_CREATED -> replaySpeakerCreated(event);
+                case DomainEventRecord.EventTypes.SPEAKER_UPDATED -> replaySpeakerUpdated(event);
+                case DomainEventRecord.EventTypes.COMPANY_CREATED -> replayCompanyCreated(event);
+                case DomainEventRecord.EventTypes.COMPANY_UPDATED -> replayCompanyUpdated(event);
+                case DomainEventRecord.EventTypes.TALK_CREATED -> replayTalkCreated(event);
+                case DomainEventRecord.EventTypes.TALK_UPDATED -> replayTalkUpdated(event);
+                case DomainEventRecord.EventTypes.EVENT_CREATED -> replayEventCreated(event);
+                case DomainEventRecord.EventTypes.EVENT_UPDATED -> replayEventUpdated(event);
+                case DomainEventRecord.EventTypes.LOCATION_CREATED -> replayLocationCreated(event);
+                case DomainEventRecord.EventTypes.LOCATION_UPDATED -> replayLocationUpdated(event);
+                case DomainEventRecord.EventTypes.SPEAKER_ASSIGNED_TO_COMPANY -> replaySpeakerAssignedToCompany(event);
+                default -> logger.warn("Unknown event type: {}", event.eventType());
+            }
+        } catch (Exception e) {
+            logger.error("Failed to replay event: {}", event, e);
+            throw new RuntimeException("Failed to replay event: " + event.eventType(), e);
+        }
+    }
+    
+    /**
+     * Replay multiple events in order.
+     */
+    @Transactional
+    public void replayEvents(List<DomainEventRecord> events) {
+        logger.info("Replaying {} events", events.size());
+        for (DomainEventRecord event : events) {
+            replayEvent(event);
+        }
+    }
+    
+    /**
+     * Replay all events for a specific aggregate.
+     */
+    @Transactional
+    public void replayAggregateEvents(String aggregateType, String aggregateId) {
+        List<DomainEventRecord> events = domainEventPort.findByAggregate(aggregateType, aggregateId);
+        logger.info("Replaying {} events for {} {}", events.size(), aggregateType, aggregateId);
+        replayEvents(events);
+    }
+    
+    private void replaySpeakerCreated(DomainEventRecord event) {
+        Map<String, Object> data = event.eventData();
+        
+        SpeakerRecord speaker = new SpeakerRecord(
+            getLong(data, "speakerId"),
+            getString(data, "name"),
+            getString(data, "bio"),
+            getString(data, "profilePicUrl"),
+            getUUID(data, "profileImageUuid"),
+            getString(data, "linkedinUrl"),
+            getString(data, "twitterHandle"),
+            getString(data, "githubHandle"),
+            getString(data, "websiteUrl"),
+            getBoolean(data, "active", true),
+            getLocalDateTime(data, "createdAt", event.occurredAt()),
+            getLocalDateTime(data, "updatedAt", event.occurredAt())
+        );
+        
+        speakerWritePort.save(speaker);
+    }
+    
+    private void replaySpeakerUpdated(DomainEventRecord event) {
+        Long speakerId = Long.parseLong(event.aggregateId());
+        SpeakerRecord existing = speakerWritePort.findById(speakerId)
+            .orElseThrow(() -> new IllegalStateException("Speaker not found: " + speakerId));
+        
+        Map<String, Object> changes = event.eventData();
+        
+        SpeakerRecord updated = new SpeakerRecord(
+            existing.id(),
+            getString(changes, "name", existing.name()),
+            getString(changes, "bio", existing.bio()),
+            getString(changes, "profilePicUrl", existing.profilePicUrl()),
+            getUUID(changes, "profileImageUuid", existing.profileImageUuid()),
+            getString(changes, "linkedinUrl", existing.linkedinUrl()),
+            getString(changes, "twitterHandle", existing.twitterHandle()),
+            getString(changes, "githubHandle", existing.githubHandle()),
+            getString(changes, "websiteUrl", existing.websiteUrl()),
+            getBoolean(changes, "active", existing.active()),
+            existing.createdAt(),
+            getLocalDateTime(changes, "updatedAt", event.occurredAt())
+        );
+        
+        speakerWritePort.update(updated);
+    }
+    
+    private void replayCompanyCreated(DomainEventRecord event) {
+        Map<String, Object> data = event.eventData();
+        
+        CompanyRecord company = new CompanyRecord(
+            getLong(data, "companyId"),
+            getString(data, "name"),
+            getString(data, "logoUrl"),
+            getUUID(data, "logoImageUuid"),
+            getString(data, "websiteUrl"),
+            getString(data, "description"),
+            getLocalDateTime(data, "createdAt", event.occurredAt()),
+            getLocalDateTime(data, "updatedAt", event.occurredAt())
+        );
+        
+        companyWritePort.save(company);
+    }
+    
+    private void replayCompanyUpdated(DomainEventRecord event) {
+        Long companyId = Long.parseLong(event.aggregateId());
+        CompanyRecord existing = companyWritePort.findById(companyId)
+            .orElseThrow(() -> new IllegalStateException("Company not found: " + companyId));
+        
+        Map<String, Object> changes = event.eventData();
+        
+        CompanyRecord updated = new CompanyRecord(
+            existing.id(),
+            getString(changes, "name", existing.name()),
+            getString(changes, "logoUrl", existing.logoUrl()),
+            getUUID(changes, "logoImageUuid", existing.logoImageUuid()),
+            getString(changes, "websiteUrl", existing.websiteUrl()),
+            getString(changes, "description", existing.description()),
+            existing.createdAt(),
+            getLocalDateTime(changes, "updatedAt", event.occurredAt())
+        );
+        
+        companyWritePort.save(updated);
+    }
+    
+    private void replayTalkCreated(DomainEventRecord event) {
+        Map<String, Object> data = event.eventData();
+        
+        TalkRecord talk = new TalkRecord(
+            getLong(data, "talkId"),
+            getString(data, "title"),
+            getString(data, "description"),
+            getInteger(data, "durationInMinutes", 45),
+            getInteger(data, "displayOrder", 1),
+            getLongList(data, "speakerIds"),
+            getString(data, "language", "en"),
+            getString(data, "slidesLanguage", "en"),
+            getLocalDateTime(data, "createdAt", event.occurredAt()),
+            getLocalDateTime(data, "updatedAt", event.occurredAt()),
+            getStringList(data, "resources")
+        );
+        
+        Long eventId = getLong(data, "eventId");
+        talkWritePort.save(talk, eventId);
+    }
+    
+    private void replayTalkUpdated(DomainEventRecord event) {
+        Long talkId = Long.parseLong(event.aggregateId());
+        TalkRecord existing = talkWritePort.findById(talkId)
+            .orElseThrow(() -> new IllegalStateException("Talk not found: " + talkId));
+        
+        Map<String, Object> changes = event.eventData();
+        
+        TalkRecord updated = new TalkRecord(
+            existing.id(),
+            getString(changes, "title", existing.title()),
+            getString(changes, "description", existing.description()),
+            getInteger(changes, "durationInMinutes", existing.durationInMinutes()),
+            getInteger(changes, "displayOrder", existing.displayOrder()),
+            getLongList(changes, "speakerIds", existing.speakerIds()),
+            getString(changes, "language", existing.language()),
+            getString(changes, "slidesLanguage", existing.slidesLanguage()),
+            existing.createdAt(),
+            getLocalDateTime(changes, "updatedAt", event.occurredAt()),
+            getStringList(changes, "resources", existing.resources())
+        );
+        
+        talkWritePort.update(updated);
+    }
+    
+    private void replayEventCreated(DomainEventRecord event) {
+        Map<String, Object> data = event.eventData();
+        
+        // Create EventDraftRecord for event
+        EventDraftRecord eventDraft = new EventDraftRecord(
+            getLong(data, "eventId"),
+            getString(data, "title"),
+            getString(data, "description"),
+            getOffsetDateTime(data, "startDateTime", event.occurredAt()),
+            getString(data, "duration", "PT2H"),
+            getString(data, "venueId"),
+            getString(data, "howToFindUs"),
+            getDouble(data, "latitude"),
+            getDouble(data, "longitude"),
+            EventDraftRecord.EventDraftStatus.valueOf(getString(data, "status", "DRAFT")),
+            getString(data, "question"),
+            getBoolean(data, "selfRsvp", true),
+            getInteger(data, "featuredPhotoId", null),
+            null, // meetupId
+            null, // meetupEventUrl
+            getBoolean(data, "rsvpLimitEnabled", false),
+            getInteger(data, "rsvpLimit", null),
+            getOffsetDateTime(data, "rsvpOpenTime", null),
+            getOffsetDateTime(data, "rsvpCloseTime", null),
+            getLocalDateTime(data, "createdAt", event.occurredAt()),
+            getLocalDateTime(data, "updatedAt", event.occurredAt())
+        );
+        
+        eventDraftPort.saveEventDraft(eventDraft);
+    }
+    
+    private void replayEventUpdated(DomainEventRecord event) {
+        Long eventId = Long.parseLong(event.aggregateId());
+        EventDraftRecord existing = eventDraftPort.findById(eventId)
+            .orElseThrow(() -> new IllegalStateException("Event not found: " + eventId));
+        
+        Map<String, Object> changes = event.eventData();
+        
+        EventDraftRecord updated = new EventDraftRecord(
+            existing.id(),
+            getString(changes, "title", existing.title()),
+            getString(changes, "description", existing.description()),
+            getOffsetDateTime(changes, "startDateTime", existing.startDateTime()),
+            getString(changes, "duration", existing.duration()),
+            getString(changes, "venueId", existing.venueId()),
+            getString(changes, "howToFindUs", existing.howToFindUs()),
+            getDouble(changes, "latitude", existing.latitude()),
+            getDouble(changes, "longitude", existing.longitude()),
+            EventDraftRecord.EventDraftStatus.valueOf(getString(changes, "status", existing.status().name())),
+            getString(changes, "question", existing.question()),
+            getBoolean(changes, "selfRsvp", existing.selfRsvp()),
+            getInteger(changes, "featuredPhotoId", existing.featuredPhotoId()),
+            existing.meetupId(),
+            existing.meetupEventUrl(),
+            getBoolean(changes, "rsvpLimitEnabled", existing.rsvpLimitEnabled()),
+            getInteger(changes, "rsvpLimit", existing.rsvpLimit()),
+            getOffsetDateTime(changes, "rsvpOpenTime", existing.rsvpOpenTime()),
+            getOffsetDateTime(changes, "rsvpCloseTime", existing.rsvpCloseTime()),
+            existing.createdAt(),
+            getLocalDateTime(changes, "updatedAt", event.occurredAt())
+        );
+        
+        eventDraftPort.saveEventDraft(updated);
+    }
+    
+    private void replayLocationCreated(DomainEventRecord event) {
+        Map<String, Object> data = event.eventData();
+        
+        LocationRecord location = new LocationRecord(
+            getLong(data, "locationId"),
+            getString(data, "meetupVenueId"),
+            getString(data, "name"),
+            getString(data, "address"),
+            getString(data, "city"),
+            getString(data, "country"),
+            getString(data, "postalCode"),
+            getDouble(data, "latitude"),
+            getDouble(data, "longitude"),
+            getString(data, "directions"),
+            getString(data, "accessNotes"),
+            getBoolean(data, "isDefault"),
+            OffsetDateTime.now(),
+            OffsetDateTime.now()
+        );
+        
+        locationPort.save(location);
+    }
+    
+    private void replayLocationUpdated(DomainEventRecord event) {
+        Long locationId = Long.parseLong(event.aggregateId());
+        LocationRecord existing = locationPort.findById(locationId)
+            .orElseThrow(() -> new IllegalStateException("Location not found: " + locationId));
+        
+        Map<String, Object> changes = event.eventData();
+        
+        LocationRecord updated = new LocationRecord(
+            existing.id(),
+            getString(changes, "meetupVenueId", existing.meetupVenueId()),
+            getString(changes, "name", existing.name()),
+            getString(changes, "address", existing.address()),
+            getString(changes, "city", existing.city()),
+            getString(changes, "country", existing.country()),
+            getString(changes, "postalCode", existing.postalCode()),
+            getDouble(changes, "latitude", existing.latitude()),
+            getDouble(changes, "longitude", existing.longitude()),
+            getString(changes, "directions", existing.directions()),
+            getString(changes, "accessNotes", existing.accessNotes()),
+            getBoolean(changes, "isDefault", existing.isDefault()),
+            existing.createdAt(),
+            OffsetDateTime.now()
+        );
+        
+        locationPort.save(updated);
+    }
+    
+    private void replaySpeakerAssignedToCompany(DomainEventRecord event) {
+        Map<String, Object> data = event.eventData();
+        
+        SpeakerCompanyRecord speakerCompany = new SpeakerCompanyRecord(
+            null,
+            getLong(data, "speakerId"),
+            getLong(data, "companyId"),
+            getLocalDate(data, "startDate", LocalDate.now()),
+            getLocalDate(data, "endDate"),
+            getString(data, "jobTitle"),
+            getBoolean(data, "isCurrent", true),
+            getLocalDateTime(data, "createdAt", event.occurredAt()),
+            getLocalDateTime(data, "updatedAt", event.occurredAt())
+        );
+        
+        companyWritePort.saveSpeakerCompany(speakerCompany);
+    }
+    
+    // Helper methods for extracting data from event maps
+    
+    private String getString(Map<String, Object> data, String key) {
+        return getString(data, key, null);
+    }
+    
+    private String getString(Map<String, Object> data, String key, String defaultValue) {
+        Object value = data.get(key);
+        return value != null ? value.toString() : defaultValue;
+    }
+    
+    private Long getLong(Map<String, Object> data, String key) {
+        Object value = data.get(key);
+        if (value == null) return null;
+        if (value instanceof Long) return (Long) value;
+        if (value instanceof Integer) return ((Integer) value).longValue();
+        return Long.parseLong(value.toString());
+    }
+    
+    private Integer getInteger(Map<String, Object> data, String key, Integer defaultValue) {
+        Object value = data.get(key);
+        if (value == null) return defaultValue;
+        if (value instanceof Integer) return (Integer) value;
+        if (value instanceof Long) return ((Long) value).intValue();
+        return Integer.parseInt(value.toString());
+    }
+    
+    private Double getDouble(Map<String, Object> data, String key) {
+        return getDouble(data, key, null);
+    }
+    
+    private Double getDouble(Map<String, Object> data, String key, Double defaultValue) {
+        Object value = data.get(key);
+        if (value == null) return defaultValue;
+        if (value instanceof Double) return (Double) value;
+        if (value instanceof Float) return ((Float) value).doubleValue();
+        return Double.parseDouble(value.toString());
+    }
+    
+    private Boolean getBoolean(Map<String, Object> data, String key) {
+        return getBoolean(data, key, null);
+    }
+    
+    private Boolean getBoolean(Map<String, Object> data, String key, Boolean defaultValue) {
+        Object value = data.get(key);
+        if (value == null) return defaultValue;
+        if (value instanceof Boolean) return (Boolean) value;
+        return Boolean.parseBoolean(value.toString());
+    }
+    
+    private UUID getUUID(Map<String, Object> data, String key) {
+        return getUUID(data, key, null);
+    }
+    
+    private UUID getUUID(Map<String, Object> data, String key, UUID defaultValue) {
+        Object value = data.get(key);
+        if (value == null) return defaultValue;
+        if (value instanceof UUID) return (UUID) value;
+        return UUID.fromString(value.toString());
+    }
+    
+    private LocalDateTime getLocalDateTime(Map<String, Object> data, String key, OffsetDateTime eventTime) {
+        Object value = data.get(key);
+        if (value == null) return eventTime.toLocalDateTime();
+        if (value instanceof LocalDateTime) return (LocalDateTime) value;
+        if (value instanceof OffsetDateTime) return ((OffsetDateTime) value).toLocalDateTime();
+        return LocalDateTime.parse(value.toString());
+    }
+    
+    private OffsetDateTime getOffsetDateTime(Map<String, Object> data, String key, OffsetDateTime defaultValue) {
+        Object value = data.get(key);
+        if (value == null) return defaultValue;
+        if (value instanceof OffsetDateTime) return (OffsetDateTime) value;
+        return OffsetDateTime.parse(value.toString());
+    }
+    
+    private LocalDate getLocalDate(Map<String, Object> data, String key) {
+        return getLocalDate(data, key, null);
+    }
+    
+    private LocalDate getLocalDate(Map<String, Object> data, String key, LocalDate defaultValue) {
+        Object value = data.get(key);
+        if (value == null) return defaultValue;
+        if (value instanceof LocalDate) return (LocalDate) value;
+        return LocalDate.parse(value.toString());
+    }
+    
+    private LocalTime getLocalTime(Map<String, Object> data, String key, LocalTime defaultValue) {
+        Object value = data.get(key);
+        if (value == null) return defaultValue;
+        if (value instanceof LocalTime) return (LocalTime) value;
+        return LocalTime.parse(value.toString());
+    }
+    
+    @SuppressWarnings("unchecked")
+    private List<Long> getLongList(Map<String, Object> data, String key) {
+        return getLongList(data, key, List.of());
+    }
+    
+    @SuppressWarnings("unchecked")
+    private List<Long> getLongList(Map<String, Object> data, String key, List<Long> defaultValue) {
+        Object value = data.get(key);
+        if (value == null) return defaultValue;
+        if (value instanceof List) {
+            return ((List<?>) value).stream()
+                .map(v -> v instanceof Long ? (Long) v : Long.parseLong(v.toString()))
+                .toList();
+        }
+        return defaultValue;
+    }
+    
+    @SuppressWarnings("unchecked")
+    private List<String> getStringList(Map<String, Object> data, String key) {
+        return getStringList(data, key, List.of());
+    }
+    
+    @SuppressWarnings("unchecked")
+    private List<String> getStringList(Map<String, Object> data, String key, List<String> defaultValue) {
+        Object value = data.get(key);
+        if (value == null) return defaultValue;
+        if (value instanceof List) {
+            return ((List<?>) value).stream()
+                .map(Object::toString)
+                .toList();
+        }
+        return defaultValue;
+    }
+}

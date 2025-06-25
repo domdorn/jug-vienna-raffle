@@ -24,5 +24,7 @@ public interface SponsorshipPort {
     
     List<Long> findAllSponsoredCompanyIds();
     
+    List<SponsorshipRecord> findActiveOnDate(LocalDate date);
+    
     void deleteById(Long id);
 }

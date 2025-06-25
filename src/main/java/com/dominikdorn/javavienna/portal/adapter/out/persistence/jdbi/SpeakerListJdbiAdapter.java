@@ -37,7 +37,7 @@ public class SpeakerListJdbiAdapter implements SpeakerListQueryPort {
                             WHEN e.start_date_time >= CURRENT_TIMESTAMP THEN t.id 
                         END) as upcoming_talk_count
                     FROM speaker s
-                    LEFT JOIN images img ON s.profile_image_id = img.id
+                    LEFT JOIN image img ON s.profile_image_id = img.id
                     LEFT JOIN speaker_company sc ON s.id = sc.speaker_id
                     LEFT JOIN company c ON sc.company_id = c.id
                     LEFT JOIN talk_speaker ts ON s.id = ts.speaker_id
@@ -117,7 +117,7 @@ public class SpeakerListJdbiAdapter implements SpeakerListQueryPort {
                             ELSE 0
                         END) as relevance
                     FROM speaker s
-                    LEFT JOIN images img ON s.profile_image_id = img.id
+                    LEFT JOIN image img ON s.profile_image_id = img.id
                     LEFT JOIN speaker_company sc ON s.id = sc.speaker_id
                     LEFT JOIN company c ON sc.company_id = c.id
                     LEFT JOIN talk_speaker ts ON s.id = ts.speaker_id

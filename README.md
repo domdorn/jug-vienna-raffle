@@ -15,8 +15,19 @@ A web application for managing and conducting raffles at Java User Group Vienna 
 
 - **Backend**: Java 17, Spring Boot 3.4.4, Spring Security with OAuth2
 - **Frontend**: Vaadin 24.7.2, React (for the Spin Wheel component)
-- **Database**: PostgreSQL
+- **Database**: PostgreSQL with JDBI (migrated from Hibernate/JPA)
 - **Authentication**: Keycloak integration
+- **Architecture**: Hexagonal Architecture (Ports & Adapters) with Event Sourcing
+
+## Architecture Overview
+
+This application implements:
+- **Hexagonal Architecture** (Ports and Adapters pattern) for clean separation of concerns
+- **Event Sourcing** for complete audit logging and state replay capabilities
+- **JDBI** for direct SQL database access (migrated from Hibernate/JPA)
+- **Domain Events** to track all changes in the system
+
+See [EVENT_SOURCING.md](EVENT_SOURCING.md) for details on the event sourcing implementation.
 
 ## Running the Application
 

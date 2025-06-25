@@ -10,14 +10,14 @@ interface ImageCropperProps {
     unit?: '%' | 'px';
     width?: number;
     height?: number;
-    aspect?: number;
+    aspect?: number | undefined;
   };
 }
 
 const ImageCropper: React.FC<ImageCropperProps> = ({ 
   imageSrc, 
   onCropComplete,
-  cropConfig = { unit: '%', width: 30, aspect: 1 }
+  cropConfig = { unit: '%', width: 30, aspect: undefined }
 }) => {
   // Initialize with empty crop, will be set properly when image loads
   const [crop, setCrop] = useState<Crop>();
@@ -182,14 +182,18 @@ const ImageCropper: React.FC<ImageCropperProps> = ({
                   const cropHeight = cropConfig.aspect ? cropWidth / cropConfig.aspect : cropWidth;
                   const x = (100 - cropWidth) / 2;
                   const y = (100 - cropHeight) / 2;
-                  setCrop({
+                  const initialCrop: any = {
                     unit: '%',
                     width: cropWidth,
                     height: cropHeight,
                     x,
-                    y,
-                    aspect: cropConfig.aspect
-                  } as Crop);
+                    y
+                  };
+                  // Only set aspect if it's defined
+                  if (cropConfig.aspect !== undefined) {
+                    initialCrop.aspect = cropConfig.aspect;
+                  }
+                  setCrop(initialCrop as Crop);
                 }}
               />
             </ReactCrop>

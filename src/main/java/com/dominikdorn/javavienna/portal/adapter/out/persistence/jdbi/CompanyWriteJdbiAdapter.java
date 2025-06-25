@@ -1,6 +1,8 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import com.dominikdorn.javavienna.portal.application.service.DomainEventService;
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
+import com.dominikdorn.javavienna.portal.domain.model.DomainEventRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
 import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
@@ -11,6 +13,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -20,9 +23,11 @@ import static com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi.Jdb
 public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
     
     private final Jdbi jdbi;
+    private final DomainEventService domainEventService;
     
-    public CompanyWriteJdbiAdapter(Jdbi jdbi) {
+    public CompanyWriteJdbiAdapter(Jdbi jdbi, DomainEventService domainEventService) {
         this.jdbi = jdbi;
+        this.domainEventService = domainEventService;
     }
     
     @Override
@@ -49,7 +54,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 .mapTo(Long.class)
                 .one();
             
-            return new CompanyRecord(
+            CompanyRecord savedCompany = new CompanyRecord(
                 generatedId,
                 company.name(),
                 company.logoUrl(),
@@ -59,6 +64,25 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 company.createdAt(),
                 company.updatedAt()
             );
+            
+            // Publish domain event
+            Map<String, Object> eventData = new java.util.HashMap<>();
+            eventData.put("companyId", generatedId);
+            eventData.put("name", company.name());
+            eventData.put("websiteUrl", company.websiteUrl());
+            eventData.put("description", company.description());
+            if (company.logoImageUuid() != null) {
+                eventData.put("logoImageUuid", company.logoImageUuid().toString());
+            }
+            
+            domainEventService.publishEvent(
+                DomainEventRecord.EventTypes.COMPANY_CREATED,
+                DomainEventRecord.AggregateTypes.COMPANY,
+                generatedId.toString(),
+                eventData
+            );
+            
+            return savedCompany;
         });
     }
     
@@ -88,7 +112,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 throw new IllegalArgumentException("Company not found with id: " + company.id());
             }
             
-            return new CompanyRecord(
+            CompanyRecord updatedCompany = new CompanyRecord(
                 company.id(),
                 company.name(),
                 company.logoUrl(),
@@ -98,6 +122,26 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 company.createdAt(),
                 LocalDateTime.now()
             );
+            
+            // Publish domain event
+            Map<String, Object> eventData = Map.of(
+                "companyId", company.id(),
+                "name", company.name(),
+                "changes", Map.of(
+                    "name", company.name(),
+                    "description", company.description(),
+                    "websiteUrl", company.websiteUrl()
+                )
+            );
+            
+            domainEventService.publishEvent(
+                DomainEventRecord.EventTypes.COMPANY_UPDATED,
+                DomainEventRecord.AggregateTypes.COMPANY,
+                company.id().toString(),
+                eventData
+            );
+            
+            return updatedCompany;
         });
     }
     
@@ -357,7 +401,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     .mapTo(Long.class)
                     .one();
                 
-                return new SpeakerCompanyRecord(
+                SpeakerCompanyRecord savedRecord = new SpeakerCompanyRecord(
                     generatedId,
                     speakerCompany.speakerId(),
                     speakerCompany.companyId(),
@@ -368,6 +412,26 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     speakerCompany.createdAt(),
                     speakerCompany.updatedAt()
                 );
+                
+                // Publish domain event
+                Map<String, Object> eventData = new java.util.HashMap<>();
+                eventData.put("speakerId", speakerCompany.speakerId());
+                eventData.put("companyId", speakerCompany.companyId());
+                eventData.put("jobTitle", speakerCompany.jobTitle());
+                eventData.put("isCurrent", speakerCompany.current());
+                eventData.put("startDate", speakerCompany.startDate().toString());
+                if (speakerCompany.endDate() != null) {
+                    eventData.put("endDate", speakerCompany.endDate().toString());
+                }
+                
+                domainEventService.publishEvent(
+                    DomainEventRecord.EventTypes.SPEAKER_ASSIGNED_TO_COMPANY,
+                    DomainEventRecord.AggregateTypes.SPEAKER,
+                    speakerCompany.speakerId().toString(),
+                    eventData
+                );
+                
+                return savedRecord;
             });
         } else {
             // Update existing

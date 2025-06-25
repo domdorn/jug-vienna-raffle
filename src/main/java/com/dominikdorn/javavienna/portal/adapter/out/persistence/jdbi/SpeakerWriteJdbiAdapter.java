@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import com.dominikdorn.javavienna.portal.application.service.DomainEventService;
+import com.dominikdorn.javavienna.portal.domain.model.DomainEventRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
@@ -10,6 +12,7 @@ import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -19,9 +22,11 @@ import static com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi.Jdb
 public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     
     private final Jdbi jdbi;
+    private final DomainEventService domainEventService;
     
-    public SpeakerWriteJdbiAdapter(Jdbi jdbi) {
+    public SpeakerWriteJdbiAdapter(Jdbi jdbi, DomainEventService domainEventService) {
         this.jdbi = jdbi;
+        this.domainEventService = domainEventService;
     }
     
     @Override
@@ -54,7 +59,24 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 .mapTo(Long.class)
                 .one();
             
-            return speaker.withId(generatedId);
+            SpeakerRecord savedSpeaker = speaker.withId(generatedId);
+            
+            // Publish domain event
+            Map<String, Object> eventData = new java.util.HashMap<>();
+            eventData.put("speakerId", generatedId);
+            eventData.put("name", speaker.name());
+            eventData.put("active", speaker.active());
+            if (speaker.profileImageUuid() != null) {
+                eventData.put("profileImageUuid", speaker.profileImageUuid().toString());
+            }
+            domainEventService.publishEvent(
+                DomainEventRecord.EventTypes.SPEAKER_CREATED,
+                DomainEventRecord.AggregateTypes.SPEAKER,
+                generatedId.toString(),
+                eventData
+            );
+            
+            return savedSpeaker;
         });
     }
     
@@ -92,16 +114,53 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 throw new IllegalArgumentException("Speaker not found with id: " + speaker.id());
             }
             
-            return speaker.withUpdatedAt(now().toLocalDateTime());
+            SpeakerRecord updatedSpeaker = speaker.withUpdatedAt(now().toLocalDateTime());
+            
+            // Publish domain event
+            Map<String, Object> eventData = Map.of(
+                "speakerId", speaker.id(),
+                "name", speaker.name(),
+                "changes", Map.of(
+                    "name", speaker.name(),
+                    "bio", speaker.bio(),
+                    "active", speaker.active()
+                )
+            );
+            domainEventService.publishEvent(
+                DomainEventRecord.EventTypes.SPEAKER_UPDATED,
+                DomainEventRecord.AggregateTypes.SPEAKER,
+                speaker.id().toString(),
+                eventData
+            );
+            
+            return updatedSpeaker;
         });
     }
     
     @Override
     public boolean deleteById(Long speakerId) {
         return jdbi.withHandle(handle -> {
+            // Get speaker data before deletion for the event
+            Optional<SpeakerRecord> speaker = findById(speakerId);
+            
             int rowsDeleted = handle.createUpdate("DELETE FROM speaker WHERE id = :id")
                 .bind("id", speakerId)
                 .execute();
+            
+            if (rowsDeleted > 0 && speaker.isPresent()) {
+                // Publish domain event
+                Map<String, Object> eventData = Map.of(
+                    "speakerId", speakerId,
+                    "name", speaker.get().name()
+                );
+                domainEventService.publishEvent(
+                    DomainEventRecord.EventTypes.SPEAKER_DELETED,
+                    DomainEventRecord.AggregateTypes.SPEAKER,
+                    speakerId.toString(),
+                    eventData
+                );
+            }
+            
             return rowsDeleted > 0;
         });
     }
@@ -109,6 +168,9 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     @Override
     public boolean deactivate(Long speakerId) {
         return jdbi.withHandle(handle -> {
+            // Get speaker data before deactivation
+            Optional<SpeakerRecord> speaker = findById(speakerId);
+            
             int rowsUpdated = handle.createUpdate("""
                 UPDATE speaker 
                 SET active = false, updated_at = :updatedAt
@@ -117,6 +179,23 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 .bind("id", speakerId)
                 .bind("updatedAt", now())
                 .execute();
+            
+            if (rowsUpdated > 0 && speaker.isPresent()) {
+                // Publish domain event
+                Map<String, Object> eventData = Map.of(
+                    "speakerId", speakerId,
+                    "name", speaker.get().name(),
+                    "previousStatus", speaker.get().active(),
+                    "newStatus", false
+                );
+                domainEventService.publishEvent(
+                    DomainEventRecord.EventTypes.SPEAKER_DEACTIVATED,
+                    DomainEventRecord.AggregateTypes.SPEAKER,
+                    speakerId.toString(),
+                    eventData
+                );
+            }
+            
             return rowsUpdated > 0;
         });
     }

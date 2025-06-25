@@ -29,7 +29,7 @@ public class CompanyDialog extends Dialog {
     public CompanyDialog(CompanyRecord company, Consumer<CompanyRecord> saveHandler, ImageServicePort imageService) {
         this.originalCompany = company;
         this.saveHandler = saveHandler;
-        this.logoImageField = new ImageUploadField(imageService);
+        this.logoImageField = new ImageUploadField(imageService, ImageUploadField.CropConfig.FREE, false);
         this.logoImageField.setOnImageChange(image -> {
             if (binder.getBean() != null) {
                 binder.getBean().setLogoImageUuid(image != null ? image.uuid() : null);

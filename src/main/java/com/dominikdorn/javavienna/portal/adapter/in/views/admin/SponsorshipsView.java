@@ -212,16 +212,23 @@ public class SponsorshipsView extends VerticalLayout {
             );
         }
         
-        SponsorshipDialog dialog = new SponsorshipDialog(
+        final SponsorshipDialog[] dialogHolder = new SponsorshipDialog[1];
+        dialogHolder[0] = new SponsorshipDialog(
             sponsorshipRecord,
-            this::saveSponsorship,
+            (sponsorshipToSave) -> {
+                boolean success = saveSponsorship(sponsorshipToSave);
+                if (success) {
+                    dialogHolder[0].close();
+                }
+                // If not successful, dialog remains open with data intact
+            },
             getAllCompaniesUseCase,
             getCompanyByIdUseCase
         );
-        dialog.open();
+        dialogHolder[0].open();
     }
 
-    private void saveSponsorship(SponsorshipRecord sponsorship) {
+    private boolean saveSponsorship(SponsorshipRecord sponsorship) {
         try {
             if (sponsorship.id() == null) {
                 // Create new sponsorship
@@ -234,7 +241,9 @@ public class SponsorshipsView extends VerticalLayout {
                 );
                 CreateSponsorshipUseCase.Result result = createSponsorshipUseCase.execute(input);
                 if (!result.success()) {
-                    throw new RuntimeException(result.errorMessage());
+                    Notification.show("Error: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                    return false;
                 }
             } else {
                 // Update existing sponsorship
@@ -248,15 +257,19 @@ public class SponsorshipsView extends VerticalLayout {
                 );
                 UpdateSponsorshipUseCase.Result result = updateSponsorshipUseCase.execute(input);
                 if (!result.success()) {
-                    throw new RuntimeException(result.errorMessage());
+                    Notification.show("Error: " + result.errorMessage(), 5000, Notification.Position.BOTTOM_CENTER)
+                        .addThemeVariants(NotificationVariant.LUMO_ERROR);
+                    return false;
                 }
             }
             Notification.show("Sponsorship saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
             refreshSponsorships();
+            return true;
         } catch (Exception e) {
             Notification.show("Error saving sponsorship: " + e.getMessage(), 5000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_ERROR);
+            return false;
         }
     }
 

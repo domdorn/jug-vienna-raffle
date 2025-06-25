@@ -4,6 +4,7 @@ import com.dominikdorn.javavienna.portal.domain.model.*;
 import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
+import com.dominikdorn.javavienna.portal.port.out.SponsorshipPort;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.event.DisplayEventDetailUseCase;
 import com.dominikdorn.javavienna.portal.usecase.event.dto.EventDetailViewData;
@@ -29,6 +30,7 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
     private final TalkWritePort talkWritePort;
     private final SpeakerWritePort speakerWritePort;
     private final CompanyWritePort companyWritePort;
+    private final SponsorshipPort sponsorshipPort;
     
     @Override
     public EventDetailViewData execute(Long eventId) {
@@ -150,6 +152,30 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
             })
             .toList();
         
+        // Get sponsors active at the time of the event
+        List<SponsorInfo> sponsors = new ArrayList<>();
+        if (event.startDateTime() != null) {
+            List<SponsorshipRecord> activeSponsors = sponsorshipPort.findActiveOnDate(
+                event.startDateTime().toLocalDate()
+            );
+            
+            // Get company details for each sponsor
+            for (SponsorshipRecord sponsorship : activeSponsors) {
+                Optional<CompanyRecord> company = companyWritePort.findById(sponsorship.companyId());
+                if (company.isPresent()) {
+                    CompanyRecord c = company.get();
+                    sponsors.add(new SponsorInfo(
+                        c.id(),
+                        c.name(),
+                        c.logoUrl(),
+                        c.logoImageUuid(),
+                        c.websiteUrl(),
+                        sponsorship.sponsorshipLevel()
+                    ));
+                }
+            }
+        }
+        
         return new EventDetailViewData(
             event.id(),
             event.title(),
@@ -161,7 +187,8 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
             event.venueId(),
             event.meetupEventUrl(),
             talkDetails,
-            Boolean.TRUE.equals(event.prizesEnabled())
+            Boolean.TRUE.equals(event.prizesEnabled()),
+            sponsors
         );
     }
 }

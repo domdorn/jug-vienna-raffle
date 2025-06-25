@@ -11,12 +11,14 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.H3;
+import com.vaadin.flow.component.html.Image;
 import com.vaadin.flow.component.html.Paragraph;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
 import com.vaadin.flow.component.icon.VaadinIcon;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.orderedlayout.FlexComponent;
 import com.vaadin.flow.router.*;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
@@ -71,6 +73,28 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         H1 title = new H1(viewData.title());
         title.addClassName(LumoUtility.Margin.Top.MEDIUM);
         add(title);
+        
+        // Create main horizontal layout for content and sponsors
+        HorizontalLayout mainLayout = new HorizontalLayout();
+        mainLayout.setSizeFull();
+        mainLayout.setSpacing(true);
+        mainLayout.setPadding(false);
+        
+        // Left side: Main content
+        VerticalLayout mainContent = new VerticalLayout();
+        mainContent.setPadding(false);
+        mainContent.setSpacing(true);
+        mainContent.getStyle().set("flex", "1");
+        
+        // Right side: Sponsors (if any)
+        VerticalLayout sponsorsContent = null;
+        if (!viewData.sponsors().isEmpty()) {
+            sponsorsContent = new VerticalLayout();
+            sponsorsContent.setPadding(false);
+            sponsorsContent.setSpacing(true);
+            sponsorsContent.setWidth("250px");
+            sponsorsContent.getStyle().set("flex-shrink", "0");
+        }
 
         // Date and time
         if (viewData.viennaStartTime() != null) {
@@ -99,7 +123,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             time.addClassName(LumoUtility.FontWeight.MEDIUM);
             
             dateTime.add(calendarIcon, date, clockIcon, time);
-            add(dateTime);
+            mainContent.add(dateTime);
         }
 
         // Venue information
@@ -114,14 +138,14 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             venueText.addClassName(LumoUtility.FontWeight.MEDIUM);
             
             venue.add(locationIcon, venueText);
-            add(venue);
+            mainContent.add(venue);
         }
 
         // Talks and Speakers section
         if (!viewData.talks().isEmpty()) {
             H2 talksHeader = new H2("Talks & Speakers");
             talksHeader.addClassName(LumoUtility.Margin.Top.LARGE);
-            add(talksHeader);
+            mainContent.add(talksHeader);
 
             // Display each talk
             VerticalLayout talksContainer = new VerticalLayout();
@@ -348,14 +372,106 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                 talksContainer.add(talkCard);
             }
             
-            add(talksContainer);
+            mainContent.add(talksContainer);
+        }
+
+        // Sponsors section - moved to right side
+        if (sponsorsContent != null) {
+            H3 sponsorsHeader = new H3("Event Sponsors");
+            sponsorsHeader.addClassName(LumoUtility.Margin.NONE);
+            sponsorsContent.add(sponsorsHeader);
+            
+            for (SponsorInfo sponsor : viewData.sponsors()) {
+                Div sponsorCard = new Div();
+                sponsorCard.addClassNames(
+                    LumoUtility.Padding.MEDIUM,
+                    LumoUtility.Border.ALL,
+                    LumoUtility.BorderRadius.MEDIUM,
+                    LumoUtility.Background.CONTRAST_5,
+                    LumoUtility.Margin.Bottom.MEDIUM
+                );
+                sponsorCard.getStyle()
+                    .set("cursor", "pointer")
+                    .set("transition", "all 0.2s ease");
+                    
+                sponsorCard.addClickListener(e -> {
+                    UI.getCurrent().navigate("company/" + sponsor.companyId());
+                });
+                
+                // Add hover effect
+                sponsorCard.getElement().addEventListener("mouseover", e -> {
+                    sponsorCard.getStyle().set("transform", "translateY(-2px)");
+                    sponsorCard.getStyle().set("box-shadow", "0 4px 8px rgba(0,0,0,0.1)");
+                }).addEventData("event.stopPropagation()");
+                
+                sponsorCard.getElement().addEventListener("mouseout", e -> {
+                    sponsorCard.getStyle().remove("transform");
+                    sponsorCard.getStyle().remove("box-shadow");
+                }).addEventData("event.stopPropagation()");
+                
+                VerticalLayout sponsorContent = new VerticalLayout();
+                sponsorContent.setPadding(false);
+                sponsorContent.setSpacing(false);
+                sponsorContent.setAlignItems(FlexComponent.Alignment.CENTER);
+                
+                // Company logo
+                if (sponsor.logoImageUuid() != null) {
+                    Image logo = new Image("/api/images/" + sponsor.logoImageUuid() + "?t=" + System.currentTimeMillis(), sponsor.companyName());
+                    logo.setWidth("100%");
+                    logo.setMaxWidth("180px");
+                    logo.setHeight("60px");
+                    logo.getStyle().set("object-fit", "contain");
+                    sponsorContent.add(logo);
+                } else if (sponsor.logoUrl() != null && !sponsor.logoUrl().isEmpty()) {
+                    Image logo = new Image(sponsor.logoUrl(), sponsor.companyName());
+                    logo.setWidth("100%");
+                    logo.setMaxWidth("180px");
+                    logo.setHeight("60px");
+                    logo.getStyle().set("object-fit", "contain");
+                    sponsorContent.add(logo);
+                } else {
+                    // Use company name as text if no logo
+                    Span logoText = new Span(sponsor.companyName());
+                    logoText.addClassNames(
+                        LumoUtility.FontWeight.BOLD,
+                        LumoUtility.FontSize.MEDIUM,
+                        LumoUtility.TextAlignment.CENTER
+                    );
+                    sponsorContent.add(logoText);
+                }
+                
+                // Company name
+                Span companyName = new Span(sponsor.companyName());
+                companyName.addClassNames(
+                    LumoUtility.FontWeight.BOLD,
+                    LumoUtility.FontSize.SMALL,
+                    LumoUtility.Margin.Top.SMALL,
+                    LumoUtility.TextAlignment.CENTER
+                );
+                companyName.getStyle().set("word-wrap", "break-word");
+                sponsorContent.add(companyName);
+                
+                // Sponsorship level (if available)
+                if (sponsor.sponsorshipLevel() != null && !sponsor.sponsorshipLevel().isEmpty()) {
+                    Span level = new Span(sponsor.sponsorshipLevel());
+                    level.addClassNames(
+                        LumoUtility.FontSize.XSMALL,
+                        LumoUtility.TextColor.SECONDARY,
+                        LumoUtility.TextAlignment.CENTER
+                    );
+                    sponsorContent.add(level);
+                }
+                
+                sponsorCard.add(sponsorContent);
+                sponsorsContent.add(sponsorCard);
+            }
         }
 
         // Event description
         if (viewData.description() != null && !viewData.description().isEmpty()) {
             H2 descriptionHeader = new H2("About this Event");
             descriptionHeader.addClassName(LumoUtility.Margin.Top.LARGE);
-            add(descriptionHeader);
+            mainContent.add(descriptionHeader);
             
             // Convert markdown to HTML for display
             Div descriptionDiv = new Div();
@@ -366,7 +482,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                 LumoUtility.Background.CONTRAST_5,
                 LumoUtility.BorderRadius.MEDIUM
             );
-            add(descriptionDiv);
+            mainContent.add(descriptionDiv);
         }
 
         // Meetup link if available
@@ -381,8 +497,19 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             });
             
             meetupLink.add(viewOnMeetup);
-            add(meetupLink);
+            mainContent.add(meetupLink);
         }
+        
+        // Add main content to the left side
+        mainLayout.add(mainContent);
+        
+        // Add sponsors to the right side if present
+        if (sponsorsContent != null) {
+            mainLayout.add(sponsorsContent);
+        }
+        
+        // Add the main layout to the view
+        add(mainLayout);
     }
     
     /**

@@ -52,9 +52,17 @@ public class ImageUploadField extends VerticalLayout {
     private ImageRecord currentImage;
     private String tempImageData;
     private Consumer<ImageRecord> onImageChange;
+    private CropConfig cropConfig;
+    private boolean requireCropping;
     
     public ImageUploadField(ImageServicePort imageService) {
+        this(imageService, CropConfig.SQUARE, true);
+    }
+    
+    public ImageUploadField(ImageServicePort imageService, CropConfig cropConfig, boolean requireCropping) {
         this.imageService = imageService;
+        this.cropConfig = cropConfig;
+        this.requireCropping = requireCropping;
         this.buffer = new MemoryBuffer();
         this.upload = new Upload(buffer);
         this.urlField = new TextField();
@@ -66,6 +74,30 @@ public class ImageUploadField extends VerticalLayout {
         configureUpload();
         configureUrlField();
         configureLayout();
+    }
+    
+    public enum CropConfig {
+        SQUARE(1.0, "Square (1:1)"),
+        RECTANGLE_16_9(16.0/9.0, "Rectangle (16:9)"),
+        RECTANGLE_4_3(4.0/3.0, "Rectangle (4:3)"),
+        RECTANGLE_3_2(3.0/2.0, "Rectangle (3:2)"),
+        FREE(null, "Free form");
+        
+        private final Double aspectRatio;
+        private final String label;
+        
+        CropConfig(Double aspectRatio, String label) {
+            this.aspectRatio = aspectRatio;
+            this.label = label;
+        }
+        
+        public Double getAspectRatio() {
+            return aspectRatio;
+        }
+        
+        public String getLabel() {
+            return label;
+        }
     }
     
     private void configureUpload() {
@@ -85,8 +117,13 @@ public class ImageUploadField extends VerticalLayout {
                 // Convert to base64 for temporary storage and cropping
                 tempImageData = "data:" + mimeType + ";base64," + Base64.getEncoder().encodeToString(imageBytes);
                 
-                // Show cropper dialog
-                openCropperDialog(tempImageData);
+                // Show cropper dialog or save directly based on configuration
+                if (requireCropping) {
+                    openCropperDialog(tempImageData);
+                } else {
+                    // Save without cropping
+                    saveImageWithoutCropping(imageBytes, fileName, mimeType);
+                }
                 
             } catch (IOException e) {
                 log.error("Error processing uploaded file", e);
@@ -172,7 +209,7 @@ public class ImageUploadField extends VerticalLayout {
         ImageCropperDialog dialog = new ImageCropperDialog(imageData, croppedData -> {
             // Handle cropped image
             processCroppedImage(croppedData);
-        });
+        }, cropConfig);
         dialog.open();
     }
     
@@ -219,6 +256,36 @@ public class ImageUploadField extends VerticalLayout {
         }
     }
     
+    private void saveImageWithoutCropping(byte[] imageBytes, String fileName, String mimeType) {
+        try {
+            log.debug("Saving image without cropping: {} bytes", imageBytes.length);
+            
+            // Save image through service
+            ImageRecord savedImage = imageService.saveImage(
+                new ByteArrayInputStream(imageBytes),
+                fileName,
+                mimeType,
+                imageBytes.length
+            );
+            
+            log.info("Saved image without cropping with UUID: {}", savedImage.uuid());
+            
+            // Update current image
+            setCurrentImage(savedImage);
+            
+            // Clear temp data
+            tempImageData = null;
+            
+            Notification.show("Image uploaded successfully", 3000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
+                
+        } catch (Exception e) {
+            log.error("Error saving image without cropping", e);
+            Notification.show("Error saving image: " + e.getMessage(), 3000, Notification.Position.BOTTOM_CENTER)
+                .addThemeVariants(NotificationVariant.LUMO_ERROR);
+        }
+    }
+    
     private void updatePreview() {
         previewContainer.removeAll();
         
@@ -251,7 +318,7 @@ public class ImageUploadField extends VerticalLayout {
             previewContainer.add(content);
             
             // Show buttons
-            cropButton.setVisible(true);
+            cropButton.setVisible(true);  // Always allow cropping after upload
             removeButton.setVisible(true);
             
             // Hide upload and URL section
@@ -410,8 +477,17 @@ public class ImageUploadField extends VerticalLayout {
                 // Clear URL field after successful fetch
                 urlField.clear();
                 
-                // Show cropper dialog
-                openCropperDialog(tempImageData);
+                // Show cropper dialog or save directly based on configuration
+                if (requireCropping) {
+                    openCropperDialog(tempImageData);
+                } else {
+                    // Extract filename from URL
+                    String fileName = urlString.substring(urlString.lastIndexOf('/') + 1);
+                    if (fileName.isEmpty()) fileName = "downloaded-image";
+                    
+                    // Save without cropping
+                    saveImageWithoutCropping(imageBytes, fileName, contentType);
+                }
                 
                 Notification.show("Image fetched successfully", 3000, Notification.Position.BOTTOM_CENTER)
                     .addThemeVariants(NotificationVariant.LUMO_SUCCESS);

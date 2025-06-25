@@ -197,7 +197,7 @@ export class ImageCropperWrapper extends LitElement {
   cropConfig: any = {
     unit: '%',
     width: 30,
-    aspect: 1, // 1:1 aspect ratio for profile pictures
+    aspect: undefined, // Will be set from Java side
   };
 
   private reactRoot: any;

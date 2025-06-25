@@ -30,6 +30,10 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Use application services to coordinate between UI and domain
 - Adapters should translate between JPA entities and domain records
 - Only create UI-specific form records when requirements differ from domain models
+- Database access uses JDBI (not Hibernate/JPA)
+- All write operations should publish domain events for audit logging
+- Use EventReplayService to recreate state from domain events in tests
+- See EVENT_SOURCING.md for event sourcing implementation details
 
 ## Workflow Guidelines
 - Regularly create commits for significant changes

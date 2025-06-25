@@ -18,7 +18,8 @@ public record EventDetailViewData(
     String venueType,
     String meetupEventUrl,
     List<TalkDetail> talks,
-    boolean hasPrizes
+    boolean hasPrizes,
+    List<SponsorInfo> sponsors
 ) {
     
     /**
@@ -58,5 +59,17 @@ public record EventDetailViewData(
         String url,
         String title,
         String displayTitle
+    ) {}
+    
+    /**
+     * Sponsor information for display.
+     */
+    public record SponsorInfo(
+        Long companyId,
+        String companyName,
+        String logoUrl,
+        java.util.UUID logoImageUuid,
+        String websiteUrl,
+        String sponsorshipLevel
     ) {}
 }
