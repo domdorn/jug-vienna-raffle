@@ -49,7 +49,9 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
-        setSizeFull();
+        setWidthFull();
+        setPadding(true);
+        setMargin(false);
     }
 
     @Override
@@ -81,15 +83,17 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         
         // Create main horizontal layout for content and sponsors
         HorizontalLayout mainLayout = new HorizontalLayout();
-        mainLayout.setSizeFull();
+        mainLayout.setWidthFull();
         mainLayout.setSpacing(true);
         mainLayout.setPadding(false);
+        mainLayout.setAlignItems(FlexComponent.Alignment.START);
         
         // Left side: Main content
         VerticalLayout mainContent = new VerticalLayout();
         mainContent.setPadding(false);
         mainContent.setSpacing(true);
         mainContent.getStyle().set("flex", "1");
+        mainContent.setWidthFull();
         
         // Right side: Sponsors (if any)
         VerticalLayout sponsorsContent = null;
@@ -524,6 +528,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         participantsContainer.setSpacing(true);
         participantsContainer.setWidthFull();
         participantsContainer.addClassName(LumoUtility.Margin.Top.XLARGE);
+        participantsContainer.getStyle().set("min-height", "auto");
         
         // Add participants section to the container
         addParticipantsSection(viewData.id(), participantsContainer);
