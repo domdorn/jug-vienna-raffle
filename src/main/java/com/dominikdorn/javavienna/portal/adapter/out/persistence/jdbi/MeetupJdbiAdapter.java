@@ -201,11 +201,27 @@ public class MeetupJdbiAdapter implements MeetupPort {
         for (EventRecordWithRSVPs.RSVPMember rsvp : externalData.members()) {
             // Create or update member
             MemberRecord member = memberAdapter.getMemberByMeetupId(rsvp.id())
+                .map(existingMember -> {
+                    // Update photo URL if it's different or was missing
+                    if ((rsvp.photoUrl() != null && !rsvp.photoUrl().equals(existingMember.photoUrl())) ||
+                        (existingMember.photoUrl() == null && rsvp.photoUrl() != null)) {
+                        return memberAdapter.saveMember(new MemberRecord(
+                            existingMember.id(),
+                            existingMember.meetupId(),
+                            rsvp.name(),
+                            existingMember.email(),
+                            rsvp.photoUrl(),
+                            OffsetDateTime.now()
+                        ));
+                    }
+                    return existingMember;
+                })
                 .orElseGet(() -> memberAdapter.saveMember(new MemberRecord(
                     null,
                     rsvp.id(),
                     rsvp.name(),
                     null, // email not provided by API
+                    rsvp.photoUrl(),
                     OffsetDateTime.now()
                 )));
             
@@ -303,6 +319,7 @@ public class MeetupJdbiAdapter implements MeetupPort {
                     memberId,
                     name,
                     email,
+                    null, // photoUrl
                     OffsetDateTime.now()
                 ));
             } else if (!skipDuplicates) {
@@ -312,6 +329,7 @@ public class MeetupJdbiAdapter implements MeetupPort {
                     member.meetupId(),
                     name,
                     email != null ? email : member.email(),
+                    member.photoUrl(), // preserve existing photoUrl
                     OffsetDateTime.now()
                 ));
             }

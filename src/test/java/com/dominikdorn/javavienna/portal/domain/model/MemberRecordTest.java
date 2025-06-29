@@ -18,7 +18,7 @@ class MemberRecordTest {
         OffsetDateTime lastUpdated = OffsetDateTime.now();
 
         // When
-        MemberRecord memberRecord = new MemberRecord(id, meetupId, name, email, lastUpdated);
+        MemberRecord memberRecord = new MemberRecord(id, meetupId, name, email, null, lastUpdated);
 
         // Then
         assertEquals(id, memberRecord.id());
@@ -43,6 +43,7 @@ class MemberRecordTest {
         assertEquals(meetupId, memberRecord.meetupId());
         assertEquals(name, memberRecord.name());
         assertNull(memberRecord.email());
+        assertNull(memberRecord.photoUrl());
         assertNull(memberRecord.lastUpdated());
     }
 
@@ -50,9 +51,9 @@ class MemberRecordTest {
     void testMemberRecordEquality() {
         // Given
         OffsetDateTime now = OffsetDateTime.now();
-        MemberRecord member1 = new MemberRecord(1L, "member123", "John Doe", "john@example.com", now);
-        MemberRecord member2 = new MemberRecord(1L, "member123", "John Doe", "john@example.com", now);
-        MemberRecord member3 = new MemberRecord(2L, "member123", "John Doe", "john@example.com", now);
+        MemberRecord member1 = new MemberRecord(1L, "member123", "John Doe", "john@example.com", null, now);
+        MemberRecord member2 = new MemberRecord(1L, "member123", "John Doe", "john@example.com", null, now);
+        MemberRecord member3 = new MemberRecord(2L, "member123", "John Doe", "john@example.com", null, now);
 
         // Then
         assertEquals(member1, member2, "Equal members should be equal");

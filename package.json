@@ -1,7 +1,7 @@
 {
-  "name": "no-name",
-  "license": "UNLICENSED",
-  "type": "module",
+  "name": "jug-vienna-raffle",
+  "version": "1.0.0",
+  "description": "JUG Vienna Raffle Application",
   "dependencies": {
     "@lottiefiles/dotlottie-wc": "0.2.21",
     "@polymer/polymer": "3.5.2",
@@ -93,6 +93,7 @@
     },
     "hash": "aac140f917187126b979998af9354f374da987d17077752a088721feaaebfd9c"
   },
+  "type": "module",
   "overrides": {
     "@vaadin/bundles": "$@vaadin/bundles",
     "@vaadin/polymer-legacy-adapter": "$@vaadin/polymer-legacy-adapter",
@@ -107,13 +108,13 @@
     "@polymer/polymer": "$@polymer/polymer",
     "react": "$react",
     "react-router": "$react-router",
+    "react-spin-wheel": "$react-spin-wheel",
     "date-fns": "$date-fns",
+    "react-image-crop": "$react-image-crop",
     "proj4": "$proj4",
     "@vaadin/vaadin-themable-mixin": "$@vaadin/vaadin-themable-mixin",
     "@vaadin/vaadin-lumo-styles": "$@vaadin/vaadin-lumo-styles",
-    "@vaadin/vaadin-material-styles": "$@vaadin/vaadin-material-styles",
-    "react-spin-wheel": "$react-spin-wheel",
     "@lottiefiles/dotlottie-wc": "$@lottiefiles/dotlottie-wc",
-    "react-image-crop": "$react-image-crop"
+    "@vaadin/vaadin-material-styles": "$@vaadin/vaadin-material-styles"
   }
 }

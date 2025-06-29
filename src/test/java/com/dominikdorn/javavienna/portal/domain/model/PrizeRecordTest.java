@@ -73,7 +73,7 @@ class PrizeRecordTest {
     private ParticipantRecord createSampleParticipant() {
         return new ParticipantRecord(
                 1L,
-                new MemberRecord(1L, "member123", "John Doe", "john@example.com", OffsetDateTime.now()),
+                new MemberRecord(1L, "member123", "John Doe", "john@example.com", null, OffsetDateTime.now()),
                 EventRecord.simple(1L, "event123", "Test Event"),
                 "rsvp123",
                 false,

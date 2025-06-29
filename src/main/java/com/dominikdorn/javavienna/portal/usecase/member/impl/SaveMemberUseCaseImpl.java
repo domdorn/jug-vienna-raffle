@@ -26,6 +26,7 @@ public class SaveMemberUseCaseImpl implements SaveMemberUseCase {
             form.meetupId(),
             form.name(),
             form.email(),
+            null, // photoUrl - not editable via form
             form.lastUpdated()
         );
     }

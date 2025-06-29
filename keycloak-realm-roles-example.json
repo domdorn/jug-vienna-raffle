@@ -1,0 +1,67 @@
+{
+  "realm": "jug-vienna",
+  "roles": {
+    "realm": [
+      {
+        "name": "ADMIN",
+        "description": "Administrator role for Meetup organizers",
+        "composite": true,
+        "composites": {
+          "realm": ["MODERATOR", "MEMBER", "USER"]
+        }
+      },
+      {
+        "name": "MODERATOR",
+        "description": "Moderator role for Meetup co-organizers and assistant organizers",
+        "composite": true,
+        "composites": {
+          "realm": ["MEMBER", "USER"]
+        }
+      },
+      {
+        "name": "MEMBER",
+        "description": "Member role for Meetup group members",
+        "composite": true,
+        "composites": {
+          "realm": ["USER"]
+        }
+      },
+      {
+        "name": "USER",
+        "description": "Basic user role for any authenticated user",
+        "composite": false
+      },
+      {
+        "name": "SPEAKER",
+        "description": "Speaker role for users who have created a speaker profile",
+        "composite": true,
+        "composites": {
+          "realm": ["USER"]
+        }
+      }
+    ]
+  },
+  "defaultRoles": ["USER"],
+  "identityProviderMappers": [
+    {
+      "name": "Meetup Role Mapper",
+      "identityProviderAlias": "meetup-oauth2",
+      "identityProviderMapper": "meetup-role-mapper",
+      "config": {
+        "memberRole": "MEMBER",
+        "organizerRole": "ADMIN",
+        "coorganizerRole": "MODERATOR",
+        "asstOrganizerRole": "MODERATOR",
+        "eventOrganizerRole": "MODERATOR",
+        "leadershipTeamRole": "MODERATOR",
+        "nonMemberRole": "USER"
+      }
+    }
+  ],
+  "clients": [
+    {
+      "clientId": "vaadin-app",
+      "defaultRoles": ["USER"]
+    }
+  ]
+}

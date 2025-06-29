@@ -52,8 +52,22 @@ public class SecurityConfiguration extends VaadinWebSecurity {
                 "/vaadinServlet/**",
                 "/VAADIN/**",
                 "/public/**",
-                "/api/data/init" // Allow access to data initialization endpoint
+                "/api/data/init", // Allow access to data initialization endpoint
+                "/cfp/register",  // Public CFP registration
+                "/cfp/verify-email" // Email verification
             ).permitAll()
+            // Admin-only paths
+            .requestMatchers(
+                "/admin/**",
+                "/admin/cfp-proposals/**"
+            ).hasRole("ADMIN")
+            // Speaker paths (accessible by speakers and admins)
+            .requestMatchers(
+                "/cfp/dashboard/**",
+                "/cfp/proposals/**",
+                "/cfp/submit/**"
+            ).hasAnyRole("SPEAKER", "ADMIN")
+            // All other authenticated paths
             .requestMatchers("/**").authenticated()
         );
 

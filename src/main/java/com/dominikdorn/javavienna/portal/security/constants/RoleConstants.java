@@ -16,6 +16,21 @@ public final class RoleConstants {
      */
     public static final String ROLE_USER = "USER";
     
+    /**
+     * Role for speakers who can submit and manage talk proposals
+     */
+    public static final String ROLE_SPEAKER = "SPEAKER";
+    
+    /**
+     * Role for moderators (co-organizers) with elevated permissions
+     */
+    public static final String ROLE_MODERATOR = "MODERATOR";
+    
+    /**
+     * Role for members of the Meetup group
+     */
+    public static final String ROLE_MEMBER = "MEMBER";
+    
     private RoleConstants() {
         // Private constructor to prevent instantiation
     }

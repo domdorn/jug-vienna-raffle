@@ -34,6 +34,7 @@ public class MeetupApiToDomainMapper {
                 rsvp.id(),
                 rsvp.name(),
                 rsvp.email(),
+                rsvp.memberPhoto() != null ? rsvp.memberPhoto().highResUrl() : null, // Use high-res photo if available
                 rsvp.id(), // RSVP ID
                 Boolean.FALSE, // isOrganizer not available in API
                 Boolean.FALSE  // hasEnteredRaffle not available in API

@@ -193,7 +193,9 @@ class HexagonalArchitectureTest {
                 "org.springframework.context..",
                 "org.springframework.beans..",
                 "org.springframework.stereotype..",
+                "org.springframework.security..",  // Allow Spring Security
                 "org.springframework.data.domain..",  // For Page interface
+                BASE_PACKAGE + ".security..",  // Allow security annotations and data
                 "java..",
                 "javax..",
                 "jakarta..",  // For Jakarta annotations

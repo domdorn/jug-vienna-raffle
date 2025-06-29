@@ -29,7 +29,7 @@ public class ParticipantJdbiAdapter {
                        p.rsvp_status, p.attendance_status, p.source,
                        m.id as m_id, m.meetup_id as m_meetup_id, 
                        m.name as m_name, m.email as m_email,
-                       m.last_updated as m_last_updated,
+                       m.photo_url as m_photo_url, m.last_updated as m_last_updated,
                        e.id as e_id, e.meetup_id as e_meetup_id,
                        e.title as e_title, e.start_date_time as e_start_date_time
                 FROM participant p
@@ -51,7 +51,7 @@ public class ParticipantJdbiAdapter {
                        p.rsvp_status, p.attendance_status, p.source,
                        m.id as m_id, m.meetup_id as m_meetup_id, 
                        m.name as m_name, m.email as m_email,
-                       m.last_updated as m_last_updated,
+                       m.photo_url as m_photo_url, m.last_updated as m_last_updated,
                        e.id as e_id, e.meetup_id as e_meetup_id,
                        e.title as e_title, e.start_date_time as e_start_date_time
                 FROM participant p
@@ -74,7 +74,7 @@ public class ParticipantJdbiAdapter {
                        p.rsvp_status, p.attendance_status, p.source,
                        m.id as m_id, m.meetup_id as m_meetup_id, 
                        m.name as m_name, m.email as m_email,
-                       m.last_updated as m_last_updated,
+                       m.photo_url as m_photo_url, m.last_updated as m_last_updated,
                        e.id as e_id, e.meetup_id as e_meetup_id,
                        e.title as e_title, e.start_date_time as e_start_date_time
                 FROM participant p
@@ -295,6 +295,7 @@ public class ParticipantJdbiAdapter {
             rs.getString("m_meetup_id"),
             rs.getString("m_name"),
             rs.getString("m_email"),
+            rs.getString("m_photo_url"),
             rs.getObject("m_last_updated", OffsetDateTime.class)
         );
         

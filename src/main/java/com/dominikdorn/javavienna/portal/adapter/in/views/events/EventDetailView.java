@@ -1,7 +1,9 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.events;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
+import com.dominikdorn.javavienna.portal.adapter.in.views.games.NameLearningGameView;
 import com.dominikdorn.javavienna.portal.usecase.event.DisplayEventDetailUseCase;
+import com.dominikdorn.javavienna.portal.usecase.event.GetEventParticipantsWithAvatarsUseCase;
 import com.dominikdorn.javavienna.portal.usecase.event.dto.EventDetailViewData;
 import com.dominikdorn.javavienna.portal.usecase.event.dto.EventDetailViewData.*;
 import com.vaadin.flow.component.UI;
@@ -35,12 +37,15 @@ import java.time.format.DateTimeFormatter;
 public class EventDetailView extends VerticalLayout implements HasUrlParameter<Long> {
 
     private final DisplayEventDetailUseCase displayEventDetailUseCase;
+    private final GetEventParticipantsWithAvatarsUseCase getParticipantsUseCase;
     
     private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy");
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("h:mm a");
 
-    public EventDetailView(DisplayEventDetailUseCase displayEventDetailUseCase) {
+    public EventDetailView(DisplayEventDetailUseCase displayEventDetailUseCase,
+                          GetEventParticipantsWithAvatarsUseCase getParticipantsUseCase) {
         this.displayEventDetailUseCase = displayEventDetailUseCase;
+        this.getParticipantsUseCase = getParticipantsUseCase;
         
         addClassName(LumoUtility.Padding.LARGE);
         setSpacing(true);
@@ -392,7 +397,9 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
                 );
                 sponsorCard.getStyle()
                     .set("cursor", "pointer")
-                    .set("transition", "all 0.2s ease");
+                    .set("transition", "all 0.2s ease")
+                    .set("width", "100%")
+                    .set("box-sizing", "border-box");
                     
                 sponsorCard.addClickListener(e -> {
                     UI.getCurrent().navigate("company/" + sponsor.companyId());
@@ -510,6 +517,97 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         
         // Add the main layout to the view
         add(mainLayout);
+        
+        // Create a container for participants section to prevent overlap
+        VerticalLayout participantsContainer = new VerticalLayout();
+        participantsContainer.setPadding(false);
+        participantsContainer.setSpacing(true);
+        participantsContainer.setWidthFull();
+        participantsContainer.addClassName(LumoUtility.Margin.Top.XLARGE);
+        
+        // Add participants section to the container
+        addParticipantsSection(viewData.id(), participantsContainer);
+        add(participantsContainer);
+    }
+    
+    private void addParticipantsSection(Long eventId, VerticalLayout container) {
+        // Section title with game button
+        HorizontalLayout participantsHeader = new HorizontalLayout();
+        participantsHeader.setWidthFull();
+        participantsHeader.setJustifyContentMode(FlexComponent.JustifyContentMode.BETWEEN);
+        participantsHeader.setAlignItems(Alignment.CENTER);
+        participantsHeader.addClassName(LumoUtility.Margin.Top.XLARGE);
+        
+        H2 participantsTitle = new H2("Participants");
+        participantsTitle.addClassName(LumoUtility.Margin.NONE);
+        
+        Button playGameButton = new Button("Learn Names Game", new Icon(VaadinIcon.GAMEPAD));
+        playGameButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY);
+        playGameButton.addClickListener(e -> UI.getCurrent().navigate(NameLearningGameView.class, eventId));
+        
+        participantsHeader.add(participantsTitle, playGameButton);
+        container.add(participantsHeader);
+        
+        // Load and display participants
+        var result = getParticipantsUseCase.execute(
+            new GetEventParticipantsWithAvatarsUseCase.Input(eventId, false)
+        );
+        
+        if (result.success() && !result.participants().isEmpty()) {
+            // Create avatar group
+            Div avatarContainer = new Div();
+            avatarContainer.addClassNames(LumoUtility.Display.FLEX, LumoUtility.FlexWrap.WRAP, 
+                                         LumoUtility.Gap.SMALL, LumoUtility.Margin.Top.MEDIUM);
+            
+            // Show up to 50 avatars
+            result.participants().stream()
+                .limit(50)
+                .forEach(participant -> {
+                    Avatar avatar = new Avatar(participant.name());
+                    
+                    if (participant.photoUrl() != null && !participant.photoUrl().isEmpty()) {
+                        avatar.setImage(participant.photoUrl());
+                    } else {
+                        // Use color index based on name for consistent colors
+                        avatar.setColorIndex((participant.name().hashCode() % 7) + 1);
+                    }
+                    
+                    // Special styling for organizers
+                    if (participant.isOrganizer()) {
+                        avatar.getStyle().set("border", "2px solid var(--lumo-primary-color)");
+                    }
+                    
+                    avatarContainer.add(avatar);
+                });
+            
+            container.add(avatarContainer);
+            
+            // Show count if there are more participants
+            if (result.totalCount() > 50) {
+                Span moreParticipants = new Span("+" + (result.totalCount() - 50) + " more participants");
+                moreParticipants.addClassNames(LumoUtility.TextColor.SECONDARY, 
+                                             LumoUtility.FontSize.SMALL, 
+                                             LumoUtility.Margin.Top.SMALL);
+                container.add(moreParticipants);
+            }
+            
+            // Statistics
+            HorizontalLayout stats = new HorizontalLayout();
+            stats.addClassName(LumoUtility.Margin.Top.MEDIUM);
+            
+            Span totalSpan = new Span("Total: " + result.totalCount());
+            totalSpan.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY);
+            
+            Span withPhotosSpan = new Span("With photos: " + result.withPhotosCount());
+            withPhotosSpan.addClassNames(LumoUtility.FontSize.SMALL, LumoUtility.TextColor.SECONDARY);
+            
+            stats.add(totalSpan, new Span(" • "), withPhotosSpan);
+            container.add(stats);
+        } else {
+            Paragraph noParticipants = new Paragraph("No participants yet.");
+            noParticipants.addClassNames(LumoUtility.TextColor.SECONDARY, LumoUtility.Margin.Top.MEDIUM);
+            container.add(noParticipants);
+        }
     }
     
     /**

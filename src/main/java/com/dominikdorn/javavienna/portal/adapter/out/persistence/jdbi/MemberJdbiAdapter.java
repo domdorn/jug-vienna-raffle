@@ -33,7 +33,7 @@ public class MemberJdbiAdapter implements MemberPort {
     public Optional<MemberRecord> getMemberById(Long id) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, meetup_id, name, email, last_updated
+                SELECT id, meetup_id, name, email, photo_url, last_updated
                 FROM member
                 WHERE id = :id
                 """)
@@ -43,6 +43,7 @@ public class MemberJdbiAdapter implements MemberPort {
                     rs.getString("meetup_id"),
                     rs.getString("name"),
                     rs.getString("email"),
+                    rs.getString("photo_url"),
                     rs.getObject("last_updated", OffsetDateTime.class)
                 ))
                 .findOne()
@@ -53,7 +54,7 @@ public class MemberJdbiAdapter implements MemberPort {
     public Optional<MemberRecord> getMemberByMeetupId(String meetupId) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, meetup_id, name, email, last_updated
+                SELECT id, meetup_id, name, email, photo_url, last_updated
                 FROM member
                 WHERE meetup_id = :meetupId
                 """)
@@ -63,6 +64,7 @@ public class MemberJdbiAdapter implements MemberPort {
                     rs.getString("meetup_id"),
                     rs.getString("name"),
                     rs.getString("email"),
+                    rs.getString("photo_url"),
                     rs.getObject("last_updated", OffsetDateTime.class)
                 ))
                 .findOne()
@@ -128,7 +130,7 @@ public class MemberJdbiAdapter implements MemberPort {
             }
             
             // Fetch page of data
-            String dataQuery = "SELECT id, meetup_id, name, email, last_updated FROM member" + 
+            String dataQuery = "SELECT id, meetup_id, name, email, photo_url, last_updated FROM member" + 
                               whereClause + orderBy + 
                               " LIMIT :limit OFFSET :offset";
             
@@ -153,6 +155,7 @@ public class MemberJdbiAdapter implements MemberPort {
                     rs.getString("meetup_id"),
                     rs.getString("name"),
                     rs.getString("email"),
+                    rs.getString("photo_url"),
                     rs.getObject("last_updated", OffsetDateTime.class)
                 ))
                 .list();
@@ -173,6 +176,7 @@ public class MemberJdbiAdapter implements MemberPort {
                         meetup_id = :meetupId,
                         name = :name,
                         email = :email,
+                        photo_url = :photoUrl,
                         last_updated = :lastUpdated
                     WHERE id = :id
                     """)
@@ -180,6 +184,7 @@ public class MemberJdbiAdapter implements MemberPort {
                     .bind("meetupId", member.meetupId())
                     .bind("name", member.name())
                     .bind("email", member.email())
+                    .bind("photoUrl", member.photoUrl())
                     .bind("lastUpdated", OffsetDateTime.now())
                     .execute();
                 
@@ -190,13 +195,14 @@ public class MemberJdbiAdapter implements MemberPort {
             // Insert new member
             return jdbi.withHandle(handle -> {
                 Long generatedId = handle.createUpdate("""
-                    INSERT INTO member (meetup_id, name, email, last_updated)
-                    VALUES (:meetupId, :name, :email, :lastUpdated)
+                    INSERT INTO member (meetup_id, name, email, photo_url, last_updated)
+                    VALUES (:meetupId, :name, :email, :photoUrl, :lastUpdated)
                     RETURNING id
                     """)
                     .bind("meetupId", member.meetupId())
                     .bind("name", member.name())
                     .bind("email", member.email())
+                    .bind("photoUrl", member.photoUrl())
                     .bind("lastUpdated", OffsetDateTime.now())
                     .executeAndReturnGeneratedKeys("id")
                     .mapTo(Long.class)

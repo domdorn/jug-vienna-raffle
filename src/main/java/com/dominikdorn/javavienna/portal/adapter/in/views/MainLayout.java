@@ -94,6 +94,38 @@ public class MainLayout extends AppLayout {
             new SvgIcon(LineAwesomeIconUrl.BUILDING_SOLID));
         nav.addItem(companies);
 
+        // Call for Papers Section (only show to authenticated users)
+        if (UserUtil.getCurrentUser().isPresent()) {
+            SideNavItem cfpSection = new SideNavItem("Call for Papers");
+            cfpSection.setPrefixComponent(new SvgIcon(LineAwesomeIconUrl.MICROPHONE_SOLID));
+            
+            SideNavItem cfpDashboard = new SideNavItem("My Dashboard", "cfp/dashboard",
+                new SvgIcon(LineAwesomeIconUrl.TACHOMETER_ALT_SOLID));
+            cfpSection.addItem(cfpDashboard);
+            
+            SideNavItem cfpProfile = new SideNavItem("Speaker Profile", "cfp/speaker-profile",
+                new SvgIcon(LineAwesomeIconUrl.USER_CIRCLE_SOLID));
+            cfpSection.addItem(cfpProfile);
+            
+            SideNavItem cfpSubmit = new SideNavItem("Submit Proposal", "cfp/submit",
+                new SvgIcon(LineAwesomeIconUrl.PLUS_CIRCLE_SOLID));
+            cfpSection.addItem(cfpSubmit);
+            
+            nav.addItem(cfpSection);
+        }
+
+        // Debug Section (only show to authenticated users)
+        if (UserUtil.getCurrentUser().isPresent()) {
+            SideNavItem debugSection = new SideNavItem("Debug");
+            debugSection.setPrefixComponent(new SvgIcon(LineAwesomeIconUrl.BUG_SOLID));
+            
+            SideNavItem authDebug = new SideNavItem("Auth Info", "debug/auth",
+                new SvgIcon(LineAwesomeIconUrl.USER_SECRET_SOLID));
+            debugSection.addItem(authDebug);
+            
+            nav.addItem(debugSection);
+        }
+
         // Admin Section
         SideNavItem adminSection = new SideNavItem("Admin");
         adminSection.setPrefixComponent(new SvgIcon(LineAwesomeIconUrl.USER_SHIELD_SOLID));
@@ -131,6 +163,10 @@ public class MainLayout extends AppLayout {
         SideNavItem speakerBadgesAdmin = new SideNavItem("Speaker Badges", "admin/speaker-badges",
             new SvgIcon(LineAwesomeIconUrl.MEDAL_SOLID));
         adminSection.addItem(speakerBadgesAdmin);
+        
+        SideNavItem cfpProposalsAdmin = new SideNavItem("CFP Proposals", "admin/cfp-proposals",
+            new SvgIcon(LineAwesomeIconUrl.CLIPBOARD_LIST_SOLID));
+        adminSection.addItem(cfpProposalsAdmin);
         
         nav.addItem(adminSection);
 

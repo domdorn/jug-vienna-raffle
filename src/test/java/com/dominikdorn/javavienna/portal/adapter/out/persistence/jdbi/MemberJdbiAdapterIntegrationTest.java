@@ -30,6 +30,7 @@ class MemberJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             "member-123",
             "John Doe",
             "john.doe@example.com",
+            null, // photoUrl
             OffsetDateTime.now()
         );
         MemberRecord savedMember = memberAdapter.saveMember(testMember);
@@ -52,6 +53,7 @@ class MemberJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             "member-456",
             "John Smith",
             "john@example.com",
+            null, // photoUrl
             OffsetDateTime.now()
         );
         memberAdapter.saveMember(testMember);
@@ -74,6 +76,7 @@ class MemberJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             "member-789",
             "Find Me",
             "findme@example.com",
+            null, // photoUrl
             OffsetDateTime.now()
         );
         
@@ -95,6 +98,7 @@ class MemberJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             "unique-meetup-id",
             "Meetup User",
             "meetup@example.com",
+            null, // photoUrl
             OffsetDateTime.now()
         );
         MemberRecord saved = memberAdapter.saveMember(member);
@@ -105,6 +109,7 @@ class MemberJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             "unique-meetup-id",
             "Updated User",
             "updated@example.com",
+            saved.photoUrl(), // preserve photoUrl
             OffsetDateTime.now()
         );
         MemberRecord result = memberAdapter.saveMember(updated);
@@ -123,6 +128,7 @@ class MemberJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             "m1",
             "Member 1",
             "m1@example.com",
+            null, // photoUrl
             OffsetDateTime.now()
         ));
         memberAdapter.saveMember(new MemberRecord(
@@ -130,6 +136,7 @@ class MemberJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             "m2",
             "Member 2",
             "m2@example.com",
+            null, // photoUrl
             OffsetDateTime.now()
         ));
         memberAdapter.saveMember(new MemberRecord(
@@ -137,6 +144,7 @@ class MemberJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             "m3",
             "Member 3",
             "m3@example.com",
+            null, // photoUrl
             OffsetDateTime.now()
         ));
         
@@ -155,6 +163,7 @@ class MemberJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             "to-delete",
             "Delete Me",
             "delete@example.com",
+            null, // photoUrl
             OffsetDateTime.now()
         );
         MemberRecord saved = memberAdapter.saveMember(member);
@@ -175,6 +184,7 @@ class MemberJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             "member-with-participants",
             "Member With Participants",
             "participants@example.com",
+            null, // photoUrl
             OffsetDateTime.now()
         );
         MemberRecord saved = memberAdapter.saveMember(member);
