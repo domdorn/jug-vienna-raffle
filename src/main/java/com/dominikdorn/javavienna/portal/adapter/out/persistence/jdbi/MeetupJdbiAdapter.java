@@ -133,8 +133,8 @@ public class MeetupJdbiAdapter implements MeetupPort {
             false, // allowGuests
             OffsetDateTime.now(), // createdAt
             OffsetDateTime.now(), // updatedAt
-            null, // meetupEventId
-            null, // meetupEventUrl
+            meetupId, // meetupEventId - set to same as meetupId for imported events
+            "https://www.meetup.com/java-vienna/events/" + meetupId, // meetupEventUrl
             meetupId, // meetupId
             EventDraftRecord.SyncStatus.SYNCED,
             OffsetDateTime.now(), // lastSyncedAt
