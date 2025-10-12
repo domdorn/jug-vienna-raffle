@@ -32,13 +32,23 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     @Override
     public SpeakerRecord save(SpeakerRecord speaker) {
         return jdbi.withHandle(handle -> {
+            // Look up image ID from UUID if present
+            Long profileImageId = null;
+            if (speaker.profileImageUuid() != null) {
+                profileImageId = handle.createQuery("SELECT id FROM image WHERE uuid = :uuid")
+                    .bind("uuid", speaker.profileImageUuid())
+                    .mapTo(Long.class)
+                    .findOne()
+                    .orElse(null);
+            }
+
             Long generatedId = handle.createUpdate("""
                 INSERT INTO speaker (
-                    name, bio, profile_pic_url, profile_image_uuid,
+                    name, bio, profile_pic_url, profile_image_id,
                     linkedin_url, twitter_handle, github_handle, website_url,
                     active, created_at, updated_at
                 ) VALUES (
-                    :name, :bio, :profilePicUrl, :profileImageUuid,
+                    :name, :bio, :profilePicUrl, :profileImageId,
                     :linkedinUrl, :twitterHandle, :githubHandle, :websiteUrl,
                     :active, :createdAt, :updatedAt
                 )
@@ -47,7 +57,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 .bind("name", speaker.name())
                 .bind("bio", speaker.bio())
                 .bind("profilePicUrl", speaker.profilePicUrl())
-                .bind("profileImageUuid", speaker.profileImageUuid())
+                .bind("profileImageId", profileImageId)
                 .bind("linkedinUrl", speaker.linkedinUrl())
                 .bind("twitterHandle", speaker.twitterHandle())
                 .bind("githubHandle", speaker.githubHandle())
@@ -83,12 +93,22 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     @Override
     public SpeakerRecord update(SpeakerRecord speaker) {
         return jdbi.withHandle(handle -> {
+            // Look up image ID from UUID if present
+            Long profileImageId = null;
+            if (speaker.profileImageUuid() != null) {
+                profileImageId = handle.createQuery("SELECT id FROM image WHERE uuid = :uuid")
+                    .bind("uuid", speaker.profileImageUuid())
+                    .mapTo(Long.class)
+                    .findOne()
+                    .orElse(null);
+            }
+
             int rowsUpdated = handle.createUpdate("""
                 UPDATE speaker SET
                     name = :name,
                     bio = :bio,
                     profile_pic_url = :profilePicUrl,
-                    profile_image_uuid = :profileImageUuid,
+                    profile_image_id = :profileImageId,
                     linkedin_url = :linkedinUrl,
                     twitter_handle = :twitterHandle,
                     github_handle = :githubHandle,
@@ -101,7 +121,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 .bind("name", speaker.name())
                 .bind("bio", speaker.bio())
                 .bind("profilePicUrl", speaker.profilePicUrl())
-                .bind("profileImageUuid", speaker.profileImageUuid())
+                .bind("profileImageId", profileImageId)
                 .bind("linkedinUrl", speaker.linkedinUrl())
                 .bind("twitterHandle", speaker.twitterHandle())
                 .bind("githubHandle", speaker.githubHandle())
