@@ -4,6 +4,7 @@ import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SponsorshipRecord;
 import com.dominikdorn.javavienna.portal.usecase.company.GetAllCompaniesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.GetSponsorshipLevelsUseCase;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
@@ -13,7 +14,6 @@ import com.vaadin.flow.component.formlayout.FormLayout;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.notification.NotificationVariant;
 import com.vaadin.flow.component.textfield.TextArea;
-import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.ValidationException;
 
@@ -26,22 +26,25 @@ public class SponsorshipDialog extends Dialog {
     private final ComboBox<CompanyRecord> companyField = new ComboBox<>("Company");
     private final DatePicker fromDateField = new DatePicker("From Date");
     private final DatePicker toDateField = new DatePicker("To Date");
-    private final TextField levelField = new TextField("Sponsorship Level");
+    private final ComboBox<String> levelField = new ComboBox<>("Sponsorship Level");
     private final TextArea notesField = new TextArea("Notes");
-    
+
     private final Binder<SponsorshipFormBean> binder = new Binder<>(SponsorshipFormBean.class);
     private final Consumer<SponsorshipRecord> saveHandler;
     private final GetAllCompaniesUseCase getAllCompaniesUseCase;
     private final GetCompanyByIdUseCase getCompanyByIdUseCase;
+    private final GetSponsorshipLevelsUseCase getSponsorshipLevelsUseCase;
     private SponsorshipRecord originalSponsorship;
 
-    public SponsorshipDialog(SponsorshipRecord sponsorship, 
+    public SponsorshipDialog(SponsorshipRecord sponsorship,
                            Consumer<SponsorshipRecord> saveHandler,
                            GetAllCompaniesUseCase getAllCompaniesUseCase,
-                           GetCompanyByIdUseCase getCompanyByIdUseCase) {
+                           GetCompanyByIdUseCase getCompanyByIdUseCase,
+                           GetSponsorshipLevelsUseCase getSponsorshipLevelsUseCase) {
         this.saveHandler = saveHandler;
         this.getAllCompaniesUseCase = getAllCompaniesUseCase;
         this.getCompanyByIdUseCase = getCompanyByIdUseCase;
+        this.getSponsorshipLevelsUseCase = getSponsorshipLevelsUseCase;
         this.originalSponsorship = sponsorship;
         
         setHeaderTitle(sponsorship == null ? "Add Sponsorship" : "Edit Sponsorship");
@@ -61,12 +64,13 @@ public class SponsorshipDialog extends Dialog {
         
         configureBinder();
         loadCompanies();
-        
+        loadSponsorshipLevels();
+
         if (sponsorship != null) {
             populateForm(sponsorship);
         }
     }
-    
+
     private FormLayout createFormLayout() {
         companyField.setRequired(true);
         companyField.setWidthFull();
@@ -77,11 +81,11 @@ public class SponsorshipDialog extends Dialog {
         
         toDateField.setWidthFull();
         toDateField.setPlaceholder("Leave empty for ongoing sponsorship");
-        
+
         levelField.setWidthFull();
-        levelField.setPlaceholder("e.g., Gold, Silver, Bronze");
         levelField.setRequired(true);
-        
+        levelField.setPlaceholder("Select sponsorship level");
+
         notesField.setWidthFull();
         notesField.setHeight("100px");
         
@@ -130,7 +134,12 @@ public class SponsorshipDialog extends Dialog {
         List<CompanyRecord> companies = getAllCompaniesUseCase.execute();
         companyField.setItems(companies);
     }
-    
+
+    private void loadSponsorshipLevels() {
+        List<String> levels = getSponsorshipLevelsUseCase.execute();
+        levelField.setItems(levels);
+    }
+
     private void populateForm(SponsorshipRecord sponsorship) {
         SponsorshipFormBean bean = new SponsorshipFormBean();
         

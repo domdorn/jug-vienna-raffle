@@ -47,7 +47,8 @@ public class DisplaySpeakerListUseCaseImpl implements DisplaySpeakerListUseCase 
                     null, // websiteUrl - not included in query
                     null, // linkedinUrl - not included in query for privacy
                     (speaker.profileImageUuid() != null) || (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()),
-                    hasSocialLinks
+                    hasSocialLinks,
+                    speaker.talkCount()
                 );
             })
             .toList();

@@ -9,6 +9,7 @@ import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.DisplaySponso
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.CreateSponsorshipUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.UpdateSponsorshipUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.DeleteSponsorshipUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.GetSponsorshipLevelsUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.dto.SponsorshipListAdminViewData;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
@@ -52,6 +53,7 @@ public class SponsorshipsView extends VerticalLayout {
     private final CreateSponsorshipUseCase createSponsorshipUseCase;
     private final UpdateSponsorshipUseCase updateSponsorshipUseCase;
     private final DeleteSponsorshipUseCase deleteSponsorshipUseCase;
+    private final GetSponsorshipLevelsUseCase getSponsorshipLevelsUseCase;
     private List<SponsorshipListAdminViewData.SponsorshipAdminItem> allSponsorships;
 
     public SponsorshipsView(GetAllCompaniesUseCase getAllCompaniesUseCase,
@@ -59,13 +61,15 @@ public class SponsorshipsView extends VerticalLayout {
                            DisplaySponsorshipListUseCase displaySponsorshipListUseCase,
                            CreateSponsorshipUseCase createSponsorshipUseCase,
                            UpdateSponsorshipUseCase updateSponsorshipUseCase,
-                           DeleteSponsorshipUseCase deleteSponsorshipUseCase) {
+                           DeleteSponsorshipUseCase deleteSponsorshipUseCase,
+                           GetSponsorshipLevelsUseCase getSponsorshipLevelsUseCase) {
         this.getAllCompaniesUseCase = getAllCompaniesUseCase;
         this.getCompanyByIdUseCase = getCompanyByIdUseCase;
         this.displaySponsorshipListUseCase = displaySponsorshipListUseCase;
         this.createSponsorshipUseCase = createSponsorshipUseCase;
         this.updateSponsorshipUseCase = updateSponsorshipUseCase;
         this.deleteSponsorshipUseCase = deleteSponsorshipUseCase;
+        this.getSponsorshipLevelsUseCase = getSponsorshipLevelsUseCase;
         
         // Breadcrumb navigation
         HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -223,7 +227,8 @@ public class SponsorshipsView extends VerticalLayout {
                 // If not successful, dialog remains open with data intact
             },
             getAllCompaniesUseCase,
-            getCompanyByIdUseCase
+            getCompanyByIdUseCase,
+            getSponsorshipLevelsUseCase
         );
         dialogHolder[0].open();
     }

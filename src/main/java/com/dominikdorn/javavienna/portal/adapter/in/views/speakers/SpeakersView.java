@@ -107,9 +107,18 @@ public class SpeakersView extends VerticalLayout {
                 LumoUtility.Margin.Bottom.XSMALL,
                 LumoUtility.TextAlignment.CENTER
             );
-            
+
+            // Presentation count badge
+            Span presentationBadge = new Span(speaker.talkCount() + " presentation" + (speaker.talkCount() != 1 ? "s" : ""));
+            presentationBadge.getElement().getThemeList().add("badge");
+            presentationBadge.getElement().getThemeList().add("primary");
+            presentationBadge.addClassNames(
+                LumoUtility.FontSize.XSMALL,
+                LumoUtility.Margin.Top.XSMALL
+            );
+
             // Add components
-            add(avatar, name);
+            add(avatar, name, presentationBadge);
             
             // Company and job title
             String companyDisplay = speaker.getCompanyDisplay();

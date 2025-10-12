@@ -22,19 +22,32 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
         this.jdbi = jdbi;
     }
     
+    private Long lookupSponsorshipLevelId(org.jdbi.v3.core.Handle handle, String levelName) {
+        if (levelName == null) {
+            return null;
+        }
+        return handle.createQuery("SELECT id FROM sponsorship_level WHERE name = :name")
+            .bind("name", levelName)
+            .mapTo(Long.class)
+            .findOne()
+            .orElse(null);
+    }
+
     @Override
     public SponsorshipRecord save(SponsorshipRecord sponsorship) {
         log.info("Saving sponsorship for company: {}", sponsorship.companyId());
-        
+
         if (sponsorship.id() != null) {
             // Update existing sponsorship
             return jdbi.withHandle(handle -> {
+                Long levelId = lookupSponsorshipLevelId(handle, sponsorship.sponsorshipLevel());
+
                 handle.createUpdate("""
                     UPDATE sponsorship SET
                         company_id = :companyId,
                         from_date = :fromDate,
                         to_date = :toDate,
-                        sponsorship_level = :sponsorshipLevel,
+                        sponsorship_level_id = :sponsorshipLevelId,
                         notes = :notes,
                         updated_at = :updatedAt
                     WHERE id = :id
@@ -43,25 +56,27 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
                     .bind("companyId", sponsorship.companyId())
                     .bind("fromDate", sponsorship.fromDate())
                     .bind("toDate", sponsorship.toDate())
-                    .bind("sponsorshipLevel", sponsorship.sponsorshipLevel())
+                    .bind("sponsorshipLevelId", levelId)
                     .bind("notes", sponsorship.notes())
                     .bind("updatedAt", LocalDateTime.now())
                     .execute();
-                
+
                 log.info("Successfully updated sponsorship with ID: {}", sponsorship.id());
                 return findById(sponsorship.id()).orElseThrow();
             });
         } else {
             // Insert new sponsorship
             return jdbi.withHandle(handle -> {
+                Long levelId = lookupSponsorshipLevelId(handle, sponsorship.sponsorshipLevel());
+
                 Long generatedId = handle.createUpdate("""
                     INSERT INTO sponsorship (
                         company_id, from_date, to_date,
-                        sponsorship_level, notes,
+                        sponsorship_level_id, notes,
                         created_at, updated_at
                     ) VALUES (
                         :companyId, :fromDate, :toDate,
-                        :sponsorshipLevel, :notes,
+                        :sponsorshipLevelId, :notes,
                         :createdAt, :updatedAt
                     )
                     RETURNING id
@@ -69,14 +84,14 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
                     .bind("companyId", sponsorship.companyId())
                     .bind("fromDate", sponsorship.fromDate())
                     .bind("toDate", sponsorship.toDate())
-                    .bind("sponsorshipLevel", sponsorship.sponsorshipLevel())
+                    .bind("sponsorshipLevelId", levelId)
                     .bind("notes", sponsorship.notes())
                     .bind("createdAt", LocalDateTime.now())
                     .bind("updatedAt", LocalDateTime.now())
                     .executeAndReturnGeneratedKeys("id")
                     .mapTo(Long.class)
                     .one();
-                
+
                 log.info("Successfully created sponsorship with ID: {}", generatedId);
                 return findById(generatedId).orElseThrow();
             });
@@ -87,10 +102,11 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
     public Optional<SponsorshipRecord> findById(Long id) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, company_id, from_date, to_date,
-                       sponsorship_level, notes, created_at, updated_at
-                FROM sponsorship
-                WHERE id = :id
+                SELECT s.id, s.company_id, s.from_date, s.to_date,
+                       sl.name as sponsorship_level, s.notes, s.created_at, s.updated_at
+                FROM sponsorship s
+                LEFT JOIN sponsorship_level sl ON s.sponsorship_level_id = sl.id
+                WHERE s.id = :id
                 """)
                 .bind("id", id)
                 .map((rs, ctx) -> new SponsorshipRecord(
@@ -111,10 +127,11 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
     public List<SponsorshipRecord> findAll() {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, company_id, from_date, to_date,
-                       sponsorship_level, notes, created_at, updated_at
-                FROM sponsorship
-                ORDER BY from_date DESC, company_id
+                SELECT s.id, s.company_id, s.from_date, s.to_date,
+                       sl.name as sponsorship_level, s.notes, s.created_at, s.updated_at
+                FROM sponsorship s
+                LEFT JOIN sponsorship_level sl ON s.sponsorship_level_id = sl.id
+                ORDER BY s.from_date DESC, s.company_id
                 """)
                 .map((rs, ctx) -> new SponsorshipRecord(
                     rs.getLong("id"),
@@ -134,11 +151,12 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
     public List<SponsorshipRecord> findByCompanyId(Long companyId) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, company_id, from_date, to_date,
-                       sponsorship_level, notes, created_at, updated_at
-                FROM sponsorship
-                WHERE company_id = :companyId
-                ORDER BY from_date DESC
+                SELECT s.id, s.company_id, s.from_date, s.to_date,
+                       sl.name as sponsorship_level, s.notes, s.created_at, s.updated_at
+                FROM sponsorship s
+                LEFT JOIN sponsorship_level sl ON s.sponsorship_level_id = sl.id
+                WHERE s.company_id = :companyId
+                ORDER BY s.from_date DESC
                 """)
                 .bind("companyId", companyId)
                 .map((rs, ctx) -> new SponsorshipRecord(
@@ -159,13 +177,14 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
     public List<SponsorshipRecord> findActiveByCompanyIdAndDate(Long companyId, LocalDate date) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, company_id, from_date, to_date,
-                       sponsorship_level, notes, created_at, updated_at
-                FROM sponsorship
-                WHERE company_id = :companyId
-                AND from_date <= :date
-                AND (to_date IS NULL OR to_date >= :date)
-                ORDER BY from_date DESC
+                SELECT s.id, s.company_id, s.from_date, s.to_date,
+                       sl.name as sponsorship_level, s.notes, s.created_at, s.updated_at
+                FROM sponsorship s
+                LEFT JOIN sponsorship_level sl ON s.sponsorship_level_id = sl.id
+                WHERE s.company_id = :companyId
+                AND s.from_date <= :date
+                AND (s.to_date IS NULL OR s.to_date >= :date)
+                ORDER BY s.from_date DESC
                 """)
                 .bind("companyId", companyId)
                 .bind("date", date)
@@ -182,18 +201,19 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
                 .list()
         );
     }
-    
+
     @Override
     public List<SponsorshipRecord> findCurrentSponsors() {
         LocalDate today = LocalDate.now();
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, company_id, from_date, to_date,
-                       sponsorship_level, notes, created_at, updated_at
-                FROM sponsorship
-                WHERE from_date <= :today
-                AND (to_date IS NULL OR to_date >= :today)
-                ORDER BY from_date DESC, company_id
+                SELECT s.id, s.company_id, s.from_date, s.to_date,
+                       sl.name as sponsorship_level, s.notes, s.created_at, s.updated_at
+                FROM sponsorship s
+                LEFT JOIN sponsorship_level sl ON s.sponsorship_level_id = sl.id
+                WHERE s.from_date <= :today
+                AND (s.to_date IS NULL OR s.to_date >= :today)
+                ORDER BY s.from_date DESC, s.company_id
                 """)
                 .bind("today", today)
                 .map((rs, ctx) -> new SponsorshipRecord(
@@ -209,17 +229,18 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
                 .list()
         );
     }
-    
+
     @Override
     public List<SponsorshipRecord> findPastSponsors() {
         LocalDate today = LocalDate.now();
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, company_id, from_date, to_date,
-                       sponsorship_level, notes, created_at, updated_at
-                FROM sponsorship
-                WHERE to_date IS NOT NULL AND to_date < :today
-                ORDER BY to_date DESC, company_id
+                SELECT s.id, s.company_id, s.from_date, s.to_date,
+                       sl.name as sponsorship_level, s.notes, s.created_at, s.updated_at
+                FROM sponsorship s
+                LEFT JOIN sponsorship_level sl ON s.sponsorship_level_id = sl.id
+                WHERE s.to_date IS NOT NULL AND s.to_date < :today
+                ORDER BY s.to_date DESC, s.company_id
                 """)
                 .bind("today", today)
                 .map((rs, ctx) -> new SponsorshipRecord(
@@ -253,12 +274,13 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
     public List<SponsorshipRecord> findActiveOnDate(LocalDate date) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, company_id, from_date, to_date,
-                       sponsorship_level, notes, created_at, updated_at
-                FROM sponsorship
-                WHERE from_date <= :date
-                AND (to_date IS NULL OR to_date >= :date)
-                ORDER BY sponsorship_level, company_id
+                SELECT s.id, s.company_id, s.from_date, s.to_date,
+                       sl.name as sponsorship_level, s.notes, s.created_at, s.updated_at
+                FROM sponsorship s
+                LEFT JOIN sponsorship_level sl ON s.sponsorship_level_id = sl.id
+                WHERE s.from_date <= :date
+                AND (s.to_date IS NULL OR s.to_date >= :date)
+                ORDER BY sl.display_order, s.company_id
                 """)
                 .bind("date", date)
                 .map((rs, ctx) -> new SponsorshipRecord(

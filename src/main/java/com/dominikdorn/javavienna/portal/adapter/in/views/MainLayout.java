@@ -102,9 +102,21 @@ public class MainLayout extends AppLayout {
             new SvgIcon(LineAwesomeIconUrl.HAND_HOLDING_USD_SOLID));
         nav.addItem(sponsors);
 
+        // External Meetup link
+        SideNavItem meetup = new SideNavItem("Meetup.com");
+        meetup.setPrefixComponent(new SvgIcon(LineAwesomeIconUrl.MEETUP));
+        meetup.getElement().addEventListener("click", e -> {
+            meetup.getUI().ifPresent(ui -> ui.getPage().open("https://www.meetup.com/java-Vienna/", "_blank"));
+        });
+        nav.addItem(meetup);
+
         SideNavItem impressum = new SideNavItem("Impressum", "impressum",
             new SvgIcon(LineAwesomeIconUrl.INFO_CIRCLE_SOLID));
         nav.addItem(impressum);
+
+        SideNavItem privacyPolicy = new SideNavItem("Privacy Policy", "privacy-policy",
+            new SvgIcon(LineAwesomeIconUrl.SHIELD_ALT_SOLID));
+        nav.addItem(privacyPolicy);
 
         // Only show these items to authenticated users
         if (isAuthenticated) {

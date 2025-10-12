@@ -26,7 +26,8 @@ public record SpeakerListViewData(
         String websiteUrl,
         String linkedinUrl,
         boolean hasProfilePic,
-        boolean hasSocialLinks
+        boolean hasSocialLinks,
+        int talkCount
     ) {
         /**
          * Get display text for company/job title.
