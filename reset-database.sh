@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-CONTAINER_NAME="jug-vienna-raffle-postgres"
+CONTAINER_NAME="java-vienna-portal-postgres"
 
 if ! docker ps | grep -q $CONTAINER_NAME; then
   echo "PostgreSQL container is not running. Starting it..."

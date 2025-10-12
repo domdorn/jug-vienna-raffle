@@ -1,7 +1,7 @@
 services:
   postgres:
     image: postgres:16-alpine
-    container_name: jug-vienna-raffle-postgres
+    container_name: java-vienna-portal-postgres
     environment:
       POSTGRES_DB: jugviennaraffle
       POSTGRES_USER: juguser
@@ -20,7 +20,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    container_name: jug-vienna-raffle-app
+    container_name: java-vienna-portal-app
     depends_on:
       - postgres
     environment:

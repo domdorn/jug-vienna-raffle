@@ -4,7 +4,7 @@ set -e
 echo "Starting PostgreSQL on port 15432..."
 
 # Check if PostgreSQL container is already running
-if docker ps | grep -q jug-vienna-raffle-postgres; then
+if docker ps | grep -q java-vienna-portal-postgres; then
   echo "PostgreSQL container is already running."
   echo "To restart with new port configuration, run: docker-compose down postgres && docker-compose up -d postgres"
 else
@@ -13,7 +13,7 @@ else
   
   # Wait for PostgreSQL to be ready
   echo "Waiting for PostgreSQL to start on port 15432..."
-  until docker exec jug-vienna-raffle-postgres pg_isready -U juguser -d jugviennaraffle; do
+  until docker exec java-vienna-portal-postgres pg_isready -U juguser -d jugviennaraffle; do
     echo "PostgreSQL is unavailable - sleeping"
     sleep 1
   done

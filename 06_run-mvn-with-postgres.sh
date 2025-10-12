@@ -1,13 +1,13 @@
 #!/bin/bash
 
 # Start PostgreSQL using docker-compose if it's not already running
-if ! docker ps | grep -q jug-vienna-raffle-postgres; then
+if ! docker ps | grep -q java-vienna-portal-postgres; then
   echo "Starting PostgreSQL container..."
   docker-compose up -d postgres
   
   # Wait for PostgreSQL to be ready
   echo "Waiting for PostgreSQL to start..."
-  until docker exec jug-vienna-raffle-postgres pg_isready -U juguser -d jugviennaraffle; do
+  until docker exec java-vienna-portal-postgres pg_isready -U juguser -d jugviennaraffle; do
     echo "PostgreSQL is unavailable - sleeping"
     sleep 1
   done

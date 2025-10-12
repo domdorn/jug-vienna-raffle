@@ -8,7 +8,7 @@ docker run \
 -e KEYCLOAK_APP_BASE_URL="https://java.local" \
 -e SERVER_FORWARD_HEADERS_STRATEGY=native \
 -l dev.orbstack.domains=java.local \
--p 8080:8080 jug-vienna-raffle:latest
+-p 8080:8080 java-vienna-portal:latest
 
 
 #-e KEYCLOAK_APP_BASE_URL=$KEYCLOAK_APP_BASE_URL \

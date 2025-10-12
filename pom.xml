@@ -5,8 +5,8 @@
     <modelVersion>4.0.0</modelVersion>
     <!-- Project from https://start.vaadin.com/project/af22a725-5324-4204-8aa4-27e8aac67970 -->
     <groupId>com.dominikdorn.javavienna.portal</groupId>
-    <artifactId>jug-vienna-raffle</artifactId>
-    <name>jug-vienna-raffle</name>
+    <artifactId>java-vienna-portal</artifactId>
+    <name>java-vienna-portal</name>
     <version>1.0-SNAPSHOT</version>
     <packaging>jar</packaging>
 

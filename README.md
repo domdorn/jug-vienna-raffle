@@ -104,7 +104,7 @@ To build a production version:
 Run the built JAR:
 
 ```
-java -jar target/jug-vienna-raffle-1.0-SNAPSHOT.jar
+java -jar target/java-vienna-portal-1.0-SNAPSHOT.jar
 ```
 
 ### Docker Deployment
@@ -130,7 +130,7 @@ For manual deployment without Docker Compose:
 docker run -d --name postgres -e POSTGRES_DB=jugviennaraffle -e POSTGRES_USER=juguser -e POSTGRES_PASSWORD=jugpassword -p 5432:5432 postgres:16-alpine
 
 # Run the application
-docker run -p 8080:8080 --link postgres:postgres -e SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/jugviennaraffle -e SPRING_DATASOURCE_USERNAME=juguser -e SPRING_DATASOURCE_PASSWORD=jugpassword jug-vienna-raffle:latest
+docker run -p 8080:8080 --link postgres:postgres -e SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/jugviennaraffle -e SPRING_DATASOURCE_USERNAME=juguser -e SPRING_DATASOURCE_PASSWORD=jugpassword java-vienna-portal:latest
 ```
 
 ## Project Structure
