@@ -25,13 +25,18 @@ public class KeycloakOAuth2UserService extends OidcUserService {
                 .map(SimpleGrantedAuthority::new)
                 .toList();
 
+        // Extract role names without ROLE_ prefix for the user's roles set
+        final Set<String> roleNames = realmRoles.stream()
+                .map(role -> role.startsWith("ROLE_") ? role.substring(5) : role)
+                .collect(Collectors.toSet());
+
         final var user = new KeycloakUser();
         user.setId(oidcUser.getUserInfo().getSubject());
         user.setEmail(oidcUser.getEmail());
         user.setFirstName(oidcUser.getGivenName());
         user.setLastName(oidcUser.getFamilyName());
         user.setAuthorities(mappedAuthorities);
-        user.setRoles(new HashSet<>(realmRoles));
+        user.setRoles(roleNames);
 
         user.setIdToken(oidcUser.getIdToken());
         user.setSessionId(oidcUser.getAttribute("sid"));
@@ -50,11 +55,24 @@ public class KeycloakOAuth2UserService extends OidcUserService {
                 .filter(OidcUserAuthority.class::isInstance)
                 .map(OidcUserAuthority.class::cast)
                 .findFirst()
-                .map(this::extractRealmRoles)
+                .map(this::extractRoles)
                 .orElseGet(Collections::emptyList)
                 .stream()
                 .filter(Objects::nonNull)
+                .map(this::mapToSpringSecurityRole)
                 .collect(Collectors.toCollection(ArrayList::new));
+    }
+
+    private List<String> extractRoles(final OidcUserAuthority oauthAuthority) {
+        List<String> roles = new ArrayList<>();
+
+        // Try to extract from realm_access.roles
+        roles.addAll(extractRealmRoles(oauthAuthority));
+
+        // Also extract from groups claim
+        roles.addAll(extractGroupRoles(oauthAuthority));
+
+        return roles;
     }
 
     @SuppressWarnings("unchecked")
@@ -64,5 +82,28 @@ public class KeycloakOAuth2UserService extends OidcUserService {
                 .stream()
                 .flatMap(Collection::stream)
                 .toList();
+    }
+
+    @SuppressWarnings("unchecked")
+    private List<String> extractGroupRoles(final OidcUserAuthority oauthAuthority) {
+        Object groupsClaim = oauthAuthority.getUserInfo().getClaim("groups");
+        if (groupsClaim instanceof Collection) {
+            return ((Collection<String>) groupsClaim).stream()
+                    .filter(Objects::nonNull)
+                    .collect(Collectors.toList());
+        }
+        return Collections.emptyList();
+    }
+
+    private String mapToSpringSecurityRole(String role) {
+        // Map Keycloak group names to Spring Security roles
+        if ("meetup-admin".equals(role)) {
+            return "ROLE_ADMIN";
+        }
+        // If it doesn't start with ROLE_, add the prefix
+        if (!role.startsWith("ROLE_")) {
+            return "ROLE_" + role.toUpperCase();
+        }
+        return role;
     }
 }
