@@ -1,4 +1,7 @@
 target/
+bootstrap/target/
+application/target/
+model/target/
 .idea/
 .vscode/
 .settings
