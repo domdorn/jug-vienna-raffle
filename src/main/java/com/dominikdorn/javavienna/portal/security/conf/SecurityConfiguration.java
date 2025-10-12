@@ -54,6 +54,7 @@ public class SecurityConfiguration extends VaadinWebSecurity {
                 "/public/**",
                 "/api/data/init", // Allow access to data initialization endpoint
                 "/api/images/**",  // Allow access to images for sponsor logos on welcome page
+                "/images/**",      // Allow access to static images (e.g., java-vienna-logo.png)
                 "/cfp/register",  // Public CFP registration
                 "/cfp/verify-email" // Email verification
             ).permitAll()
