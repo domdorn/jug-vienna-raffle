@@ -85,20 +85,24 @@ public class MainLayout extends AppLayout {
         boolean isAuthenticated = currentUser.isPresent();
         boolean isAdmin = isAuthenticated && currentUser.get().getRoles() != null && currentUser.get().getRoles().contains("ADMIN");
 
-        // Speakers menu item visible to everyone
+        // Menu items visible to everyone
+        SideNavItem welcome = new SideNavItem("Welcome", "",
+            new SvgIcon(LineAwesomeIconUrl.HOME_SOLID));
+        nav.addItem(welcome);
+
         SideNavItem speakers = new SideNavItem("Speakers", "speakers",
             new SvgIcon(LineAwesomeIconUrl.USERS_SOLID));
         nav.addItem(speakers);
+
+        SideNavItem companies = new SideNavItem("Companies", "companies",
+            new SvgIcon(LineAwesomeIconUrl.BUILDING_SOLID));
+        nav.addItem(companies);
 
         // Only show these items to authenticated users
         if (isAuthenticated) {
             SideNavItem events = new SideNavItem("Events", "events",
                 new SvgIcon(LineAwesomeIconUrl.CALENDAR_SOLID));
             nav.addItem(events);
-
-            SideNavItem companies = new SideNavItem("Companies", "companies",
-                new SvgIcon(LineAwesomeIconUrl.BUILDING_SOLID));
-            nav.addItem(companies);
 
             // Call for Papers Section
             SideNavItem cfpSection = new SideNavItem("Call for Papers");
