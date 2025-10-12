@@ -204,11 +204,13 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     public Optional<SpeakerRecord> findByName(String name) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, name, bio, profile_pic_url, profile_image_uuid,
-                       linkedin_url, twitter_handle, github_handle, website_url,
-                       active, created_at, updated_at
-                FROM speaker
-                WHERE LOWER(name) = LOWER(:name)
+                SELECT s.id, s.name, s.bio, s.profile_pic_url,
+                       img.uuid as profile_image_uuid,
+                       s.linkedin_url, s.twitter_handle, s.github_handle, s.website_url,
+                       s.active, s.created_at, s.updated_at
+                FROM speaker s
+                LEFT JOIN image img ON s.profile_image_id = img.id
+                WHERE LOWER(s.name) = LOWER(:name)
                 """)
                 .bind("name", name)
                 .map((rs, ctx) -> new SpeakerRecord(
@@ -233,11 +235,13 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     public Optional<SpeakerRecord> findById(Long id) {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, name, bio, profile_pic_url, profile_image_uuid,
-                       linkedin_url, twitter_handle, github_handle, website_url,
-                       active, created_at, updated_at
-                FROM speaker
-                WHERE id = :id
+                SELECT s.id, s.name, s.bio, s.profile_pic_url,
+                       img.uuid as profile_image_uuid,
+                       s.linkedin_url, s.twitter_handle, s.github_handle, s.website_url,
+                       s.active, s.created_at, s.updated_at
+                FROM speaker s
+                LEFT JOIN image img ON s.profile_image_id = img.id
+                WHERE s.id = :id
                 """)
                 .bind("id", id)
                 .map((rs, ctx) -> new SpeakerRecord(
@@ -263,14 +267,16 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
         if (ids == null || ids.isEmpty()) {
             return List.of();
         }
-        
+
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, name, bio, profile_pic_url, profile_image_uuid,
-                       linkedin_url, twitter_handle, github_handle, website_url,
-                       active, created_at, updated_at
-                FROM speaker
-                WHERE id IN (<ids>)
+                SELECT s.id, s.name, s.bio, s.profile_pic_url,
+                       img.uuid as profile_image_uuid,
+                       s.linkedin_url, s.twitter_handle, s.github_handle, s.website_url,
+                       s.active, s.created_at, s.updated_at
+                FROM speaker s
+                LEFT JOIN image img ON s.profile_image_id = img.id
+                WHERE s.id IN (<ids>)
                 """)
                 .bindList("ids", ids)
                 .map((rs, ctx) -> new SpeakerRecord(
@@ -295,11 +301,13 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     public List<SpeakerRecord> findAll() {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, name, bio, profile_pic_url, profile_image_uuid,
-                       linkedin_url, twitter_handle, github_handle, website_url,
-                       active, created_at, updated_at
-                FROM speaker
-                ORDER BY name
+                SELECT s.id, s.name, s.bio, s.profile_pic_url,
+                       img.uuid as profile_image_uuid,
+                       s.linkedin_url, s.twitter_handle, s.github_handle, s.website_url,
+                       s.active, s.created_at, s.updated_at
+                FROM speaker s
+                LEFT JOIN image img ON s.profile_image_id = img.id
+                ORDER BY s.name
                 """)
                 .map((rs, ctx) -> new SpeakerRecord(
                     rs.getLong("id"),
@@ -323,12 +331,14 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
     public List<SpeakerRecord> findAllActive() {
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, name, bio, profile_pic_url, profile_image_uuid,
-                       linkedin_url, twitter_handle, github_handle, website_url,
-                       active, created_at, updated_at
-                FROM speaker
-                WHERE active = true
-                ORDER BY name
+                SELECT s.id, s.name, s.bio, s.profile_pic_url,
+                       img.uuid as profile_image_uuid,
+                       s.linkedin_url, s.twitter_handle, s.github_handle, s.website_url,
+                       s.active, s.created_at, s.updated_at
+                FROM speaker s
+                LEFT JOIN image img ON s.profile_image_id = img.id
+                WHERE s.active = true
+                ORDER BY s.name
                 """)
                 .map((rs, ctx) -> new SpeakerRecord(
                     rs.getLong("id"),
@@ -353,17 +363,19 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
         if (searchTerm == null || searchTerm.trim().isEmpty()) {
             return findAllActive();
         }
-        
+
         String searchPattern = "%" + searchTerm.toLowerCase() + "%";
         return jdbi.withHandle(handle ->
             handle.createQuery("""
-                SELECT id, name, bio, profile_pic_url, profile_image_uuid,
-                       linkedin_url, twitter_handle, github_handle, website_url,
-                       active, created_at, updated_at
-                FROM speaker
-                WHERE active = true
-                AND (LOWER(name) LIKE :searchPattern OR LOWER(bio) LIKE :searchPattern)
-                ORDER BY name
+                SELECT s.id, s.name, s.bio, s.profile_pic_url,
+                       img.uuid as profile_image_uuid,
+                       s.linkedin_url, s.twitter_handle, s.github_handle, s.website_url,
+                       s.active, s.created_at, s.updated_at
+                FROM speaker s
+                LEFT JOIN image img ON s.profile_image_id = img.id
+                WHERE s.active = true
+                AND (LOWER(s.name) LIKE :searchPattern OR LOWER(s.bio) LIKE :searchPattern)
+                ORDER BY s.name
                 """)
                 .bind("searchPattern", searchPattern)
                 .map((rs, ctx) -> new SpeakerRecord(

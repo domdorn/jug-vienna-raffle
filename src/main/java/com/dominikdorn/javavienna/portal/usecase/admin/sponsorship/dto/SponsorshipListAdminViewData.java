@@ -23,6 +23,8 @@ public record SponsorshipListAdminViewData(
         Long companyId,
         String companyName,
         String companyWebsite,
+        String companyLogoUrl,
+        java.util.UUID companyLogoImageUuid,
         LocalDate fromDate,
         LocalDate toDate,
         String sponsorshipLevel,

@@ -235,7 +235,8 @@ public class MainLayout extends AppLayout {
 
             layout.add(userMenu);
         } else {
-            Anchor loginLink = new Anchor("login", "Sign in");
+            Anchor loginLink = new Anchor("/oauth2/authorization/keycloak", "Sign in");
+            loginLink.getElement().setAttribute("router-ignore", true);
             layout.add(loginLink);
         }
 

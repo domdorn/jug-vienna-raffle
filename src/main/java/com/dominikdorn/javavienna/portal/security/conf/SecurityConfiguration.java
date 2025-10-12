@@ -53,6 +53,7 @@ public class SecurityConfiguration extends VaadinWebSecurity {
                 "/VAADIN/**",
                 "/public/**",
                 "/api/data/init", // Allow access to data initialization endpoint
+                "/api/images/**",  // Allow access to images for sponsor logos on welcome page
                 "/cfp/register",  // Public CFP registration
                 "/cfp/verify-email" // Email verification
             ).permitAll()
@@ -67,8 +68,6 @@ public class SecurityConfiguration extends VaadinWebSecurity {
                 "/cfp/proposals/**",
                 "/cfp/submit/**"
             ).hasAnyRole("SPEAKER", "ADMIN")
-            // All other authenticated paths
-            .requestMatchers("/**").authenticated()
         );
 
         super.configure(http);

@@ -172,13 +172,6 @@ public class WelcomeView extends HorizontalLayout {
             card.add(eventTitle, eventDate);
         }
 
-        // Make card clickable - navigate to event detail
-        if (event.id() != null) {
-            Anchor link = new Anchor("admin/events/" + event.id(), "View Details →");
-            link.addClassNames(LumoUtility.Margin.Top.SMALL);
-            card.add(link);
-        }
-
         return card;
     }
 
@@ -223,6 +216,26 @@ public class WelcomeView extends HorizontalLayout {
                         LumoUtility.BorderRadius.SMALL,
                         LumoUtility.Background.BASE
                     );
+
+                    // Add logo if available - prefer UUID-based image over URL
+                    String logoSrc = null;
+                    if (sponsor.companyLogoImageUuid() != null) {
+                        // Use locally stored image
+                        logoSrc = "/api/images/" + sponsor.companyLogoImageUuid();
+                    } else if (sponsor.companyLogoUrl() != null && !sponsor.companyLogoUrl().isEmpty()) {
+                        // Fallback to external URL (for backward compatibility)
+                        logoSrc = sponsor.companyLogoUrl();
+                    }
+
+                    if (logoSrc != null) {
+                        Image logo = new Image(logoSrc, sponsor.companyName() != null ? sponsor.companyName() : "Sponsor Logo");
+                        logo.setWidth("100%");
+                        logo.setHeight("auto");
+                        logo.addClassNames(LumoUtility.Margin.Bottom.SMALL);
+                        logo.getStyle().set("object-fit", "contain");
+                        logo.getStyle().set("max-height", "80px");
+                        sponsorCard.add(logo);
+                    }
 
                     H4 companyName = new H4(sponsor.companyName() != null ? sponsor.companyName() : "Sponsor");
                     companyName.addClassNames(LumoUtility.Margin.NONE, LumoUtility.FontSize.MEDIUM);

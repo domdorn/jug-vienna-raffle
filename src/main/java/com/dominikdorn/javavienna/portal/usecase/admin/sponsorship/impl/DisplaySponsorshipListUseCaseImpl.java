@@ -76,6 +76,8 @@ public class DisplaySponsorshipListUseCaseImpl implements DisplaySponsorshipList
             sponsorship.companyId(),
             company != null ? company.name() : "Unknown Company",
             company != null ? company.websiteUrl() : null,
+            company != null ? company.logoUrl() : null,
+            company != null ? company.logoImageUuid() : null,
             sponsorship.fromDate(),
             sponsorship.toDate(),
             sponsorship.sponsorshipLevel(),
