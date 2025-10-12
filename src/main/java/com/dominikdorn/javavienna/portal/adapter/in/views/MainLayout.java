@@ -81,94 +81,100 @@ public class MainLayout extends AppLayout {
     private SideNav createNavigation() {
         SideNav nav = new SideNav();
 
-        // Public Views
-        SideNavItem events = new SideNavItem("Events", "events",
-            new SvgIcon(LineAwesomeIconUrl.CALENDAR_SOLID));
-        nav.addItem(events);
-        
-        SideNavItem speakers = new SideNavItem("Speakers", "speakers",
-            new SvgIcon(LineAwesomeIconUrl.USERS_SOLID));
-        nav.addItem(speakers);
-        
-        SideNavItem companies = new SideNavItem("Companies", "companies",
-            new SvgIcon(LineAwesomeIconUrl.BUILDING_SOLID));
-        nav.addItem(companies);
+        Optional<KeycloakUser> currentUser = UserUtil.getCurrentUser();
+        boolean isAuthenticated = currentUser.isPresent();
+        boolean isAdmin = isAuthenticated && currentUser.get().getRoles() != null && currentUser.get().getRoles().contains("ADMIN");
 
-        // Call for Papers Section (only show to authenticated users)
-        if (UserUtil.getCurrentUser().isPresent()) {
+        // Only show these items to authenticated users
+        if (isAuthenticated) {
+            SideNavItem events = new SideNavItem("Events", "events",
+                new SvgIcon(LineAwesomeIconUrl.CALENDAR_SOLID));
+            nav.addItem(events);
+
+            SideNavItem speakers = new SideNavItem("Speakers", "speakers",
+                new SvgIcon(LineAwesomeIconUrl.USERS_SOLID));
+            nav.addItem(speakers);
+
+            SideNavItem companies = new SideNavItem("Companies", "companies",
+                new SvgIcon(LineAwesomeIconUrl.BUILDING_SOLID));
+            nav.addItem(companies);
+
+            // Call for Papers Section
             SideNavItem cfpSection = new SideNavItem("Call for Papers");
             cfpSection.setPrefixComponent(new SvgIcon(LineAwesomeIconUrl.MICROPHONE_SOLID));
-            
+
             SideNavItem cfpDashboard = new SideNavItem("My Dashboard", "cfp/dashboard",
                 new SvgIcon(LineAwesomeIconUrl.TACHOMETER_ALT_SOLID));
             cfpSection.addItem(cfpDashboard);
-            
+
             SideNavItem cfpProfile = new SideNavItem("Speaker Profile", "cfp/speaker-profile",
                 new SvgIcon(LineAwesomeIconUrl.USER_CIRCLE_SOLID));
             cfpSection.addItem(cfpProfile);
-            
+
             SideNavItem cfpSubmit = new SideNavItem("Submit Proposal", "cfp/submit",
                 new SvgIcon(LineAwesomeIconUrl.PLUS_CIRCLE_SOLID));
             cfpSection.addItem(cfpSubmit);
-            
+
             nav.addItem(cfpSection);
         }
 
-        // Debug Section (only show to authenticated users)
-        if (UserUtil.getCurrentUser().isPresent()) {
+        // Debug Section (only show to admins)
+        if (isAdmin) {
             SideNavItem debugSection = new SideNavItem("Debug");
             debugSection.setPrefixComponent(new SvgIcon(LineAwesomeIconUrl.BUG_SOLID));
-            
+
             SideNavItem authDebug = new SideNavItem("Auth Info", "debug/auth",
                 new SvgIcon(LineAwesomeIconUrl.USER_SECRET_SOLID));
             debugSection.addItem(authDebug);
-            
+
             nav.addItem(debugSection);
         }
 
-        // Admin Section
-        SideNavItem adminSection = new SideNavItem("Admin");
-        adminSection.setPrefixComponent(new SvgIcon(LineAwesomeIconUrl.USER_SHIELD_SOLID));
-        
-        // Get auto-generated menu entries and filter/add admin ones
-        List<MenuEntry> menuEntries = MenuConfiguration.getMenuEntries();
-        menuEntries.forEach(entry -> {
-            if (entry.path() != null && entry.path().startsWith("admin/")) {
-                SideNavItem sideNavItem = createSideNavItem(entry);
-                adminSection.addItem(sideNavItem);
-            }
-        });
+        // Admin Section (only show to admins)
+        if (isAdmin) {
+            SideNavItem adminSection = new SideNavItem("Admin");
+            adminSection.setPrefixComponent(new SvgIcon(LineAwesomeIconUrl.USER_SHIELD_SOLID));
 
-        // Add manually configured admin views
-        SideNavItem eventsAdmin = new SideNavItem("Events", "admin/events",
-            new SvgIcon(LineAwesomeIconUrl.CALENDAR_ALT_SOLID));
-        adminSection.addItem(eventsAdmin);
-        
-        SideNavItem speakersAdmin = new SideNavItem("Speakers Management", "admin/speakers",
-            new SvgIcon(LineAwesomeIconUrl.USER_TIE_SOLID));
-        adminSection.addItem(speakersAdmin);
-        
-        SideNavItem prizeTemplates = new SideNavItem("Prize Templates", "admin/prize-templates", 
-            new SvgIcon(LineAwesomeIconUrl.GIFT_SOLID));
-        adminSection.addItem(prizeTemplates);
-        
-        SideNavItem companiesAdmin = new SideNavItem("Companies", "admin/companies",
-            new SvgIcon(LineAwesomeIconUrl.BUILDING_SOLID));
-        adminSection.addItem(companiesAdmin);
-        
-        SideNavItem sponsorshipsAdmin = new SideNavItem("Sponsorships", "admin/sponsorships",
-            new SvgIcon(LineAwesomeIconUrl.HAND_HOLDING_USD_SOLID));
-        adminSection.addItem(sponsorshipsAdmin);
-        
-        SideNavItem speakerBadgesAdmin = new SideNavItem("Speaker Badges", "admin/speaker-badges",
-            new SvgIcon(LineAwesomeIconUrl.MEDAL_SOLID));
-        adminSection.addItem(speakerBadgesAdmin);
-        
-        SideNavItem cfpProposalsAdmin = new SideNavItem("CFP Proposals", "admin/cfp-proposals",
-            new SvgIcon(LineAwesomeIconUrl.CLIPBOARD_LIST_SOLID));
-        adminSection.addItem(cfpProposalsAdmin);
-        
-        nav.addItem(adminSection);
+            // Get auto-generated menu entries and filter/add admin ones
+            List<MenuEntry> menuEntries = MenuConfiguration.getMenuEntries();
+            menuEntries.forEach(entry -> {
+                if (entry.path() != null && entry.path().startsWith("admin/")) {
+                    SideNavItem sideNavItem = createSideNavItem(entry);
+                    adminSection.addItem(sideNavItem);
+                }
+            });
+
+            // Add manually configured admin views
+            SideNavItem eventsAdmin = new SideNavItem("Events", "admin/events",
+                new SvgIcon(LineAwesomeIconUrl.CALENDAR_ALT_SOLID));
+            adminSection.addItem(eventsAdmin);
+
+            SideNavItem speakersAdmin = new SideNavItem("Speakers Management", "admin/speakers",
+                new SvgIcon(LineAwesomeIconUrl.USER_TIE_SOLID));
+            adminSection.addItem(speakersAdmin);
+
+            SideNavItem prizeTemplates = new SideNavItem("Prize Templates", "admin/prize-templates",
+                new SvgIcon(LineAwesomeIconUrl.GIFT_SOLID));
+            adminSection.addItem(prizeTemplates);
+
+            SideNavItem companiesAdmin = new SideNavItem("Companies", "admin/companies",
+                new SvgIcon(LineAwesomeIconUrl.BUILDING_SOLID));
+            adminSection.addItem(companiesAdmin);
+
+            SideNavItem sponsorshipsAdmin = new SideNavItem("Sponsorships", "admin/sponsorships",
+                new SvgIcon(LineAwesomeIconUrl.HAND_HOLDING_USD_SOLID));
+            adminSection.addItem(sponsorshipsAdmin);
+
+            SideNavItem speakerBadgesAdmin = new SideNavItem("Speaker Badges", "admin/speaker-badges",
+                new SvgIcon(LineAwesomeIconUrl.MEDAL_SOLID));
+            adminSection.addItem(speakerBadgesAdmin);
+
+            SideNavItem cfpProposalsAdmin = new SideNavItem("CFP Proposals", "admin/cfp-proposals",
+                new SvgIcon(LineAwesomeIconUrl.CLIPBOARD_LIST_SOLID));
+            adminSection.addItem(cfpProposalsAdmin);
+
+            nav.addItem(adminSection);
+        }
 
         return nav;
     }
