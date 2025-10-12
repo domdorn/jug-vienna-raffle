@@ -20,12 +20,12 @@ public class SpeakerDetailJdbiAdapter implements SpeakerDetailQueryPort {
         return jdbi.withHandle(handle -> {
             // First query: Get speaker basic info with current company
             Optional<SpeakerDetail> speakerOpt = handle.createQuery("""
-                SELECT 
+                SELECT
                     s.id,
                     s.name,
                     s.bio,
                     s.profile_pic_url,
-                    s.profile_image_uuid,
+                    img.uuid as profile_image_uuid,
                     s.linkedin_url,
                     s.twitter_handle,
                     s.github_handle,
@@ -34,6 +34,7 @@ public class SpeakerDetailJdbiAdapter implements SpeakerDetailQueryPort {
                     cc.name as current_company_name,
                     sc.job_title as current_job_title
                 FROM speaker s
+                LEFT JOIN image img ON s.profile_image_id = img.id
                 LEFT JOIN speaker_company sc ON s.id = sc.speaker_id AND sc.is_current = true
                 LEFT JOIN company cc ON sc.company_id = cc.id
                 WHERE s.id = :speakerId
