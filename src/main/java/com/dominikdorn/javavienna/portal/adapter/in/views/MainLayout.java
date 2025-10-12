@@ -98,6 +98,14 @@ public class MainLayout extends AppLayout {
             new SvgIcon(LineAwesomeIconUrl.BUILDING_SOLID));
         nav.addItem(companies);
 
+        SideNavItem sponsors = new SideNavItem("Sponsors", "sponsors",
+            new SvgIcon(LineAwesomeIconUrl.HAND_HOLDING_USD_SOLID));
+        nav.addItem(sponsors);
+
+        SideNavItem impressum = new SideNavItem("Impressum", "impressum",
+            new SvgIcon(LineAwesomeIconUrl.INFO_CIRCLE_SOLID));
+        nav.addItem(impressum);
+
         // Only show these items to authenticated users
         if (isAuthenticated) {
             SideNavItem events = new SideNavItem("Events", "events",
