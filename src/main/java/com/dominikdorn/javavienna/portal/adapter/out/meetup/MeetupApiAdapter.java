@@ -74,7 +74,7 @@ public class MeetupApiAdapter implements MeetupApiPort {
 
         try {
             String response = meetupClientPort.executeNewQuery(mutation.toString());
-            System.out.println("response = " + response);
+            logger.debug("Meetup API response: {}", response);
             Map<String, Object> responseMap = objectMapper.readValue(response, Map.class);
             Map<String, Object> data = (Map<String, Object>) responseMap.get("data");
 

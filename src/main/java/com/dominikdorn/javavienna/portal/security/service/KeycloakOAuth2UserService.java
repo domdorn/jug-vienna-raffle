@@ -10,11 +10,18 @@ import org.springframework.security.oauth2.core.oidc.user.OidcUser;
 import org.springframework.security.oauth2.core.oidc.user.OidcUserAuthority;
 import org.springframework.stereotype.Service;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.Marker;
+import org.slf4j.MarkerFactory;
 import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 public class KeycloakOAuth2UserService extends OidcUserService {
+
+    private static final Logger log = LoggerFactory.getLogger(KeycloakOAuth2UserService.class);
+    private static final Marker SENSITIVE = MarkerFactory.getMarker("SENSITIVE");
 
     @Override
     public OidcUser loadUser(final OidcUserRequest userRequest) throws OAuth2AuthenticationException {
@@ -45,7 +52,7 @@ public class KeycloakOAuth2UserService extends OidcUserService {
         user.setClaims(oidcUser.getClaims());
         user.setAvatarUrl((String) oidcUser.getAttributes().get("picture"));
 
-        System.out.println("RETURNING AUTHORITIES: " + user.getAuthorities());
+        log.debug(SENSITIVE, "User authenticated with authorities: {}", user.getAuthorities());
 
         return user;
     }

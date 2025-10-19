@@ -33,6 +33,10 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.data.binder.ValidationException;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.Marker;
+import org.slf4j.MarkerFactory;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -43,6 +47,9 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 public class SpeakerDialog extends Dialog {
+
+    private static final Logger log = LoggerFactory.getLogger(SpeakerDialog.class);
+    private static final Marker SENSITIVE = MarkerFactory.getMarker("SENSITIVE");
 
     private final TextField nameField = new TextField("Name");
     
@@ -419,15 +426,15 @@ public class SpeakerDialog extends Dialog {
         try {
             SpeakerFormBean bean = new SpeakerFormBean();
             binder.writeBean(bean);
-            
+
             // Get the latest image UUID from the field
             java.util.UUID currentImageUuid = profileImageField.getCurrentImageUuid();
-            System.out.println("Current image UUID from field: " + currentImageUuid);
-            System.out.println("Bean image UUID before update: " + bean.getProfileImageUuid());
-            
+            log.debug(SENSITIVE, "Current image UUID from field: {}", currentImageUuid);
+            log.debug(SENSITIVE, "Bean image UUID before update: {}", bean.getProfileImageUuid());
+
             // Update bean with latest image UUID
             bean.setProfileImageUuid(currentImageUuid);
-            System.out.println("Bean image UUID after update: " + bean.getProfileImageUuid());
+            log.debug(SENSITIVE, "Bean image UUID after update: {}", bean.getProfileImageUuid());
             
             SpeakerRecord speaker;
             if (originalSpeaker == null) {

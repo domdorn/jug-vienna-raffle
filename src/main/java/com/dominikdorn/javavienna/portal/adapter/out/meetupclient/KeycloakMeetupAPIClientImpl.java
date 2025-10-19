@@ -70,7 +70,7 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
       return Optional.ofNullable(GetEventWrapper.parse(body, mapper));
 
     } catch (RuntimeException e) {
-      e.printStackTrace();;
+      log.error("Error parsing event response for event ID: {}", meetupEventId, e);
       return Optional.empty();
     }
   }
@@ -81,13 +81,14 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
     var query = "query { event(id:\"" + meetupEventId + "\") { id dateTime title description eventType eventUrl status token rsvps (first: 300) { edges { node { id isFirstEvent isHost member { id email gender memberUrl name state status username memberPhoto { baseUrl highResUrl id standardUrl thumbUrl }  }} }  }  }}";
 
     var body = queryNew(query);
-    System.out.println(body);
+    log.debug("Meetup event with RSVPs response: {}", body);
     try {
       ObjectMapper mapper = new ObjectMapper();
       mapper.registerModule(new JavaTimeModule());
       return Optional.ofNullable(MeetupEventWithRsvpWrapper.parse(body, mapper));
 
     } catch (RuntimeException e) {
+      log.error("Error parsing event with RSVPs for event ID: {}", meetupEventId, e);
       return Optional.empty();
     }
   }

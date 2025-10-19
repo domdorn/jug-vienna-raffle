@@ -29,6 +29,10 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.*;
 
 import jakarta.annotation.security.RolesAllowed;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.Marker;
+import org.slf4j.MarkerFactory;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -39,6 +43,9 @@ import java.util.stream.Collectors;
 @Route("admin/raffle-admin/spin-wheel/:prizeId([0-9]+)")
 @RolesAllowed(Roles.ADMIN)
 public class SpinWheelView extends Div implements BeforeEnterObserver {
+
+    private static final Logger log = LoggerFactory.getLogger(SpinWheelView.class);
+    private static final Marker SENSITIVE = MarkerFactory.getMarker("SENSITIVE");
 
     private final GetPrizeByIdUseCase getPrizeByIdUseCase;
     private final GetParticipantsForEventUseCase getParticipantsForEventUseCase;
@@ -119,8 +126,8 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
             var acceptButton = new Button("Accept Prize", e -> {
                 try {
-                    System.out.println("DEBUG: Accept Prize - Participant ID: " + winner.id());
-                    System.out.println("DEBUG: Before update - Attendance status: " + winner.attendanceStatus());
+                    log.debug(SENSITIVE, "Accept Prize - Participant ID: {}", winner.id());
+                    log.debug("Before update - Attendance status: {}", winner.attendanceStatus());
 
                     // Note: Records are immutable so we use withX methods instead
                     // The updatedWinner won't be used here directly as the service call below will handle
@@ -129,16 +136,16 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
                     // Award prize using the use case
                     currentPrize.ifPresent(prize -> {
-                        System.out.println("DEBUG: Awarding prize ID " + prize.id() + " to participant");
+                        log.debug(SENSITIVE, "Awarding prize ID {} to participant ID {}", prize.id(), winner.id());
                         RunRaffleUseCase.Input input = new RunRaffleUseCase.Input(prize.id(), winner.id());
                         RunRaffleUseCase.Result result = runRaffleUseCase.execute(input);
                         if (!result.success()) {
                             throw new RuntimeException(result.errorMessage());
                         }
-                        System.out.println("DEBUG: Prize awarded successfully");
+                        log.info("Prize awarded successfully for prize ID {}", prize.id());
                     });
 
-                    System.out.println("DEBUG: After update - Attendance status: " + winner.attendanceStatus());
+                    log.debug("After update - Attendance status: {}", winner.attendanceStatus());
 
                     playConfettiAnimation();
                     close();
@@ -148,8 +155,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
                         UI.getCurrent().navigate("admin/events/detail/" + eventId + "/prizes");
                     }
                 } catch (Exception ex) {
-                    System.err.println("ERROR when accepting prize: " + ex.getMessage());
-                    ex.printStackTrace();
+                    log.error("Error awarding prize", ex);
                     Notification.show("Error awarding prize: " + ex.getMessage(),
                                     5000, Notification.Position.MIDDLE);
                 }
@@ -161,18 +167,17 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
             var declineButton = new Button("Decline Prize", e -> {
                 try {
-                    System.out.println("DEBUG: Decline Prize - Participant ID: " + winner.id());
-                    System.out.println("DEBUG: Before update - Attendance status: " + winner.attendanceStatus());
+                    log.debug(SENSITIVE, "Decline Prize - Participant ID: {}", winner.id());
+                    log.debug("Before update - Attendance status: {}", winner.attendanceStatus());
 
                     // Records are immutable - we'll let the service call below
                     // handle the actual database update
                     ParticipantRecord updated = markParticipantAttendedAndEnteredRaffleUseCase.execute(winner.id());
 
-                    System.out.println("DEBUG: After update - Attendance status: " + updated.attendanceStatus());
+                    log.debug("After update - Attendance status: {}", updated.attendanceStatus());
                     close();
                 } catch (Exception ex) {
-                    System.err.println("ERROR when declining prize: " + ex.getMessage());
-                    ex.printStackTrace();
+                    log.error("Error declining prize", ex);
                     Notification.show("Error updating participant: " + ex.getMessage(),
                                     5000, Notification.Position.MIDDLE);
                 }
@@ -184,18 +189,17 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
             var noShowButton = new Button("No show", e -> {
                 try {
-                    System.out.println("DEBUG: No Show - Participant ID: " + winner.id());
-                    System.out.println("DEBUG: Before update - Attendance status: " + winner.attendanceStatus());
+                    log.debug(SENSITIVE, "No Show - Participant ID: {}", winner.id());
+                    log.debug("Before update - Attendance status: {}", winner.attendanceStatus());
 
                     // Records are immutable - we'll let the service call below
                     // handle the actual database update
                     ParticipantRecord updated = markParticipantNoShowAndEnteredRaffleUseCase.execute(winner.id());
 
-                    System.out.println("DEBUG: After update - Attendance status: " + updated.attendanceStatus());
+                    log.debug("After update - Attendance status: {}", updated.attendanceStatus());
                     close();
                 } catch (Exception ex) {
-                    System.err.println("ERROR when marking no-show: " + ex.getMessage());
-                    ex.printStackTrace();
+                    log.error("Error marking participant as no-show", ex);
                     Notification.show("Error updating participant: " + ex.getMessage(),
                                     5000, Notification.Position.MIDDLE);
                 }
@@ -207,18 +211,17 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
 
             var doesntMeetRequirementsButton = new Button("Doesn't meet requirements", e -> {
                 try {
-                    System.out.println("DEBUG: Doesn't meet requirements - Participant ID: " + winner.id());
-                    System.out.println("DEBUG: Before update - Attendance status: " + winner.attendanceStatus());
+                    log.debug(SENSITIVE, "Doesn't meet requirements - Participant ID: {}", winner.id());
+                    log.debug("Before update - Attendance status: {}", winner.attendanceStatus());
 
                     // Records are immutable - we'll let the service call below
                     // handle the actual database update
                     ParticipantRecord updated = markParticipantAttendedAndEnteredRaffleUseCase.execute(winner.id());
 
-                    System.out.println("DEBUG: After update - Attendance status: " + updated.attendanceStatus());
+                    log.debug("After update - Attendance status: {}", updated.attendanceStatus());
                     close();
                 } catch (Exception ex) {
-                    System.err.println("ERROR when marking doesn't meet requirements: " + ex.getMessage());
-                    ex.printStackTrace();
+                    log.error("Error marking participant as not meeting requirements", ex);
                     Notification.show("Error updating participant: " + ex.getMessage(),
                                     5000, Notification.Position.MIDDLE);
                 }
@@ -332,18 +335,18 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
             .ifPresent(prize -> {
                 // Get event for the prize
                 Long eventId = prize.eventId();
-                System.out.println("DEBUG: Prize has event ID: " + eventId);
+                log.debug("Prize has event ID: {}", eventId);
 
                 // Get event record
                 EventRecord eventRecord = EventRecord.simple(eventId, null, null);
 
                 // For testing, let's get all participants first regardless of eligibility
                 List<ParticipantRecord> allParticipants = getParticipantsForEventUseCase.execute(eventRecord);
-                System.out.println("DEBUG: Total participants for event: " + allParticipants.size());
+                log.debug("Total participants for event: {}", allParticipants.size());
 
                 // Now get eligible participants
                 List<ParticipantRecord> eligibleParticipants = getRaffleEligibleParticipantsUseCase.execute(eventRecord);
-                System.out.println("DEBUG: Eligible participants: " + eligibleParticipants.size());
+                log.debug("Eligible participants: {}", eligibleParticipants.size());
 
                     // Clear previous participants
                     this.participants.clear();
@@ -352,11 +355,14 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
                     for (ParticipantRecord participant : allParticipants) {
                         if (participant.member() != null && participant.member().meetupId() != null) {
                             this.participants.put(participant.member().meetupId(), participant);
-                            System.out.println("DEBUG: Added participant: " + participant.member().name() +
-                                ", RSVP: " + participant.rsvpStatus() +
-                                ", Attendance: " + participant.attendanceStatus() +
-                                ", Organizer: " + participant.isOrganizer() +
-                                ", Entered Raffle: " + participant.hasEnteredRaffle());
+                            if (log.isDebugEnabled()) {
+                                log.debug(SENSITIVE, "Added participant: name={}, RSVP: {}, Attendance: {}, Organizer: {}, Entered Raffle: {}",
+                                    participant.member().name(),
+                                    participant.rsvpStatus(),
+                                    participant.attendanceStatus(),
+                                    participant.isOrganizer(),
+                                    participant.hasEnteredRaffle());
+                            }
                         }
                     }
 
@@ -371,7 +377,7 @@ public class SpinWheelView extends Div implements BeforeEnterObserver {
                         .map(p -> p.member().meetupId())
                         .collect(Collectors.toList());
 
-                    System.out.println("DEBUG: Setting spin wheel with " + eligibleMemberIds.size() + " eligible participants");
+                    log.debug("Setting spin wheel with {} eligible participants", eligibleMemberIds.size());
 
                     // Set the wheel with our eligible participants
                     reactSpinWheel.setItems(eligibleMemberIds);
