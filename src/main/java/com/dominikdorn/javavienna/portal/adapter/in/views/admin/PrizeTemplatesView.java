@@ -1,17 +1,18 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
-import com.dominikdorn.javavienna.portal.usecase.admin.prize.DisplayPrizeTemplateListUseCase;
-import com.dominikdorn.javavienna.portal.usecase.admin.prize.SavePrizeTemplateUseCase;
-import com.dominikdorn.javavienna.portal.usecase.admin.prize.DeletePrizeTemplateUseCase;
-import com.dominikdorn.javavienna.portal.domain.model.PrizeDialogFormRecord;
-import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
-import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.IconButton;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.PrizeDialog;
+import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
+import com.dominikdorn.javavienna.portal.domain.model.PrizeDialogFormRecord;
+import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
+import com.dominikdorn.javavienna.portal.security.Roles;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.DeletePrizeTemplateUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.DisplayPrizeTemplateListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.SavePrizeTemplateUseCase;
 import com.vaadin.flow.component.AbstractField;
-import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
+import com.vaadin.flow.component.ClickEvent;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.icon.VaadinIcon;
@@ -20,12 +21,10 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.theme.lumo.LumoUtility;
-import org.vaadin.lineawesome.LineAwesomeIconUrl;
-
 import jakarta.annotation.security.RolesAllowed;
 import java.time.format.DateTimeFormatter;
+import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 @Route(value = "admin/prize-templates", layout = MainLayout.class)
 @PageTitle("Prize Templates")

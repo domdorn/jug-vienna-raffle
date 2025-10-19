@@ -1,16 +1,17 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
+import com.dominikdorn.javavienna.portal.security.Roles;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.DisplayEventListAdminUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.event.dto.EventListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.DuplicateEventUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.PublishEventToMeetupUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.SyncEventWithMeetupUseCase;
-import com.dominikdorn.javavienna.portal.usecase.admin.event.dto.EventListAdminViewData;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.combobox.ComboBox;
-import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.ColumnTextAlign;
+import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -27,11 +28,9 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.theme.lumo.LumoUtility;
-import org.vaadin.lineawesome.LineAwesomeIconUrl;
-
 import jakarta.annotation.security.RolesAllowed;
+import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 @Route(value = "admin/events", layout = MainLayout.class)
 @PageTitle("Events Administration")

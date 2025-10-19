@@ -3,9 +3,9 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.domain.model.DomainEventRecord;
 import com.dominikdorn.javavienna.portal.port.in.admin.DisplayDomainEventsUseCase;
-import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.Component;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Span;
@@ -17,7 +17,6 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
 import jakarta.annotation.security.RolesAllowed;
-
 import java.time.format.DateTimeFormatter;
 import java.util.Arrays;
 import java.util.List;

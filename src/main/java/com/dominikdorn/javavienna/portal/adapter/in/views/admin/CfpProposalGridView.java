@@ -1,16 +1,17 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
+import com.dominikdorn.javavienna.portal.security.annotations.RequiresAdmin;
 import com.dominikdorn.javavienna.portal.usecase.cfp.DisplayCfpProposalGridUseCase;
-import com.dominikdorn.javavienna.portal.usecase.cfp.DisplayCfpProposalGridUseCase.ProposalGridData;
 import com.dominikdorn.javavienna.portal.usecase.cfp.DisplayCfpProposalGridUseCase.EventDateColumn;
+import com.dominikdorn.javavienna.portal.usecase.cfp.DisplayCfpProposalGridUseCase.ProposalGridData;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.checkbox.Checkbox;
 import com.vaadin.flow.component.combobox.ComboBox;
+import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
-import com.vaadin.flow.component.grid.ColumnTextAlign;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H2;
 import com.vaadin.flow.component.html.Span;
@@ -25,13 +26,11 @@ import com.vaadin.flow.data.value.ValueChangeMode;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.dominikdorn.javavienna.portal.security.annotations.RequiresAdmin;
 import com.vaadin.flow.theme.lumo.LumoUtility;
-import org.vaadin.lineawesome.LineAwesomeIconUrl;
-
 import java.time.format.DateTimeFormatter;
 import java.util.HashMap;
 import java.util.Map;
+import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 @Route(value = "admin/cfp-proposals", layout = MainLayout.class)
 @PageTitle("CFP Proposals Grid")

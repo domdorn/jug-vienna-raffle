@@ -1,125 +1,39 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import com.dominikdorn.javavienna.portal.usecase.admin.company.*;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData.CompanyAdminItem;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
 import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.*;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData.CompanyAdminItem;
 import com.vaadin.flow.component.button.Button;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.button.ButtonVariant;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.grid.Grid;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.html.H2;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.html.Image;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.html.Span;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.icon.Icon;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.icon.VaadinIcon;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.notification.Notification;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.notification.NotificationVariant;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.textfield.TextField;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.data.renderer.ComponentRenderer;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.data.value.ValueChangeMode;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.router.Menu;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.router.PageTitle;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.router.Route;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.theme.lumo.LumoUtility;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import org.vaadin.lineawesome.LineAwesomeIconUrl;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
-
 import java.util.List;
-import com.dominikdorn.javavienna.portal.security.Roles;
-import jakarta.annotation.security.RolesAllowed;
-import com.dominikdorn.javavienna.portal.security.Roles;
+import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
-@Route(value = "admin/companies", layout = MainLayout.class)
 @PageTitle("Companies")
-@Menu(order = 5, icon = LineAwesomeIconUrl.BUILDING_SOLID, title = "Companies")
+@Route(value = "admin/companies", layout = MainLayout.class)
+@Menu(order = 2.2, icon = LineAwesomeIconUrl.BUILDING_SOLID)
 @RolesAllowed(Roles.ADMIN)
 public class CompaniesView extends VerticalLayout {
 
@@ -151,16 +65,16 @@ public class CompaniesView extends VerticalLayout {
         breadcrumb.addClassName("breadcrumb");
         breadcrumb.getStyle().set("padding", "var(--lumo-space-s) var(--lumo-space-m)");
         breadcrumb.getStyle().set("background-color", "var(--lumo-contrast-5pct)");
-        
+
         Span adminText = new Span("Admin");
         adminText.getStyle().set("color", "var(--lumo-primary-text-color)");
-        
+
         Span separator = new Span("/");
         separator.getStyle().set("margin", "0 var(--lumo-space-s)");
-        
+
         Span currentPage = new Span("Companies");
         currentPage.getStyle().set("color", "var(--lumo-secondary-text-color)");
-        
+
         breadcrumb.add(adminText, separator, currentPage);
 
         H2 header = new H2("Companies");
@@ -185,18 +99,18 @@ public class CompaniesView extends VerticalLayout {
 
     private void configureGrid() {
         companyGrid.removeAllColumns();
-        
+
         // Logo column
         companyGrid.addColumn(new ComponentRenderer<>(company -> {
             Image img = null;
-            
+
             // Prefer logoImageUuid over logoUrl
             if (company.logoImageUuid() != null) {
                 img = new Image("/api/images/" + company.logoImageUuid() + "?t=" + System.currentTimeMillis(), company.name());
             } else if (company.logoUrl() != null && !company.logoUrl().isEmpty()) {
                 img = new Image(company.logoUrl(), company.name());
             }
-            
+
             if (img != null) {
                 img.setHeight("40px");
                 img.setMaxWidth("120px");
@@ -213,7 +127,7 @@ public class CompaniesView extends VerticalLayout {
             .setHeader("Name")
             .setAutoWidth(true)
             .setSortable(true);
-            
+
         companyGrid.addColumn(company -> {
             if (company.websiteUrl() != null && !company.websiteUrl().isEmpty()) {
                 return company.websiteUrl();
@@ -222,7 +136,7 @@ public class CompaniesView extends VerticalLayout {
         })
             .setHeader("Website")
             .setAutoWidth(true);
-            
+
         // Current speakers count column
         companyGrid.addColumn(new ComponentRenderer<>(company -> {
             Span badge = new Span(company.currentSpeakerCount() + " current / " + company.totalSpeakerCount() + " total");
@@ -237,17 +151,17 @@ public class CompaniesView extends VerticalLayout {
             editButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
             editButton.addClickListener(e -> openCompanyDialog(company));
             editButton.setTooltipText("Edit Company");
-            
+
             Button viewButton = new Button(VaadinIcon.EYE.create());
             viewButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY);
             viewButton.addClickListener(e -> viewCompanyDetails(company));
             viewButton.setTooltipText("View Details");
-            
+
             Button deleteButton = new Button(VaadinIcon.TRASH.create());
             deleteButton.addThemeVariants(ButtonVariant.LUMO_TERTIARY, ButtonVariant.LUMO_ERROR);
             deleteButton.addClickListener(e -> confirmDelete(company));
             deleteButton.setTooltipText("Delete Company");
-            
+
             HorizontalLayout actions = new HorizontalLayout(editButton, viewButton, deleteButton);
             actions.setSpacing(false);
             return actions;
@@ -287,7 +201,7 @@ public class CompaniesView extends VerticalLayout {
                 company.updatedAt()
             );
         }
-        
+
         CompanyDialog dialog = new CompanyDialog(
             companyRecord,
             this::saveCompany,
@@ -295,7 +209,7 @@ public class CompaniesView extends VerticalLayout {
         );
         dialog.open();
     }
-    
+
     private void saveCompany(CompanyRecord company) {
         try {
             if (company.id() == null) {
@@ -326,7 +240,7 @@ public class CompaniesView extends VerticalLayout {
                     throw new Exception(result.errorMessage());
                 }
             }
-            
+
             refreshCompanies();
             Notification.show("Company saved successfully", 3000, Notification.Position.BOTTOM_CENTER)
                 .addThemeVariants(NotificationVariant.LUMO_SUCCESS);
@@ -345,12 +259,12 @@ public class CompaniesView extends VerticalLayout {
     private void confirmDelete(CompanyAdminItem company) {
         Dialog confirmDialog = new Dialog();
         confirmDialog.setHeaderTitle("Confirm Delete");
-        
+
         VerticalLayout content = new VerticalLayout();
         content.add(new Span("Are you sure you want to delete the company '" + company.name() + "'?"));
         content.add(new Span("This will remove the company but keep the speaker associations for historical purposes."));
         confirmDialog.add(content);
-        
+
         Button deleteButton = new Button("Delete", e -> {
             try {
                 DeleteCompanyUseCase.Result result = deleteCompanyUseCase.execute(company.id());
@@ -367,9 +281,9 @@ public class CompaniesView extends VerticalLayout {
             }
         });
         deleteButton.addThemeVariants(ButtonVariant.LUMO_PRIMARY, ButtonVariant.LUMO_ERROR);
-        
+
         Button cancelButton = new Button("Cancel", e -> confirmDialog.close());
-        
+
         confirmDialog.getFooter().add(cancelButton, deleteButton);
         confirmDialog.open();
     }

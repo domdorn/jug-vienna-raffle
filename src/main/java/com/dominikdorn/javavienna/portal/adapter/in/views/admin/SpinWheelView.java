@@ -2,42 +2,41 @@ package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.ConfettiComponent;
 import com.dominikdorn.javavienna.portal.adapter.in.views.admin.components.PrivacyToggle;
+import com.dominikdorn.javavienna.portal.adapter.in.views.spinwheel.component.ReactSpinWheel;
 import com.dominikdorn.javavienna.portal.adapter.in.views.util.PrivacyUtil;
 import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
-import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStatus;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.AttendanceStatus;
+import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord.RsvpStatus;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
+import com.dominikdorn.javavienna.portal.security.Roles;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.GetPrizeByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.prize.RunRaffleUseCase;
 import com.dominikdorn.javavienna.portal.usecase.participant.GetParticipantsForEventUseCase;
 import com.dominikdorn.javavienna.portal.usecase.participant.GetRaffleEligibleParticipantsUseCase;
 import com.dominikdorn.javavienna.portal.usecase.participant.MarkParticipantAttendedAndEnteredRaffleUseCase;
 import com.dominikdorn.javavienna.portal.usecase.participant.MarkParticipantNoShowAndEnteredRaffleUseCase;
-import com.dominikdorn.javavienna.portal.usecase.admin.prize.GetPrizeByIdUseCase;
-import com.dominikdorn.javavienna.portal.usecase.admin.prize.RunRaffleUseCase;
-import com.dominikdorn.javavienna.portal.adapter.in.views.spinwheel.component.ReactSpinWheel;
-import com.vaadin.flow.component.UI;
 import com.vaadin.flow.component.button.Button;
 import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
-import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
+import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
-import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
+import com.vaadin.flow.component.UI;
 import com.vaadin.flow.router.*;
-
 import jakarta.annotation.security.RolesAllowed;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.slf4j.Marker;
-import org.slf4j.MarkerFactory;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.stream.Collectors;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.slf4j.Marker;
+import org.slf4j.MarkerFactory;
 
 @PageTitle("JUG Vienna Raffle Spin Wheel")
 @Route("admin/raffle-admin/spin-wheel/:prizeId([0-9]+)")
