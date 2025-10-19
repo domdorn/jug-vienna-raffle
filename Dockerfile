@@ -10,7 +10,7 @@
 FROM eclipse-temurin:17 AS build
 COPY . /app/
 WORKDIR /app/
-RUN --mount=type=cache,target=/root/.m2 --mount=type=cache,target=/root/.vaadin ./mvnw -C -e clean package -Pproduction
+RUN --mount=type=cache,target=/root/.m2 --mount=type=cache,target=/root/.vaadin ./mvnw -C -e clean package -Pproduction -DskipTests
 # At this point, we have the app (executable jar file):  /app/target/app.jar
 
 

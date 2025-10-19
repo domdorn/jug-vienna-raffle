@@ -26,7 +26,11 @@ error-screenshots/
 webpack.generated.js
 /src/main/environment-setup/
 
+.env
 .envrc
+
+# Ansible vault (keep .example files)
+ansible/group_vars/*-vault.yml
 
 # PostgreSQL data directory
 /postgres-data/

@@ -1,10 +1,12 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import com.dominikdorn.javavienna.portal.domain.model.ImageRecord;
 import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.time.Instant;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -14,9 +16,12 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class SpeakerWriteJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
-    
+
     @Autowired
     private SpeakerWriteJdbiAdapter speakerAdapter;
+
+    @Autowired
+    private ImageJdbiAdapter imageAdapter;
     
     @BeforeEach
     void setUp() {
@@ -358,8 +363,25 @@ class SpeakerWriteJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             LocalDateTime.now(),
             LocalDateTime.now()
         ));
+
+        // Create an image record using ImageJdbiAdapter
         UUID newImageUuid = UUID.randomUUID();
-        
+        ImageRecord imageRecord = new ImageRecord(
+            null,
+            newImageUuid,
+            "test.jpg",
+            "image/jpeg",
+            1024L,
+            800,
+            600,
+            "/images/test.jpg",
+            null,
+            null,
+            Instant.now(),
+            "test-user"
+        );
+        imageAdapter.save(imageRecord);
+
         // When
         // Update the speaker with new profile image UUID
         SpeakerRecord updatedSpeaker = new SpeakerRecord(
@@ -377,7 +399,7 @@ class SpeakerWriteJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             LocalDateTime.now()
         );
         speakerAdapter.update(updatedSpeaker);
-        
+
         // Then
         Optional<SpeakerRecord> updated = speakerAdapter.findById(speaker.id());
         assertThat(updated).isPresent();

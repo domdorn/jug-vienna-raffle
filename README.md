@@ -29,6 +29,10 @@ This application implements:
 
 See [EVENT_SOURCING.md](EVENT_SOURCING.md) for details on the event sourcing implementation.
 
+## Contributor Guide
+
+New to the codebase? Start with [Repository Guidelines](AGENTS.md) for structure, workflows, and review expectations.
+
 ## Running the Application
 
 ### Development Mode
@@ -132,6 +136,29 @@ docker run -d --name postgres -e POSTGRES_DB=jugviennaraffle -e POSTGRES_USER=ju
 # Run the application
 docker run -p 8080:8080 --link postgres:postgres -e SPRING_DATASOURCE_URL=jdbc:postgresql://postgres:5432/jugviennaraffle -e SPRING_DATASOURCE_USERNAME=juguser -e SPRING_DATASOURCE_PASSWORD=jugpassword java-vienna-portal:latest
 ```
+
+### GitHub Container Registry (GHCR)
+
+The application can be built and pushed to GitHub Container Registry for private distribution.
+
+**Setup:**
+```bash
+# 1. Set up your local environment with GitHub credentials
+cp .env.example .env
+# Edit .env and add your GITHUB_TOKEN and GITHUB_USERNAME
+
+# 2. Build and push to GHCR
+./02_build_docker_ghcr.sh
+./02b_push_ghcr.sh
+```
+
+For detailed setup instructions, see [GHCR_SETUP.md](GHCR_SETUP.md).
+
+**Automatic Builds:**
+GitHub Actions automatically builds and pushes images to GHCR on every push to `main` or `jdbi` branches.
+
+**Production Deployment:**
+For complete production deployment instructions, see [DEPLOYMENT.md](DEPLOYMENT.md).
 
 ## Project Structure
 
