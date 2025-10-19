@@ -1,0 +1,19 @@
+---
+# Production Variables (Non-sensitive)
+# Sensitive variables should be stored in production-vault.yml and encrypted with ansible-vault
+
+# Backup configuration
+backup_timestamp: "{{ lookup('pipe', 'date +%Y%m%d-%H%M%S') }}"
+local_backup_dir: "{{ playbook_dir }}/../backups"
+remote_backup_dir: "{{ data_dir }}/backups"
+
+# Compose file configuration
+compose_file: docker-compose.production.yml
+env_file: .env.production
+
+# Logging
+logging_level: INFO
+logging_level_app: INFO
+
+# Application URL
+keycloak_app_base_url: https://java.wien/

@@ -1,0 +1,35 @@
+---
+# Ansible Inventory for Java Vienna Portal
+#
+# Usage:
+#   ansible-playbook -i ansible/inventory.yml ansible/playbooks/deploy.yml
+
+all:
+  children:
+    production:
+      hosts:
+        java_wien:
+          ansible_host: java.wien
+          ansible_user: root
+          ansible_python_interpreter: /usr/bin/python3
+
+      vars:
+        # Application configuration
+        app_name: java-vienna-portal
+        deploy_dir: /opt/java-vienna
+        data_dir: /data/java-vienna
+
+        # Docker configuration
+        github_org: javavienna
+        image_name: portal
+        image_tag: latest
+
+        # Network configuration
+        app_port: 8080
+        server_port: 8080
+
+        # Database configuration
+        postgres_db: jugviennaraffle
+        postgres_user: juguser
+        postgres_container_name: "{{ app_name }}-postgres-prod"
+        app_container_name: "{{ app_name }}-app-prod"

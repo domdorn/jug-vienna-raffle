@@ -1,0 +1,20 @@
+---
+# Ansible Vault for Production Secrets
+#
+# Create the actual vault file with:
+#   ansible-vault create ansible/group_vars/production-vault.yml
+#
+# Edit the vault with:
+#   ansible-vault edit ansible/group_vars/production-vault.yml
+#
+# Copy this template content into the vault
+
+# GitHub Container Registry credentials
+vault_github_token: ghp_your_github_token_here
+vault_github_username: your_github_username
+
+# Database credentials
+vault_postgres_password: your_secure_database_password_here
+
+# Keycloak OAuth2 secret
+vault_jug_vienna_client_secret: your_keycloak_client_secret_here

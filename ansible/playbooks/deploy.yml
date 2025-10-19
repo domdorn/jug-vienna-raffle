@@ -1,0 +1,263 @@
+---
+- name: Deploy Java Vienna Portal to Production
+  hosts: production
+  become: yes
+  gather_facts: yes
+
+  vars:
+    # Get backup timestamp if specified, otherwise use current
+    backup_to_restore: "{{ backup_timestamp | default(lookup('pipe', 'ls -t ' + local_backup_dir + ' | head -1')) }}"
+    restore_backup: "{{ restore_data | default(true) }}"
+
+  pre_tasks:
+    - name: Display deployment information
+      debug:
+        msg:
+          - "Deploying Java Vienna Portal"
+          - "Target: {{ ansible_host }}"
+          - "Deploy dir: {{ deploy_dir }}"
+          - "Data dir: {{ data_dir }}"
+          - "Backup to restore: {{ backup_to_restore if restore_backup else 'None (fresh install)' }}"
+
+    - name: Check if Docker is installed
+      command: docker --version
+      register: docker_check
+      changed_when: false
+      failed_when: false
+
+    - name: Fail if Docker is not installed
+      fail:
+        msg: "Docker is not installed on the target server. Please install Docker first."
+      when: docker_check.rc != 0
+
+    - name: Check if Docker Compose is available
+      command: docker compose version
+      register: docker_compose_check
+      changed_when: false
+      failed_when: false
+
+    - name: Fail if Docker Compose is not available
+      fail:
+        msg: "Docker Compose is not available. Please install Docker Compose."
+      when: docker_compose_check.rc != 0
+
+  tasks:
+    # =========================================================================
+    # Setup Directories
+    # =========================================================================
+    - name: Create deployment directories
+      file:
+        path: "{{ item }}"
+        state: directory
+        mode: '0755'
+      loop:
+        - "{{ deploy_dir }}"
+        - "{{ deploy_dir }}/scripts"
+        - "{{ data_dir }}"
+        - "{{ data_dir }}/postgres"
+        - "{{ data_dir }}/images"
+        - "{{ data_dir }}/backups"
+
+    - name: Set PostgreSQL directory permissions
+      file:
+        path: "{{ data_dir }}/postgres"
+        state: directory
+        owner: 999
+        group: 999
+        mode: '0755'
+
+    # =========================================================================
+    # Upload Configuration Files
+    # =========================================================================
+    - name: Upload docker-compose.production.yml
+      copy:
+        src: "{{ playbook_dir }}/../../docker-compose.production.yml"
+        dest: "{{ deploy_dir }}/docker-compose.production.yml"
+        mode: '0644'
+
+    - name: Generate .env.production file
+      template:
+        src: "{{ playbook_dir }}/../templates/env.production.j2"
+        dest: "{{ deploy_dir }}/.env.production"
+        mode: '0600'
+
+    # =========================================================================
+    # Login to GitHub Container Registry
+    # =========================================================================
+    - name: Log in to GitHub Container Registry
+      docker_login:
+        registry: ghcr.io
+        username: "{{ vault_github_username }}"
+        password: "{{ vault_github_token }}"
+        reauthorize: yes
+
+    # =========================================================================
+    # Restore Backup Data (if specified)
+    # =========================================================================
+    - name: Upload and restore backup data
+      when: restore_backup | bool
+      block:
+        - name: Check if local backup exists
+          local_action:
+            module: stat
+            path: "{{ local_backup_dir }}/{{ backup_to_restore }}"
+          register: backup_dir_stat
+
+        - name: Fail if backup directory not found
+          fail:
+            msg: "Backup directory not found: {{ local_backup_dir }}/{{ backup_to_restore }}"
+          when: not backup_dir_stat.stat.exists
+
+        - name: Upload database dump
+          copy:
+            src: "{{ local_backup_dir }}/{{ backup_to_restore }}/database.sql"
+            dest: "{{ data_dir }}/backups/database.sql"
+            mode: '0644'
+
+        - name: Check if images backup exists locally
+          local_action:
+            module: stat
+            path: "{{ local_backup_dir }}/{{ backup_to_restore }}/images.tar.gz"
+          register: images_backup_stat
+
+        - name: Upload images archive
+          copy:
+            src: "{{ local_backup_dir }}/{{ backup_to_restore }}/images.tar.gz"
+            dest: "{{ data_dir }}/backups/images.tar.gz"
+            mode: '0644'
+          when: images_backup_stat.stat.exists
+
+    # =========================================================================
+    # Start Database Container
+    # =========================================================================
+    - name: Start PostgreSQL container
+      docker_compose:
+        project_src: "{{ deploy_dir }}"
+        files:
+          - docker-compose.production.yml
+        services:
+          - postgres
+        env_file: "{{ deploy_dir }}/.env.production"
+        state: present
+        pull: yes
+
+    - name: Wait for PostgreSQL to be ready
+      command: >
+        docker exec {{ postgres_container_name }}
+        pg_isready -U {{ postgres_user }} -d {{ postgres_db }}
+      register: pg_ready
+      retries: 30
+      delay: 2
+      until: pg_ready.rc == 0
+      changed_when: false
+
+    # =========================================================================
+    # Restore Database (if backup was uploaded)
+    # =========================================================================
+    - name: Restore database from backup
+      when: restore_backup | bool
+      block:
+        - name: Check if database dump exists on server
+          stat:
+            path: "{{ data_dir }}/backups/database.sql"
+          register: db_dump_stat
+
+        - name: Restore database
+          shell: >
+            cat {{ data_dir }}/backups/database.sql |
+            docker exec -i {{ postgres_container_name }}
+            psql -U {{ postgres_user }} -d {{ postgres_db }}
+          when: db_dump_stat.stat.exists
+
+        - name: Show database statistics
+          command: >
+            docker exec {{ postgres_container_name }}
+            psql -U {{ postgres_user }} -d {{ postgres_db}}
+            -c "SELECT schemaname,tablename,n_live_tup FROM pg_stat_user_tables ORDER BY n_live_tup DESC;"
+          register: db_stats
+          changed_when: false
+
+        - name: Display database statistics
+          debug:
+            var: db_stats.stdout_lines
+
+    # =========================================================================
+    # Restore Images (if backup was uploaded)
+    # =========================================================================
+    - name: Restore images from backup
+      when: restore_backup | bool
+      block:
+        - name: Check if images archive exists on server
+          stat:
+            path: "{{ data_dir }}/backups/images.tar.gz"
+          register: images_archive_stat
+
+        - name: Extract images archive
+          unarchive:
+            src: "{{ data_dir }}/backups/images.tar.gz"
+            dest: "{{ data_dir }}/images/"
+            remote_src: yes
+          when: images_archive_stat.stat.exists
+
+        - name: Set images directory permissions
+          file:
+            path: "{{ data_dir }}/images"
+            state: directory
+            mode: '0755'
+            recurse: yes
+          when: images_archive_stat.stat.exists
+
+    # =========================================================================
+    # Deploy Application
+    # =========================================================================
+    - name: Pull latest application image
+      docker_image:
+        name: "ghcr.io/{{ github_org }}/{{ image_name }}"
+        tag: "{{ image_tag }}"
+        source: pull
+        force_source: yes
+
+    - name: Start application containers
+      docker_compose:
+        project_src: "{{ deploy_dir }}"
+        files:
+          - docker-compose.production.yml
+        env_file: "{{ deploy_dir }}/.env.production"
+        state: present
+        pull: yes
+        restarted: yes
+
+    - name: Wait for application to be healthy
+      uri:
+        url: "http://localhost:{{ app_port }}/actuator/health"
+        status_code: 200
+      register: health_check
+      retries: 30
+      delay: 5
+      until: health_check.status == 200
+      failed_when: false
+
+    # =========================================================================
+    # Verify Deployment
+    # =========================================================================
+    - name: Get container status
+      command: docker ps --filter name={{ app_name }} --format "table {{{{.Names}}}}\t{{{{.Status}}}}\t{{{{.Ports}}}}"
+      register: container_status
+      changed_when: false
+
+    - name: Display container status
+      debug:
+        msg: "{{ container_status.stdout_lines }}"
+
+  post_tasks:
+    - name: Display deployment summary
+      debug:
+        msg:
+          - "✅ Deployment Complete!"
+          - "Application URL: http://{{ ansible_host }}:{{ app_port }}"
+          - "Production URL: {{ keycloak_app_base_url }}"
+          - ""
+          - "Useful commands:"
+          - "  View logs: docker compose -f {{ deploy_dir }}/docker-compose.production.yml logs -f"
+          - "  Restart app: docker compose -f {{ deploy_dir }}/docker-compose.production.yml restart app"
+          - "  Stop all: docker compose -f {{ deploy_dir }}/docker-compose.production.yml down"

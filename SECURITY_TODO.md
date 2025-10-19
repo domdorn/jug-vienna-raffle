@@ -1,0 +1,4 @@
+# Security TODO
+
+- [ ] Restrict access to admin Vaadin views (`EventsConsolidatedView`, `EventDetailView`, `LocationsView`, `CompaniesView`, `PrizeTemplatesView`, `SponsorshipsView`, `SpeakerView`, `SpeakerBadgesView`, `GeneralRaffleView`, `SpinWheelView`) that currently use `@AnonymousAllowed`. Replace with `@RequiresAdmin`/`@RolesAllowed("ADMIN")` so `/admin/**` truly requires authentication (see `SecurityConfiguration.java:48-73` and respective view files).
+- [ ] Lock down `/api/images/**` so only authenticated admins can call POST, DELETE, and PATCH. Remove the global permit-all for the entire path or restrict it to GET, then add method-level security (e.g., `@PreAuthorize("hasRole('ADMIN')")`) to `ImageController`. This prevents arbitrary uploads and deletions by unauthenticated users.
