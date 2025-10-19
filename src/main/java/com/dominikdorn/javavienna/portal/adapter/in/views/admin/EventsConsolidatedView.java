@@ -27,14 +27,16 @@ import com.vaadin.flow.router.BeforeEnterObserver;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.server.auth.AnonymousAllowed;
+import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
+
+import jakarta.annotation.security.RolesAllowed;
 
 @Route(value = "admin/events", layout = MainLayout.class)
 @PageTitle("Events Administration")
 @Menu(order = 1, icon = LineAwesomeIconUrl.CALENDAR_ALT_SOLID, title = "Events")
-@AnonymousAllowed
+@RolesAllowed(Roles.ADMIN)
 public class EventsConsolidatedView extends VerticalLayout implements BeforeEnterObserver {
 
     private final Grid<EventListAdminViewData.EventAdminItem> eventGrid = new Grid<>(EventListAdminViewData.EventAdminItem.class);

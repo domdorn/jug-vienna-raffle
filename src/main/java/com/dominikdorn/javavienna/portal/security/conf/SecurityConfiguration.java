@@ -1,12 +1,15 @@
 package com.dominikdorn.javavienna.portal.security.conf;
 
 
+import com.dominikdorn.javavienna.portal.security.Roles;
 import com.dominikdorn.javavienna.portal.security.properties.KeycloakProperties;
 import com.dominikdorn.javavienna.portal.security.service.KeycloakOAuth2UserService;
 import com.vaadin.flow.spring.security.VaadinSavedRequestAwareAuthenticationSuccessHandler;
 import com.vaadin.flow.spring.security.VaadinWebSecurity;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.builders.WebSecurity;
 import org.springframework.security.config.annotation.web.configurers.FormLoginConfigurer;
@@ -18,6 +21,7 @@ import org.springframework.security.web.authentication.LoginUrlAuthenticationEnt
 import org.springframework.stereotype.Component;
 
 @Component
+@EnableMethodSecurity
 @ConditionalOnProperty(name = "app.security.enabled", havingValue = "true", matchIfMissing = true)
 public class SecurityConfiguration extends VaadinWebSecurity {
 
@@ -53,24 +57,29 @@ public class SecurityConfiguration extends VaadinWebSecurity {
                 "/VAADIN/**",
                 "/public/**",
                 "/api/data/init", // Allow access to data initialization endpoint
-                "/api/images/**",  // Allow access to images for sponsor logos on welcome page
                 "/images/**",      // Allow access to static images (e.g., java-vienna-logo.png)
                 "/line-awesome/**", // Allow access to line-awesome icons
                 "/favicon.ico",    // Allow access to favicon
                 "/cfp/register",  // Public CFP registration
                 "/cfp/verify-email" // Email verification
             ).permitAll()
+            // Allow public GET access to images (for sponsor logos on welcome page)
+            .requestMatchers(HttpMethod.GET, "/api/images/**").permitAll()
+            // Restrict POST, DELETE, PATCH on /api/images/** to ADMIN
+            .requestMatchers(HttpMethod.POST, "/api/images/**").hasRole(Roles.ADMIN)
+            .requestMatchers(HttpMethod.DELETE, "/api/images/**").hasRole(Roles.ADMIN)
+            .requestMatchers(HttpMethod.PATCH, "/api/images/**").hasRole(Roles.ADMIN)
             // Admin-only paths
             .requestMatchers(
                 "/admin/**",
                 "/admin/cfp-proposals/**"
-            ).hasRole("ADMIN")
+            ).hasRole(Roles.ADMIN)
             // Speaker paths (accessible by speakers and admins)
             .requestMatchers(
                 "/cfp/dashboard/**",
                 "/cfp/proposals/**",
                 "/cfp/submit/**"
-            ).hasAnyRole("SPEAKER", "ADMIN")
+            ).hasAnyRole(Roles.SPEAKER, Roles.ADMIN)
         );
 
         super.configure(http);

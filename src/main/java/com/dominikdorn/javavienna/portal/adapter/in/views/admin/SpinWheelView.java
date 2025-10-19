@@ -24,9 +24,11 @@ import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H1;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
+import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.*;
 
+import jakarta.annotation.security.RolesAllowed;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -35,7 +37,7 @@ import java.util.stream.Collectors;
 
 @PageTitle("JUG Vienna Raffle Spin Wheel")
 @Route("admin/raffle-admin/spin-wheel/:prizeId([0-9]+)")
-@com.vaadin.flow.server.auth.AnonymousAllowed
+@RolesAllowed(Roles.ADMIN)
 public class SpinWheelView extends Div implements BeforeEnterObserver {
 
     private final GetPrizeByIdUseCase getPrizeByIdUseCase;

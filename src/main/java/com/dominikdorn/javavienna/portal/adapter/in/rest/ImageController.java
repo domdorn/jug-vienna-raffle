@@ -2,6 +2,7 @@ package com.dominikdorn.javavienna.portal.adapter.in.rest;
 
 import com.dominikdorn.javavienna.portal.domain.model.ImageRecord;
 import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
+import com.dominikdorn.javavienna.portal.security.Roles;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.io.InputStreamResource;
@@ -9,6 +10,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.web.bind.annotation.*;
@@ -28,6 +30,7 @@ public class ImageController {
     private final ImageServicePort imageService;
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    @PreAuthorize("hasRole('" + Roles.ADMIN + "')")
     public ResponseEntity<?> uploadImage(
             @RequestParam("file") MultipartFile file,
             @RequestParam(value = "altText", required = false) String altText,
@@ -85,6 +88,7 @@ public class ImageController {
     }
 
     @DeleteMapping("/{uuid}")
+    @PreAuthorize("hasRole('" + Roles.ADMIN + "')")
     public ResponseEntity<?> deleteImage(
             @PathVariable UUID uuid,
             @AuthenticationPrincipal UserDetails userDetails) {
@@ -101,6 +105,7 @@ public class ImageController {
     }
 
     @PatchMapping("/{uuid}")
+    @PreAuthorize("hasRole('" + Roles.ADMIN + "')")
     public ResponseEntity<?> updateImageMetadata(
             @PathVariable UUID uuid,
             @RequestBody Map<String, String> metadata) {

@@ -20,15 +20,17 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.Menu;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
+import com.dominikdorn.javavienna.portal.security.Roles;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
+import jakarta.annotation.security.RolesAllowed;
 import java.time.format.DateTimeFormatter;
 
 @Route(value = "admin/prize-templates", layout = MainLayout.class)
 @PageTitle("Prize Templates")
 @Menu(order = 3, icon = LineAwesomeIconUrl.GIFT_SOLID, title = "Prize Templates")
-@com.vaadin.flow.server.auth.AnonymousAllowed
+@RolesAllowed(Roles.ADMIN)
 public class PrizeTemplatesView extends VerticalLayout {
 
     private final Grid<PrizeTemplateRecord> templateGrid = new Grid<>(PrizeTemplateRecord.class);
