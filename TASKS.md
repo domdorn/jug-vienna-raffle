@@ -32,11 +32,12 @@ Detailed implementation tasks derived from TODO.md discussions.
 - Central logback configuration for marker-based routing and profile-specific log levels.
 
 
-## Task 2: Clean Up Duplicated Imports and Enforce Formatting with Spotless [STARTED]
+## Task 2: Clean Up Duplicated Imports and Enforce Formatting with Spotless [COMPLETE]
 
 **Goal**: Remove the explosion of duplicated security imports introduced during the admin hardening and ensure the formatting rules are enforced automatically by the build.
 
 **Step 1 [COMPLETE]** - Manual dedupe of affected files
+**Step 2 [COMPLETE]** - Wire Spotless into Maven build with Google Java Format
 
 **Step 1 – Manual dedupe of affected files (must be done before tooling)**
 Edit the following classes and leave exactly one import line per symbol:

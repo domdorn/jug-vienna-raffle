@@ -4,7 +4,7 @@ import java.time.OffsetDateTime;
 
 public record CfpSpeakerProfileRecord(
     Long id,
-    String userId,  // Keycloak user ID
+    String userId, // Keycloak user ID
     String name,
     String email,
     String bio,
@@ -12,7 +12,6 @@ public record CfpSpeakerProfileRecord(
     String linkedinUrl,
     String twitterHandle,
     String profilePicUrl,
-    Long speakerId,  // Link to main speaker table if they become a real speaker
+    Long speakerId, // Link to main speaker table if they become a real speaker
     OffsetDateTime createdAt,
-    OffsetDateTime updatedAt
-) {}
+    OffsetDateTime updatedAt) {}

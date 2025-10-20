@@ -7,67 +7,73 @@ import java.util.Set;
 
 public interface MeetupAPIClient {
 
-    Optional<MeetupEvent> getEvent(String meetupEventId);
+  Optional<MeetupEvent> getEvent(String meetupEventId);
 
-    Optional<MeetupEventWithRSVPs> getEventWithRSVPs(String meetupEventId);
+  Optional<MeetupEventWithRSVPs> getEventWithRSVPs(String meetupEventId);
 
-    record MeetupEvent(String id,
-                       String token,
-                       String title,
-                       OffsetDateTime dateTime,
-                       String description,
-                       String eventUrl,
-                       String status,
-                       Set<Member> members) {
-    }
+  record MeetupEvent(
+      String id,
+      String token,
+      String title,
+      OffsetDateTime dateTime,
+      String description,
+      String eventUrl,
+      String status,
+      Set<Member> members) {}
 
-    record MemberPhoto(String id, String baseUrl, String highResUrl, String standardUrl, String thumbUrl) {}
+  record MemberPhoto(
+      String id, String baseUrl, String highResUrl, String standardUrl, String thumbUrl) {}
 
-    record RSVP(String id, String email, String gender, String memberUrl, String name, String state, String status, String username, MemberPhoto memberPhoto) { }
+  record RSVP(
+      String id,
+      String email,
+      String gender,
+      String memberUrl,
+      String name,
+      String state,
+      String status,
+      String username,
+      MemberPhoto memberPhoto) {}
 
-    record MeetupEventWithRSVPs(String id, String token, String title, OffsetDateTime dateTime, String description, List<RSVP> rsvps) { }
+  record MeetupEventWithRSVPs(
+      String id,
+      String token,
+      String title,
+      OffsetDateTime dateTime,
+      String description,
+      List<RSVP> rsvps) {}
 
-    Set<MeetupEvent> getEvents();
+  Set<MeetupEvent> getEvents();
 
-    record MeResponse(MeData data) {
-    }
+  record MeResponse(MeData data) {}
 
-    record MeData(
-            GroupByUrlname groupByUrlname,
-            Self self
-    ) {
-    }
+  record MeData(GroupByUrlname groupByUrlname, Self self) {}
 
-    record GroupByUrlname(
-            String id,
-            boolean isMember,
-            boolean isOrganizer,
-            boolean isPrimaryOrganizer,
-            String urlname
-    ) {
-    }
+  record GroupByUrlname(
+      String id,
+      boolean isMember,
+      boolean isOrganizer,
+      boolean isPrimaryOrganizer,
+      String urlname) {}
 
-    record Self(
-            String id,
-            String email,
-            String name,
-            String memberUrl,
-            String memberPhotoUrl
-    ) {
-    }
+  record Self(String id, String email, String name, String memberUrl, String memberPhotoUrl) {}
 
-    record Member(String id, String name, String email, String rsvp_id, Boolean isOrganizer, Boolean hasEnteredRaffle) {
+  record Member(
+      String id,
+      String name,
+      String email,
+      String rsvp_id,
+      Boolean isOrganizer,
+      Boolean hasEnteredRaffle) {}
 
-    }
+  MeResponse getMe();
 
-    MeResponse getMe() ;
+  String getMeInGroup();
 
-    String getMeInGroup() ;
+  String getMyGroups();
 
-    String getMyGroups() ;
+  // diese Methode kommt in Zukunft weg, jetzt fuer entwicklung ok.
+  String legacyQuery(String query);
 
-    // diese Methode kommt in Zukunft weg, jetzt fuer entwicklung ok.
-    String legacyQuery(String query) ;
-
-    String queryNew(String query) ;
+  String queryNew(String query);
 }

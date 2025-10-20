@@ -1,5 +1,8 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.events;
 
+import java.util.*;
+import java.util.stream.Collectors;
+
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
 import com.dominikdorn.javavienna.portal.usecase.event.DisplayEventListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.event.dto.EventListViewData;
@@ -13,87 +16,83 @@ import com.vaadin.flow.router.Route;
 import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 
-import java.util.*;
-import java.util.stream.Collectors;
-
 @Route(value = "events", layout = MainLayout.class)
 @PageTitle("Events")
 @AnonymousAllowed
 public class EventsView extends VerticalLayout {
 
-    private final DisplayEventListUseCase displayEventListUseCase;
+  private final DisplayEventListUseCase displayEventListUseCase;
 
-    public EventsView(DisplayEventListUseCase displayEventListUseCase) {
-        this.displayEventListUseCase = displayEventListUseCase;
-        
-        addClassName(LumoUtility.Padding.LARGE);
-        setSpacing(true);
-        setSizeFull();
-        
-        H2 title = new H2("Events");
-        title.addClassNames(LumoUtility.Margin.Bottom.MEDIUM, LumoUtility.Margin.Top.NONE);
-        add(title);
-        
-        loadAndDisplayEvents();
-    }
+  public EventsView(DisplayEventListUseCase displayEventListUseCase) {
+    this.displayEventListUseCase = displayEventListUseCase;
 
-    protected void loadAndDisplayEvents() {
-        // Get all events using the use case
-        EventListViewData viewData = displayEventListUseCase.execute(DisplayEventListUseCase.Input.all());
-        
-        // Group events by year
-        TreeMap<Integer, List<EventListItem>> eventsByYear = viewData.events().stream()
+    addClassName(LumoUtility.Padding.LARGE);
+    setSpacing(true);
+    setSizeFull();
+
+    H2 title = new H2("Events");
+    title.addClassNames(LumoUtility.Margin.Bottom.MEDIUM, LumoUtility.Margin.Top.NONE);
+    add(title);
+
+    loadAndDisplayEvents();
+  }
+
+  protected void loadAndDisplayEvents() {
+    // Get all events using the use case
+    EventListViewData viewData =
+        displayEventListUseCase.execute(DisplayEventListUseCase.Input.all());
+
+    // Group events by year
+    TreeMap<Integer, List<EventListItem>> eventsByYear =
+        viewData.events().stream()
             .filter(event -> event.startDateTime() != null)
-            .collect(Collectors.groupingBy(
-                event -> event.startDateTime().getYear(),
-                TreeMap::new,
-                Collectors.toList()
-            ));
-        
-        // Create sections for each year (newest year first)
-        eventsByYear.descendingMap().forEach((year, events) -> {
-            VerticalLayout yearSection = createYearSection(year, events);
-            add(yearSection);
-        });
+            .collect(
+                Collectors.groupingBy(
+                    event -> event.startDateTime().getYear(), TreeMap::new, Collectors.toList()));
+
+    // Create sections for each year (newest year first)
+    eventsByYear
+        .descendingMap()
+        .forEach(
+            (year, events) -> {
+              VerticalLayout yearSection = createYearSection(year, events);
+              add(yearSection);
+            });
+  }
+
+  private VerticalLayout createYearSection(Integer year, List<EventListItem> events) {
+    VerticalLayout section = new VerticalLayout();
+    section.setPadding(false);
+    section.setSpacing(true);
+    section.setWidthFull();
+
+    // Year headline
+    H3 yearTitle = new H3(String.valueOf(year));
+    yearTitle.addClassNames(
+        LumoUtility.Margin.Top.LARGE,
+        LumoUtility.Margin.Bottom.MEDIUM,
+        LumoUtility.FontSize.XLARGE);
+    section.add(yearTitle);
+
+    // Create rows of events (2-4 per row depending on screen size)
+    HorizontalLayout currentRow = null;
+    int eventsInRow = 0;
+
+    for (EventListItem event : events) {
+      if (currentRow == null || eventsInRow >= 3) {
+        currentRow = new HorizontalLayout();
+        currentRow.setWidthFull();
+        currentRow.setSpacing(true);
+        currentRow.addClassNames(LumoUtility.Margin.Bottom.MEDIUM, LumoUtility.Gap.MEDIUM);
+        section.add(currentRow);
+        eventsInRow = 0;
+      }
+
+      EventTileComponent tile = new EventTileComponent(event);
+      currentRow.add(tile);
+      eventsInRow++;
     }
-    
-    private VerticalLayout createYearSection(Integer year, List<EventListItem> events) {
-        VerticalLayout section = new VerticalLayout();
-        section.setPadding(false);
-        section.setSpacing(true);
-        section.setWidthFull();
-        
-        // Year headline
-        H3 yearTitle = new H3(String.valueOf(year));
-        yearTitle.addClassNames(
-            LumoUtility.Margin.Top.LARGE, 
-            LumoUtility.Margin.Bottom.MEDIUM,
-            LumoUtility.FontSize.XLARGE
-        );
-        section.add(yearTitle);
-        
-        // Create rows of events (2-4 per row depending on screen size)
-        HorizontalLayout currentRow = null;
-        int eventsInRow = 0;
-        
-        for (EventListItem event : events) {
-            if (currentRow == null || eventsInRow >= 3) {
-                currentRow = new HorizontalLayout();
-                currentRow.setWidthFull();
-                currentRow.setSpacing(true);
-                currentRow.addClassNames(
-                    LumoUtility.Margin.Bottom.MEDIUM,
-                    LumoUtility.Gap.MEDIUM
-                );
-                section.add(currentRow);
-                eventsInRow = 0;
-            }
-            
-            EventTileComponent tile = new EventTileComponent(event);
-            currentRow.add(tile);
-            eventsInRow++;
-        }
-        
-        return section;
-    }
+
+    return section;
+  }
 }

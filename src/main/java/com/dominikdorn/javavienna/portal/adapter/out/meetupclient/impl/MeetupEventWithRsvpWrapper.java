@@ -1,14 +1,15 @@
 package com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl;
 
+import java.time.OffsetDateTime;
+import java.util.List;
+
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MeetupEventWithRSVPs;
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MemberPhoto;
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.RSVP;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MeetupEventWithRSVPs;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MemberPhoto;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.RSVP;
-import java.time.OffsetDateTime;
-import java.util.List;
 
 public class MeetupEventWithRsvpWrapper {
   public EventData data;
@@ -43,9 +44,7 @@ public class MeetupEventWithRsvpWrapper {
     public RSVPWrapper rsvps;
 
     public MeetupEventWithRSVPs toRecord() {
-      List<RSVP> rsvpList = rsvps.edges.stream()
-          .map(edge -> edge.node.member.toRecord())
-          .toList();
+      List<RSVP> rsvpList = rsvps.edges.stream().map(edge -> edge.node.member.toRecord()).toList();
 
       return new MeetupEventWithRSVPs(id, token, title, dateTime, description, rsvpList);
     }

@@ -1,10 +1,10 @@
 package com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl;
 
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MeetupEvent;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MeetupEvent;
 
 public class GetEventWrapper {
   public static MeetupEvent parse(String body, ObjectMapper mapper) {

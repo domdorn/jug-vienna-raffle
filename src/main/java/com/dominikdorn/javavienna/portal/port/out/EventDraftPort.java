@@ -1,120 +1,76 @@
 package com.dominikdorn.javavienna.portal.port.out;
 
-import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
-
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Optional;
 
-/**
- * Port for EventDraft operations in the hexagonal architecture
- */
+import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
+
+/** Port for EventDraft operations in the hexagonal architecture */
 public interface EventDraftPort {
 
-    /**
-     * Get an event draft by ID
-     */
-    Optional<EventDraftRecord> getEventDraftById(Long id);
-    
-    /**
-     * Find an event draft by ID (alias for getEventDraftById)
-     */
-    default Optional<EventDraftRecord> findById(Long id) {
-        return getEventDraftById(id);
-    }
+  /** Get an event draft by ID */
+  Optional<EventDraftRecord> getEventDraftById(Long id);
 
-    /**
-     * Get all event drafts ordered by creation date (newest first)
-     */
-    List<EventDraftRecord> getAllEventDrafts();
+  /** Find an event draft by ID (alias for getEventDraftById) */
+  default Optional<EventDraftRecord> findById(Long id) {
+    return getEventDraftById(id);
+  }
 
-    /**
-     * Get event drafts by status
-     */
-    List<EventDraftRecord> getEventDraftsByStatus(EventDraftRecord.EventDraftStatus status);
+  /** Get all event drafts ordered by creation date (newest first) */
+  List<EventDraftRecord> getAllEventDrafts();
 
-    /**
-     * Get all published event drafts
-     */
-    List<EventDraftRecord> getPublishedEventDrafts();
+  /** Get event drafts by status */
+  List<EventDraftRecord> getEventDraftsByStatus(EventDraftRecord.EventDraftStatus status);
 
-    /**
-     * Get all unpublished drafts (DRAFT or READY_TO_PUBLISH)
-     */
-    List<EventDraftRecord> getUnpublishedEventDrafts();
+  /** Get all published event drafts */
+  List<EventDraftRecord> getPublishedEventDrafts();
 
-    /**
-     * Get event draft by Meetup event ID
-     */
-    Optional<EventDraftRecord> getEventDraftByMeetupEventId(String meetupEventId);
+  /** Get all unpublished drafts (DRAFT or READY_TO_PUBLISH) */
+  List<EventDraftRecord> getUnpublishedEventDrafts();
 
-    /**
-     * Get upcoming events (start date after now)
-     */
-    List<EventDraftRecord> getUpcomingEvents();
+  /** Get event draft by Meetup event ID */
+  Optional<EventDraftRecord> getEventDraftByMeetupEventId(String meetupEventId);
 
-    /**
-     * Get past events (start date before now)
-     */
-    List<EventDraftRecord> getPastEvents();
+  /** Get upcoming events (start date after now) */
+  List<EventDraftRecord> getUpcomingEvents();
 
-    /**
-     * Get drafts that are ready to publish
-     */
-    List<EventDraftRecord> getReadyToPublish();
+  /** Get past events (start date before now) */
+  List<EventDraftRecord> getPastEvents();
 
-    /**
-     * Get drafts that failed to publish
-     */
-    List<EventDraftRecord> getFailedToPublish();
+  /** Get drafts that are ready to publish */
+  List<EventDraftRecord> getReadyToPublish();
 
-    /**
-     * Search event drafts by title
-     */
-    List<EventDraftRecord> searchEventDraftsByTitle(String title);
+  /** Get drafts that failed to publish */
+  List<EventDraftRecord> getFailedToPublish();
 
-    /**
-     * Get events within a date range
-     */
-    List<EventDraftRecord> getEventDraftsBetween(OffsetDateTime start, OffsetDateTime end);
+  /** Search event drafts by title */
+  List<EventDraftRecord> searchEventDraftsByTitle(String title);
 
-    /**
-     * Save an event draft (create or update)
-     */
-    EventDraftRecord saveEventDraft(EventDraftRecord eventDraft);
+  /** Get events within a date range */
+  List<EventDraftRecord> getEventDraftsBetween(OffsetDateTime start, OffsetDateTime end);
 
-    /**
-     * Delete an event draft
-     */
-    void deleteEventDraft(Long id);
+  /** Save an event draft (create or update) */
+  EventDraftRecord saveEventDraft(EventDraftRecord eventDraft);
 
-    /**
-     * Mark event draft as ready to publish
-     */
-    EventDraftRecord markReadyToPublish(Long id);
+  /** Delete an event draft */
+  void deleteEventDraft(Long id);
 
-    /**
-     * Mark event draft as published with Meetup information
-     */
-    EventDraftRecord markAsPublished(Long id, String meetupEventId, String meetupEventUrl);
+  /** Mark event draft as ready to publish */
+  EventDraftRecord markReadyToPublish(Long id);
 
-    /**
-     * Mark event draft as failed to publish
-     */
-    EventDraftRecord markPublishFailed(Long id);
+  /** Mark event draft as published with Meetup information */
+  EventDraftRecord markAsPublished(Long id, String meetupEventId, String meetupEventUrl);
 
-    /**
-     * Check if an event draft exists with the given title and start date
-     */
-    boolean existsByTitleAndStartDateTime(String title, OffsetDateTime startDateTime);
+  /** Mark event draft as failed to publish */
+  EventDraftRecord markPublishFailed(Long id);
 
-    /**
-     * Count drafts by status
-     */
-    long countByStatus(EventDraftRecord.EventDraftStatus status);
+  /** Check if an event draft exists with the given title and start date */
+  boolean existsByTitleAndStartDateTime(String title, OffsetDateTime startDateTime);
 
-    /**
-     * Get recently updated drafts (within last N days)
-     */
-    List<EventDraftRecord> getRecentlyUpdated(int days);
+  /** Count drafts by status */
+  long countByStatus(EventDraftRecord.EventDraftStatus status);
+
+  /** Get recently updated drafts (within last N days) */
+  List<EventDraftRecord> getRecentlyUpdated(int days);
 }

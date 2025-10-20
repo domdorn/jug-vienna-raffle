@@ -8,22 +8,11 @@ public record CfpProposalAvailabilityRecord(
     Long cfpEventDateId,
     boolean isAvailable,
     String availabilityNotes,
-    OffsetDateTime createdAt
-) {
-    
-    public static CfpProposalAvailabilityRecord createNew(
-        Long cfpProposalId,
-        Long cfpEventDateId,
-        boolean isAvailable,
-        String availabilityNotes
-    ) {
-        return new CfpProposalAvailabilityRecord(
-            null,
-            cfpProposalId,
-            cfpEventDateId,
-            isAvailable,
-            availabilityNotes,
-            OffsetDateTime.now()
-        );
-    }
+    OffsetDateTime createdAt) {
+
+  public static CfpProposalAvailabilityRecord createNew(
+      Long cfpProposalId, Long cfpEventDateId, boolean isAvailable, String availabilityNotes) {
+    return new CfpProposalAvailabilityRecord(
+        null, cfpProposalId, cfpEventDateId, isAvailable, availabilityNotes, OffsetDateTime.now());
+  }
 }

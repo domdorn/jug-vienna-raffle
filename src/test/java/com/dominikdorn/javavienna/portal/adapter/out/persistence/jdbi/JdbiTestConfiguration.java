@@ -1,18 +1,17 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import javax.sql.DataSource;
+
 import org.jdbi.v3.core.Jdbi;
 import org.jdbi.v3.postgres.PostgresPlugin;
 import org.springframework.boot.test.context.TestConfiguration;
 import org.springframework.context.annotation.Bean;
 
-import javax.sql.DataSource;
-
 @TestConfiguration
 public class JdbiTestConfiguration {
-    
-    @Bean
-    public Jdbi testJdbi(DataSource dataSource) {
-        return Jdbi.create(dataSource)
-            .installPlugin(new PostgresPlugin());
-    }
+
+  @Bean
+  public Jdbi testJdbi(DataSource dataSource) {
+    return Jdbi.create(dataSource).installPlugin(new PostgresPlugin());
+  }
 }

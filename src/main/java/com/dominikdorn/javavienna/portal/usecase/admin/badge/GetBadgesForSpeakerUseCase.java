@@ -1,14 +1,12 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.badge;
 
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
-
 import java.util.List;
 
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
+
 public interface GetBadgesForSpeakerUseCase {
-    
-    List<SpeakerBadgeRecord> execute(Input input);
-    
-    record Input(
-        Long speakerId
-    ) {}
+
+  List<SpeakerBadgeRecord> execute(Input input);
+
+  record Input(Long speakerId) {}
 }

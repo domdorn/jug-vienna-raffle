@@ -1,14 +1,15 @@
 package com.dominikdorn.javavienna.portal.adapter.out.meetupclient;
 
-import com.dominikdorn.javavienna.portal.port.out.MeetupClientPort;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.mapper.MeetupApiToDomainMapper;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MeetupEventWithRSVPs;
-import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
-import com.dominikdorn.javavienna.portal.domain.model.EventRecordWithRSVPs;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.Collectors;
+
 import org.springframework.stereotype.Component;
+
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.mapper.MeetupApiToDomainMapper;
+import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
+import com.dominikdorn.javavienna.portal.domain.model.EventRecordWithRSVPs;
+import com.dominikdorn.javavienna.portal.port.out.MeetupClientPort;
 
 @Component
 public class MeetupAPIClientAdapter implements MeetupClientPort {
@@ -33,29 +34,31 @@ public class MeetupAPIClientAdapter implements MeetupClientPort {
 
   @Override
   public Optional<EventRecordWithRSVPs> getEventWithRSVPs(String meetupId) {
-    return client.getEventWithRSVPs(meetupId).map(v -> MeetupApiToDomainMapper.toEventRecordWithRSVPs(v));
+    return client
+        .getEventWithRSVPs(meetupId)
+        .map(v -> MeetupApiToDomainMapper.toEventRecordWithRSVPs(v));
   }
-  
+
   @Override
   public String getCurrentUser() {
     return client.getMe().toString();
   }
-  
+
   @Override
   public String getCurrentUserInGroup() {
     return client.getMeInGroup();
   }
-  
+
   @Override
   public String getCurrentUserGroups() {
     return client.getMyGroups();
   }
-  
+
   @Override
   public String executeLegacyQuery(String query) {
     return client.legacyQuery(query);
   }
-  
+
   @Override
   public String executeNewQuery(String query) {
     return client.queryNew(query);

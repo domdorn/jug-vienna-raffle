@@ -11,29 +11,27 @@ public record SponsorshipRecord(
     String sponsorshipLevel,
     String notes,
     LocalDateTime createdAt,
-    LocalDateTime updatedAt
-) {
-    public static SponsorshipRecord createNew(Long companyId, LocalDate fromDate, LocalDate toDate, 
-                                            String sponsorshipLevel, String notes) {
-        return new SponsorshipRecord(
-            null,
-            companyId,
-            fromDate,
-            toDate,
-            sponsorshipLevel,
-            notes,
-            LocalDateTime.now(),
-            LocalDateTime.now()
-        );
-    }
-    
-    public boolean isActive() {
-        LocalDate now = LocalDate.now();
-        return (fromDate == null || !fromDate.isAfter(now)) && 
-               (toDate == null || !toDate.isBefore(now));
-    }
-    
-    public boolean isPast() {
-        return toDate != null && toDate.isBefore(LocalDate.now());
-    }
+    LocalDateTime updatedAt) {
+  public static SponsorshipRecord createNew(
+      Long companyId, LocalDate fromDate, LocalDate toDate, String sponsorshipLevel, String notes) {
+    return new SponsorshipRecord(
+        null,
+        companyId,
+        fromDate,
+        toDate,
+        sponsorshipLevel,
+        notes,
+        LocalDateTime.now(),
+        LocalDateTime.now());
+  }
+
+  public boolean isActive() {
+    LocalDate now = LocalDate.now();
+    return (fromDate == null || !fromDate.isAfter(now))
+        && (toDate == null || !toDate.isBefore(now));
+  }
+
+  public boolean isPast() {
+    return toDate != null && toDate.isBefore(LocalDate.now());
+  }
 }

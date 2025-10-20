@@ -8,9 +8,8 @@ public record SpeakerBadgeRecord(
     String description,
     String iconUrl,
     LocalDateTime createdAt,
-    LocalDateTime updatedAt
-) {
-    public static SpeakerBadgeRecord createNew(String name, String description, String iconUrl) {
-        return new SpeakerBadgeRecord(null, name, description, iconUrl, null, null);
-    }
+    LocalDateTime updatedAt) {
+  public static SpeakerBadgeRecord createNew(String name, String description, String iconUrl) {
+    return new SpeakerBadgeRecord(null, name, description, iconUrl, null, null);
+  }
 }

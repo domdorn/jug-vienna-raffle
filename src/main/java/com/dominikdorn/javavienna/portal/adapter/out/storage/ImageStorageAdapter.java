@@ -1,16 +1,5 @@
 package com.dominikdorn.javavienna.portal.adapter.out.storage;
 
-import com.dominikdorn.javavienna.portal.domain.model.ImageRecord;
-import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
-import com.dominikdorn.javavienna.portal.port.out.ImagePort;
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
-import org.springframework.beans.factory.annotation.Value;
-import org.springframework.stereotype.Component;
-import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.multipart.MultipartFile;
-
-import javax.imageio.ImageIO;
 import java.awt.image.BufferedImage;
 import java.io.*;
 import java.nio.file.Files;
@@ -21,63 +10,80 @@ import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 
+import javax.imageio.ImageIO;
+
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
+
+import com.dominikdorn.javavienna.portal.domain.model.ImageRecord;
+import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
+import com.dominikdorn.javavienna.portal.port.out.ImagePort;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+
 /**
- * Adapter for handling image storage on the file system.
- * This adapter implements the ImageServicePort and manages both file storage
- * and database persistence through the ImagePort.
+ * Adapter for handling image storage on the file system. This adapter implements the
+ * ImageServicePort and manages both file storage and database persistence through the ImagePort.
  */
 @Component
 @Slf4j
 @RequiredArgsConstructor
 public class ImageStorageAdapter implements ImageServicePort {
 
-    private final ImagePort imagePort;
+  private final ImagePort imagePort;
 
-    @Value("${app.images.storage-path:./images}")
-    private String storageBasePath;
+  @Value("${app.images.storage-path:./images}")
+  private String storageBasePath;
 
-    @Value("${app.images.max-file-size:10485760}") // 10MB default
-    private Long maxFileSize;
+  @Value("${app.images.max-file-size:10485760}") // 10MB default
+  private Long maxFileSize;
 
-    @Override
-    @Transactional
-    public ImageRecord uploadImage(MultipartFile file, String uploadedBy) throws IOException {
-        validateFile(file);
-        return uploadImage(file.getInputStream(), file.getOriginalFilename(), file.getContentType(), uploadedBy);
+  @Override
+  @Transactional
+  public ImageRecord uploadImage(MultipartFile file, String uploadedBy) throws IOException {
+    validateFile(file);
+    return uploadImage(
+        file.getInputStream(), file.getOriginalFilename(), file.getContentType(), uploadedBy);
+  }
+
+  @Override
+  @Transactional
+  public ImageRecord uploadImage(
+      InputStream inputStream, String originalFilename, String contentType, String uploadedBy)
+      throws IOException {
+    UUID uuid = UUID.randomUUID();
+    String extension = getFileExtension(originalFilename);
+    String relativePath = generateRelativePath(uuid, extension);
+    Path absolutePath = Paths.get(storageBasePath, relativePath);
+
+    // Create directories if they don't exist
+    Files.createDirectories(absolutePath.getParent());
+
+    // Save file to disk
+    File tempFile = File.createTempFile("upload", extension);
+    try (FileOutputStream fos = new FileOutputStream(tempFile)) {
+      inputStream.transferTo(fos);
     }
 
-    @Override
-    @Transactional
-    public ImageRecord uploadImage(InputStream inputStream, String originalFilename, String contentType, String uploadedBy) throws IOException {
-        UUID uuid = UUID.randomUUID();
-        String extension = getFileExtension(originalFilename);
-        String relativePath = generateRelativePath(uuid, extension);
-        Path absolutePath = Paths.get(storageBasePath, relativePath);
+    // Get image dimensions
+    BufferedImage bufferedImage = ImageIO.read(tempFile);
+    if (bufferedImage == null) {
+      tempFile.delete();
+      throw new IllegalArgumentException("Invalid image file");
+    }
 
-        // Create directories if they don't exist
-        Files.createDirectories(absolutePath.getParent());
+    int width = bufferedImage.getWidth();
+    int height = bufferedImage.getHeight();
 
-        // Save file to disk
-        File tempFile = File.createTempFile("upload", extension);
-        try (FileOutputStream fos = new FileOutputStream(tempFile)) {
-            inputStream.transferTo(fos);
-        }
+    // Move temp file to final destination
+    Files.move(tempFile.toPath(), absolutePath, StandardCopyOption.REPLACE_EXISTING);
 
-        // Get image dimensions
-        BufferedImage bufferedImage = ImageIO.read(tempFile);
-        if (bufferedImage == null) {
-            tempFile.delete();
-            throw new IllegalArgumentException("Invalid image file");
-        }
-
-        int width = bufferedImage.getWidth();
-        int height = bufferedImage.getHeight();
-
-        // Move temp file to final destination
-        Files.move(tempFile.toPath(), absolutePath, StandardCopyOption.REPLACE_EXISTING);
-
-        // Create database entry through port
-        ImageRecord newImage = new ImageRecord(
+    // Create database entry through port
+    ImageRecord newImage =
+        new ImageRecord(
             null,
             uuid,
             originalFilename,
@@ -89,69 +95,78 @@ public class ImageStorageAdapter implements ImageServicePort {
             null,
             null,
             Instant.now(),
-            uploadedBy
-        );
+            uploadedBy);
 
-        return imagePort.save(newImage);
-    }
+    return imagePort.save(newImage);
+  }
 
-    @Override
-    public Optional<ImageRecord> findByUuid(UUID uuid) {
-        return imagePort.findByUuid(uuid);
-    }
+  @Override
+  public Optional<ImageRecord> findByUuid(UUID uuid) {
+    return imagePort.findByUuid(uuid);
+  }
 
-    @Override
-    public Optional<byte[]> getImageData(UUID uuid) throws IOException {
-        return imagePort.findByUuid(uuid)
-                .map(image -> {
-                    try {
-                        Path path = Paths.get(storageBasePath, image.relativePath());
-                        return Files.readAllBytes(path);
-                    } catch (IOException e) {
-                        log.error("Failed to read image file: {}", uuid, e);
-                        return null;
-                    }
-                })
-                .filter(data -> data != null);
-    }
+  @Override
+  public Optional<byte[]> getImageData(UUID uuid) throws IOException {
+    return imagePort
+        .findByUuid(uuid)
+        .map(
+            image -> {
+              try {
+                Path path = Paths.get(storageBasePath, image.relativePath());
+                return Files.readAllBytes(path);
+              } catch (IOException e) {
+                log.error("Failed to read image file: {}", uuid, e);
+                return null;
+              }
+            })
+        .filter(data -> data != null);
+  }
 
-    @Override
-    public Optional<InputStream> getImageStream(UUID uuid) throws IOException {
-        return imagePort.findByUuid(uuid)
-                .map(image -> {
-                    try {
-                        Path path = Paths.get(storageBasePath, image.relativePath());
-                        return (InputStream) new FileInputStream(path.toFile());
-                    } catch (IOException e) {
-                        log.error("Failed to open image stream: {}", uuid, e);
-                        return null;
-                    }
-                })
-                .filter(stream -> stream != null);
-    }
+  @Override
+  public Optional<InputStream> getImageStream(UUID uuid) throws IOException {
+    return imagePort
+        .findByUuid(uuid)
+        .map(
+            image -> {
+              try {
+                Path path = Paths.get(storageBasePath, image.relativePath());
+                return (InputStream) new FileInputStream(path.toFile());
+              } catch (IOException e) {
+                log.error("Failed to open image stream: {}", uuid, e);
+                return null;
+              }
+            })
+        .filter(stream -> stream != null);
+  }
 
-    @Override
-    @Transactional
-    public void deleteImage(UUID uuid) throws IOException {
-        imagePort.findByUuid(uuid).ifPresent(image -> {
-            try {
+  @Override
+  @Transactional
+  public void deleteImage(UUID uuid) throws IOException {
+    imagePort
+        .findByUuid(uuid)
+        .ifPresent(
+            image -> {
+              try {
                 Path path = Paths.get(storageBasePath, image.relativePath());
                 Files.deleteIfExists(path);
                 imagePort.deleteByUuid(uuid);
-            } catch (IOException e) {
+              } catch (IOException e) {
                 log.error("Failed to delete image file: {}", uuid, e);
                 throw new RuntimeException("Failed to delete image", e);
-            }
-        });
-    }
+              }
+            });
+  }
 
-    @Override
-    @Transactional
-    public ImageRecord updateImageMetadata(UUID uuid, String altText, String caption) {
-        ImageRecord existing = imagePort.findByUuid(uuid)
-                .orElseThrow(() -> new IllegalArgumentException("Image not found: " + uuid));
-        
-        ImageRecord updated = new ImageRecord(
+  @Override
+  @Transactional
+  public ImageRecord updateImageMetadata(UUID uuid, String altText, String caption) {
+    ImageRecord existing =
+        imagePort
+            .findByUuid(uuid)
+            .orElseThrow(() -> new IllegalArgumentException("Image not found: " + uuid));
+
+    ImageRecord updated =
+        new ImageRecord(
             existing.id(),
             existing.uuid(),
             existing.originalFilename(),
@@ -163,60 +178,59 @@ public class ImageStorageAdapter implements ImageServicePort {
             altText,
             caption,
             existing.uploadedAt(),
-            existing.uploadedBy()
-        );
-        
-        return imagePort.update(updated);
-    }
+            existing.uploadedBy());
 
-    @Override
-    public String getImagePath(UUID uuid) {
-        return imagePort.findByUuid(uuid)
-                .map(ImageRecord::relativePath)
-                .orElse(null);
-    }
+    return imagePort.update(updated);
+  }
 
-    private void validateFile(MultipartFile file) {
-        if (file.isEmpty()) {
-            throw new IllegalArgumentException("File is empty");
-        }
-        if (file.getSize() > maxFileSize) {
-            throw new IllegalArgumentException("File size exceeds maximum allowed size");
-        }
-        String contentType = file.getContentType();
-        if (contentType == null || !contentType.startsWith("image/")) {
-            throw new IllegalArgumentException("File must be an image");
-        }
-    }
+  @Override
+  public String getImagePath(UUID uuid) {
+    return imagePort.findByUuid(uuid).map(ImageRecord::relativePath).orElse(null);
+  }
 
-    private String getFileExtension(String filename) {
-        if (filename != null && filename.contains(".")) {
-            return filename.substring(filename.lastIndexOf(".")).toLowerCase();
-        }
-        return ".jpg"; // default extension
+  private void validateFile(MultipartFile file) {
+    if (file.isEmpty()) {
+      throw new IllegalArgumentException("File is empty");
     }
+    if (file.getSize() > maxFileSize) {
+      throw new IllegalArgumentException("File size exceeds maximum allowed size");
+    }
+    String contentType = file.getContentType();
+    if (contentType == null || !contentType.startsWith("image/")) {
+      throw new IllegalArgumentException("File must be an image");
+    }
+  }
 
-    private String generateRelativePath(UUID uuid, String extension) {
-        String uuidStr = uuid.toString();
-        return String.format("%s/%s/%s/%s%s",
-                uuidStr.substring(0, 1),
-                uuidStr.substring(0, 2),
-                uuidStr.substring(0, 3),
-                uuidStr,
-                extension);
+  private String getFileExtension(String filename) {
+    if (filename != null && filename.contains(".")) {
+      return filename.substring(filename.lastIndexOf(".")).toLowerCase();
     }
+    return ".jpg"; // default extension
+  }
 
-    @Override
-    @Transactional
-    public ImageRecord saveImage(InputStream inputStream, String filename, String contentType, long fileSize) throws IOException {
-        // Use the system user or current user for uploadedBy
-        String uploadedBy = "system";
-        return uploadImage(inputStream, filename, contentType, uploadedBy);
-    }
-    
-    @Override
-    public ImageRecord getImage(UUID uuid) throws IOException {
-        return findByUuid(uuid)
-                .orElseThrow(() -> new IOException("Image not found: " + uuid));
-    }
+  private String generateRelativePath(UUID uuid, String extension) {
+    String uuidStr = uuid.toString();
+    return String.format(
+        "%s/%s/%s/%s%s",
+        uuidStr.substring(0, 1),
+        uuidStr.substring(0, 2),
+        uuidStr.substring(0, 3),
+        uuidStr,
+        extension);
+  }
+
+  @Override
+  @Transactional
+  public ImageRecord saveImage(
+      InputStream inputStream, String filename, String contentType, long fileSize)
+      throws IOException {
+    // Use the system user or current user for uploadedBy
+    String uploadedBy = "system";
+    return uploadImage(inputStream, filename, contentType, uploadedBy);
+  }
+
+  @Override
+  public ImageRecord getImage(UUID uuid) throws IOException {
+    return findByUuid(uuid).orElseThrow(() -> new IOException("Image not found: " + uuid));
+  }
 }

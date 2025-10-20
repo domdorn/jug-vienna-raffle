@@ -1,21 +1,21 @@
 package com.dominikdorn.javavienna.portal.domain.exception;
 
-/**
- * Exception thrown when domain validation fails.
- */
+/** Exception thrown when domain validation fails. */
 public class ValidationException extends DomainException {
-    
-    public ValidationException(String message) {
-        super(ErrorCode.VALIDATION_ERROR, message);
-    }
-    
-    public ValidationException(String message, Throwable cause) {
-        super(ErrorCode.VALIDATION_ERROR, message, cause);
-    }
-    
-    public ValidationException(String field, String message) {
-        super(ErrorCode.VALIDATION_ERROR, String.format("Validation failed for field '%s': %s", field, message));
-        addContext("field", field);
-        addContext("error", message);
-    }
+
+  public ValidationException(String message) {
+    super(ErrorCode.VALIDATION_ERROR, message);
+  }
+
+  public ValidationException(String message, Throwable cause) {
+    super(ErrorCode.VALIDATION_ERROR, message, cause);
+  }
+
+  public ValidationException(String field, String message) {
+    super(
+        ErrorCode.VALIDATION_ERROR,
+        String.format("Validation failed for field '%s': %s", field, message));
+    addContext("field", field);
+    addContext("error", message);
+  }
 }

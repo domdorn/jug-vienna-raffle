@@ -1,5 +1,8 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin.components;
 
+import java.util.List;
+import java.util.function.Supplier;
+
 import com.dominikdorn.javavienna.portal.domain.model.PrizeFormRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
@@ -13,7 +16,6 @@ import com.vaadin.flow.component.datepicker.DatePicker;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.html.Div;
 import com.vaadin.flow.component.html.H4;
-import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.orderedlayout.HorizontalLayout;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.tabs.Tab;
@@ -23,9 +25,6 @@ import com.vaadin.flow.component.textfield.TextField;
 import com.vaadin.flow.data.binder.Binder;
 import com.vaadin.flow.function.SerializableConsumer;
 import com.vaadin.flow.theme.lumo.LumoUtility;
-
-import java.util.List;
-import java.util.function.Supplier;
 
 /**
  * Dialog component for creating and editing prizes This version uses PrizeFormRecord instead of JPA
@@ -52,7 +51,8 @@ public class PrizeFormDialog extends Dialog {
   private Supplier<List<PrizeRecord>> templatesSupplier;
   private Supplier<List<PrizeTemplateRecord>> prizeTemplateSupplier;
 
-  public PrizeFormDialog(SerializableConsumer<PrizeFormRecord> saveConsumer,
+  public PrizeFormDialog(
+      SerializableConsumer<PrizeFormRecord> saveConsumer,
       SerializableConsumer<Long> deleteConsumer) {
     super("Prize Dialog");
     this.saveConsumer = saveConsumer;
@@ -90,48 +90,43 @@ public class PrizeFormDialog extends Dialog {
         "Available placeholders: {{PRIZE_NAME}}, {{WINNER_NAME}}, {{RAFFLE_DATE}}, {{VOUCHER_CODE}}, {{VALID_UNTIL}}");
 
     useTemplateCheck = new Checkbox("Use Template");
-    useTemplateCheck.addValueChangeListener(e -> {
-      boolean useTemplate = e.getValue();
-      boolean usePrizeTemplate = prizeTemplateSupplier != null;
+    useTemplateCheck.addValueChangeListener(
+        e -> {
+          boolean useTemplate = e.getValue();
+          boolean usePrizeTemplate = prizeTemplateSupplier != null;
 
+          prizeTemplateComboBox.setVisible(useTemplate && usePrizeTemplate);
+          prizeTemplateComboBox.setEnabled(useTemplate && usePrizeTemplate);
 
-      prizeTemplateComboBox.setVisible(useTemplate && usePrizeTemplate);
-      prizeTemplateComboBox.setEnabled(useTemplate && usePrizeTemplate);
+          templateTextField.setEnabled(!useTemplate || isTemplateMode);
 
-      templateTextField.setEnabled(!useTemplate || isTemplateMode);
+          // Update the display based on selected template
+          if (useTemplate) {
+            if (usePrizeTemplate && prizeTemplateComboBox.getValue() != null) {
+              updateTemplateDisplay(prizeTemplateComboBox.getValue());
+            }
+          }
+        });
 
-      // Update the display based on selected template
-      if (useTemplate) {
-        if (usePrizeTemplate && prizeTemplateComboBox.getValue() != null) {
-          updateTemplateDisplay(prizeTemplateComboBox.getValue());
-        }
-      }
-    });
-
-    prizeTemplateComboBox.addValueChangeListener(e -> {
-      if (e.getValue() != null) {
-        updateTemplateDisplay(e.getValue());
-      }
-    });
+    prizeTemplateComboBox.addValueChangeListener(
+        e -> {
+          if (e.getValue() != null) {
+            updateTemplateDisplay(e.getValue());
+          }
+        });
 
     // Create tabs
     basicInfoTab = new Div();
     basicInfoTab.add(new VerticalLayout(nameField, descriptionField, winnerField));
 
     voucherTab = new Div();
-    voucherTab.add(new VerticalLayout(
-        new H4("Voucher Details"),
-        voucherCodeField,
-        validUntilField
-    ));
+    voucherTab.add(
+        new VerticalLayout(new H4("Voucher Details"), voucherCodeField, validUntilField));
 
     templateTab = new Div();
-    templateTab.add(new VerticalLayout(
-        useTemplateCheck,
-        prizeTemplateComboBox,
-        new H4("Template Text"),
-        templateTextField
-    ));
+    templateTab.add(
+        new VerticalLayout(
+            useTemplateCheck, prizeTemplateComboBox, new H4("Template Text"), templateTextField));
 
     Tab tab1 = new Tab("Basic Info");
     Tab tab2 = new Tab("Voucher Details");
@@ -139,16 +134,17 @@ public class PrizeFormDialog extends Dialog {
 
     Tabs tabs = new Tabs(tab1, tab2, tab3);
 
-    tabs.addSelectedChangeListener(event -> {
-      hideAllTabs();
-      if (event.getSelectedTab().equals(tab1)) {
-        basicInfoTab.setVisible(true);
-      } else if (event.getSelectedTab().equals(tab2)) {
-        voucherTab.setVisible(true);
-      } else {
-        templateTab.setVisible(true);
-      }
-    });
+    tabs.addSelectedChangeListener(
+        event -> {
+          hideAllTabs();
+          if (event.getSelectedTab().equals(tab1)) {
+            basicInfoTab.setVisible(true);
+          } else if (event.getSelectedTab().equals(tab2)) {
+            voucherTab.setVisible(true);
+          } else {
+            templateTab.setVisible(true);
+          }
+        });
 
     hideAllTabs();
     basicInfoTab.setVisible(true);
@@ -156,10 +152,18 @@ public class PrizeFormDialog extends Dialog {
     binder = new Binder<>(PrizeFormRecord.class);
 
     binder.forField(nameField).bind(PrizeFormRecord::name, PrizeFormRecord::withName);
-    binder.forField(descriptionField).bind(PrizeFormRecord::description, PrizeFormRecord::withDescription);
-    binder.forField(templateTextField).bind(PrizeFormRecord::templateText, PrizeFormRecord::withTemplateText);
-    binder.forField(voucherCodeField).bind(PrizeFormRecord::voucherCode, PrizeFormRecord::withVoucherCode);
-    binder.forField(validUntilField).bind(PrizeFormRecord::validUntil, PrizeFormRecord::withValidUntil);
+    binder
+        .forField(descriptionField)
+        .bind(PrizeFormRecord::description, PrizeFormRecord::withDescription);
+    binder
+        .forField(templateTextField)
+        .bind(PrizeFormRecord::templateText, PrizeFormRecord::withTemplateText);
+    binder
+        .forField(voucherCodeField)
+        .bind(PrizeFormRecord::voucherCode, PrizeFormRecord::withVoucherCode);
+    binder
+        .forField(validUntilField)
+        .bind(PrizeFormRecord::validUntil, PrizeFormRecord::withValidUntil);
     binder.forField(winnerField).bind(PrizeFormRecord::winnerName, PrizeFormRecord::withWinnerName);
 
     var cancelButton = new Button("Cancel", this::cancel);
@@ -171,13 +175,7 @@ public class PrizeFormDialog extends Dialog {
     buttonLayout.addClassName(LumoUtility.Padding.Top.LARGE);
 
     rootLayout = new VerticalLayout();
-    rootLayout.add(
-        tabs,
-        basicInfoTab,
-        voucherTab,
-        templateTab,
-        buttonLayout
-    );
+    rootLayout.add(tabs, basicInfoTab, voucherTab, templateTab, buttonLayout);
     rootLayout.setPadding(false);
     rootLayout.setSizeFull();
     add(rootLayout);
@@ -232,7 +230,6 @@ public class PrizeFormDialog extends Dialog {
   protected void onAttach(AttachEvent attachEvent) {
     super.onAttach(attachEvent);
 
-
     if (prizeTemplateSupplier != null) {
       prizeTemplateComboBox.setItems(prizeTemplateSupplier.get());
     }
@@ -266,8 +263,7 @@ public class PrizeFormDialog extends Dialog {
         templateTextField.getValue(),
         voucherCodeField.getValue(),
         validUntilField.getValue(),
-        winnerField.getValue()
-    );
+        winnerField.getValue());
   }
 
   private PrizeFormRecord originalForm;

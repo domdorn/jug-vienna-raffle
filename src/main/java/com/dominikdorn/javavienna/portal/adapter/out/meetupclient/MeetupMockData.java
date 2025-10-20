@@ -1,12 +1,13 @@
 package com.dominikdorn.javavienna.portal.adapter.out.meetupclient;
 
-import com.google.common.collect.ImmutableMap;
-
 import java.util.Map;
+
+import com.google.common.collect.ImmutableMap;
 
 public class MeetupMockData {
 
-    public final static String eventsDocument = """
+  public static final String eventsDocument =
+      """
                 query($urlname: String!) {
                     groupByUrlname(urlname: $urlname) {
                     	events {
@@ -23,7 +24,8 @@ public class MeetupMockData {
                   }
             """;
 
-    public final static String events = """
+  public static final String events =
+      """
                 {
                   "data": {
                     "groupByUrlname": {
@@ -72,7 +74,8 @@ public class MeetupMockData {
                 }
             """;
 
-    public final static String eventDocument = """
+  public static final String eventDocument =
+      """
                 query($id: ID!) {
                     event(id: $id) {
                     	id
@@ -84,7 +87,10 @@ public class MeetupMockData {
                   }
             """;
 
-    public final static Map<String, String> eventMap = ImmutableMap.of("305897200", """
+  public static final Map<String, String> eventMap =
+      ImmutableMap.of(
+          "305897200",
+          """
                 {
                   "data": {
                     "event": {
@@ -96,7 +102,9 @@ public class MeetupMockData {
                     }
                   }
                 }
-            """, "306898838", """
+            """,
+          "306898838",
+          """
                 {
                   "data": {
                     "event": {
@@ -108,7 +116,9 @@ public class MeetupMockData {
                     }
                   }
                 }
-            """, "305897255", """
+            """,
+          "305897255",
+          """
             {
               "data": {
                 "event": {
@@ -120,7 +130,9 @@ public class MeetupMockData {
                 }
               }
             }
-            """, "305897281", """
+            """,
+          "305897281",
+          """
             {
               "data": {
                 "event": {

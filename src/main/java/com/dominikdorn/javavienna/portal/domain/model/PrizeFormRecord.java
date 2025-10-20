@@ -13,16 +13,13 @@ public record PrizeFormRecord(
     String templateText,
     String voucherCode,
     LocalDate validUntil,
-    String winnerName
-) {
+    String winnerName) {
 
-  /**
-   * Create a new PrizeFormRecord from a PrizeRecord
-   */
+  /** Create a new PrizeFormRecord from a PrizeRecord */
   public static PrizeFormRecord fromPrizeRecord(PrizeRecord prizeRecord) {
-      if (prizeRecord == null) {
-          return null;
-      }
+    if (prizeRecord == null) {
+      return null;
+    }
 
     String winnerName = null;
     if (prizeRecord.winner() != null && prizeRecord.winner().member() != null) {
@@ -36,27 +33,20 @@ public record PrizeFormRecord(
         prizeRecord.templateText(),
         prizeRecord.voucherCode(),
         prizeRecord.validUntil(),
-        winnerName
-    );
+        winnerName);
   }
 
-  /**
-   * Create a simple form record with minimal details
-   */
+  /** Create a simple form record with minimal details */
   public static PrizeFormRecord simple(Long id, String name) {
     return new PrizeFormRecord(id, name, null, null, null, null, null);
   }
 
-  /**
-   * Create an empty form record
-   */
+  /** Create an empty form record */
   public static PrizeFormRecord empty() {
     return new PrizeFormRecord(null, "", "", null, null, null, null);
   }
 
-  /**
-   * Convert to a PrizeRecord
-   */
+  /** Convert to a PrizeRecord */
   public PrizeRecord toPrizeRecord(Long eventId) {
     return new PrizeRecord(
         this.id,
@@ -66,52 +56,77 @@ public record PrizeFormRecord(
         null, // No winner - winner is managed separately
         eventId,
         this.voucherCode,
-        this.validUntil
-    );
+        this.validUntil);
   }
 
-  /**
-   * Create a new form with updated name
-   */
+  /** Create a new form with updated name */
   public PrizeFormRecord withName(String name) {
-    return new PrizeFormRecord(this.id, name, this.description, this.templateText,
-        this.voucherCode, this.validUntil, this.winnerName);
+    return new PrizeFormRecord(
+        this.id,
+        name,
+        this.description,
+        this.templateText,
+        this.voucherCode,
+        this.validUntil,
+        this.winnerName);
   }
 
-  /**
-   * Create a new form with updated description
-   */
+  /** Create a new form with updated description */
   public PrizeFormRecord withDescription(String description) {
-    return new PrizeFormRecord(this.id, this.name, description, this.templateText,
-        this.voucherCode, this.validUntil, this.winnerName);
+    return new PrizeFormRecord(
+        this.id,
+        this.name,
+        description,
+        this.templateText,
+        this.voucherCode,
+        this.validUntil,
+        this.winnerName);
   }
 
-  /**
-   * Create a new form with updated template text
-   */
+  /** Create a new form with updated template text */
   public PrizeFormRecord withTemplateText(String templateText) {
-    return new PrizeFormRecord(this.id, this.name, this.description, templateText,
-        this.voucherCode, this.validUntil, this.winnerName);
+    return new PrizeFormRecord(
+        this.id,
+        this.name,
+        this.description,
+        templateText,
+        this.voucherCode,
+        this.validUntil,
+        this.winnerName);
   }
 
-  /**
-   * Create a new form with updated voucher code
-   */
+  /** Create a new form with updated voucher code */
   public PrizeFormRecord withVoucherCode(String voucherCode) {
-    return new PrizeFormRecord(this.id, this.name, this.description, this.templateText,
-        voucherCode, this.validUntil, this.winnerName);
+    return new PrizeFormRecord(
+        this.id,
+        this.name,
+        this.description,
+        this.templateText,
+        voucherCode,
+        this.validUntil,
+        this.winnerName);
   }
 
-  /**
-   * Create a new form with updated valid until date
-   */
+  /** Create a new form with updated valid until date */
   public PrizeFormRecord withValidUntil(LocalDate validUntil) {
-    return new PrizeFormRecord(this.id, this.name, this.description, this.templateText,
-        this.voucherCode, validUntil, this.winnerName);
+    return new PrizeFormRecord(
+        this.id,
+        this.name,
+        this.description,
+        this.templateText,
+        this.voucherCode,
+        validUntil,
+        this.winnerName);
   }
 
   public PrizeFormRecord withWinnerName(String winnerName) {
-    return new PrizeFormRecord(this.id, this.name, this.description, this.templateText,
-        this.voucherCode, this.validUntil, winnerName);
+    return new PrizeFormRecord(
+        this.id,
+        this.name,
+        this.description,
+        this.templateText,
+        this.voucherCode,
+        this.validUntil,
+        winnerName);
   }
 }

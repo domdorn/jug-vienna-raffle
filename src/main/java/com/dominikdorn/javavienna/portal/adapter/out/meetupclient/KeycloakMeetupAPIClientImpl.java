@@ -1,11 +1,9 @@
 package com.dominikdorn.javavienna.portal.adapter.out.meetupclient;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl.GetEventWrapper;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl.MeetupEventsWrapper;
+import java.util.HashSet;
+import java.util.Optional;
+import java.util.Set;
+
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.graphql.client.HttpSyncGraphQlClient;
 import org.springframework.security.core.Authentication;
@@ -14,11 +12,15 @@ import org.springframework.security.oauth2.client.OAuth2AuthorizedClient;
 import org.springframework.security.oauth2.client.OAuth2AuthorizedClientService;
 import org.springframework.security.oauth2.client.authentication.OAuth2AuthenticationToken;
 import org.springframework.web.client.RestClient;
-import lombok.extern.slf4j.Slf4j;
 
-import java.util.HashSet;
-import java.util.Optional;
-import java.util.Set;
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl.GetEventWrapper;
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl.MeetupEventWithRsvpWrapper;
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl.MeetupEventsWrapper;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
+
+import lombok.extern.slf4j.Slf4j;
 
 @Slf4j
 public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
@@ -30,15 +32,14 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
   public KeycloakMeetupAPIClientImpl(
       @Value("${keycloak.server-url}") String keycloakServerUrl,
       @Value("${keycloak.realm}") String keycloakRealm,
-      OAuth2AuthorizedClientService authorizedClientService
-  ) {
+      OAuth2AuthorizedClientService authorizedClientService) {
     this.authorizedClientService = authorizedClientService;
 
     String baseUrl = keycloakServerUrl + "/realms/" + keycloakRealm;
     this.restClient = RestClient.create(baseUrl);
-    this.httpSyncGraphQlClient = HttpSyncGraphQlClient.create(this.restClient.mutate()
-        .baseUrl(baseUrl + "/meetup-proxy/gql")
-        .build());
+    this.httpSyncGraphQlClient =
+        HttpSyncGraphQlClient.create(
+            this.restClient.mutate().baseUrl(baseUrl + "/meetup-proxy/gql").build());
   }
 
   private String getAccessToken() {
@@ -46,8 +47,8 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
 
     if (auth instanceof OAuth2AuthenticationToken oauth2Token) {
       String clientRegistrationId = oauth2Token.getAuthorizedClientRegistrationId();
-      OAuth2AuthorizedClient client = authorizedClientService.loadAuthorizedClient(
-          clientRegistrationId, oauth2Token.getName());
+      OAuth2AuthorizedClient client =
+          authorizedClientService.loadAuthorizedClient(clientRegistrationId, oauth2Token.getName());
 
       if (client != null && client.getAccessToken() != null) {
         return client.getAccessToken().getTokenValue();
@@ -57,13 +58,13 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
     throw new IllegalStateException("User is not authenticated with OAuth2 or token is missing.");
   }
 
-
-
-
   @Override
   public Optional<MeetupEvent> getEvent(String meetupEventId) {
-    var query = "query { event(id:\"" + meetupEventId + "\") { id dateTime title description eventType eventUrl status token }  }";
-    var body =   queryNew(query);
+    var query =
+        "query { event(id:\""
+            + meetupEventId
+            + "\") { id dateTime title description eventType eventUrl status token }  }";
+    var body = queryNew(query);
     try {
       ObjectMapper mapper = new ObjectMapper();
       mapper.registerModule(new JavaTimeModule());
@@ -78,7 +79,10 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
   @Override
   public Optional<MeetupEventWithRSVPs> getEventWithRSVPs(String meetupEventId) {
 
-    var query = "query { event(id:\"" + meetupEventId + "\") { id dateTime title description eventType eventUrl status token rsvps (first: 300) { edges { node { id isFirstEvent isHost member { id email gender memberUrl name state status username memberPhoto { baseUrl highResUrl id standardUrl thumbUrl }  }} }  }  }}";
+    var query =
+        "query { event(id:\""
+            + meetupEventId
+            + "\") { id dateTime title description eventType eventUrl status token rsvps (first: 300) { edges { node { id isFirstEvent isHost member { id email gender memberUrl name state status username memberPhoto { baseUrl highResUrl id standardUrl thumbUrl }  }} }  }  }}";
 
     var body = queryNew(query);
     log.debug("Meetup event with RSVPs response: {}", body);
@@ -98,42 +102,50 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
     Set<MeetupEvent> allEvents = new HashSet<>();
     ObjectMapper mapper = new ObjectMapper();
     mapper.registerModule(new JavaTimeModule());
-    
+
     String cursor = null;
     boolean hasNextPage = true;
     int pageCount = 0;
     final int MAX_PAGES = 50; // Safety limit to prevent infinite loops
-    
+
     while (hasNextPage && pageCount < MAX_PAGES) {
       String afterClause = cursor != null ? ", after: \"" + cursor + "\"" : "";
-      var query = "query { groupByUrlname (urlname: \"java-vienna\") { id events (first: 100" + afterClause + ", filter: { status: [ACTIVE, PAST] }) { edges { node { id token title dateTime description eventType eventUrl status }} pageInfo { hasNextPage endCursor } }  } }";
-      
+      var query =
+          "query { groupByUrlname (urlname: \"java-vienna\") { id events (first: 100"
+              + afterClause
+              + ", filter: { status: [ACTIVE, PAST] }) { edges { node { id token title dateTime description eventType eventUrl status }} pageInfo { hasNextPage endCursor } }  } }";
+
       var body = queryNew(query);
       try {
         MeetupEventsWrapper wrapper = mapper.readValue(body, MeetupEventsWrapper.class);
         Set<MeetupEvent> pageEvents = wrapper.getEvents();
         allEvents.addAll(pageEvents);
-        
+
         // Check pagination info
         hasNextPage = wrapper.hasNextPage();
         cursor = wrapper.getEndCursor();
         pageCount++;
-        
-        log.info("Fetched page {} with {} events. Total so far: {}. Has next page: {}", 
-                pageCount, pageEvents.size(), allEvents.size(), hasNextPage);
-        
+
+        log.info(
+            "Fetched page {} with {} events. Total so far: {}. Has next page: {}",
+            pageCount,
+            pageEvents.size(),
+            allEvents.size(),
+            hasNextPage);
+
         // If we got fewer events than requested, we're probably at the end
         if (pageEvents.size() < 100) {
           hasNextPage = false;
         }
-        
+
       } catch (JsonProcessingException e) {
         log.error("Error parsing events response for page {}", pageCount, e);
         break;
       }
     }
-    
-    log.info("Finished fetching events. Total pages: {}, Total events: {}", pageCount, allEvents.size());
+
+    log.info(
+        "Finished fetching events. Total pages: {}, Total events: {}", pageCount, allEvents.size());
     return allEvents;
   }
 
@@ -144,15 +156,10 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
      */
     String token = getAccessToken();
 
-    RestClient authClient = this.restClient.mutate()
-        .defaultHeader("Authorization", "Bearer " + token)
-        .build();
+    RestClient authClient =
+        this.restClient.mutate().defaultHeader("Authorization", "Bearer " + token).build();
 
-    return authClient
-        .get()
-        .uri("/meetup-proxy/me")
-        .retrieve()
-        .body(MeResponse.class);
+    return authClient.get().uri("/meetup-proxy/me").retrieve().body(MeResponse.class);
   }
 
   public String getMeInGroup() {
@@ -165,38 +172,27 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
      */
     String token = getAccessToken();
 
-    RestClient authClient = this.restClient.mutate()
-        .defaultHeader("Authorization", "Bearer " + token)
-        .build();
+    RestClient authClient =
+        this.restClient.mutate().defaultHeader("Authorization", "Bearer " + token).build();
 
-    return authClient
-        .get()
-        .uri("/meetup-proxy/me-in-group")
-        .retrieve()
-        .body(String.class);
+    return authClient.get().uri("/meetup-proxy/me-in-group").retrieve().body(String.class);
   }
 
   public String getMyGroups() {
     /*
 
-          return new GraphQLQuery(
-          "query { self { id memberships(filter: { status: [ACTIVE, LEADER], groupStatus: [PAID] }) { edges { node { id name urlname description isMember isOrganizer isPrimaryOrganizer membershipMetadata { preferences { name value booleanValue } } } } } } }"
-      );
+         return new GraphQLQuery(
+         "query { self { id memberships(filter: { status: [ACTIVE, LEADER], groupStatus: [PAID] }) { edges { node { id name urlname description isMember isOrganizer isPrimaryOrganizer membershipMetadata { preferences { name value booleanValue } } } } } } }"
+     );
 
-     */
+    */
     String token = getAccessToken();
 
-    RestClient authClient = this.restClient.mutate()
-        .defaultHeader("Authorization", "Bearer " + token)
-        .build();
+    RestClient authClient =
+        this.restClient.mutate().defaultHeader("Authorization", "Bearer " + token).build();
 
-    return authClient
-        .get()
-        .uri("/meetup-proxy/my-groups")
-        .retrieve()
-        .body(String.class);
+    return authClient.get().uri("/meetup-proxy/my-groups").retrieve().body(String.class);
   }
-
 
   public class GraphQLQuery {
 
@@ -215,9 +211,8 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
   public String legacyQuery(String query) {
     String token = getAccessToken();
 
-    RestClient authClient = this.restClient.mutate()
-        .defaultHeader("Authorization", "Bearer " + token)
-        .build();
+    RestClient authClient =
+        this.restClient.mutate().defaultHeader("Authorization", "Bearer " + token).build();
 
     query = query.replaceAll("\r\n", " ").replaceAll("\n", " ");
 
@@ -232,9 +227,8 @@ public class KeycloakMeetupAPIClientImpl implements MeetupAPIClient {
   @Override
   public String queryNew(String query) {
     String token = getAccessToken();
-    RestClient authClient = this.restClient.mutate()
-        .defaultHeader("Authorization", "Bearer " + token)
-        .build();
+    RestClient authClient =
+        this.restClient.mutate().defaultHeader("Authorization", "Bearer " + token).build();
     query = query.replaceAll("\r\n", " ").replaceAll("\n", " ");
 
     return authClient

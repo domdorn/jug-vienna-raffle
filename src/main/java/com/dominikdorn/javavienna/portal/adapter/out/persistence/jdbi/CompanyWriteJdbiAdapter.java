@@ -1,13 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
-import com.dominikdorn.javavienna.portal.application.service.DomainEventService;
-import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.DomainEventRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
-import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
-import org.jdbi.v3.core.Jdbi;
-import org.springframework.stereotype.Repository;
+import static com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi.JdbiTimestampHelper.*;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -17,23 +10,35 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
-import static com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi.JdbiTimestampHelper.*;
+import org.jdbi.v3.core.Jdbi;
+import org.springframework.stereotype.Repository;
+
+import com.dominikdorn.javavienna.portal.application.service.DomainEventService;
+import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
+import com.dominikdorn.javavienna.portal.domain.model.DomainEventRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
+import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
+import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 
 @Repository
 public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
-    
-    private final Jdbi jdbi;
-    private final DomainEventService domainEventService;
-    
-    public CompanyWriteJdbiAdapter(Jdbi jdbi, DomainEventService domainEventService) {
-        this.jdbi = jdbi;
-        this.domainEventService = domainEventService;
-    }
-    
-    @Override
-    public CompanyRecord save(CompanyRecord company) {
-        return jdbi.withHandle(handle -> {
-            Long generatedId = handle.createUpdate("""
+
+  private final Jdbi jdbi;
+  private final DomainEventService domainEventService;
+
+  public CompanyWriteJdbiAdapter(Jdbi jdbi, DomainEventService domainEventService) {
+    this.jdbi = jdbi;
+    this.domainEventService = domainEventService;
+  }
+
+  @Override
+  public CompanyRecord save(CompanyRecord company) {
+    return jdbi.withHandle(
+        handle -> {
+          Long generatedId =
+              handle
+                  .createUpdate(
+                      """
                 INSERT INTO company (
                     name, description, website_url, logo_url, logo_image_uuid,
                     created_at, updated_at
@@ -43,53 +48,56 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 )
                 RETURNING id
                 """)
-                .bind("name", company.name())
-                .bind("description", company.description())
-                .bind("websiteUrl", company.websiteUrl())
-                .bind("logoUrl", company.logoUrl())
-                .bind("logoImageUuid", company.logoImageUuid())
-                .bind("createdAt", toOffsetDateTime(company.createdAt()))
-                .bind("updatedAt", toOffsetDateTime(company.updatedAt()))
-                .executeAndReturnGeneratedKeys("id")
-                .mapTo(Long.class)
-                .one();
-            
-            CompanyRecord savedCompany = new CompanyRecord(
-                generatedId,
-                company.name(),
-                company.logoUrl(),
-                company.logoImageUuid(),
-                company.websiteUrl(),
-                company.description(),
-                company.createdAt(),
-                company.updatedAt()
-            );
-            
-            // Publish domain event
-            Map<String, Object> eventData = new java.util.HashMap<>();
-            eventData.put("companyId", generatedId);
-            eventData.put("name", company.name());
-            eventData.put("websiteUrl", company.websiteUrl());
-            eventData.put("description", company.description());
-            if (company.logoImageUuid() != null) {
-                eventData.put("logoImageUuid", company.logoImageUuid().toString());
-            }
-            
-            domainEventService.publishEvent(
-                DomainEventRecord.EventTypes.COMPANY_CREATED,
-                DomainEventRecord.AggregateTypes.COMPANY,
-                generatedId.toString(),
-                eventData
-            );
-            
-            return savedCompany;
+                  .bind("name", company.name())
+                  .bind("description", company.description())
+                  .bind("websiteUrl", company.websiteUrl())
+                  .bind("logoUrl", company.logoUrl())
+                  .bind("logoImageUuid", company.logoImageUuid())
+                  .bind("createdAt", toOffsetDateTime(company.createdAt()))
+                  .bind("updatedAt", toOffsetDateTime(company.updatedAt()))
+                  .executeAndReturnGeneratedKeys("id")
+                  .mapTo(Long.class)
+                  .one();
+
+          CompanyRecord savedCompany =
+              new CompanyRecord(
+                  generatedId,
+                  company.name(),
+                  company.logoUrl(),
+                  company.logoImageUuid(),
+                  company.websiteUrl(),
+                  company.description(),
+                  company.createdAt(),
+                  company.updatedAt());
+
+          // Publish domain event
+          Map<String, Object> eventData = new java.util.HashMap<>();
+          eventData.put("companyId", generatedId);
+          eventData.put("name", company.name());
+          eventData.put("websiteUrl", company.websiteUrl());
+          eventData.put("description", company.description());
+          if (company.logoImageUuid() != null) {
+            eventData.put("logoImageUuid", company.logoImageUuid().toString());
+          }
+
+          domainEventService.publishEvent(
+              DomainEventRecord.EventTypes.COMPANY_CREATED,
+              DomainEventRecord.AggregateTypes.COMPANY,
+              generatedId.toString(),
+              eventData);
+
+          return savedCompany;
         });
-    }
-    
-    @Override
-    public CompanyRecord update(CompanyRecord company) {
-        return jdbi.withHandle(handle -> {
-            int rowsUpdated = handle.createUpdate("""
+  }
+
+  @Override
+  public CompanyRecord update(CompanyRecord company) {
+    return jdbi.withHandle(
+        handle -> {
+          int rowsUpdated =
+              handle
+                  .createUpdate(
+                      """
                 UPDATE company SET
                     name = :name,
                     description = :description,
@@ -99,142 +107,156 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     updated_at = :updatedAt
                 WHERE id = :id
                 """)
-                .bind("id", company.id())
-                .bind("name", company.name())
-                .bind("description", company.description())
-                .bind("websiteUrl", company.websiteUrl())
-                .bind("logoUrl", company.logoUrl())
-                .bind("logoImageUuid", company.logoImageUuid())
-                .bind("updatedAt", now())
-                .execute();
-            
-            if (rowsUpdated == 0) {
-                throw new IllegalArgumentException("Company not found with id: " + company.id());
-            }
-            
-            CompanyRecord updatedCompany = new CompanyRecord(
-                company.id(),
-                company.name(),
-                company.logoUrl(),
-                company.logoImageUuid(),
-                company.websiteUrl(),
-                company.description(),
-                company.createdAt(),
-                LocalDateTime.now()
-            );
-            
-            // Publish domain event
-            Map<String, Object> eventData = Map.of(
-                "companyId", company.id(),
-                "name", company.name(),
-                "changes", Map.of(
-                    "name", company.name(),
-                    "description", company.description(),
-                    "websiteUrl", company.websiteUrl()
-                )
-            );
-            
-            domainEventService.publishEvent(
-                DomainEventRecord.EventTypes.COMPANY_UPDATED,
-                DomainEventRecord.AggregateTypes.COMPANY,
-                company.id().toString(),
-                eventData
-            );
-            
-            return updatedCompany;
+                  .bind("id", company.id())
+                  .bind("name", company.name())
+                  .bind("description", company.description())
+                  .bind("websiteUrl", company.websiteUrl())
+                  .bind("logoUrl", company.logoUrl())
+                  .bind("logoImageUuid", company.logoImageUuid())
+                  .bind("updatedAt", now())
+                  .execute();
+
+          if (rowsUpdated == 0) {
+            throw new IllegalArgumentException("Company not found with id: " + company.id());
+          }
+
+          CompanyRecord updatedCompany =
+              new CompanyRecord(
+                  company.id(),
+                  company.name(),
+                  company.logoUrl(),
+                  company.logoImageUuid(),
+                  company.websiteUrl(),
+                  company.description(),
+                  company.createdAt(),
+                  LocalDateTime.now());
+
+          // Publish domain event
+          Map<String, Object> eventData =
+              Map.of(
+                  "companyId", company.id(),
+                  "name", company.name(),
+                  "changes",
+                      Map.of(
+                          "name", company.name(),
+                          "description", company.description(),
+                          "websiteUrl", company.websiteUrl()));
+
+          domainEventService.publishEvent(
+              DomainEventRecord.EventTypes.COMPANY_UPDATED,
+              DomainEventRecord.AggregateTypes.COMPANY,
+              company.id().toString(),
+              eventData);
+
+          return updatedCompany;
         });
-    }
-    
-    @Override
-    public boolean deleteById(Long companyId) {
-        return jdbi.withHandle(handle -> {
-            int rowsDeleted = handle.createUpdate("DELETE FROM company WHERE id = :id")
-                .bind("id", companyId)
-                .execute();
-            return rowsDeleted > 0;
+  }
+
+  @Override
+  public boolean deleteById(Long companyId) {
+    return jdbi.withHandle(
+        handle -> {
+          int rowsDeleted =
+              handle
+                  .createUpdate("DELETE FROM company WHERE id = :id")
+                  .bind("id", companyId)
+                  .execute();
+          return rowsDeleted > 0;
         });
-    }
-    
-    @Override
-    public Optional<CompanyRecord> findByName(String name) {
-        return jdbi.withHandle(handle ->
-            handle.createQuery("""
+  }
+
+  @Override
+  public Optional<CompanyRecord> findByName(String name) {
+    return jdbi.withHandle(
+        handle ->
+            handle
+                .createQuery(
+                    """
                 SELECT id, name, logo_url, logo_image_uuid, website_url, description,
                        created_at, updated_at
                 FROM company
                 WHERE LOWER(name) = LOWER(:name)
                 """)
                 .bind("name", name)
-                .map((rs, ctx) -> new CompanyRecord(
-                    rs.getLong("id"),
-                    rs.getString("name"),
-                    rs.getString("logo_url"),
-                    rs.getObject("logo_image_uuid", UUID.class),
-                    rs.getString("website_url"),
-                    rs.getString("description"),
-                    getTimestamp(rs, "created_at"),
-                    getTimestamp(rs, "updated_at")
-                ))
-                .findOne()
-        );
-    }
-    
-    @Override
-    public Optional<CompanyRecord> findById(Long id) {
-        return jdbi.withHandle(handle ->
-            handle.createQuery("""
+                .map(
+                    (rs, ctx) ->
+                        new CompanyRecord(
+                            rs.getLong("id"),
+                            rs.getString("name"),
+                            rs.getString("logo_url"),
+                            rs.getObject("logo_image_uuid", UUID.class),
+                            rs.getString("website_url"),
+                            rs.getString("description"),
+                            getTimestamp(rs, "created_at"),
+                            getTimestamp(rs, "updated_at")))
+                .findOne());
+  }
+
+  @Override
+  public Optional<CompanyRecord> findById(Long id) {
+    return jdbi.withHandle(
+        handle ->
+            handle
+                .createQuery(
+                    """
                 SELECT id, name, logo_url, logo_image_uuid, website_url, description,
                        created_at, updated_at
                 FROM company
                 WHERE id = :id
                 """)
                 .bind("id", id)
-                .map((rs, ctx) -> new CompanyRecord(
-                    rs.getLong("id"),
-                    rs.getString("name"),
-                    rs.getString("logo_url"),
-                    rs.getObject("logo_image_uuid", UUID.class),
-                    rs.getString("website_url"),
-                    rs.getString("description"),
-                    getTimestamp(rs, "created_at"),
-                    getTimestamp(rs, "updated_at")
-                ))
-                .findOne()
-        );
-    }
-    
-    @Override
-    public List<CompanyRecord> findAll() {
-        return jdbi.withHandle(handle ->
-            handle.createQuery("""
+                .map(
+                    (rs, ctx) ->
+                        new CompanyRecord(
+                            rs.getLong("id"),
+                            rs.getString("name"),
+                            rs.getString("logo_url"),
+                            rs.getObject("logo_image_uuid", UUID.class),
+                            rs.getString("website_url"),
+                            rs.getString("description"),
+                            getTimestamp(rs, "created_at"),
+                            getTimestamp(rs, "updated_at")))
+                .findOne());
+  }
+
+  @Override
+  public List<CompanyRecord> findAll() {
+    return jdbi.withHandle(
+        handle ->
+            handle
+                .createQuery(
+                    """
                 SELECT id, name, logo_url, logo_image_uuid, website_url, description,
                        created_at, updated_at
                 FROM company
                 ORDER BY name
                 """)
-                .map((rs, ctx) -> new CompanyRecord(
-                    rs.getLong("id"),
-                    rs.getString("name"),
-                    rs.getString("logo_url"),
-                    rs.getObject("logo_image_uuid", UUID.class),
-                    rs.getString("website_url"),
-                    rs.getString("description"),
-                    getTimestamp(rs, "created_at"),
-                    getTimestamp(rs, "updated_at")
-                ))
-                .list()
-        );
+                .map(
+                    (rs, ctx) ->
+                        new CompanyRecord(
+                            rs.getLong("id"),
+                            rs.getString("name"),
+                            rs.getString("logo_url"),
+                            rs.getObject("logo_image_uuid", UUID.class),
+                            rs.getString("website_url"),
+                            rs.getString("description"),
+                            getTimestamp(rs, "created_at"),
+                            getTimestamp(rs, "updated_at")))
+                .list());
+  }
+
+  @Override
+  public List<CompanyRecord> findByNameContaining(String searchTerm) {
+    if (searchTerm == null || searchTerm.trim().isEmpty()) {
+      return findAll();
     }
-    
-    @Override
-    public List<CompanyRecord> findByNameContaining(String searchTerm) {
-        if (searchTerm == null || searchTerm.trim().isEmpty()) {
-            return findAll();
-        }
-        
-        String searchPattern = "%" + searchTerm.toLowerCase() + "%";
-        return jdbi.withHandle(handle ->
-            handle.createQuery("""
+
+    String searchPattern = "%" + searchTerm.toLowerCase() + "%";
+    return jdbi.withHandle(
+        handle ->
+            handle
+                .createQuery(
+                    """
                 SELECT id, name, logo_url, logo_image_uuid, website_url, description,
                        created_at, updated_at
                 FROM company
@@ -242,38 +264,43 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 ORDER BY name
                 """)
                 .bind("searchPattern", searchPattern)
-                .map((rs, ctx) -> new CompanyRecord(
-                    rs.getLong("id"),
-                    rs.getString("name"),
-                    rs.getString("logo_url"),
-                    rs.getObject("logo_image_uuid", UUID.class),
-                    rs.getString("website_url"),
-                    rs.getString("description"),
-                    getTimestamp(rs, "created_at"),
-                    getTimestamp(rs, "updated_at")
-                ))
-                .list()
-        );
-    }
-    
-    @Override
-    public boolean existsByName(String name) {
-        return jdbi.withHandle(handle ->
-            handle.createQuery("""
+                .map(
+                    (rs, ctx) ->
+                        new CompanyRecord(
+                            rs.getLong("id"),
+                            rs.getString("name"),
+                            rs.getString("logo_url"),
+                            rs.getObject("logo_image_uuid", UUID.class),
+                            rs.getString("website_url"),
+                            rs.getString("description"),
+                            getTimestamp(rs, "created_at"),
+                            getTimestamp(rs, "updated_at")))
+                .list());
+  }
+
+  @Override
+  public boolean existsByName(String name) {
+    return jdbi.withHandle(
+        handle ->
+            handle
+                .createQuery(
+                    """
                 SELECT COUNT(*) > 0
                 FROM company
                 WHERE LOWER(name) = LOWER(:name)
                 """)
                 .bind("name", name)
                 .mapTo(Boolean.class)
-                .one()
-        );
-    }
-    
-    @Override
-    public boolean existsByNameAndNotId(String name, Long excludeId) {
-        return jdbi.withHandle(handle ->
-            handle.createQuery("""
+                .one());
+  }
+
+  @Override
+  public boolean existsByNameAndNotId(String name, Long excludeId) {
+    return jdbi.withHandle(
+        handle ->
+            handle
+                .createQuery(
+                    """
                 SELECT COUNT(*) > 0
                 FROM company
                 WHERE LOWER(name) = LOWER(:name)
@@ -282,14 +309,16 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 .bind("name", name)
                 .bind("excludeId", excludeId)
                 .mapTo(Boolean.class)
-                .one()
-        );
-    }
-    
-    @Override
-    public List<SpeakerCompanyRecord> findSpeakerCompaniesBySpeakerId(Long speakerId) {
-        return jdbi.withHandle(handle ->
-            handle.createQuery("""
+                .one());
+  }
+
+  @Override
+  public List<SpeakerCompanyRecord> findSpeakerCompaniesBySpeakerId(Long speakerId) {
+    return jdbi.withHandle(
+        handle ->
+            handle
+                .createQuery(
+                    """
                 SELECT sc.id, sc.speaker_id, sc.company_id, sc.job_title, sc.is_current,
                        sc.start_date, sc.end_date, sc.created_at, sc.updated_at,
                        c.name as company_name, c.logo_url as company_logo_url,
@@ -301,25 +330,28 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 ORDER BY sc.start_date DESC NULLS LAST, c.name
                 """)
                 .bind("speakerId", speakerId)
-                .map((rs, ctx) -> new SpeakerCompanyRecord(
-                    rs.getLong("id"),
-                    rs.getLong("speaker_id"),
-                    rs.getLong("company_id"),
-                    rs.getObject("start_date", LocalDate.class),
-                    rs.getObject("end_date", LocalDate.class),
-                    rs.getString("job_title"),
-                    rs.getBoolean("is_current"),
-                    getTimestamp(rs, "created_at"),
-                    getTimestamp(rs, "updated_at")
-                ))
-                .list()
-        );
-    }
-    
-    @Override
-    public List<SpeakerCompanyRecord> findSpeakerCompaniesByCompanyId(Long companyId) {
-        return jdbi.withHandle(handle ->
-            handle.createQuery("""
+                .map(
+                    (rs, ctx) ->
+                        new SpeakerCompanyRecord(
+                            rs.getLong("id"),
+                            rs.getLong("speaker_id"),
+                            rs.getLong("company_id"),
+                            rs.getObject("start_date", LocalDate.class),
+                            rs.getObject("end_date", LocalDate.class),
+                            rs.getString("job_title"),
+                            rs.getBoolean("is_current"),
+                            getTimestamp(rs, "created_at"),
+                            getTimestamp(rs, "updated_at")))
+                .list());
+  }
+
+  @Override
+  public List<SpeakerCompanyRecord> findSpeakerCompaniesByCompanyId(Long companyId) {
+    return jdbi.withHandle(
+        handle ->
+            handle
+                .createQuery(
+                    """
                 SELECT sc.id, sc.speaker_id, sc.company_id, sc.job_title, sc.is_current,
                        sc.start_date, sc.end_date, sc.created_at, sc.updated_at,
                        c.name as company_name, c.logo_url as company_logo_url,
@@ -331,55 +363,64 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 ORDER BY sc.start_date DESC NULLS LAST
                 """)
                 .bind("companyId", companyId)
-                .map((rs, ctx) -> new SpeakerCompanyRecord(
-                    rs.getLong("id"),
-                    rs.getLong("speaker_id"),
-                    rs.getLong("company_id"),
-                    rs.getObject("start_date", LocalDate.class),
-                    rs.getObject("end_date", LocalDate.class),
-                    rs.getString("job_title"),
-                    rs.getBoolean("is_current"),
-                    getTimestamp(rs, "created_at"),
-                    getTimestamp(rs, "updated_at")
-                ))
-                .list()
-        );
-    }
-    
-    @Override
-    public void updateSpeakerCompanies(Long speakerId, List<Long> companyIds) {
-        jdbi.useTransaction(handle -> {
-            // First delete existing speaker companies
-            handle.createUpdate("DELETE FROM speaker_company WHERE speaker_id = :speakerId")
-                .bind("speakerId", speakerId)
-                .execute();
-            
-            // Then insert new companies if any
-            if (companyIds != null && !companyIds.isEmpty()) {
-                var batch = handle.prepareBatch("""
+                .map(
+                    (rs, ctx) ->
+                        new SpeakerCompanyRecord(
+                            rs.getLong("id"),
+                            rs.getLong("speaker_id"),
+                            rs.getLong("company_id"),
+                            rs.getObject("start_date", LocalDate.class),
+                            rs.getObject("end_date", LocalDate.class),
+                            rs.getString("job_title"),
+                            rs.getBoolean("is_current"),
+                            getTimestamp(rs, "created_at"),
+                            getTimestamp(rs, "updated_at")))
+                .list());
+  }
+
+  @Override
+  public void updateSpeakerCompanies(Long speakerId, List<Long> companyIds) {
+    jdbi.useTransaction(
+        handle -> {
+          // First delete existing speaker companies
+          handle
+              .createUpdate("DELETE FROM speaker_company WHERE speaker_id = :speakerId")
+              .bind("speakerId", speakerId)
+              .execute();
+
+          // Then insert new companies if any
+          if (companyIds != null && !companyIds.isEmpty()) {
+            var batch =
+                handle.prepareBatch(
+                    """
                     INSERT INTO speaker_company (speaker_id, company_id, created_at, updated_at)
                     VALUES (:speakerId, :companyId, :createdAt, :updatedAt)
                     """);
-                
-                OffsetDateTime now = now();
-                for (Long companyId : companyIds) {
-                    batch.bind("speakerId", speakerId)
-                         .bind("companyId", companyId)
-                         .bind("createdAt", now)
-                         .bind("updatedAt", now)
-                         .add();
-                }
-                batch.execute();
+
+            OffsetDateTime now = now();
+            for (Long companyId : companyIds) {
+              batch
+                  .bind("speakerId", speakerId)
+                  .bind("companyId", companyId)
+                  .bind("createdAt", now)
+                  .bind("updatedAt", now)
+                  .add();
             }
+            batch.execute();
+          }
         });
-    }
-    
-    @Override
-    public SpeakerCompanyRecord saveSpeakerCompany(SpeakerCompanyRecord speakerCompany) {
-        if (speakerCompany.id() == null) {
-            // Insert new
-            return jdbi.withHandle(handle -> {
-                Long generatedId = handle.createUpdate("""
+  }
+
+  @Override
+  public SpeakerCompanyRecord saveSpeakerCompany(SpeakerCompanyRecord speakerCompany) {
+    if (speakerCompany.id() == null) {
+      // Insert new
+      return jdbi.withHandle(
+          handle -> {
+            Long generatedId =
+                handle
+                    .createUpdate(
+                        """
                     INSERT INTO speaker_company (
                         speaker_id, company_id, start_date, end_date,
                         job_title, is_current, created_at, updated_at
@@ -400,8 +441,9 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     .executeAndReturnGeneratedKeys("id")
                     .mapTo(Long.class)
                     .one();
-                
-                SpeakerCompanyRecord savedRecord = new SpeakerCompanyRecord(
+
+            SpeakerCompanyRecord savedRecord =
+                new SpeakerCompanyRecord(
                     generatedId,
                     speakerCompany.speakerId(),
                     speakerCompany.companyId(),
@@ -410,33 +452,35 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     speakerCompany.jobTitle(),
                     speakerCompany.current(),
                     speakerCompany.createdAt(),
-                    speakerCompany.updatedAt()
-                );
-                
-                // Publish domain event
-                Map<String, Object> eventData = new java.util.HashMap<>();
-                eventData.put("speakerId", speakerCompany.speakerId());
-                eventData.put("companyId", speakerCompany.companyId());
-                eventData.put("jobTitle", speakerCompany.jobTitle());
-                eventData.put("isCurrent", speakerCompany.current());
-                eventData.put("startDate", speakerCompany.startDate().toString());
-                if (speakerCompany.endDate() != null) {
-                    eventData.put("endDate", speakerCompany.endDate().toString());
-                }
-                
-                domainEventService.publishEvent(
-                    DomainEventRecord.EventTypes.SPEAKER_ASSIGNED_TO_COMPANY,
-                    DomainEventRecord.AggregateTypes.SPEAKER,
-                    speakerCompany.speakerId().toString(),
-                    eventData
-                );
-                
-                return savedRecord;
-            });
-        } else {
-            // Update existing
-            return jdbi.withHandle(handle -> {
-                int rowsUpdated = handle.createUpdate("""
+                    speakerCompany.updatedAt());
+
+            // Publish domain event
+            Map<String, Object> eventData = new java.util.HashMap<>();
+            eventData.put("speakerId", speakerCompany.speakerId());
+            eventData.put("companyId", speakerCompany.companyId());
+            eventData.put("jobTitle", speakerCompany.jobTitle());
+            eventData.put("isCurrent", speakerCompany.current());
+            eventData.put("startDate", speakerCompany.startDate().toString());
+            if (speakerCompany.endDate() != null) {
+              eventData.put("endDate", speakerCompany.endDate().toString());
+            }
+
+            domainEventService.publishEvent(
+                DomainEventRecord.EventTypes.SPEAKER_ASSIGNED_TO_COMPANY,
+                DomainEventRecord.AggregateTypes.SPEAKER,
+                speakerCompany.speakerId().toString(),
+                eventData);
+
+            return savedRecord;
+          });
+    } else {
+      // Update existing
+      return jdbi.withHandle(
+          handle -> {
+            int rowsUpdated =
+                handle
+                    .createUpdate(
+                        """
                     UPDATE speaker_company SET
                         start_date = :startDate,
                         end_date = :endDate,
@@ -452,45 +496,53 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     .bind("isCurrent", speakerCompany.current())
                     .bind("updatedAt", now())
                     .execute();
-                
-                if (rowsUpdated == 0) {
-                    throw new IllegalArgumentException("Speaker-company relationship not found with id: " + speakerCompany.id());
-                }
-                
-                return new SpeakerCompanyRecord(
-                    speakerCompany.id(),
-                    speakerCompany.speakerId(),
-                    speakerCompany.companyId(),
-                    speakerCompany.startDate(),
-                    speakerCompany.endDate(),
-                    speakerCompany.jobTitle(),
-                    speakerCompany.current(),
-                    speakerCompany.createdAt(),
-                    LocalDateTime.now()
-                );
-            });
-        }
-    }
-    
-    @Override
-    public void deleteSpeakerCompany(Long speakerCompanyId) {
-        jdbi.withHandle(handle -> {
-            int rowsDeleted = handle.createUpdate("DELETE FROM speaker_company WHERE id = :id")
-                .bind("id", speakerCompanyId)
-                .execute();
-            
-            if (rowsDeleted == 0) {
-                throw new IllegalArgumentException("Speaker-company relationship not found with id: " + speakerCompanyId);
+
+            if (rowsUpdated == 0) {
+              throw new IllegalArgumentException(
+                  "Speaker-company relationship not found with id: " + speakerCompany.id());
             }
-            
-            return null;
-        });
+
+            return new SpeakerCompanyRecord(
+                speakerCompany.id(),
+                speakerCompany.speakerId(),
+                speakerCompany.companyId(),
+                speakerCompany.startDate(),
+                speakerCompany.endDate(),
+                speakerCompany.jobTitle(),
+                speakerCompany.current(),
+                speakerCompany.createdAt(),
+                LocalDateTime.now());
+          });
     }
-    
-    @Override
-    public Optional<SpeakerCompanyRecord> findCompanyBySpeakerIdAndDate(Long speakerId, LocalDate date) {
-        return jdbi.withHandle(handle ->
-            handle.createQuery("""
+  }
+
+  @Override
+  public void deleteSpeakerCompany(Long speakerCompanyId) {
+    jdbi.withHandle(
+        handle -> {
+          int rowsDeleted =
+              handle
+                  .createUpdate("DELETE FROM speaker_company WHERE id = :id")
+                  .bind("id", speakerCompanyId)
+                  .execute();
+
+          if (rowsDeleted == 0) {
+            throw new IllegalArgumentException(
+                "Speaker-company relationship not found with id: " + speakerCompanyId);
+          }
+
+          return null;
+        });
+  }
+
+  @Override
+  public Optional<SpeakerCompanyRecord> findCompanyBySpeakerIdAndDate(
+      Long speakerId, LocalDate date) {
+    return jdbi.withHandle(
+        handle ->
+            handle
+                .createQuery(
+                    """
                 SELECT sc.id, sc.speaker_id, sc.company_id, sc.job_title, sc.is_current,
                        sc.start_date, sc.end_date, sc.created_at, sc.updated_at
                 FROM speaker_company sc
@@ -502,25 +554,28 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 """)
                 .bind("speakerId", speakerId)
                 .bind("date", date)
-                .map((rs, ctx) -> new SpeakerCompanyRecord(
-                    rs.getLong("id"),
-                    rs.getLong("speaker_id"),
-                    rs.getLong("company_id"),
-                    rs.getObject("start_date", LocalDate.class),
-                    rs.getObject("end_date", LocalDate.class),
-                    rs.getString("job_title"),
-                    rs.getBoolean("is_current"),
-                    getTimestamp(rs, "created_at"),
-                    getTimestamp(rs, "updated_at")
-                ))
-                .findOne()
-        );
-    }
-    
-    @Override
-    public Optional<SpeakerCompanyRecord> findCurrentCompanyBySpeakerId(Long speakerId) {
-        return jdbi.withHandle(handle ->
-            handle.createQuery("""
+                .map(
+                    (rs, ctx) ->
+                        new SpeakerCompanyRecord(
+                            rs.getLong("id"),
+                            rs.getLong("speaker_id"),
+                            rs.getLong("company_id"),
+                            rs.getObject("start_date", LocalDate.class),
+                            rs.getObject("end_date", LocalDate.class),
+                            rs.getString("job_title"),
+                            rs.getBoolean("is_current"),
+                            getTimestamp(rs, "created_at"),
+                            getTimestamp(rs, "updated_at")))
+                .findOne());
+  }
+
+  @Override
+  public Optional<SpeakerCompanyRecord> findCurrentCompanyBySpeakerId(Long speakerId) {
+    return jdbi.withHandle(
+        handle ->
+            handle
+                .createQuery(
+                    """
                 SELECT sc.id, sc.speaker_id, sc.company_id, sc.job_title, sc.is_current,
                        sc.start_date, sc.end_date, sc.created_at, sc.updated_at
                 FROM speaker_company sc
@@ -530,25 +585,28 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 LIMIT 1
                 """)
                 .bind("speakerId", speakerId)
-                .map((rs, ctx) -> new SpeakerCompanyRecord(
-                    rs.getLong("id"),
-                    rs.getLong("speaker_id"),
-                    rs.getLong("company_id"),
-                    rs.getObject("start_date", LocalDate.class),
-                    rs.getObject("end_date", LocalDate.class),
-                    rs.getString("job_title"),
-                    rs.getBoolean("is_current"),
-                    getTimestamp(rs, "created_at"),
-                    getTimestamp(rs, "updated_at")
-                ))
-                .findOne()
-        );
-    }
-    
-    @Override
-    public List<SpeakerCompanyRecord> findCurrentSpeakersByCompanyId(Long companyId) {
-        return jdbi.withHandle(handle ->
-            handle.createQuery("""
+                .map(
+                    (rs, ctx) ->
+                        new SpeakerCompanyRecord(
+                            rs.getLong("id"),
+                            rs.getLong("speaker_id"),
+                            rs.getLong("company_id"),
+                            rs.getObject("start_date", LocalDate.class),
+                            rs.getObject("end_date", LocalDate.class),
+                            rs.getString("job_title"),
+                            rs.getBoolean("is_current"),
+                            getTimestamp(rs, "created_at"),
+                            getTimestamp(rs, "updated_at")))
+                .findOne());
+  }
+
+  @Override
+  public List<SpeakerCompanyRecord> findCurrentSpeakersByCompanyId(Long companyId) {
+    return jdbi.withHandle(
+        handle ->
+            handle
+                .createQuery(
+                    """
                 SELECT sc.id, sc.speaker_id, sc.company_id, sc.job_title, sc.is_current,
                        sc.start_date, sc.end_date, sc.created_at, sc.updated_at
                 FROM speaker_company sc
@@ -557,18 +615,18 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 ORDER BY sc.start_date DESC NULLS LAST
                 """)
                 .bind("companyId", companyId)
-                .map((rs, ctx) -> new SpeakerCompanyRecord(
-                    rs.getLong("id"),
-                    rs.getLong("speaker_id"),
-                    rs.getLong("company_id"),
-                    rs.getObject("start_date", LocalDate.class),
-                    rs.getObject("end_date", LocalDate.class),
-                    rs.getString("job_title"),
-                    rs.getBoolean("is_current"),
-                    getTimestamp(rs, "created_at"),
-                    getTimestamp(rs, "updated_at")
-                ))
-                .list()
-        );
-    }
+                .map(
+                    (rs, ctx) ->
+                        new SpeakerCompanyRecord(
+                            rs.getLong("id"),
+                            rs.getLong("speaker_id"),
+                            rs.getLong("company_id"),
+                            rs.getObject("start_date", LocalDate.class),
+                            rs.getObject("end_date", LocalDate.class),
+                            rs.getString("job_title"),
+                            rs.getBoolean("is_current"),
+                            getTimestamp(rs, "created_at"),
+                            getTimestamp(rs, "updated_at")))
+                .list());
+  }
 }

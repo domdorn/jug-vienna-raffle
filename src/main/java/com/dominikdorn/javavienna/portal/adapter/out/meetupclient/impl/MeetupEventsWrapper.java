@@ -1,15 +1,15 @@
 package com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
-import com.fasterxml.jackson.annotation.JsonProperty;
-
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MeetupEvent;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
+
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MeetupEvent;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 
 public class MeetupEventsWrapper {
 
@@ -24,6 +24,7 @@ public class MeetupEventsWrapper {
       throw new RuntimeException(e);
     }
   }
+
   @JsonProperty("data")
   private DataWrapper data;
 
@@ -34,13 +35,14 @@ public class MeetupEventsWrapper {
   }
 
   public boolean hasNextPage() {
-    return data.groupByUrlname.events.pageInfo != null && 
-           data.groupByUrlname.events.pageInfo.hasNextPage;
+    return data.groupByUrlname.events.pageInfo != null
+        && data.groupByUrlname.events.pageInfo.hasNextPage;
   }
 
   public String getEndCursor() {
-    return data.groupByUrlname.events.pageInfo != null ? 
-           data.groupByUrlname.events.pageInfo.endCursor : null;
+    return data.groupByUrlname.events.pageInfo != null
+        ? data.groupByUrlname.events.pageInfo.endCursor
+        : null;
   }
 
   private static class DataWrapper {
@@ -80,8 +82,8 @@ public class MeetupEventsWrapper {
 
     public MeetupEvent toRecord() {
 
-      //TODO: members needs to be fetched as well
-      return new MeetupEvent(id, token, title, dateTime, description ,eventUrl, status, Set.of());
+      // TODO: members needs to be fetched as well
+      return new MeetupEvent(id, token, title, dateTime, description, eventUrl, status, Set.of());
     }
   }
 }

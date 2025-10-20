@@ -2,16 +2,18 @@ package com.dominikdorn.javavienna.portal.adapter.out.meetupclient.impl;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MeetupEventWithRSVPs;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MemberPhoto;
-import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.RSVP;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.time.OffsetDateTime;
 import java.util.List;
+
 import org.junit.jupiter.api.Test;
+
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MeetupEventWithRSVPs;
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.MemberPhoto;
+import com.dominikdorn.javavienna.portal.adapter.out.meetupclient.MeetupAPIClient.RSVP;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
 public class MeetupEventWithRsvpWrapperTest {
 
@@ -19,7 +21,8 @@ public class MeetupEventWithRsvpWrapperTest {
   public void parse() throws Exception {
     ObjectMapper mapper = new ObjectMapper();
     mapper.registerModule(new JavaTimeModule());
-    String payload = new String(Files.readAllBytes(Paths.get("src/test/resources/getEventWithRSVP.json")));
+    String payload =
+        new String(Files.readAllBytes(Paths.get("src/test/resources/getEventWithRSVP.json")));
 
     MeetupEventWithRSVPs event = MeetupEventWithRsvpWrapper.parse(payload, mapper);
 
@@ -30,7 +33,9 @@ public class MeetupEventWithRsvpWrapperTest {
     assertEquals("000000001", event.token());
     assertEquals("Java on AWS Special", event.title());
     assertNotNull(event.dateTime());
-    assertTrue(event.dateTime().isAfter(OffsetDateTime.now().minusYears(1)), "Event date should be recent");
+    assertTrue(
+        event.dateTime().isAfter(OffsetDateTime.now().minusYears(1)),
+        "Event date should be recent");
     assertTrue(event.description().contains("Agenda"), "Description should contain 'Agenda'");
 
     // Check RSVPs
@@ -52,7 +57,9 @@ public class MeetupEventWithRsvpWrapperTest {
       if (rsvp.memberPhoto() != null) {
         MemberPhoto photo = rsvp.memberPhoto();
         assertNotNull(photo.id(), "Photo ID should not be null");
-        assertTrue(photo.highResUrl().contains("dummyimage.com"), "High-res URL should be a dummy image link");
+        assertTrue(
+            photo.highResUrl().contains("dummyimage.com"),
+            "High-res URL should be a dummy image link");
       }
     }
   }
