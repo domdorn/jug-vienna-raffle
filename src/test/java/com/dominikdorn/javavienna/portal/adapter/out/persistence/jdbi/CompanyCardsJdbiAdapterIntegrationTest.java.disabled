@@ -1,14 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
-import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
-import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
-import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
-import com.dominikdorn.javavienna.portal.port.out.CompanyCardsQueryPort;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
-import org.springframework.beans.factory.annotation.Autowired;
+import static org.assertj.core.api.Assertions.assertThat;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -16,371 +8,735 @@ import java.time.LocalTime;
 import java.util.List;
 import java.util.UUID;
 
-import static org.assertj.core.api.Assertions.assertThat;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+
+import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
+import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
+import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
+import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.port.out.CompanyCardsQueryPort;
 
 class CompanyCardsJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
-    
-    @Autowired
-    private CompanyCardsJdbiAdapter companyCardsAdapter;
-    
-    @Autowired
-    private CompanyWriteJdbiAdapter companyAdapter;
-    
-    @Autowired
-    private SpeakerWriteJdbiAdapter speakerAdapter;
-    
-    @Autowired
-    private EventWriteJdbiAdapter eventAdapter;
-    
-    @Autowired
-    private TalkWriteJdbiAdapter talkAdapter;
-    
-    @Autowired
-    private SponsorshipJdbiAdapter sponsorshipAdapter;
-    
-    @BeforeEach
-    void setUp() {
-        clearDatabase();
-    }
-    
-    @Test
-    void findAllCompaniesWithSpeakersAndStats_shouldReturnCompleteCompanyCards() {
-        // Given
-        UUID logoUuid = UUID.randomUUID();
-        CompanyRecord techCorp = companyAdapter.save(new CompanyRecord(
-            null, "Tech Corp", "https://techcorp.com/logo.png", logoUuid,
-            "https://techcorp.com", "Leading technology company",
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        CompanyRecord cloudInc = companyAdapter.save(new CompanyRecord(
-            null, "Cloud Inc", null, null, "https://cloudinc.com", 
-            "Cloud services provider", LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // Create speakers
-        SpeakerRecord john = speakerAdapter.save(new SpeakerRecord(
-            null, "John Doe", "john@techcorp.com", "Senior Developer", "Java expert",
-            null, null, null, null, null, null, null, true,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        SpeakerRecord jane = speakerAdapter.save(new SpeakerRecord(
-            null, "Jane Smith", "jane@techcorp.com", "Tech Lead", "Architecture expert",
-            null, null, null, null, null, null, null, true,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        SpeakerRecord bob = speakerAdapter.save(new SpeakerRecord(
-            null, "Bob Wilson", "bob@cloudinc.com", "DevOps Engineer", "K8s specialist",
-            null, null, null, null, null, null, null, true,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // Inactive speaker
-        SpeakerRecord inactive = speakerAdapter.save(new SpeakerRecord(
-            null, "Inactive Guy", "inactive@techcorp.com", "Former Developer", "Retired",
-            null, null, null, null, null, null, null, false,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // Set current company relationships
-        companyAdapter.saveSpeakerCompany(new SpeakerCompanyRecord(
-            null, john.id(), techCorp.id(), LocalDate.now().minusYears(2),
-            null, "Senior Developer", true, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        companyAdapter.saveSpeakerCompany(new SpeakerCompanyRecord(
-            null, jane.id(), techCorp.id(), LocalDate.now().minusYears(1),
-            null, "Tech Lead", true, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        companyAdapter.saveSpeakerCompany(new SpeakerCompanyRecord(
-            null, bob.id(), cloudInc.id(), LocalDate.now().minusMonths(6),
-            null, "DevOps Engineer", true, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        companyAdapter.saveSpeakerCompany(new SpeakerCompanyRecord(
-            null, inactive.id(), techCorp.id(), LocalDate.now().minusYears(3),
-            null, "Developer", true, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // Create events and talks
-        EventRecord event1 = eventAdapter.save(new EventRecord(
-            null, "Java Meetup", "Monthly meetup", LocalDate.now().minusDays(30),
-            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/java",
-            "online", null, EventRecord.VenueType.ONLINE,
-            EventRecord.EventStatus.COMPLETED, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        EventRecord event2 = eventAdapter.save(new EventRecord(
-            null, "Cloud Conference", "Annual conference", LocalDate.now().minusDays(60),
-            LocalTime.of(9, 0), LocalTime.of(18, 0), "https://meetup.com/cloud",
-            "online", null, EventRecord.VenueType.ONLINE,
-            EventRecord.EventStatus.COMPLETED, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // John has 2 talks
-        talkAdapter.save(new TalkRecord(null, "Spring Boot Best Practices", "Talk 1", 45, 1,
-            List.of(john.id()), "en", "en", LocalDateTime.now(), LocalDateTime.now(), List.of()
-        ), event1.id());
-        
-        talkAdapter.save(new TalkRecord(null, "Microservices with Spring", "Talk 2", 60, 1,
-            List.of(john.id()), "en", "en", LocalDateTime.now(), LocalDateTime.now(), List.of()
-        ), event2.id());
-        
-        // Jane has 1 talk
-        talkAdapter.save(new TalkRecord(null, "Software Architecture", "Talk 3", 45, 2,
-            List.of(jane.id()), "en", "en", LocalDateTime.now(), LocalDateTime.now(), List.of()
-        ), event1.id());
-        
-        // Bob has 1 talk
-        talkAdapter.save(new TalkRecord(null, "Kubernetes in Production", "Talk 4", 30, 1,
-            List.of(bob.id()), "en", "en", LocalDateTime.now(), LocalDateTime.now(), List.of()
-        ), event2.id());
-        
-        // Create sponsorships
-        sponsorshipAdapter.createSponsorship(techCorp.id(), LocalDate.now().minusMonths(1),
-            LocalDate.now().plusMonths(11), "GOLD", "Annual sponsorship");
-        
-        sponsorshipAdapter.createSponsorship(cloudInc.id(), LocalDate.now().minusYears(2),
-            LocalDate.now().minusMonths(6), "SILVER", "Past sponsorship");
-        
-        // When
-        List<CompanyCardsQueryPort.CompanyCard> cards = companyCardsAdapter.findAllCompaniesWithSpeakersAndStats();
-        
-        // Then
-        assertThat(cards).hasSize(2);
-        
-        // Check Tech Corp
-        CompanyCardsQueryPort.CompanyCard techCorpCard = cards.stream()
-            .filter(c -> c.name().equals("Tech Corp"))
-            .findFirst()
-            .orElseThrow();
-        
-        assertThat(techCorpCard.logoUrl()).isEqualTo("https://techcorp.com/logo.png");
-        assertThat(techCorpCard.logoImageUuid()).isEqualTo(logoUuid);
-        assertThat(techCorpCard.websiteUrl()).isEqualTo("https://techcorp.com");
-        assertThat(techCorpCard.description()).isEqualTo("Leading technology company");
-        assertThat(techCorpCard.currentSponsor()).isTrue();
-        assertThat(techCorpCard.pastSponsor()).isTrue();
-        assertThat(techCorpCard.currentSpeakers()).hasSize(2); // Only active speakers
-        assertThat(techCorpCard.totalTalkCount()).isEqualTo(3); // John's 2 + Jane's 1
-        
-        // Check current speakers for Tech Corp
-        assertThat(techCorpCard.currentSpeakers())
-            .extracting(CompanyCardsQueryPort.CurrentSpeaker::speakerName)
-            .containsExactlyInAnyOrder("John Doe", "Jane Smith");
-        
-        CompanyCardsQueryPort.CurrentSpeaker johnSpeaker = techCorpCard.currentSpeakers().stream()
+
+  @Autowired private CompanyCardsJdbiAdapter companyCardsAdapter;
+
+  @Autowired private CompanyWriteJdbiAdapter companyAdapter;
+
+  @Autowired private SpeakerWriteJdbiAdapter speakerAdapter;
+
+  @Autowired private EventDraftJdbiAdapter eventAdapter;
+
+  @Autowired private TalkWriteJdbiAdapter talkAdapter;
+
+  @Autowired private SponsorshipJdbiAdapter sponsorshipAdapter;
+
+  @BeforeEach
+  void setUp() {
+    clearDatabase();
+  }
+
+  @Test
+  void findAllCompaniesWithSpeakersAndStats_shouldReturnCompleteCompanyCards() {
+    // Given
+    UUID logoUuid = UUID.randomUUID();
+    CompanyRecord techCorp =
+        companyAdapter.save(
+            new CompanyRecord(
+                null,
+                "Tech Corp",
+                "https://techcorp.com/logo.png",
+                logoUuid,
+                "https://techcorp.com",
+                "Leading technology company",
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    CompanyRecord cloudInc =
+        companyAdapter.save(
+            new CompanyRecord(
+                null,
+                "Cloud Inc",
+                null,
+                null,
+                "https://cloudinc.com",
+                "Cloud services provider",
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    // Create speakers
+    SpeakerRecord john =
+        speakerAdapter.save(
+            new SpeakerRecord(
+                null,
+                "John Doe",
+                "john@techcorp.com",
+                "Senior Developer",
+                "Java expert",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    SpeakerRecord jane =
+        speakerAdapter.save(
+            new SpeakerRecord(
+                null,
+                "Jane Smith",
+                "jane@techcorp.com",
+                "Tech Lead",
+                "Architecture expert",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    SpeakerRecord bob =
+        speakerAdapter.save(
+            new SpeakerRecord(
+                null,
+                "Bob Wilson",
+                "bob@cloudinc.com",
+                "DevOps Engineer",
+                "K8s specialist",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    // Inactive speaker
+    SpeakerRecord inactive =
+        speakerAdapter.save(
+            new SpeakerRecord(
+                null,
+                "Inactive Guy",
+                "inactive@techcorp.com",
+                "Former Developer",
+                "Retired",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                false,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    // Set current company relationships
+    companyAdapter.saveSpeakerCompany(
+        new SpeakerCompanyRecord(
+            null,
+            john.id(),
+            techCorp.id(),
+            LocalDate.now().minusYears(2),
+            null,
+            "Senior Developer",
+            true,
+            LocalDateTime.now(),
+            LocalDateTime.now()));
+
+    companyAdapter.saveSpeakerCompany(
+        new SpeakerCompanyRecord(
+            null,
+            jane.id(),
+            techCorp.id(),
+            LocalDate.now().minusYears(1),
+            null,
+            "Tech Lead",
+            true,
+            LocalDateTime.now(),
+            LocalDateTime.now()));
+
+    companyAdapter.saveSpeakerCompany(
+        new SpeakerCompanyRecord(
+            null,
+            bob.id(),
+            cloudInc.id(),
+            LocalDate.now().minusMonths(6),
+            null,
+            "DevOps Engineer",
+            true,
+            LocalDateTime.now(),
+            LocalDateTime.now()));
+
+    companyAdapter.saveSpeakerCompany(
+        new SpeakerCompanyRecord(
+            null,
+            inactive.id(),
+            techCorp.id(),
+            LocalDate.now().minusYears(3),
+            null,
+            "Developer",
+            true,
+            LocalDateTime.now(),
+            LocalDateTime.now()));
+
+    // Create events and talks
+    EventRecord event1 =
+        eventAdapter.save(
+            new EventRecord(
+                null,
+                "Java Meetup",
+                "Monthly meetup",
+                LocalDate.now().minusDays(30),
+                LocalTime.of(18, 0),
+                LocalTime.of(21, 0),
+                "https://meetup.com/java",
+                "online",
+                null,
+                EventRecord.VenueType.ONLINE,
+                EventRecord.EventStatus.COMPLETED,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    EventRecord event2 =
+        eventAdapter.save(
+            new EventRecord(
+                null,
+                "Cloud Conference",
+                "Annual conference",
+                LocalDate.now().minusDays(60),
+                LocalTime.of(9, 0),
+                LocalTime.of(18, 0),
+                "https://meetup.com/cloud",
+                "online",
+                null,
+                EventRecord.VenueType.ONLINE,
+                EventRecord.EventStatus.COMPLETED,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    // John has 2 talks
+    talkAdapter.save(
+        new TalkRecord(
+            null,
+            "Spring Boot Best Practices",
+            "Talk 1",
+            45,
+            1,
+            List.of(john.id()),
+            "en",
+            "en",
+            LocalDateTime.now(),
+            LocalDateTime.now(),
+            List.of()),
+        event1.id());
+
+    talkAdapter.save(
+        new TalkRecord(
+            null,
+            "Microservices with Spring",
+            "Talk 2",
+            60,
+            1,
+            List.of(john.id()),
+            "en",
+            "en",
+            LocalDateTime.now(),
+            LocalDateTime.now(),
+            List.of()),
+        event2.id());
+
+    // Jane has 1 talk
+    talkAdapter.save(
+        new TalkRecord(
+            null,
+            "Software Architecture",
+            "Talk 3",
+            45,
+            2,
+            List.of(jane.id()),
+            "en",
+            "en",
+            LocalDateTime.now(),
+            LocalDateTime.now(),
+            List.of()),
+        event1.id());
+
+    // Bob has 1 talk
+    talkAdapter.save(
+        new TalkRecord(
+            null,
+            "Kubernetes in Production",
+            "Talk 4",
+            30,
+            1,
+            List.of(bob.id()),
+            "en",
+            "en",
+            LocalDateTime.now(),
+            LocalDateTime.now(),
+            List.of()),
+        event2.id());
+
+    // Create sponsorships
+    sponsorshipAdapter.createSponsorship(
+        techCorp.id(),
+        LocalDate.now().minusMonths(1),
+        LocalDate.now().plusMonths(11),
+        "GOLD",
+        "Annual sponsorship");
+
+    sponsorshipAdapter.createSponsorship(
+        cloudInc.id(),
+        LocalDate.now().minusYears(2),
+        LocalDate.now().minusMonths(6),
+        "SILVER",
+        "Past sponsorship");
+
+    // When
+    List<CompanyCardsQueryPort.CompanyCard> cards =
+        companyCardsAdapter.findAllCompaniesWithSpeakersAndStats();
+
+    // Then
+    assertThat(cards).hasSize(2);
+
+    // Check Tech Corp
+    CompanyCardsQueryPort.CompanyCard techCorpCard =
+        cards.stream().filter(c -> c.name().equals("Tech Corp")).findFirst().orElseThrow();
+
+    assertThat(techCorpCard.logoUrl()).isEqualTo("https://techcorp.com/logo.png");
+    assertThat(techCorpCard.logoImageUuid()).isEqualTo(logoUuid);
+    assertThat(techCorpCard.websiteUrl()).isEqualTo("https://techcorp.com");
+    assertThat(techCorpCard.description()).isEqualTo("Leading technology company");
+    assertThat(techCorpCard.currentSponsor()).isTrue();
+    assertThat(techCorpCard.pastSponsor()).isTrue();
+    assertThat(techCorpCard.currentSpeakers()).hasSize(2); // Only active speakers
+    assertThat(techCorpCard.totalTalkCount()).isEqualTo(3); // John's 2 + Jane's 1
+
+    // Check current speakers for Tech Corp
+    assertThat(techCorpCard.currentSpeakers())
+        .extracting(CompanyCardsQueryPort.CurrentSpeaker::speakerName)
+        .containsExactlyInAnyOrder("John Doe", "Jane Smith");
+
+    CompanyCardsQueryPort.CurrentSpeaker johnSpeaker =
+        techCorpCard.currentSpeakers().stream()
             .filter(s -> s.speakerName().equals("John Doe"))
             .findFirst()
             .orElseThrow();
-        assertThat(johnSpeaker.jobTitle()).isEqualTo("Senior Developer");
-        assertThat(johnSpeaker.talkCount()).isEqualTo(2);
-        
-        // Check Cloud Inc
-        CompanyCardsQueryPort.CompanyCard cloudIncCard = cards.stream()
-            .filter(c -> c.name().equals("Cloud Inc"))
-            .findFirst()
-            .orElseThrow();
-        
-        assertThat(cloudIncCard.currentSponsor()).isFalse();
-        assertThat(cloudIncCard.pastSponsor()).isTrue();
-        assertThat(cloudIncCard.currentSpeakers()).hasSize(1);
-        assertThat(cloudIncCard.totalTalkCount()).isEqualTo(1);
+    assertThat(johnSpeaker.jobTitle()).isEqualTo("Senior Developer");
+    assertThat(johnSpeaker.talkCount()).isEqualTo(2);
+
+    // Check Cloud Inc
+    CompanyCardsQueryPort.CompanyCard cloudIncCard =
+        cards.stream().filter(c -> c.name().equals("Cloud Inc")).findFirst().orElseThrow();
+
+    assertThat(cloudIncCard.currentSponsor()).isFalse();
+    assertThat(cloudIncCard.pastSponsor()).isTrue();
+    assertThat(cloudIncCard.currentSpeakers()).hasSize(1);
+    assertThat(cloudIncCard.totalTalkCount()).isEqualTo(1);
+  }
+
+  @Test
+  void findSponsorCompaniesWithSpeakersAndStats_shouldReturnOnlySponsorCompanies() {
+    // Given
+    CompanyRecord sponsorCompany =
+        companyAdapter.save(
+            new CompanyRecord(
+                null,
+                "Sponsor Corp",
+                null,
+                null,
+                "https://sponsor.com",
+                "Active sponsor",
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    CompanyRecord nonSponsorCompany =
+        companyAdapter.save(
+            new CompanyRecord(
+                null,
+                "Regular Corp",
+                null,
+                null,
+                "https://regular.com",
+                "Not a sponsor",
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    // Create sponsorship only for sponsorCompany
+    sponsorshipAdapter.createSponsorship(
+        sponsorCompany.id(),
+        LocalDate.now().minusMonths(6),
+        LocalDate.now().plusMonths(6),
+        "GOLD",
+        "Current sponsorship");
+
+    // Create speakers for both companies
+    SpeakerRecord sponsorSpeaker =
+        speakerAdapter.save(
+            new SpeakerRecord(
+                null,
+                "Sponsor Speaker",
+                "sponsor@example.com",
+                "Developer",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    SpeakerRecord regularSpeaker =
+        speakerAdapter.save(
+            new SpeakerRecord(
+                null,
+                "Regular Speaker",
+                "regular@example.com",
+                "Developer",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    companyAdapter.saveSpeakerCompany(
+        new SpeakerCompanyRecord(
+            null,
+            sponsorSpeaker.id(),
+            sponsorCompany.id(),
+            LocalDate.now().minusYears(1),
+            null,
+            "Developer",
+            true,
+            LocalDateTime.now(),
+            LocalDateTime.now()));
+
+    companyAdapter.saveSpeakerCompany(
+        new SpeakerCompanyRecord(
+            null,
+            regularSpeaker.id(),
+            nonSponsorCompany.id(),
+            LocalDate.now().minusYears(1),
+            null,
+            "Developer",
+            true,
+            LocalDateTime.now(),
+            LocalDateTime.now()));
+
+    // When
+    List<CompanyCardsQueryPort.CompanyCard> sponsorCards =
+        companyCardsAdapter.findSponsorCompaniesWithSpeakersAndStats();
+
+    // Then
+    assertThat(sponsorCards).hasSize(1);
+    assertThat(sponsorCards.get(0).name()).isEqualTo("Sponsor Corp");
+    assertThat(sponsorCards.get(0).currentSponsor()).isTrue();
+    assertThat(sponsorCards.get(0).currentSpeakers()).hasSize(1);
+  }
+
+  @Test
+  void shouldHandleCompaniesWithoutSpeakers() {
+    // Given
+    CompanyRecord lonelyCompany =
+        companyAdapter.save(
+            new CompanyRecord(
+                null,
+                "Lonely Corp",
+                null,
+                null,
+                "https://lonely.com",
+                "No speakers yet",
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    // When
+    List<CompanyCardsQueryPort.CompanyCard> cards =
+        companyCardsAdapter.findAllCompaniesWithSpeakersAndStats();
+
+    // Then
+    assertThat(cards).hasSize(1);
+    assertThat(cards.get(0).name()).isEqualTo("Lonely Corp");
+    assertThat(cards.get(0).currentSpeakers()).isEmpty();
+    assertThat(cards.get(0).totalTalkCount()).isEqualTo(0);
+  }
+
+  @Test
+  void shouldDistinguishCurrentAndPastSpeakers() {
+    // Given
+    CompanyRecord company =
+        companyAdapter.save(
+            new CompanyRecord(
+                null,
+                "Mixed Corp",
+                null,
+                null,
+                "https://mixed.com",
+                "Has current and past speakers",
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    SpeakerRecord currentSpeaker =
+        speakerAdapter.save(
+            new SpeakerRecord(
+                null,
+                "Current Employee",
+                "current@mixed.com",
+                "Developer",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    SpeakerRecord pastSpeaker =
+        speakerAdapter.save(
+            new SpeakerRecord(
+                null,
+                "Past Employee",
+                "past@mixed.com",
+                "Ex-Developer",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    // Current employment
+    companyAdapter.saveSpeakerCompany(
+        new SpeakerCompanyRecord(
+            null,
+            currentSpeaker.id(),
+            company.id(),
+            LocalDate.now().minusYears(1),
+            null,
+            "Developer",
+            true,
+            LocalDateTime.now(),
+            LocalDateTime.now()));
+
+    // Past employment
+    companyAdapter.saveSpeakerCompany(
+        new SpeakerCompanyRecord(
+            null,
+            pastSpeaker.id(),
+            company.id(),
+            LocalDate.now().minusYears(3),
+            LocalDate.now().minusYears(1),
+            "Developer",
+            false,
+            LocalDateTime.now(),
+            LocalDateTime.now()));
+
+    // When
+    List<CompanyCardsQueryPort.CompanyCard> cards =
+        companyCardsAdapter.findAllCompaniesWithSpeakersAndStats();
+
+    // Then
+    assertThat(cards).hasSize(1);
+    assertThat(cards.get(0).currentSpeakers()).hasSize(1);
+    assertThat(cards.get(0).currentSpeakers().get(0).speakerName()).isEqualTo("Current Employee");
+  }
+
+  @Test
+  void shouldCalculateTotalTalkCountAcrossAllSpeakers() {
+    // Given
+    CompanyRecord company =
+        companyAdapter.save(
+            new CompanyRecord(
+                null,
+                "Productive Corp",
+                null,
+                null,
+                null,
+                null,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    SpeakerRecord speaker1 =
+        speakerAdapter.save(
+            new SpeakerRecord(
+                null,
+                "Speaker One",
+                "one@productive.com",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    SpeakerRecord speaker2 =
+        speakerAdapter.save(
+            new SpeakerRecord(
+                null,
+                "Speaker Two",
+                "two@productive.com",
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                null,
+                true,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    companyAdapter.saveSpeakerCompany(
+        new SpeakerCompanyRecord(
+            null,
+            speaker1.id(),
+            company.id(),
+            LocalDate.now().minusYears(1),
+            null,
+            "Developer",
+            true,
+            LocalDateTime.now(),
+            LocalDateTime.now()));
+
+    companyAdapter.saveSpeakerCompany(
+        new SpeakerCompanyRecord(
+            null,
+            speaker2.id(),
+            company.id(),
+            LocalDate.now().minusMonths(6),
+            null,
+            "Senior Developer",
+            true,
+            LocalDateTime.now(),
+            LocalDateTime.now()));
+
+    // Create events and talks
+    EventRecord event =
+        eventAdapter.save(
+            new EventRecord(
+                null,
+                "Tech Event",
+                "Description",
+                LocalDate.now().minusDays(30),
+                LocalTime.of(18, 0),
+                LocalTime.of(21, 0),
+                "https://meetup.com/tech",
+                "online",
+                null,
+                EventRecord.VenueType.ONLINE,
+                EventRecord.EventStatus.COMPLETED,
+                LocalDateTime.now(),
+                LocalDateTime.now()));
+
+    // Speaker1: 3 talks
+    for (int i = 1; i <= 3; i++) {
+      talkAdapter.save(
+          new TalkRecord(
+              null,
+              "Talk " + i,
+              "Description",
+              30,
+              i,
+              List.of(speaker1.id()),
+              "en",
+              "en",
+              LocalDateTime.now(),
+              LocalDateTime.now(),
+              List.of()),
+          event.id());
     }
-    
-    @Test
-    void findSponsorCompaniesWithSpeakersAndStats_shouldReturnOnlySponsorCompanies() {
-        // Given
-        CompanyRecord sponsorCompany = companyAdapter.save(new CompanyRecord(
-            null, "Sponsor Corp", null, null, "https://sponsor.com", 
-            "Active sponsor", LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        CompanyRecord nonSponsorCompany = companyAdapter.save(new CompanyRecord(
-            null, "Regular Corp", null, null, "https://regular.com", 
-            "Not a sponsor", LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // Create sponsorship only for sponsorCompany
-        sponsorshipAdapter.createSponsorship(sponsorCompany.id(), 
-            LocalDate.now().minusMonths(6), LocalDate.now().plusMonths(6),
-            "GOLD", "Current sponsorship");
-        
-        // Create speakers for both companies
-        SpeakerRecord sponsorSpeaker = speakerAdapter.save(new SpeakerRecord(
-            null, "Sponsor Speaker", "sponsor@example.com", "Developer", null,
-            null, null, null, null, null, null, null, true,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        SpeakerRecord regularSpeaker = speakerAdapter.save(new SpeakerRecord(
-            null, "Regular Speaker", "regular@example.com", "Developer", null,
-            null, null, null, null, null, null, null, true,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        companyAdapter.saveSpeakerCompany(new SpeakerCompanyRecord(
-            null, sponsorSpeaker.id(), sponsorCompany.id(), LocalDate.now().minusYears(1),
-            null, "Developer", true, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        companyAdapter.saveSpeakerCompany(new SpeakerCompanyRecord(
-            null, regularSpeaker.id(), nonSponsorCompany.id(), LocalDate.now().minusYears(1),
-            null, "Developer", true, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // When
-        List<CompanyCardsQueryPort.CompanyCard> sponsorCards = companyCardsAdapter.findSponsorCompaniesWithSpeakersAndStats();
-        
-        // Then
-        assertThat(sponsorCards).hasSize(1);
-        assertThat(sponsorCards.get(0).name()).isEqualTo("Sponsor Corp");
-        assertThat(sponsorCards.get(0).currentSponsor()).isTrue();
-        assertThat(sponsorCards.get(0).currentSpeakers()).hasSize(1);
+
+    // Speaker2: 2 talks
+    for (int i = 4; i <= 5; i++) {
+      talkAdapter.save(
+          new TalkRecord(
+              null,
+              "Talk " + i,
+              "Description",
+              30,
+              i,
+              List.of(speaker2.id()),
+              "en",
+              "en",
+              LocalDateTime.now(),
+              LocalDateTime.now(),
+              List.of()),
+          event.id());
     }
-    
-    @Test
-    void shouldHandleCompaniesWithoutSpeakers() {
-        // Given
-        CompanyRecord lonelyCompany = companyAdapter.save(new CompanyRecord(
-            null, "Lonely Corp", null, null, "https://lonely.com", 
-            "No speakers yet", LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // When
-        List<CompanyCardsQueryPort.CompanyCard> cards = companyCardsAdapter.findAllCompaniesWithSpeakersAndStats();
-        
-        // Then
-        assertThat(cards).hasSize(1);
-        assertThat(cards.get(0).name()).isEqualTo("Lonely Corp");
-        assertThat(cards.get(0).currentSpeakers()).isEmpty();
-        assertThat(cards.get(0).totalTalkCount()).isEqualTo(0);
-    }
-    
-    @Test
-    void shouldDistinguishCurrentAndPastSpeakers() {
-        // Given
-        CompanyRecord company = companyAdapter.save(new CompanyRecord(
-            null, "Mixed Corp", null, null, "https://mixed.com", 
-            "Has current and past speakers", LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        SpeakerRecord currentSpeaker = speakerAdapter.save(new SpeakerRecord(
-            null, "Current Employee", "current@mixed.com", "Developer", null,
-            null, null, null, null, null, null, null, true,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        SpeakerRecord pastSpeaker = speakerAdapter.save(new SpeakerRecord(
-            null, "Past Employee", "past@mixed.com", "Ex-Developer", null,
-            null, null, null, null, null, null, null, true,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // Current employment
-        companyAdapter.saveSpeakerCompany(new SpeakerCompanyRecord(
-            null, currentSpeaker.id(), company.id(), LocalDate.now().minusYears(1),
-            null, "Developer", true, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // Past employment
-        companyAdapter.saveSpeakerCompany(new SpeakerCompanyRecord(
-            null, pastSpeaker.id(), company.id(), LocalDate.now().minusYears(3),
-            LocalDate.now().minusYears(1), "Developer", false,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // When
-        List<CompanyCardsQueryPort.CompanyCard> cards = companyCardsAdapter.findAllCompaniesWithSpeakersAndStats();
-        
-        // Then
-        assertThat(cards).hasSize(1);
-        assertThat(cards.get(0).currentSpeakers()).hasSize(1);
-        assertThat(cards.get(0).currentSpeakers().get(0).speakerName()).isEqualTo("Current Employee");
-    }
-    
-    @Test
-    void shouldCalculateTotalTalkCountAcrossAllSpeakers() {
-        // Given
-        CompanyRecord company = companyAdapter.save(new CompanyRecord(
-            null, "Productive Corp", null, null, null, null,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        SpeakerRecord speaker1 = speakerAdapter.save(new SpeakerRecord(
-            null, "Speaker One", "one@productive.com", null, null,
-            null, null, null, null, null, null, null, true,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        SpeakerRecord speaker2 = speakerAdapter.save(new SpeakerRecord(
-            null, "Speaker Two", "two@productive.com", null, null,
-            null, null, null, null, null, null, null, true,
-            LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        companyAdapter.saveSpeakerCompany(new SpeakerCompanyRecord(
-            null, speaker1.id(), company.id(), LocalDate.now().minusYears(1),
-            null, "Developer", true, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        companyAdapter.saveSpeakerCompany(new SpeakerCompanyRecord(
-            null, speaker2.id(), company.id(), LocalDate.now().minusMonths(6),
-            null, "Senior Developer", true, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // Create events and talks
-        EventRecord event = eventAdapter.save(new EventRecord(
-            null, "Tech Event", "Description", LocalDate.now().minusDays(30),
-            LocalTime.of(18, 0), LocalTime.of(21, 0), "https://meetup.com/tech",
-            "online", null, EventRecord.VenueType.ONLINE,
-            EventRecord.EventStatus.COMPLETED, LocalDateTime.now(), LocalDateTime.now()
-        ));
-        
-        // Speaker1: 3 talks
-        for (int i = 1; i <= 3; i++) {
-            talkAdapter.save(new TalkRecord(null, "Talk " + i, "Description", 30, i,
-                List.of(speaker1.id()), "en", "en", LocalDateTime.now(), LocalDateTime.now(), List.of()
-            ), event.id());
-        }
-        
-        // Speaker2: 2 talks
-        for (int i = 4; i <= 5; i++) {
-            talkAdapter.save(new TalkRecord(null, "Talk " + i, "Description", 30, i,
-                List.of(speaker2.id()), "en", "en", LocalDateTime.now(), LocalDateTime.now(), List.of()
-            ), event.id());
-        }
-        
-        // When
-        List<CompanyCardsQueryPort.CompanyCard> cards = companyCardsAdapter.findAllCompaniesWithSpeakersAndStats();
-        
-        // Then
-        assertThat(cards).hasSize(1);
-        assertThat(cards.get(0).totalTalkCount()).isEqualTo(5);
-        assertThat(cards.get(0).currentSpeakers()).hasSize(2);
-        assertThat(cards.get(0).currentSpeakers())
-            .extracting(CompanyCardsQueryPort.CurrentSpeaker::talkCount)
-            .containsExactlyInAnyOrder(3, 2);
-    }
-    
-    @Test
-    void shouldReturnCompaniesOrderedByName() {
-        // Given
-        companyAdapter.save(new CompanyRecord(null, "Zebra Inc", null, null, null, null,
-            LocalDateTime.now(), LocalDateTime.now()));
-        companyAdapter.save(new CompanyRecord(null, "Alpha Corp", null, null, null, null,
-            LocalDateTime.now(), LocalDateTime.now()));
-        companyAdapter.save(new CompanyRecord(null, "Beta Ltd", null, null, null, null,
-            LocalDateTime.now(), LocalDateTime.now()));
-        
-        // When
-        List<CompanyCardsQueryPort.CompanyCard> cards = companyCardsAdapter.findAllCompaniesWithSpeakersAndStats();
-        
-        // Then
-        assertThat(cards).extracting(CompanyCardsQueryPort.CompanyCard::name)
-            .containsExactly("Alpha Corp", "Beta Ltd", "Zebra Inc");
-    }
+
+    // When
+    List<CompanyCardsQueryPort.CompanyCard> cards =
+        companyCardsAdapter.findAllCompaniesWithSpeakersAndStats();
+
+    // Then
+    assertThat(cards).hasSize(1);
+    assertThat(cards.get(0).totalTalkCount()).isEqualTo(5);
+    assertThat(cards.get(0).currentSpeakers()).hasSize(2);
+    assertThat(cards.get(0).currentSpeakers())
+        .extracting(CompanyCardsQueryPort.CurrentSpeaker::talkCount)
+        .containsExactlyInAnyOrder(3, 2);
+  }
+
+  @Test
+  void shouldReturnCompaniesOrderedByName() {
+    // Given
+    companyAdapter.save(
+        new CompanyRecord(
+            null, "Zebra Inc", null, null, null, null, LocalDateTime.now(), LocalDateTime.now()));
+    companyAdapter.save(
+        new CompanyRecord(
+            null, "Alpha Corp", null, null, null, null, LocalDateTime.now(), LocalDateTime.now()));
+    companyAdapter.save(
+        new CompanyRecord(
+            null, "Beta Ltd", null, null, null, null, LocalDateTime.now(), LocalDateTime.now()));
+
+    // When
+    List<CompanyCardsQueryPort.CompanyCard> cards =
+        companyCardsAdapter.findAllCompaniesWithSpeakersAndStats();
+
+    // Then
+    assertThat(cards)
+        .extracting(CompanyCardsQueryPort.CompanyCard::name)
+        .containsExactly("Alpha Corp", "Beta Ltd", "Zebra Inc");
+  }
 }

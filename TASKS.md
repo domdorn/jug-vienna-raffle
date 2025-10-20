@@ -104,17 +104,23 @@ For each file:
 - `CLAUDE.md` documents the new convention so future contributions stay consistent.
 
 
-## Task 3: Restore Disabled JDBI Integration Tests
+## Task 3: Restore Disabled JDBI Integration Tests [PARTIAL]
 
 **Goal**: Bring the persistence integration tests back online so JDBI adapter regressions are caught automatically.
 
-**Disabled Artefacts**
-The following files currently end in `.disabled` and must be restored:
-- `SpeakerListJdbiAdapterIntegrationTest.java.disabled`
-- `EventListJdbiAdapterIntegrationTest.java.disabled`
-- `CompanyCardsJdbiAdapterIntegrationTest.java.disabled`
-- `LocationJdbiAdapterIntegrationTest.java.disabled`
-- `EventSourcingTestHelper.java.disabled`
+**Progress**: 1 of 5 tests successfully restored
+
+**Completed**
+- ✅ `SpeakerListJdbiAdapterIntegrationTest.java` - Restored and passing (6/6 tests)
+  - Fixed event schema (start_date_time vs date/start_time/end_time)
+  - Fixed JDBI bindNull API compatibility
+  - Added image record creation for profile_image_uuid join
+
+**Remaining Disabled Artefacts** (require significant rework - see jdbi/README.md for details)
+- `EventListJdbiAdapterIntegrationTest.java.disabled` - Requires complete rewrite (6-8 hours)
+- `CompanyCardsJdbiAdapterIntegrationTest.java.disabled` - Requires major updates (4-6 hours)
+- `LocationJdbiAdapterIntegrationTest.java.disabled` - Needs adapter updates (1-2 hours)
+- `EventSourcingTestHelper.java.disabled` - Depends on EventReplayService availability (2-3 hours)
 
 **Step 1 – Capture historical context**
 1. For each file above, inspect `git log --follow <file>` (replace with `.java`) to determine when and why it was disabled.

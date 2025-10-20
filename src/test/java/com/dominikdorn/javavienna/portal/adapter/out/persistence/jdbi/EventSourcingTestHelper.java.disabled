@@ -1,11 +1,5 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
-import com.dominikdorn.javavienna.portal.application.service.EventReplayService;
-import com.dominikdorn.javavienna.portal.domain.model.DomainEventRecord;
-import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
-import com.dominikdorn.javavienna.portal.port.out.DomainEventPort;
-import org.springframework.stereotype.Component;
-
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
@@ -13,44 +7,57 @@ import java.time.OffsetDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+import org.springframework.stereotype.Component;
+
+import com.dominikdorn.javavienna.portal.application.service.EventReplayService;
+import com.dominikdorn.javavienna.portal.domain.model.DomainEventRecord;
+import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
+import com.dominikdorn.javavienna.portal.port.out.DomainEventPort;
+
 /**
- * Helper class for creating test data using event sourcing.
- * This allows tests to create complex scenarios by publishing and replaying domain events.
+ * Helper class for creating test data using event sourcing. This allows tests to create complex
+ * scenarios by publishing and replaying domain events.
  */
 @Component
 public class EventSourcingTestHelper {
-    
-    private final DomainEventPort domainEventPort;
-    private final EventReplayService eventReplayService;
-    
-    public EventSourcingTestHelper(DomainEventPort domainEventPort, EventReplayService eventReplayService) {
-        this.domainEventPort = domainEventPort;
-        this.eventReplayService = eventReplayService;
-    }
-    
-    /**
-     * Create an event by publishing and replaying a domain event.
-     */
-    public Long createEvent(String title, String description, LocalDate eventDate, 
-                           LocalTime startTime, LocalTime endTime, EventRecord.VenueType venueType,
-                           EventRecord.EventStatus status, Long locationId) {
-        
-        Long eventId = System.currentTimeMillis(); // Simple ID generation for tests
-        
-        Map<String, Object> eventData = new HashMap<>();
-        eventData.put("eventId", eventId);
-        eventData.put("title", title);
-        eventData.put("description", description);
-        eventData.put("eventDate", eventDate.toString());
-        eventData.put("startTime", startTime.toString());
-        eventData.put("endTime", endTime.toString());
-        eventData.put("venueType", venueType.name());
-        eventData.put("status", status.name());
-        eventData.put("locationId", locationId);
-        eventData.put("createdAt", LocalDateTime.now().toString());
-        eventData.put("updatedAt", LocalDateTime.now().toString());
-        
-        DomainEventRecord domainEvent = new DomainEventRecord(
+
+  private final DomainEventPort domainEventPort;
+  private final EventReplayService eventReplayService;
+
+  public EventSourcingTestHelper(
+      DomainEventPort domainEventPort, EventReplayService eventReplayService) {
+    this.domainEventPort = domainEventPort;
+    this.eventReplayService = eventReplayService;
+  }
+
+  /** Create an event by publishing and replaying a domain event. */
+  public Long createEvent(
+      String title,
+      String description,
+      LocalDate eventDate,
+      LocalTime startTime,
+      LocalTime endTime,
+      EventRecord.VenueType venueType,
+      EventRecord.EventStatus status,
+      Long locationId) {
+
+    Long eventId = System.currentTimeMillis(); // Simple ID generation for tests
+
+    Map<String, Object> eventData = new HashMap<>();
+    eventData.put("eventId", eventId);
+    eventData.put("title", title);
+    eventData.put("description", description);
+    eventData.put("eventDate", eventDate.toString());
+    eventData.put("startTime", startTime.toString());
+    eventData.put("endTime", endTime.toString());
+    eventData.put("venueType", venueType.name());
+    eventData.put("status", status.name());
+    eventData.put("locationId", locationId);
+    eventData.put("createdAt", LocalDateTime.now().toString());
+    eventData.put("updatedAt", LocalDateTime.now().toString());
+
+    DomainEventRecord domainEvent =
+        new DomainEventRecord(
             null,
             DomainEventRecord.EventTypes.EVENT_CREATED,
             DomainEventRecord.AggregateTypes.EVENT,
@@ -58,31 +65,29 @@ public class EventSourcingTestHelper {
             eventData,
             null,
             "test-user",
-            OffsetDateTime.now()
-        );
-        
-        // Save and replay the event
-        DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
-        eventReplayService.replayEvent(savedEvent);
-        
-        return eventId;
-    }
-    
-    /**
-     * Create a speaker by publishing and replaying a domain event.
-     */
-    public Long createSpeaker(String name, String bio, boolean active) {
-        Long speakerId = System.currentTimeMillis();
-        
-        Map<String, Object> eventData = new HashMap<>();
-        eventData.put("speakerId", speakerId);
-        eventData.put("name", name);
-        eventData.put("bio", bio);
-        eventData.put("active", active);
-        eventData.put("createdAt", LocalDateTime.now().toString());
-        eventData.put("updatedAt", LocalDateTime.now().toString());
-        
-        DomainEventRecord domainEvent = new DomainEventRecord(
+            OffsetDateTime.now());
+
+    // Save and replay the event
+    DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
+    eventReplayService.replayEvent(savedEvent);
+
+    return eventId;
+  }
+
+  /** Create a speaker by publishing and replaying a domain event. */
+  public Long createSpeaker(String name, String bio, boolean active) {
+    Long speakerId = System.currentTimeMillis();
+
+    Map<String, Object> eventData = new HashMap<>();
+    eventData.put("speakerId", speakerId);
+    eventData.put("name", name);
+    eventData.put("bio", bio);
+    eventData.put("active", active);
+    eventData.put("createdAt", LocalDateTime.now().toString());
+    eventData.put("updatedAt", LocalDateTime.now().toString());
+
+    DomainEventRecord domainEvent =
+        new DomainEventRecord(
             null,
             DomainEventRecord.EventTypes.SPEAKER_CREATED,
             DomainEventRecord.AggregateTypes.SPEAKER,
@@ -90,30 +95,28 @@ public class EventSourcingTestHelper {
             eventData,
             null,
             "test-user",
-            OffsetDateTime.now()
-        );
-        
-        DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
-        eventReplayService.replayEvent(savedEvent);
-        
-        return speakerId;
-    }
-    
-    /**
-     * Create a company by publishing and replaying a domain event.
-     */
-    public Long createCompany(String name, String websiteUrl, String description) {
-        Long companyId = System.currentTimeMillis();
-        
-        Map<String, Object> eventData = new HashMap<>();
-        eventData.put("companyId", companyId);
-        eventData.put("name", name);
-        eventData.put("websiteUrl", websiteUrl);
-        eventData.put("description", description);
-        eventData.put("createdAt", LocalDateTime.now().toString());
-        eventData.put("updatedAt", LocalDateTime.now().toString());
-        
-        DomainEventRecord domainEvent = new DomainEventRecord(
+            OffsetDateTime.now());
+
+    DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
+    eventReplayService.replayEvent(savedEvent);
+
+    return speakerId;
+  }
+
+  /** Create a company by publishing and replaying a domain event. */
+  public Long createCompany(String name, String websiteUrl, String description) {
+    Long companyId = System.currentTimeMillis();
+
+    Map<String, Object> eventData = new HashMap<>();
+    eventData.put("companyId", companyId);
+    eventData.put("name", name);
+    eventData.put("websiteUrl", websiteUrl);
+    eventData.put("description", description);
+    eventData.put("createdAt", LocalDateTime.now().toString());
+    eventData.put("updatedAt", LocalDateTime.now().toString());
+
+    DomainEventRecord domainEvent =
+        new DomainEventRecord(
             null,
             DomainEventRecord.EventTypes.COMPANY_CREATED,
             DomainEventRecord.AggregateTypes.COMPANY,
@@ -121,36 +124,34 @@ public class EventSourcingTestHelper {
             eventData,
             null,
             "test-user",
-            OffsetDateTime.now()
-        );
-        
-        DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
-        eventReplayService.replayEvent(savedEvent);
-        
-        return companyId;
-    }
-    
-    /**
-     * Create a talk by publishing and replaying a domain event.
-     */
-    public Long createTalk(Long eventId, String title, String description, 
-                          int durationInMinutes, Long speakerId) {
-        Long talkId = System.currentTimeMillis();
-        
-        Map<String, Object> eventData = new HashMap<>();
-        eventData.put("talkId", talkId);
-        eventData.put("eventId", eventId);
-        eventData.put("title", title);
-        eventData.put("description", description);
-        eventData.put("durationInMinutes", durationInMinutes);
-        eventData.put("speakerIds", new Long[]{speakerId});
-        eventData.put("displayOrder", 1);
-        eventData.put("language", "en");
-        eventData.put("slidesLanguage", "en");
-        eventData.put("createdAt", LocalDateTime.now().toString());
-        eventData.put("updatedAt", LocalDateTime.now().toString());
-        
-        DomainEventRecord domainEvent = new DomainEventRecord(
+            OffsetDateTime.now());
+
+    DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
+    eventReplayService.replayEvent(savedEvent);
+
+    return companyId;
+  }
+
+  /** Create a talk by publishing and replaying a domain event. */
+  public Long createTalk(
+      Long eventId, String title, String description, int durationInMinutes, Long speakerId) {
+    Long talkId = System.currentTimeMillis();
+
+    Map<String, Object> eventData = new HashMap<>();
+    eventData.put("talkId", talkId);
+    eventData.put("eventId", eventId);
+    eventData.put("title", title);
+    eventData.put("description", description);
+    eventData.put("durationInMinutes", durationInMinutes);
+    eventData.put("speakerIds", new Long[] {speakerId});
+    eventData.put("displayOrder", 1);
+    eventData.put("language", "en");
+    eventData.put("slidesLanguage", "en");
+    eventData.put("createdAt", LocalDateTime.now().toString());
+    eventData.put("updatedAt", LocalDateTime.now().toString());
+
+    DomainEventRecord domainEvent =
+        new DomainEventRecord(
             null,
             DomainEventRecord.EventTypes.TALK_CREATED,
             DomainEventRecord.AggregateTypes.TALK,
@@ -158,31 +159,29 @@ public class EventSourcingTestHelper {
             eventData,
             null,
             "test-user",
-            OffsetDateTime.now()
-        );
-        
-        DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
-        eventReplayService.replayEvent(savedEvent);
-        
-        return talkId;
-    }
-    
-    /**
-     * Create a location by publishing and replaying a domain event.
-     */
-    public Long createLocation(String name, String address, String city, String country) {
-        Long locationId = System.currentTimeMillis();
-        
-        Map<String, Object> eventData = new HashMap<>();
-        eventData.put("locationId", locationId);
-        eventData.put("name", name);
-        eventData.put("address", address);
-        eventData.put("city", city);
-        eventData.put("country", country);
-        eventData.put("meetupVenueId", "venue-" + locationId);
-        eventData.put("isDefault", false);
-        
-        DomainEventRecord domainEvent = new DomainEventRecord(
+            OffsetDateTime.now());
+
+    DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
+    eventReplayService.replayEvent(savedEvent);
+
+    return talkId;
+  }
+
+  /** Create a location by publishing and replaying a domain event. */
+  public Long createLocation(String name, String address, String city, String country) {
+    Long locationId = System.currentTimeMillis();
+
+    Map<String, Object> eventData = new HashMap<>();
+    eventData.put("locationId", locationId);
+    eventData.put("name", name);
+    eventData.put("address", address);
+    eventData.put("city", city);
+    eventData.put("country", country);
+    eventData.put("meetupVenueId", "venue-" + locationId);
+    eventData.put("isDefault", false);
+
+    DomainEventRecord domainEvent =
+        new DomainEventRecord(
             null,
             DomainEventRecord.EventTypes.LOCATION_CREATED,
             DomainEventRecord.AggregateTypes.LOCATION,
@@ -190,27 +189,25 @@ public class EventSourcingTestHelper {
             eventData,
             null,
             "test-user",
-            OffsetDateTime.now()
-        );
-        
-        DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
-        eventReplayService.replayEvent(savedEvent);
-        
-        return locationId;
-    }
-    
-    /**
-     * Assign a speaker to a company by publishing and replaying a domain event.
-     */
-    public void assignSpeakerToCompany(Long speakerId, Long companyId, String jobTitle) {
-        Map<String, Object> eventData = new HashMap<>();
-        eventData.put("speakerId", speakerId);
-        eventData.put("companyId", companyId);
-        eventData.put("jobTitle", jobTitle);
-        eventData.put("isCurrent", true);
-        eventData.put("startDate", LocalDate.now().minusYears(1).toString());
-        
-        DomainEventRecord domainEvent = new DomainEventRecord(
+            OffsetDateTime.now());
+
+    DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
+    eventReplayService.replayEvent(savedEvent);
+
+    return locationId;
+  }
+
+  /** Assign a speaker to a company by publishing and replaying a domain event. */
+  public void assignSpeakerToCompany(Long speakerId, Long companyId, String jobTitle) {
+    Map<String, Object> eventData = new HashMap<>();
+    eventData.put("speakerId", speakerId);
+    eventData.put("companyId", companyId);
+    eventData.put("jobTitle", jobTitle);
+    eventData.put("isCurrent", true);
+    eventData.put("startDate", LocalDate.now().minusYears(1).toString());
+
+    DomainEventRecord domainEvent =
+        new DomainEventRecord(
             null,
             DomainEventRecord.EventTypes.SPEAKER_ASSIGNED_TO_COMPANY,
             DomainEventRecord.AggregateTypes.SPEAKER,
@@ -218,10 +215,9 @@ public class EventSourcingTestHelper {
             eventData,
             null,
             "test-user",
-            OffsetDateTime.now()
-        );
-        
-        DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
-        eventReplayService.replayEvent(savedEvent);
-    }
+            OffsetDateTime.now());
+
+    DomainEventRecord savedEvent = domainEventPort.save(domainEvent);
+    eventReplayService.replayEvent(savedEvent);
+  }
 }
