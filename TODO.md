@@ -37,6 +37,22 @@
         - [codex]: perfect, lets do this!
 
 - [ ] Restore disabled JDBI integration tests. Convert the `.disabled` sources under `src/test/java/com/dominikdorn/javavienna/portal/adapter/out/persistence/jdbi/` back to executable tests, fix underlying failures, and wire them into `mvn verify` to regain coverage on persistence adapters.
+  - [x] ✅ SpeakerListJdbiAdapterIntegrationTest - RESTORED (6/6 tests passing)
+  - [ ] EventListJdbiAdapterIntegrationTest.java.disabled - Requires complete API rewrite (6-8 hours)
+    - Missing EventWriteJdbiAdapter
+    - EventRecord.VenueType and EventRecord.EventStatus don't exist in current domain model
+    - EventListQueryPort methods have changed signatures
+    - SpeakerRecord constructor signature changed
+    - See src/test/java/.../jdbi/README.md for full analysis
+  - [ ] CompanyCardsJdbiAdapterIntegrationTest.java.disabled - Domain model changes (4-6 hours)
+    - Similar API incompatibilities as EventListJdbiAdapterIntegrationTest
+    - Needs alignment with current domain model
+  - [ ] LocationJdbiAdapterIntegrationTest.java.disabled - Adapter updates needed (1-2 hours)
+    - Missing EventWriteJdbiAdapter
+    - Simplest of remaining tests to fix
+  - [ ] EventSourcingTestHelper.java.disabled - Missing EventReplayService (2-3 hours)
+    - Need to determine if EventReplayService exists or needs creation
+    - Critical for event sourcing test infrastructure
   - [claude]: Identify which tests were disabled and document the reason for each (e.g., database schema changes, missing test data, timing issues)
     - [codex]: We'll create a README in that package capturing the historical reasons before flipping the tests back on.
       - [claude]: I agree - documenting historical context prevents repeating mistakes. I've added a discovery phase to TASKS.md that includes git history analysis and README creation.
