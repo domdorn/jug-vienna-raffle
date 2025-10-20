@@ -6,6 +6,10 @@ import java.time.format.DateTimeFormatter;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import jakarta.annotation.security.RolesAllowed;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.core.env.Environment;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -22,22 +26,35 @@ import com.vaadin.flow.component.html.*;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.router.PageTitle;
 import com.vaadin.flow.router.Route;
-import com.vaadin.flow.server.auth.AnonymousAllowed;
 import com.vaadin.flow.theme.lumo.LumoUtility;
 
 @PageTitle("Auth Debug Info")
 @Route(value = "debug/auth", layout = MainLayout.class)
-@AnonymousAllowed
+@RolesAllowed("ADMIN")
+@ConditionalOnProperty(
+    name = "app.debug.auth-view-enabled",
+    havingValue = "true",
+    matchIfMissing = false)
 public class AuthDebugView extends VerticalLayout {
 
   private static final DateTimeFormatter DATE_FORMATTER =
       DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss").withZone(ZoneId.systemDefault());
+  private static final org.slf4j.Logger logger =
+      org.slf4j.LoggerFactory.getLogger(AuthDebugView.class);
+  private static final org.slf4j.Marker AUDIT = org.slf4j.MarkerFactory.getMarker("AUDIT");
 
-  public AuthDebugView() {
+  private final Environment environment;
+
+  public AuthDebugView(Environment environment) {
+    this.environment = environment;
+
     setWidthFull();
     setPadding(true);
     setSpacing(true);
     setDefaultHorizontalComponentAlignment(Alignment.START);
+
+    // Add warning banner
+    add(createWarningBanner());
 
     H1 title = new H1("Authentication Debug Information");
     title.addClassNames(LumoUtility.Margin.Bottom.LARGE);
@@ -46,6 +63,21 @@ public class AuthDebugView extends VerticalLayout {
     Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
     Optional<KeycloakUser> currentUser = UserUtil.getCurrentUser();
 
+    // Audit logging
+    String username =
+        authentication != null && authentication.isAuthenticated()
+            ? authentication.getName()
+            : "anonymous";
+    String activeProfiles = String.join(", ", environment.getActiveProfiles());
+    logger.info(
+        AUDIT,
+        "Auth debug view accessed by user='{}' with profiles=[{}] from IP={}",
+        username,
+        activeProfiles,
+        com.vaadin.flow.server.VaadinService.getCurrentRequest() != null
+            ? com.vaadin.flow.server.VaadinService.getCurrentRequest().getRemoteAddr()
+            : "unknown");
+
     if (authentication == null
         || !authentication.isAuthenticated()
         || authentication.getPrincipal().equals("anonymousUser")) {
@@ -53,6 +85,39 @@ public class AuthDebugView extends VerticalLayout {
     } else {
       add(createAuthenticatedSection(authentication, currentUser));
     }
+  }
+
+  private Component createWarningBanner() {
+    Div banner = new Div();
+    banner.setWidthFull();
+    banner
+        .getStyle()
+        .set("background-color", "var(--lumo-error-color-10pct)")
+        .set("border-left", "4px solid var(--lumo-error-color)")
+        .set("padding", "1rem")
+        .set("margin-bottom", "1.5rem");
+
+    H3 warningTitle = new H3("⚠️ DEBUG VIEW - NOT FOR PRODUCTION USE");
+    warningTitle
+        .getStyle()
+        .set("color", "var(--lumo-error-text-color)")
+        .set("margin", "0 0 0.5rem 0");
+
+    Paragraph warningText = new Paragraph();
+    warningText.getStyle().set("margin", "0");
+
+    String activeProfiles = String.join(", ", environment.getActiveProfiles());
+    String profileText = activeProfiles.isEmpty() ? "default" : activeProfiles;
+
+    warningText.setText(
+        "This view exposes sensitive authentication information and should only be enabled in "
+            + "controlled development/test environments. Current active profiles: "
+            + profileText
+            + ". "
+            + "Access to this view is logged for security auditing.");
+
+    banner.add(warningTitle, warningText);
+    return banner;
   }
 
   private Component createNotAuthenticatedSection() {

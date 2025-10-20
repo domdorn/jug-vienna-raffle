@@ -2,6 +2,8 @@
 app:
   security:
     enabled: false
+  debug:
+    auth-view-enabled: true
 
 spring:
   # Disable OAuth2 auto-configuration

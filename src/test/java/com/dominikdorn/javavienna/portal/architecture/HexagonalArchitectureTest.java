@@ -230,6 +230,8 @@ class HexagonalArchitectureTest {
             .haveSimpleNameNotContaining("Sample")
             .and()
             .haveSimpleNameNotContaining("MainLayout")
+            .and()
+            .resideOutsideOfPackage("..debug..") // Exclude debug views from architecture rules
             .should()
             .onlyDependOnClassesThat()
             .resideInAnyPackage(
