@@ -29,9 +29,9 @@ public class PrivacyUtil {
   }
 
   /**
-   * Obfuscate an email address by showing only the username part and first few characters of the
-   * domain Examples: - "dominik@dominikdorn.com" → "dominik@dom..." - "user@example.org" →
-   * "user@exa..." - "test@a.co" → "test@a..." - null or empty → original value - invalid email →
+   * Obfuscate an email address by showing only the first few characters of both username and
+   * domain. Examples: - "dominik@dominikdorn.com" → "dom...@dom..." - "user@example.org" →
+   * "use...@exa..." - "ab@a.co" → "ab@a.c..." - null or empty → original value - invalid email →
    * original value
    *
    * @param email the email address to obfuscate
@@ -53,10 +53,13 @@ public class PrivacyUtil {
     String username = trimmed.substring(0, atIndex);
     String domain = trimmed.substring(atIndex + 1);
 
-    // Show first 3 characters of domain (or full domain if shorter than 3)
-    String domainPrefix = domain.length() <= 3 ? domain : domain.substring(0, 3);
+    // Show first 3 characters of username (or full username if shorter than 3)
+    String usernamePrefix = username.length() <= 3 ? username : username.substring(0, 3) + "...";
 
-    return username + "@" + domainPrefix + "...";
+    // Show first 3 characters of domain (or full domain if shorter than 3)
+    String domainPrefix = domain.length() <= 3 ? domain : domain.substring(0, 3) + "...";
+
+    return usernamePrefix + "@" + domainPrefix;
   }
 
   /**

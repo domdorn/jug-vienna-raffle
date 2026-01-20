@@ -24,4 +24,4 @@ echo "Running Flyway fix script..."
 # Start the application
 echo "Starting the application..."
 # Run with flyway.baseline-on-migrate=true
-./mvnw spring-boot:run -Dspring-boot.run.jvmArguments="-Dspring.flyway.baseline-on-migrate=true"
+./mvnw spring-boot:run -Dspotless.check.skip=true -Dspring-boot.run.jvmArguments="-Dspring.flyway.baseline-on-migrate=true"

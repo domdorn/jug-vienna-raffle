@@ -1,28 +1,31 @@
 package com.dominikdorn.javavienna.portal.security.conf;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.config.annotation.web.builders.WebSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.FormLoginConfigurer;
 import org.springframework.security.config.annotation.web.configurers.HttpBasicConfigurer;
 import org.springframework.security.config.annotation.web.configurers.RememberMeConfigurer;
 import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
-import org.springframework.stereotype.Component;
+import org.springframework.security.web.SecurityFilterChain;
 
 import com.dominikdorn.javavienna.portal.security.Roles;
 import com.dominikdorn.javavienna.portal.security.properties.KeycloakProperties;
 import com.dominikdorn.javavienna.portal.security.service.KeycloakOAuth2UserService;
+import com.vaadin.flow.spring.security.VaadinSecurityConfigurer;
 import com.vaadin.flow.spring.security.VaadinSavedRequestAwareAuthenticationSuccessHandler;
-import com.vaadin.flow.spring.security.VaadinWebSecurity;
 
-@Component
+@Configuration
+@EnableWebSecurity
 @EnableMethodSecurity
 @ConditionalOnProperty(name = "app.security.enabled", havingValue = "true", matchIfMissing = true)
-public class SecurityConfiguration extends VaadinWebSecurity {
+public class SecurityConfiguration {
 
   private final KeycloakProperties keycloakProperties;
   private final ClientRegistrationRepository clientRegistrationRepository;
@@ -37,17 +40,11 @@ public class SecurityConfiguration extends VaadinWebSecurity {
     this.keycloakOAuth2UserService = keycloakOAuth2UserService;
   }
 
-  @Override
-  public void configure(WebSecurity web) throws Exception {
-    // Customize your WebSecurity configuration.
-    super.configure(web);
-  }
-
-  @Override
-  protected void configure(HttpSecurity http) throws Exception {
+  @Bean
+  public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
     /*
      Configure your static resources with public access before calling
-     super.configure(HttpSecurity) as it adds final anyRequest matcher
+     VaadinSecurityConfigurer.configure(http) as it adds final anyRequest matcher
     */
     http.authorizeHttpRequests(
         auth ->
@@ -82,7 +79,9 @@ public class SecurityConfiguration extends VaadinWebSecurity {
                 .requestMatchers("/cfp/dashboard/**", "/cfp/proposals/**", "/cfp/submit/**")
                 .hasAnyRole(Roles.SPEAKER, Roles.ADMIN));
 
-    super.configure(http);
+    http.with(VaadinSecurityConfigurer.vaadin(), configurer -> {
+      // Vaadin security configuration is applied automatically
+    });
 
     // disable spring security features which are not required
     http.httpBasic(HttpBasicConfigurer::disable)
@@ -96,8 +95,6 @@ public class SecurityConfiguration extends VaadinWebSecurity {
                         userInfo -> userInfo.oidcUserService(keycloakOAuth2UserService))
                     .successHandler(new VaadinSavedRequestAwareAuthenticationSuccessHandler())
                     .permitAll())
-        //                .exceptionHandling(exp -> exp.authenticationEntryPoint(new
-        // LoginUrlAuthenticationEntryPoint(keycloakProperties.loginUrl())))
         .logout(
             logout ->
                 logout
@@ -105,6 +102,8 @@ public class SecurityConfiguration extends VaadinWebSecurity {
                     .invalidateHttpSession(true)
                     .deleteCookies("JSESSIONID"))
         .oidcLogout(logout -> logout.backChannel(Customizer.withDefaults()));
+
+    return http.build();
   }
 
   private OidcClientInitiatedLogoutSuccessHandler logoutSuccessHandler() {

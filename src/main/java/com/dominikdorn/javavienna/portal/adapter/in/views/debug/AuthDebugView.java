@@ -206,7 +206,7 @@ public class AuthDebugView extends VerticalLayout {
       }
     }
 
-    details.setContent(content);
+    details.add(content);
     return details;
   }
 
@@ -261,7 +261,7 @@ public class AuthDebugView extends VerticalLayout {
       content.add(rolesList);
     }
 
-    details.setContent(content);
+    details.add(content);
     return details;
   }
 
@@ -297,7 +297,7 @@ public class AuthDebugView extends VerticalLayout {
       content.add(createInfoRow("Session State", idToken.getClaim("session_state")));
     }
 
-    details.setContent(content);
+    details.add(content);
     return details;
   }
 
@@ -318,7 +318,7 @@ public class AuthDebugView extends VerticalLayout {
     claims.sort(Map.Entry.comparingByKey());
     grid.setItems(claims);
 
-    details.setContent(grid);
+    details.add(grid);
     return details;
   }
 
@@ -418,7 +418,7 @@ public class AuthDebugView extends VerticalLayout {
       content.add(createInfoRow(label, value, highlight));
     }
 
-    details.setContent(content);
+    details.add(content);
     return details;
   }
 

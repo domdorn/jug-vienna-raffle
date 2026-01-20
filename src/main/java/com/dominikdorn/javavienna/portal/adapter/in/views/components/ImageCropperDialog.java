@@ -16,8 +16,8 @@ import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.notification.Notification;
 import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 
-import elemental.json.Json;
-import elemental.json.JsonObject;
+import tools.jackson.databind.node.ObjectNode;
+import com.vaadin.flow.internal.JacksonUtils;
 
 /**
  * Dialog component that integrates with the React ImageCropper component. This provides a Vaadin
@@ -60,7 +60,7 @@ public class ImageCropperDialog extends Dialog {
     cropper.setHeight("600px");
 
     // Configure crop settings based on the crop config
-    JsonObject config = Json.createObject();
+    ObjectNode config = JacksonUtils.createObjectNode();
     config.put("unit", "%");
     config.put("width", 30);
     if (cropConfig.getAspectRatio() != null) {
@@ -138,7 +138,7 @@ public class ImageCropperDialog extends Dialog {
               });
     }
 
-    public void setCropConfig(JsonObject config) {
+    public void setCropConfig(ObjectNode config) {
       getElement().setPropertyJson("cropConfig", config);
     }
   }

@@ -40,5 +40,13 @@ public record PrizeListAdminViewData(
       }
       return winner.member() != null ? winner.member().name() : "Unknown Winner";
     }
+
+    /** Get the Meetup profile URL for the winner */
+    public String getWinnerMeetupProfileUrl() {
+      if (winner == null || winner.member() == null || winner.member().meetupId() == null) {
+        return null;
+      }
+      return "https://www.meetup.com/members/" + winner.member().meetupId() + "/";
+    }
   }
 }

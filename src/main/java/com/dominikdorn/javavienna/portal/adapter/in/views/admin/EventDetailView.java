@@ -675,6 +675,23 @@ public class EventDetailView extends VerticalLayout
                 if (eventOpt.isPresent()) {
                   currentEvent = eventOpt.get();
                 }
+              },
+              () -> {
+                // Supplier for participant names
+                if (currentEvent == null || currentEvent.meetupEventId() == null) {
+                  return java.util.Collections.emptyList();
+                }
+                return getEventByMeetupIdUseCase
+                    .execute(currentEvent.meetupEventId())
+                    .map(
+                        event ->
+                            getParticipantsForEventUseCase.execute(event).stream()
+                                .filter(p -> p.member() != null && p.member().name() != null)
+                                .map(p -> p.member().name())
+                                .distinct()
+                                .sorted()
+                                .toList())
+                    .orElse(java.util.Collections.emptyList());
               });
       wrapper.add(prizeListComponent);
       contentLayout.add(wrapper);

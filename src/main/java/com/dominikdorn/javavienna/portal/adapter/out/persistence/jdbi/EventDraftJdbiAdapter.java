@@ -704,7 +704,7 @@ public class EventDraftJdbiAdapter implements EventDraftPort {
         rs.getObject("allow_guests", Boolean.class),
         rs.getObject("created_at", OffsetDateTime.class),
         rs.getObject("updated_at", OffsetDateTime.class),
-        null, // meetup_event_id - not in database, using meetup_id for synchronization
+        rs.getString("meetup_id"), // meetup_event_id - same as meetup_id in database
         rs.getString("meetup_event_url"),
         rs.getString("meetup_id"),
         rs.getString("sync_status") != null

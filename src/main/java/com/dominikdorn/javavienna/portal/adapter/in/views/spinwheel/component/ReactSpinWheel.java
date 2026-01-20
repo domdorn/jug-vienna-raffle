@@ -23,7 +23,7 @@ public class ReactSpinWheel extends ReactAdapterComponent implements HasSize {
         .addEventListener(
             "onFinishSpin",
             event -> {
-              consumer.accept(event.getEventData().getString("event.detail"));
+              consumer.accept(event.getEventData().get("event.detail").asText());
             })
         .addEventData("event.detail");
   }

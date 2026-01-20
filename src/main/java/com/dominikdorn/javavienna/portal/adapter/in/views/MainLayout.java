@@ -16,6 +16,8 @@ import com.dominikdorn.javavienna.portal.security.data.KeycloakUser;
 import com.dominikdorn.javavienna.portal.security.util.UserUtil;
 import com.vaadin.flow.component.applayout.AppLayout;
 import com.vaadin.flow.component.applayout.DrawerToggle;
+import com.vaadin.flow.router.AfterNavigationEvent;
+import com.vaadin.flow.router.AfterNavigationObserver;
 import com.vaadin.flow.component.avatar.Avatar;
 import com.vaadin.flow.component.contextmenu.MenuItem;
 import com.vaadin.flow.component.html.*;
@@ -36,7 +38,7 @@ import com.vaadin.flow.theme.lumo.LumoUtility;
 /** The main view is a top-level placeholder for other views. */
 @Layout
 @AnonymousAllowed
-public class MainLayout extends AppLayout {
+public class MainLayout extends AppLayout implements AfterNavigationObserver {
 
   private H1 viewTitle;
 
@@ -100,6 +102,10 @@ public class MainLayout extends AppLayout {
             "Sponsors", "sponsors", new SvgIcon(LineAwesomeIconUrl.HAND_HOLDING_USD_SOLID));
     nav.addItem(sponsors);
 
+    SideNavItem events =
+        new SideNavItem("Events", "events", new SvgIcon(LineAwesomeIconUrl.CALENDAR_SOLID));
+    nav.addItem(events);
+
     // External Meetup link
     SideNavItem meetup = new SideNavItem("Meetup.com");
     meetup.setPrefixComponent(new SvgIcon(LineAwesomeIconUrl.MEETUP));
@@ -127,10 +133,6 @@ public class MainLayout extends AppLayout {
 
     // Only show these items to authenticated users
     if (isAuthenticated) {
-      SideNavItem events =
-          new SideNavItem("Events", "events", new SvgIcon(LineAwesomeIconUrl.CALENDAR_SOLID));
-      nav.addItem(events);
-
       // Call for Papers Section
       SideNavItem cfpSection = new SideNavItem("Call for Papers");
       cfpSection.setPrefixComponent(new SvgIcon(LineAwesomeIconUrl.MICROPHONE_SOLID));
@@ -304,8 +306,7 @@ public class MainLayout extends AppLayout {
   }
 
   @Override
-  protected void afterNavigation() {
-    super.afterNavigation();
+  public void afterNavigation(AfterNavigationEvent event) {
     viewTitle.setText(getCurrentPageTitle());
   }
 

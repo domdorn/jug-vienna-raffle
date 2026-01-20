@@ -35,7 +35,7 @@ public class PrizeFormDialog extends Dialog {
   private final Binder<PrizeFormRecord> binder;
   private final SerializableConsumer<PrizeFormRecord> saveConsumer;
   private final SerializableConsumer<Long> deleteConsumer;
-  private final TextField winnerField;
+  private final ComboBox<String> winnerField;
   private final TextField nameField;
   private final TextArea descriptionField;
   private final TextArea templateTextField;
@@ -50,6 +50,7 @@ public class PrizeFormDialog extends Dialog {
   private boolean isTemplateMode = false;
   private Supplier<List<PrizeRecord>> templatesSupplier;
   private Supplier<List<PrizeTemplateRecord>> prizeTemplateSupplier;
+  private Supplier<List<String>> participantNamesSupplier;
 
   public PrizeFormDialog(
       SerializableConsumer<PrizeFormRecord> saveConsumer,
@@ -65,9 +66,11 @@ public class PrizeFormDialog extends Dialog {
     descriptionField.setWidthFull();
     descriptionField.setHeight("100px");
 
-    winnerField = new TextField("Winner");
+    winnerField = new ComboBox<>("Winner");
     winnerField.setWidthFull();
-    winnerField.setReadOnly(true);
+    winnerField.setAllowCustomValue(true);
+    winnerField.setHelperText("Select a participant or type a name");
+    winnerField.addCustomValueSetListener(e -> winnerField.setValue(e.getDetail()));
 
     voucherCodeField = new TextField("Voucher Code");
     voucherCodeField.setWidthFull();
@@ -234,6 +237,10 @@ public class PrizeFormDialog extends Dialog {
       prizeTemplateComboBox.setItems(prizeTemplateSupplier.get());
     }
 
+    if (participantNamesSupplier != null) {
+      winnerField.setItems(participantNamesSupplier.get());
+    }
+
     nameField.focus();
   }
 
@@ -284,5 +291,13 @@ public class PrizeFormDialog extends Dialog {
 
   public void setPrizeTemplateSupplier(Supplier<List<PrizeTemplateRecord>> supplier) {
     this.prizeTemplateSupplier = supplier;
+  }
+
+  public void setParticipantNamesSupplier(Supplier<List<String>> supplier) {
+    this.participantNamesSupplier = supplier;
+    // Load items immediately so they're available before binder.readBean() is called
+    if (supplier != null) {
+      winnerField.setItems(supplier.get());
+    }
   }
 }

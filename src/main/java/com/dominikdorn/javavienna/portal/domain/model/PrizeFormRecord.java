@@ -48,12 +48,28 @@ public record PrizeFormRecord(
 
   /** Convert to a PrizeRecord */
   public PrizeRecord toPrizeRecord(Long eventId) {
+    // Create a minimal ParticipantRecord if winner name is provided
+    ParticipantRecord winner = null;
+    if (this.winnerName != null && !this.winnerName.isBlank()) {
+      winner =
+          new ParticipantRecord(
+              null, // no participant ID for manual entry
+              MemberRecord.simple(null, null, this.winnerName),
+              null,
+              null,
+              false,
+              false,
+              null,
+              null,
+              null,
+              null);
+    }
     return new PrizeRecord(
         this.id,
         this.name,
         this.description,
         this.templateText,
-        null, // No winner - winner is managed separately
+        winner,
         eventId,
         this.voucherCode,
         this.validUntil);

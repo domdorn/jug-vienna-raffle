@@ -19,12 +19,20 @@ class PrivacyUtilTest {
 
   @Test
   void testObfuscateEmail() {
-    // Test email obfuscation
-    assertEquals("dominik@dom...", PrivacyUtil.obfuscateEmail("dominik@dominikdorn.com"));
-    assertEquals("user@exa...", PrivacyUtil.obfuscateEmail("user@example.org"));
-    assertEquals("test@a.c...", PrivacyUtil.obfuscateEmail("test@a.co"));
+    // Test email obfuscation - both username and domain are masked
+    assertEquals("dom...@dom...", PrivacyUtil.obfuscateEmail("dominik@dominikdorn.com"));
+    assertEquals("use...@exa...", PrivacyUtil.obfuscateEmail("user@example.org"));
+    assertEquals("tes...@a.c...", PrivacyUtil.obfuscateEmail("test@a.co"));
+    assertEquals("aij...@gma...", PrivacyUtil.obfuscateEmail("aijanam91@gmail.com"));
     assertEquals("", PrivacyUtil.obfuscateEmail(""));
     assertNull(PrivacyUtil.obfuscateEmail(null));
+
+    // Test short usernames (3 chars or less - no masking needed)
+    assertEquals("ab@exa...", PrivacyUtil.obfuscateEmail("ab@example.com"));
+    assertEquals("abc@exa...", PrivacyUtil.obfuscateEmail("abc@example.com"));
+
+    // Test short domains (3 chars or less - no masking needed)
+    assertEquals("tes...@a.c", PrivacyUtil.obfuscateEmail("test@a.c"));
 
     // Test invalid emails (should return as-is)
     assertEquals("invalid", PrivacyUtil.obfuscateEmail("invalid"));
@@ -57,7 +65,7 @@ class PrivacyUtilTest {
     String email = "dominik@dominikdorn.com";
 
     // Privacy mode enabled
-    assertEquals("dominik@dom...", PrivacyUtil.applyEmailPrivacy(email, true));
+    assertEquals("dom...@dom...", PrivacyUtil.applyEmailPrivacy(email, true));
 
     // Privacy mode disabled
     assertEquals("dominik@dominikdorn.com", PrivacyUtil.applyEmailPrivacy(email, false));

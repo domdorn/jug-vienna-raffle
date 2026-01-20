@@ -18,6 +18,7 @@ import com.vaadin.flow.component.button.ButtonVariant;
 import com.vaadin.flow.component.dialog.Dialog;
 import com.vaadin.flow.component.grid.Grid;
 import com.vaadin.flow.component.grid.GridVariant;
+import com.vaadin.flow.component.html.Anchor;
 import com.vaadin.flow.component.html.H3;
 import com.vaadin.flow.component.html.Span;
 import com.vaadin.flow.component.icon.Icon;
@@ -42,6 +43,7 @@ public class PrizeListComponent extends VerticalLayout {
   private final Grid<PrizeListAdminViewData.PrizeAdminItem> prizeGrid =
       new Grid<>(PrizeListAdminViewData.PrizeAdminItem.class);
   private final Runnable refreshCallback;
+  private final java.util.function.Supplier<List<String>> participantNamesSupplier;
 
   public PrizeListComponent(
       DisplayPrizeListUseCase displayPrizeListUseCase,
@@ -52,7 +54,8 @@ public class PrizeListComponent extends VerticalLayout {
       CreatePrizeFromTemplateUseCase createPrizeFromTemplateUseCase,
       GetAllPrizeTemplatesUseCase getAllPrizeTemplatesUseCase,
       Long eventId,
-      Runnable refreshCallback) {
+      Runnable refreshCallback,
+      java.util.function.Supplier<List<String>> participantNamesSupplier) {
     this.displayPrizeListUseCase = displayPrizeListUseCase;
     this.createPrizeUseCase = createPrizeUseCase;
     this.updatePrizeUseCase = updatePrizeUseCase;
@@ -62,6 +65,7 @@ public class PrizeListComponent extends VerticalLayout {
     this.getAllPrizeTemplatesUseCase = getAllPrizeTemplatesUseCase;
     this.eventId = eventId;
     this.refreshCallback = refreshCallback;
+    this.participantNamesSupplier = participantNamesSupplier;
 
     setSizeFull();
     setPadding(false);
@@ -100,10 +104,26 @@ public class PrizeListComponent extends VerticalLayout {
             new ComponentRenderer<>(
                 prize -> {
                   if (prize.getWinnerDisplayName() != null) {
+                    HorizontalLayout layout = new HorizontalLayout();
+                    layout.setSpacing(true);
+                    layout.setAlignItems(Alignment.CENTER);
+
                     Span badge = new Span("Won by " + prize.getWinnerDisplayName());
                     badge.getElement().getThemeList().add("badge");
                     badge.getElement().getThemeList().add("success");
-                    return badge;
+                    layout.add(badge);
+
+                    // Add Meetup profile link if available
+                    String meetupUrl = prize.getWinnerMeetupProfileUrl();
+                    if (meetupUrl != null) {
+                      Anchor meetupLink = new Anchor(meetupUrl, new Icon(VaadinIcon.ENVELOPE_O));
+                      meetupLink.setTarget("_blank");
+                      meetupLink.setTitle("Message winner on Meetup");
+                      meetupLink.getStyle().set("color", "var(--lumo-primary-color)");
+                      layout.add(meetupLink);
+                    }
+
+                    return layout;
                   } else {
                     Span badge = new Span("Available");
                     badge.getElement().getThemeList().add("badge");
@@ -398,7 +418,7 @@ public class PrizeListComponent extends VerticalLayout {
             null, // templateText not available in DTO
             prize.voucherCode(),
             prize.validUntil(),
-            null);
+            prize.getWinnerDisplayName());
 
     PrizeFormDialog dialog =
         new PrizeFormDialog(
@@ -427,6 +447,8 @@ public class PrizeListComponent extends VerticalLayout {
             },
             prizeId -> deletePrize(prize));
 
+    // Set participant names first so ComboBox has items before binding values
+    dialog.setParticipantNamesSupplier(participantNamesSupplier);
     // Pre-populate the dialog with existing data
     dialog.setPrizeForm(formRecord);
     dialog.open();

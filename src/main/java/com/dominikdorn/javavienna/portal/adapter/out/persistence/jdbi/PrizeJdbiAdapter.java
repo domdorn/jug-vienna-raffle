@@ -10,6 +10,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Repository;
 
+import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
@@ -60,23 +61,49 @@ public class PrizeJdbiAdapter implements PrizePort {
                 .createQuery(
                     """
                 SELECT p.id, p.name, p.description, p.template_text,
-                       p.event_id, p.voucher_code, p.valid_until
+                       p.event_id, p.voucher_code, p.valid_until,
+                       p.winner_participant_id, p.winner_name,
+                       m.meetup_id AS winner_meetup_id
                 FROM prize p
+                LEFT JOIN participant part ON p.winner_participant_id = part.id
+                LEFT JOIN member m ON part.member_id = m.id
                 WHERE p.event_id = :eventId
                 ORDER BY p.position, p.id
                 """)
                 .bind("eventId", eventId)
                 .map(
-                    (rs, ctx) ->
-                        new PrizeRecord(
-                            rs.getLong("id"),
-                            rs.getString("name"),
-                            rs.getString("description"),
-                            rs.getString("template_text"),
-                            null, // winner loaded separately if needed
-                            rs.getLong("event_id"),
-                            rs.getString("voucher_code"),
-                            rs.getObject("valid_until", LocalDate.class)))
+                    (rs, ctx) -> {
+                      Long winnerParticipantId = rs.getObject("winner_participant_id", Long.class);
+                      String winnerName = rs.getString("winner_name");
+                      String winnerMeetupId = rs.getString("winner_meetup_id");
+                      // Create a ParticipantRecord if prize has a winner (by ID or name)
+                      boolean hasWinner =
+                          winnerParticipantId != null
+                              || (winnerName != null && !winnerName.isBlank());
+                      ParticipantRecord winner =
+                          hasWinner
+                              ? new ParticipantRecord(
+                                  winnerParticipantId,
+                                  MemberRecord.simple(null, winnerMeetupId, winnerName),
+                                  null,
+                                  null,
+                                  false,
+                                  false,
+                                  null,
+                                  null,
+                                  null,
+                                  null)
+                              : null;
+                      return new PrizeRecord(
+                          rs.getLong("id"),
+                          rs.getString("name"),
+                          rs.getString("description"),
+                          rs.getString("template_text"),
+                          winner,
+                          rs.getLong("event_id"),
+                          rs.getString("voucher_code"),
+                          rs.getObject("valid_until", LocalDate.class));
+                    })
                 .list());
   }
 
@@ -237,10 +264,16 @@ public class PrizeJdbiAdapter implements PrizePort {
       // Update existing prize
       return jdbi.withHandle(
           handle -> {
-            // Get current winner_participant_id if winner is set
+            // Get current winner info if winner is set
             Long winnerParticipantId = null;
-            if (prize.winner() != null && prize.winner().id() != null) {
-              winnerParticipantId = prize.winner().id();
+            String winnerName = null;
+            if (prize.winner() != null) {
+              if (prize.winner().id() != null) {
+                winnerParticipantId = prize.winner().id();
+              }
+              if (prize.winner().member() != null) {
+                winnerName = prize.winner().member().name();
+              }
             }
 
             handle
@@ -253,6 +286,7 @@ public class PrizeJdbiAdapter implements PrizePort {
                         voucher_code = :voucherCode,
                         valid_until = :validUntil,
                         winner_participant_id = :winnerParticipantId,
+                        winner_name = :winnerName,
                         updated_at = :updatedAt
                     WHERE id = :id
                     """)
@@ -263,6 +297,7 @@ public class PrizeJdbiAdapter implements PrizePort {
                 .bind("voucherCode", prize.voucherCode())
                 .bind("validUntil", prize.validUntil())
                 .bind("winnerParticipantId", winnerParticipantId)
+                .bind("winnerName", winnerName)
                 .bind("updatedAt", LocalDateTime.now())
                 .execute();
 
