@@ -10,9 +10,9 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.security.test.context.support.WithAnonymousUser;
@@ -43,7 +43,7 @@ class ImageApiSecurityIntegrationTest {
 
   @Autowired private MockMvc mockMvc;
 
-  @MockBean private ImageServicePort imageServicePort;
+  @MockitoBean private ImageServicePort imageServicePort;
 
   private static final UUID TEST_IMAGE_UUID = UUID.randomUUID();
   private static final String IMAGE_API_BASE = "/api/images";
