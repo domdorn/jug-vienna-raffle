@@ -103,22 +103,28 @@
         <dependency>
             <groupId>org.jdbi</groupId>
             <artifactId>jdbi3-core</artifactId>
-            <version>3.45.4</version>
+            <version>3.51.0</version>
         </dependency>
         <dependency>
             <groupId>org.jdbi</groupId>
             <artifactId>jdbi3-postgres</artifactId>
-            <version>3.45.4</version>
+            <version>3.51.0</version>
         </dependency>
         <dependency>
             <groupId>org.jdbi</groupId>
             <artifactId>jdbi3-sqlobject</artifactId>
-            <version>3.45.4</version>
+            <version>3.51.0</version>
         </dependency>
         <dependency>
             <groupId>org.jdbi</groupId>
-            <artifactId>jdbi3-spring5</artifactId>
-            <version>3.45.4</version>
+            <artifactId>jdbi3-spring</artifactId>
+            <version>3.51.0</version>
+        </dependency>
+
+        <!-- Explicit spring-jcl for commons-logging API -->
+        <dependency>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-jcl</artifactId>
         </dependency>
 
         <dependency>
