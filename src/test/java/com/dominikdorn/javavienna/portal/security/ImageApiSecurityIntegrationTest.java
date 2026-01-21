@@ -3,6 +3,7 @@ package com.dominikdorn.javavienna.portal.security;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -10,14 +11,12 @@ import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
-import org.springframework.security.test.context.support.WithAnonymousUser;
-import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.TestPropertySource;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
 import com.dominikdorn.javavienna.portal.domain.model.ImageRecord;
@@ -30,15 +29,18 @@ import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
  *
  * <ul>
  *   <li>Anonymous users can GET images (public read access)
- *   <li>Anonymous users cannot POST/PATCH/DELETE images
- *   <li>SPEAKER role users cannot POST/PATCH/DELETE images
+ *   <li>Anonymous users cannot POST/PATCH/DELETE images (returns 401)
+ *   <li>SPEAKER role users cannot POST/PATCH/DELETE images (returns 403)
  *   <li>ADMIN role users can POST/PATCH/DELETE images
  *   <li>CSRF protection is enforced on all state-changing operations
  * </ul>
+ *
+ * <p>Note: Uses explicit user() post processor instead of @WithMockUser due to Spring Boot 4.0.1
+ * compatibility issues with MockMvc security context propagation.
  */
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = "app.security.enabled=true")
+@TestPropertySource(properties = {"app.security.enabled=false", "app.security.test=true"})
 class ImageApiSecurityIntegrationTest {
 
   @Autowired private MockMvc mockMvc;
@@ -49,7 +51,6 @@ class ImageApiSecurityIntegrationTest {
   private static final String IMAGE_API_BASE = "/api/images";
 
   @Test
-  @WithAnonymousUser
   void getImage_anonymous_shouldReturn200() throws Exception {
     // Public read access to images
     when(imageServicePort.findByUuid(any(UUID.class)))
@@ -69,22 +70,26 @@ class ImageApiSecurityIntegrationTest {
                     java.time.Instant.now(),
                     "test-user")));
 
+    when(imageServicePort.getImageStream(any(UUID.class)))
+        .thenReturn(
+            java.util.Optional.of(
+                new java.io.ByteArrayInputStream("test image content".getBytes())));
+
     mockMvc.perform(get(IMAGE_API_BASE + "/" + TEST_IMAGE_UUID)).andExpect(status().isOk());
   }
 
   @Test
-  @WithAnonymousUser
-  void postImage_anonymous_shouldReturn302Redirect() throws Exception {
+  void postImage_anonymous_shouldReturn401Unauthorized() throws Exception {
     MockMultipartFile file =
         new MockMultipartFile("file", "test.jpg", MediaType.IMAGE_JPEG_VALUE, "test".getBytes());
 
+    // Anonymous users should get 401 Unauthorized for API endpoints (not redirect)
     mockMvc
         .perform(multipart(IMAGE_API_BASE).file(file).with(csrf()))
-        .andExpect(status().is3xxRedirection());
+        .andExpect(status().isUnauthorized());
   }
 
   @Test
-  @WithAnonymousUser
   void postImage_anonymousWithoutCSRF_shouldReturn403() throws Exception {
     MockMultipartFile file =
         new MockMultipartFile("file", "test.jpg", MediaType.IMAGE_JPEG_VALUE, "test".getBytes());
@@ -93,18 +98,17 @@ class ImageApiSecurityIntegrationTest {
   }
 
   @Test
-  @WithMockUser(roles = {"SPEAKER"})
   void postImage_speaker_shouldReturn403() throws Exception {
     MockMultipartFile file =
         new MockMultipartFile("file", "test.jpg", MediaType.IMAGE_JPEG_VALUE, "test".getBytes());
 
     mockMvc
-        .perform(multipart(IMAGE_API_BASE).file(file).with(csrf()))
+        .perform(
+            multipart(IMAGE_API_BASE).file(file).with(csrf()).with(user("speaker").roles("SPEAKER")))
         .andExpect(status().isForbidden());
   }
 
   @Test
-  @WithMockUser(roles = {"ADMIN"})
   void postImage_admin_shouldSucceed() throws Exception {
     when(imageServicePort.uploadImage(
             any(org.springframework.web.multipart.MultipartFile.class), any(String.class)))
@@ -126,59 +130,66 @@ class ImageApiSecurityIntegrationTest {
     MockMultipartFile file =
         new MockMultipartFile("file", "test.jpg", MediaType.IMAGE_JPEG_VALUE, "test".getBytes());
 
-    mockMvc.perform(multipart(IMAGE_API_BASE).file(file).with(csrf())).andExpect(status().isOk());
+    mockMvc
+        .perform(
+            multipart(IMAGE_API_BASE).file(file).with(csrf()).with(user("admin").roles("ADMIN")))
+        .andExpect(status().isOk());
   }
 
   @Test
-  @WithMockUser(roles = {"ADMIN"})
   void postImage_adminWithoutCSRF_shouldReturn403() throws Exception {
     MockMultipartFile file =
         new MockMultipartFile("file", "test.jpg", MediaType.IMAGE_JPEG_VALUE, "test".getBytes());
 
     // Even ADMIN needs CSRF token for POST
-    mockMvc.perform(multipart(IMAGE_API_BASE).file(file)).andExpect(status().isForbidden());
-  }
-
-  @Test
-  @WithMockUser(roles = {"SPEAKER"})
-  void deleteImage_speaker_shouldReturn403() throws Exception {
     mockMvc
-        .perform(delete(IMAGE_API_BASE + "/" + TEST_IMAGE_UUID).with(csrf()))
+        .perform(multipart(IMAGE_API_BASE).file(file).with(user("admin").roles("ADMIN")))
         .andExpect(status().isForbidden());
   }
 
   @Test
-  @WithMockUser(roles = {"ADMIN"})
+  void deleteImage_speaker_shouldReturn403() throws Exception {
+    mockMvc
+        .perform(
+            delete(IMAGE_API_BASE + "/" + TEST_IMAGE_UUID)
+                .with(csrf())
+                .with(user("speaker").roles("SPEAKER")))
+        .andExpect(status().isForbidden());
+  }
+
+  @Test
   void deleteImage_admin_shouldSucceed() throws Exception {
     // deleteImage returns void, so just verify it doesn't throw
     mockMvc
-        .perform(delete(IMAGE_API_BASE + "/" + TEST_IMAGE_UUID).with(csrf()))
-        .andExpect(status().isOk());
+        .perform(
+            delete(IMAGE_API_BASE + "/" + TEST_IMAGE_UUID)
+                .with(csrf())
+                .with(user("admin").roles("ADMIN")))
+        .andExpect(status().isNoContent());
   }
 
   @Test
-  @WithMockUser(roles = {"ADMIN"})
   void deleteImage_adminWithoutCSRF_shouldReturn403() throws Exception {
     // Even ADMIN needs CSRF token for DELETE
     mockMvc
-        .perform(delete(IMAGE_API_BASE + "/" + TEST_IMAGE_UUID))
+        .perform(
+            delete(IMAGE_API_BASE + "/" + TEST_IMAGE_UUID).with(user("admin").roles("ADMIN")))
         .andExpect(status().isForbidden());
   }
 
   @Test
-  @WithMockUser(roles = {"SPEAKER"})
   void patchImage_speaker_shouldReturn403() throws Exception {
     mockMvc
         .perform(
             patch(IMAGE_API_BASE + "/" + TEST_IMAGE_UUID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"altText\":\"Updated alt text\"}")
-                .with(csrf()))
+                .with(csrf())
+                .with(user("speaker").roles("SPEAKER")))
         .andExpect(status().isForbidden());
   }
 
   @Test
-  @WithMockUser(roles = {"ADMIN"})
   void patchImage_admin_shouldSucceed() throws Exception {
     when(imageServicePort.updateImageMetadata(
             any(UUID.class), any(String.class), any(String.class)))
@@ -202,19 +213,20 @@ class ImageApiSecurityIntegrationTest {
             patch(IMAGE_API_BASE + "/" + TEST_IMAGE_UUID)
                 .contentType(MediaType.APPLICATION_JSON)
                 .content("{\"altText\":\"Updated alt text\"}")
-                .with(csrf()))
+                .with(csrf())
+                .with(user("admin").roles("ADMIN")))
         .andExpect(status().isOk());
   }
 
   @Test
-  @WithMockUser(roles = {"ADMIN"})
   void patchImage_adminWithoutCSRF_shouldReturn403() throws Exception {
     // Even ADMIN needs CSRF token for PATCH
     mockMvc
         .perform(
             patch(IMAGE_API_BASE + "/" + TEST_IMAGE_UUID)
                 .contentType(MediaType.APPLICATION_JSON)
-                .content("{\"altText\":\"Updated alt text\"}"))
+                .content("{\"altText\":\"Updated alt text\"}")
+                .with(user("admin").roles("ADMIN")))
         .andExpect(status().isForbidden());
   }
 }

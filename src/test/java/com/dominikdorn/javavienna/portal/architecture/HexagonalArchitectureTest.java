@@ -251,6 +251,7 @@ class HexagonalArchitectureTest {
                 "javax..",
                 "jakarta..", // For Jakarta annotations
                 "elemental..", // For Vaadin's elemental JSON
+                "tools.jackson..", // For Jackson 3.x JSON handling in Vaadin components
                 "lombok..",
                 "org.slf4j..",
                 "" // Allow primitive types

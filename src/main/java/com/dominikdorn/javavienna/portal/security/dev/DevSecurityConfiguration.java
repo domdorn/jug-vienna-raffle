@@ -1,6 +1,6 @@
 package com.dominikdorn.javavienna.portal.security.dev;
 
-import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnExpression;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
@@ -12,7 +12,8 @@ import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
 @EnableWebSecurity
-@ConditionalOnProperty(name = "app.security.enabled", havingValue = "false")
+@ConditionalOnExpression(
+    "'${app.security.enabled:true}' == 'false' && '${app.security.test:false}' == 'false'")
 @Order(99)
 public class DevSecurityConfiguration {
 

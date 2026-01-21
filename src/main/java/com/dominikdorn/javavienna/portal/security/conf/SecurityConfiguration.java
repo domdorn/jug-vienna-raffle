@@ -4,6 +4,8 @@ import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.HttpMethod;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
@@ -14,6 +16,8 @@ import org.springframework.security.config.annotation.web.configurers.RememberMe
 import org.springframework.security.oauth2.client.oidc.web.logout.OidcClientInitiatedLogoutSuccessHandler;
 import org.springframework.security.oauth2.client.registration.ClientRegistrationRepository;
 import org.springframework.security.web.SecurityFilterChain;
+import org.springframework.security.web.authentication.HttpStatusEntryPoint;
+import org.springframework.security.web.servlet.util.matcher.PathPatternRequestMatcher;
 
 import com.dominikdorn.javavienna.portal.security.Roles;
 import com.dominikdorn.javavienna.portal.security.properties.KeycloakProperties;
@@ -78,6 +82,24 @@ public class SecurityConfiguration {
                 // Speaker paths (accessible by speakers and admins)
                 .requestMatchers("/cfp/dashboard/**", "/cfp/proposals/**", "/cfp/submit/**")
                 .hasAnyRole(Roles.SPEAKER, Roles.ADMIN));
+
+    // Configure exception handling for API endpoints to return proper HTTP status codes
+    // instead of redirecting to OAuth2 login page
+    var apiRequestMatcher = PathPatternRequestMatcher.withDefaults().matcher("/api/**");
+    http.exceptionHandling(
+        ex ->
+            ex
+                // Return 401 Unauthorized for unauthenticated API requests
+                .defaultAuthenticationEntryPointFor(
+                    new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED), apiRequestMatcher)
+                // Return 403 Forbidden for authenticated but unauthorized API requests
+                .defaultAccessDeniedHandlerFor(
+                    (request, response, accessDeniedException) -> {
+                      response.setStatus(HttpStatus.FORBIDDEN.value());
+                      response.setContentType(MediaType.APPLICATION_JSON_VALUE);
+                      response.getWriter().write("{\"error\":\"Access denied\"}");
+                    },
+                    apiRequestMatcher));
 
     http.with(VaadinSecurityConfigurer.vaadin(), configurer -> {
       // Vaadin security configuration is applied automatically
