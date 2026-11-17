@@ -28,11 +28,15 @@ The Spring Shell commands stay for manual/interactive tweaks.
   README, speaker socials enriched. Verified: 0 duplicate talks; 182/183 talks have a
   speaker (the 1 without is event 58's unassigned OAuth workshop).
 
+## Resolved by the user
+- **Event 3 / talk 31** "API First revisited" — speaker corrected to **Lukas Berger** (#123;
+  user confirmed from the video it is not Damjan's voice). His per-talk bio text was lost when
+  the prose was cleaned (it had been mis-attributed), so Lukas Berger has no bio yet —
+  re-source from the meetup page if wanted.
+- **Event 38** "API on the leash" — speaker renamed to **Lukáš Krejčí** (user confirmed).
+
 ## Needs a human decision (flagged by the sweep, not guessed)
 - **Event 58** OAuth workshop — no speaker named in the prose; talk left unassigned.
-- **Event 3 / talk 31** "API First revisited" — README credits Lukas Berger, DB has Damjan
-  Gjurovski. Bio not mis-attached; pick the correct speaker.
-- **Event 38** "API on the leash" speaker is "Lukas" (first name only; likely Lukáš Krejčí).
 - **Event 4** "Claudiu" first-name-only co-speaker; orphaned "ING-DiBa Team" speaker row.
 - **Event 46** "Case Study: Spring Framework at Craftwork" has placeholder "Craftwork Team".
 - **Event 80** "(Copy)" duplicate of event 10 — should be DELETED (not curated).
