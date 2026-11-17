@@ -20,12 +20,14 @@ import com.dominikdorn.javavienna.portal.usecase.admin.talk.AddTalkResourceUseCa
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.AssignSpeakersToTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.GetTalkByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.RemoveTalkResourceUseCase;
 
 @ExtendWith(MockitoExtension.class)
 class TalkShellCommandsTest {
 
   @Mock private DisplayTalkListUseCase displayTalkListUseCase;
+  @Mock private GetTalkByIdUseCase getTalkByIdUseCase;
   @Mock private CreateTalkUseCase createTalkUseCase;
   @Mock private AssignSpeakersToTalkUseCase assignSpeakersToTalkUseCase;
   @Mock private AddTalkResourceUseCase addTalkResourceUseCase;
@@ -38,6 +40,7 @@ class TalkShellCommandsTest {
     commands =
         new TalkShellCommands(
             displayTalkListUseCase,
+            getTalkByIdUseCase,
             createTalkUseCase,
             assignSpeakersToTalkUseCase,
             addTalkResourceUseCase,

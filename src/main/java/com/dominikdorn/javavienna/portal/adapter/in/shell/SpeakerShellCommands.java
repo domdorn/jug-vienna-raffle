@@ -37,6 +37,28 @@ public class SpeakerShellCommands {
     return formatSpeakers(displaySpeakerListAdminUseCase.execute(input));
   }
 
+  @Command(name = "speaker-show", description = "Show one speaker with bio and social links")
+  public String speakerShow(@Option(longName = "id", required = true) Long id) {
+    return getSpeakerByIdUseCase
+        .execute(new GetSpeakerByIdUseCase.Input(id))
+        .map(SpeakerShellCommands::formatSpeaker)
+        .orElse("ERROR: Speaker not found with ID: " + id);
+  }
+
+  static String formatSpeaker(SpeakerRecord s) {
+    return "Speaker #" + s.id() + "  " + s.name() + (s.active() ? "" : "  [inactive]") + "\n"
+        + "linkedin: " + nvl(s.linkedinUrl()) + "\n"
+        + "twitter:  " + nvl(s.twitterHandle()) + "\n"
+        + "github:   " + nvl(s.githubHandle()) + "\n"
+        + "website:  " + nvl(s.websiteUrl()) + "\n"
+        + "--- bio ---\n"
+        + (s.bio() != null ? s.bio() : "(none)");
+  }
+
+  private static String nvl(String v) {
+    return (v == null || v.isBlank()) ? "-" : v;
+  }
+
   @Command(name = "speaker-create", description = "Create a new speaker")
   public String speakerCreate(
       @Option(longName = "name", required = true) String name,

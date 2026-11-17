@@ -8,6 +8,7 @@ import org.springframework.context.annotation.AnnotationConfigApplicationContext
 import org.springframework.shell.core.autoconfigure.CommandRegistryAutoConfiguration;
 import org.springframework.shell.core.command.CommandRegistry;
 
+import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventDraftByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.CreateSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.DisplaySpeakerListAdminUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.UpdateSpeakerUseCase;
@@ -15,6 +16,7 @@ import com.dominikdorn.javavienna.portal.usecase.admin.talk.AddTalkResourceUseCa
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.AssignSpeakersToTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.GetTalkByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.RemoveTalkResourceUseCase;
 import com.dominikdorn.javavienna.portal.usecase.event.GetAllEventsSortedUseCase;
 import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakerByIdUseCase;
@@ -31,6 +33,8 @@ class ShellCommandRegistrationTest {
   void dataCurationCommandsAreRegistered() {
     try (var ctx = new AnnotationConfigApplicationContext()) {
       ctx.registerBean(GetAllEventsSortedUseCase.class, () -> mock(GetAllEventsSortedUseCase.class));
+      ctx.registerBean(GetEventDraftByIdUseCase.class, () -> mock(GetEventDraftByIdUseCase.class));
+      ctx.registerBean(GetTalkByIdUseCase.class, () -> mock(GetTalkByIdUseCase.class));
       ctx.registerBean(
           DisplaySpeakerListAdminUseCase.class, () -> mock(DisplaySpeakerListAdminUseCase.class));
       ctx.registerBean(CreateSpeakerUseCase.class, () -> mock(CreateSpeakerUseCase.class));
@@ -53,8 +57,11 @@ class ShellCommandRegistrationTest {
       CommandRegistry registry = ctx.getBean(CommandRegistry.class);
 
       assertThat(registry.getCommandByName("event-list")).isNotNull();
+      assertThat(registry.getCommandByName("event-show")).isNotNull();
       assertThat(registry.getCommandByName("talk-create")).isNotNull();
+      assertThat(registry.getCommandByName("talk-show")).isNotNull();
       assertThat(registry.getCommandByName("talk-add-resource")).isNotNull();
+      assertThat(registry.getCommandByName("speaker-show")).isNotNull();
       assertThat(registry.getCommandByName("speaker-set-socials")).isNotNull();
     }
   }

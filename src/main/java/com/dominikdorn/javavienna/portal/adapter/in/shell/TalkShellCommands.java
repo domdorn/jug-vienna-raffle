@@ -8,11 +8,13 @@ import org.springframework.shell.core.command.annotation.CommandGroup;
 import org.springframework.shell.core.command.annotation.Option;
 import org.springframework.stereotype.Component;
 
+import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.AddTalkResourceUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.AssignSpeakersToTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.GetTalkByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.RemoveTalkResourceUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.dto.TalkListAdminViewData;
 
@@ -25,6 +27,7 @@ import lombok.RequiredArgsConstructor;
 public class TalkShellCommands {
 
   private final DisplayTalkListUseCase displayTalkListUseCase;
+  private final GetTalkByIdUseCase getTalkByIdUseCase;
   private final CreateTalkUseCase createTalkUseCase;
   private final AssignSpeakersToTalkUseCase assignSpeakersToTalkUseCase;
   private final AddTalkResourceUseCase addTalkResourceUseCase;
@@ -33,6 +36,35 @@ public class TalkShellCommands {
   @Command(name = "talk-list", description = "List the talks of an event (id, order, title, speakers)")
   public String talkList(@Option(longName = "event", required = true) Long eventId) {
     return formatTalks(displayTalkListUseCase.execute(new DisplayTalkListUseCase.Input(eventId)));
+  }
+
+  @Command(name = "talk-show", description = "Show one talk with its description, speaker ids and resources")
+  public String talkShow(@Option(longName = "talk", required = true) Long talkId) {
+    return getTalkByIdUseCase
+        .execute(talkId)
+        .map(TalkShellCommands::formatTalk)
+        .orElse("ERROR: Talk not found with ID: " + talkId);
+  }
+
+  static String formatTalk(TalkRecord t) {
+    StringBuilder sb = new StringBuilder();
+    sb.append("Talk #").append(t.id()).append("  (order ").append(t.orderIndex()).append(")\n");
+    sb.append("Title: ").append(t.title()).append('\n');
+    sb.append("Speaker ids: ").append(t.speakerIds()).append('\n');
+    sb.append("--- description ---\n").append(t.description() != null ? t.description() : "(none)");
+    sb.append("\n--- resources ---\n");
+    if (t.resources() == null || t.resources().isEmpty()) {
+      sb.append("(none)");
+    } else {
+      sb.append(String.format("%-6s  %-7s  %-40s  %s%n", "ID", "TYPE", "URL", "TITLE"));
+      for (TalkResourceRecord r : t.resources()) {
+        sb.append(
+            String.format(
+                "%-6s  %-7s  %-40s  %s%n",
+                r.id(), r.resourceType(), r.url(), r.title() != null ? r.title() : ""));
+      }
+    }
+    return sb.toString();
   }
 
   @Command(name = "talk-create", description = "Create a talk under an event")
