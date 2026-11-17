@@ -13,6 +13,7 @@ import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.port.out.SponsorshipPort;
+import com.dominikdorn.javavienna.portal.port.out.TalkSpeakerBioPort;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.event.DisplayEventDetailUseCase;
 import com.dominikdorn.javavienna.portal.usecase.event.dto.EventDetailViewData;
@@ -32,6 +33,7 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
   private final SpeakerWritePort speakerWritePort;
   private final CompanyWritePort companyWritePort;
   private final SponsorshipPort sponsorshipPort;
+  private final TalkSpeakerBioPort talkSpeakerBioPort;
 
   @Override
   public EventDetailViewData execute(Long eventId) {
@@ -85,6 +87,10 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
                 talk -> {
                   List<SpeakerInfo> speakerInfos = new ArrayList<>();
 
+                  // Per-talk bio overrides: use the bio as it was for this talk when set,
+                  // otherwise fall back to the speaker's current default bio.
+                  Map<Long, String> talkBios = talkSpeakerBioPort.getBios(talk.id());
+
                   if (talk.speakerIds() != null) {
                     for (Long speakerId : talk.speakerIds()) {
                       SpeakerRecord speaker = speakersById.get(speakerId);
@@ -112,7 +118,7 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
                             new SpeakerInfo(
                                 speaker.id(),
                                 speaker.name(),
-                                speaker.bio(),
+                                talkBios.getOrDefault(speaker.id(), speaker.bio()),
                                 speaker.profilePicUrl(),
                                 speaker.profileImageUuid(),
                                 companyName,
