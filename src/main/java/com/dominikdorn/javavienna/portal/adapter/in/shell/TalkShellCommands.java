@@ -1,0 +1,119 @@
+package com.dominikdorn.javavienna.portal.adapter.in.shell;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import org.springframework.shell.core.command.annotation.Command;
+import org.springframework.shell.core.command.annotation.CommandGroup;
+import org.springframework.shell.core.command.annotation.Option;
+import org.springframework.stereotype.Component;
+
+import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.AddTalkResourceUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.AssignSpeakersToTalkUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.RemoveTalkResourceUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.dto.TalkListAdminViewData;
+
+import lombok.RequiredArgsConstructor;
+
+/** Shell commands for splitting event prose into talks and attaching resources. */
+@Component
+@CommandGroup(name = "Data Curation")
+@RequiredArgsConstructor
+public class TalkShellCommands {
+
+  private final DisplayTalkListUseCase displayTalkListUseCase;
+  private final CreateTalkUseCase createTalkUseCase;
+  private final AssignSpeakersToTalkUseCase assignSpeakersToTalkUseCase;
+  private final AddTalkResourceUseCase addTalkResourceUseCase;
+  private final RemoveTalkResourceUseCase removeTalkResourceUseCase;
+
+  @Command(name = "talk-list", description = "List the talks of an event (id, order, title, speakers)")
+  public String talkList(@Option(longName = "event", required = true) Long eventId) {
+    return formatTalks(displayTalkListUseCase.execute(new DisplayTalkListUseCase.Input(eventId)));
+  }
+
+  @Command(name = "talk-create", description = "Create a talk under an event")
+  public String talkCreate(
+      @Option(longName = "event", required = true) Long eventId,
+      @Option(longName = "title", required = true) String title,
+      @Option(longName = "description") String description) {
+    var result =
+        createTalkUseCase.execute(
+            new CreateTalkUseCase.Input(eventId, title, description, List.of()));
+    return result.success()
+        ? "Created talk #" + result.talk().id() + " (" + result.talk().title() + ")"
+        : "ERROR: " + result.errorMessage();
+  }
+
+  @Command(name = "talk-assign-speakers", description = "Assign speakers to a talk (comma-separated ids)")
+  public String talkAssignSpeakers(
+      @Option(longName = "talk", required = true) Long talkId,
+      @Option(longName = "speakers", required = true) String speakerIds) {
+    List<Long> ids = parseIds(speakerIds);
+    if (ids.isEmpty()) {
+      return "ERROR: No valid speaker ids given";
+    }
+    var result =
+        assignSpeakersToTalkUseCase.execute(
+            new AssignSpeakersToTalkUseCase.Input(talkId, ids));
+    return result.success()
+        ? "Assigned " + result.speakersAssigned() + " speaker(s) to talk #" + talkId
+        : "ERROR: " + result.errorMessage();
+  }
+
+  @Command(name = "talk-add-resource", description = "Add a SLIDES/CODE/VIDEO resource to a talk")
+  public String talkAddResource(
+      @Option(longName = "talk", required = true) Long talkId,
+      @Option(longName = "type", required = true) TalkResourceRecord.ResourceType type,
+      @Option(longName = "url", required = true) String url,
+      @Option(longName = "title") String title) {
+    var result =
+        addTalkResourceUseCase.execute(
+            new AddTalkResourceUseCase.Input(talkId, type, url, title));
+    return result.success()
+        ? "Added " + result.resource().resourceType() + " resource #" + result.resource().id()
+            + " to talk #" + talkId
+        : "ERROR: " + result.errorMessage();
+  }
+
+  @Command(name = "talk-remove-resource", description = "Remove a talk resource by its id")
+  public String talkRemoveResource(
+      @Option(longName = "resource", required = true) Long resourceId) {
+    var result = removeTalkResourceUseCase.execute(new RemoveTalkResourceUseCase.Input(resourceId));
+    return result.success() ? "Removed resource #" + resourceId : "ERROR: " + result.errorMessage();
+  }
+
+  static List<Long> parseIds(String csv) {
+    List<Long> ids = new ArrayList<>();
+    if (csv == null) {
+      return ids;
+    }
+    for (String part : csv.split(",")) {
+      String trimmed = part.trim();
+      if (!trimmed.isEmpty()) {
+        ids.add(Long.parseLong(trimmed));
+      }
+    }
+    return ids;
+  }
+
+  static String formatTalks(TalkListAdminViewData data) {
+    List<TalkListAdminViewData.TalkAdminItem> talks = data.talks();
+    if (talks == null || talks.isEmpty()) {
+      return "No talks for event '" + data.eventTitle() + "' (#" + data.eventId() + ").";
+    }
+    StringBuilder sb = new StringBuilder();
+    sb.append("Talks for '").append(data.eventTitle()).append("' (#").append(data.eventId()).append("):\n");
+    sb.append(String.format("%-6s  %-5s  %-40s  %s%n", "ID", "ORDER", "TITLE", "SPEAKERS"));
+    for (var t : talks) {
+      sb.append(
+          String.format(
+              "%-6s  %-5s  %-40s  %s%n", t.id(), t.orderPosition(), t.title(), t.getSpeakerNames()));
+    }
+    sb.append(talks.size()).append(" talk(s).");
+    return sb.toString();
+  }
+}

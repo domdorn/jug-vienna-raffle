@@ -1,0 +1,44 @@
+package com.dominikdorn.javavienna.portal.adapter.in.shell;
+
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+import org.springframework.shell.core.command.annotation.Command;
+import org.springframework.shell.core.command.annotation.CommandGroup;
+import org.springframework.stereotype.Component;
+
+import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
+import com.dominikdorn.javavienna.portal.usecase.event.GetAllEventsSortedUseCase;
+
+import lombok.RequiredArgsConstructor;
+
+/** Shell commands for inspecting events while curating talk data. */
+@Component
+@CommandGroup(name = "Data Curation")
+@RequiredArgsConstructor
+public class EventShellCommands {
+
+  private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
+
+  private final GetAllEventsSortedUseCase getAllEventsSortedUseCase;
+
+  @Command(name = "event-list", description = "List all events (id, date, title) sorted by date")
+  public String eventList() {
+    List<EventDraftRecord> events = getAllEventsSortedUseCase.execute(null);
+    return formatEvents(events);
+  }
+
+  static String formatEvents(List<EventDraftRecord> events) {
+    if (events == null || events.isEmpty()) {
+      return "No events found.";
+    }
+    StringBuilder sb = new StringBuilder();
+    sb.append(String.format("%-6s  %-10s  %s%n", "ID", "DATE", "TITLE"));
+    for (EventDraftRecord e : events) {
+      String date = e.startDateTime() != null ? DATE.format(e.startDateTime()) : "-";
+      sb.append(String.format("%-6s  %-10s  %s%n", e.id(), date, e.title()));
+    }
+    sb.append(events.size()).append(" event(s).");
+    return sb.toString();
+  }
+}
