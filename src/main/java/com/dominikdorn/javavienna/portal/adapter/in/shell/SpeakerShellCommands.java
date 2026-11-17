@@ -59,6 +59,36 @@ public class SpeakerShellCommands {
     return (v == null || v.isBlank()) ? "-" : v;
   }
 
+  @Command(
+      name = "speaker-rename",
+      description = "Rename a speaker (fixes placeholder/incomplete names; keeps all other fields)")
+  public String speakerRename(
+      @Option(longName = "id", required = true) Long id,
+      @Option(longName = "name", required = true) String name) {
+    var existing = getSpeakerByIdUseCase.execute(new GetSpeakerByIdUseCase.Input(id));
+    if (existing.isEmpty()) {
+      return "ERROR: Speaker not found with ID: " + id;
+    }
+    SpeakerRecord s = existing.get();
+    String newName = ShellValues.resolve(name).trim();
+    var result =
+        updateSpeakerUseCase.execute(
+            new UpdateSpeakerUseCase.Input(
+                s.id(),
+                newName,
+                s.bio(),
+                s.profilePicUrl(),
+                s.profileImageUuid(),
+                s.linkedinUrl(),
+                s.twitterHandle(),
+                s.githubHandle(),
+                s.websiteUrl(),
+                s.active()));
+    return result.success()
+        ? "Renamed speaker #" + id + " to '" + newName + "'"
+        : "ERROR: " + result.errorMessage();
+  }
+
   @Command(name = "speaker-create", description = "Create a new speaker")
   public String speakerCreate(
       @Option(longName = "name", required = true) String name,
