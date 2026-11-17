@@ -200,14 +200,40 @@ the only talk resources in the DB came from an old migration. A use-case layer c
 ### How to run it
 
 ```bash
-./start-postgres.sh                                   # the app needs its DB to boot
-mvn spring-boot:run -Dspring-boot.run.profiles=shell  # drops into the interactive shell
-# then, in the shell:
-help                                                  # commands appear under "Data Curation"
+./start-postgres.sh   # the app needs its DB to boot
+./shell.sh            # opens the interactive shell; then type: help
+```
+
+`shell.sh` runs `mvn spring-boot:run -Dspring-boot.run.fork=false -Dspring-boot.run.profiles=shell`.
+Inside the shell (commands appear under "Data Curation"):
+
+```
 event-list
+talk-list --event 42
 talk-create --event 42 --title "Project Loom" --description "..."
 talk-add-resource --talk 7 --type SLIDES --url https://... --title "Slides"
 speaker-set-socials --id 3 --github someuser --linkedin https://...
+quit            # leaves the shell; press Ctrl-C to stop the web server too
 ```
 
-Non-interactive single command: `java -jar app.jar <command> …` (web server still starts briefly).
+### Lesson 6 — getting a JLine shell to actually run in THIS app (the painful part)
+
+Shipping the commands was easy; *launching* the interactive shell in a Vaadin + devtools +
+Spring-Security app took several dead ends. All verified against the real app/DB:
+
+| Attempt | Result |
+|---------|--------|
+| `mvn spring-boot:run -Dspring-boot.run.profiles=shell` | Shell says "Running in interactive mode" but **hangs** — the plugin **forks** a JVM with no controlling terminal, so JLine can't read input. *(This was the original broken instruction.)* |
+| `java -jar target/*.jar --spring.profiles.active=shell` (dev jar) | Fails: `'vaadin-dev-server' not found` → Tomcat won't start. |
+| Same with a `-Pproduction` jar | Still forced into Vaadin dev mode (devtools on the classpath) → Tomcat fails. |
+| `-Dspring.main.web-application-type=none` | Fails: Vaadin's `SpringBootAutoConfiguration` requires a `WebApplicationContext`. |
+| Exclude Vaadin autoconfig to drop the web server | Fails: the app's `SecurityConfiguration` depends on Vaadin's `SpringServlet` registration (`vaadinDefaultRequestCache` → `requestUtil` → `springServletRegistration`). The web stack is **not optional** here. |
+| **`mvn spring-boot:run -Dspring-boot.run.fork=false -Dspring-boot.run.profiles=shell`** | **Works.** Unforked, the app runs in Maven's process and inherits the real TTY; the shell reads input, runs commands, `quit` exits. Tomcat also runs (and stays up after `quit`). |
+
+Talk takeaway: **an interactive JLine shell needs a controlling terminal, and `spring-boot:run` forks
+by default — `fork=false` is the single setting that makes or breaks it.** And when a web UI framework
+(Vaadin) is wired into security, you cannot simply "turn off the web server" to get a lean CLI; the
+shell has to ride along inside the full web app.
+
+Non-interactive single command (scriptable; boots the whole app, prints, stays up — Ctrl-C to stop):
+`mvn spring-boot:run -Dspring-boot.run.arguments="talk-list --event 42"`.
