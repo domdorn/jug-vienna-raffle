@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.debug.model;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -210,7 +211,8 @@ public class AuthDebugInfo {
 
   public static AuthDebugInfo fromAuthentication(
       Authentication auth,
-      Optional<com.dominikdorn.javavienna.portal.security.data.KeycloakUser> user) {
+      Optional<com.dominikdorn.javavienna.portal.security.data.KeycloakUser> user,
+      Clock clock) {
     AuthDebugInfoBuilder builder =
         AuthDebugInfo.builder()
             .authenticated(
@@ -261,14 +263,14 @@ public class AuthDebugInfo {
 
       // Extract token info
       if (keycloakUser.getIdToken() != null) {
-        builder.tokenInfo(extractTokenInfo(keycloakUser.getIdToken()));
+        builder.tokenInfo(extractTokenInfo(keycloakUser.getIdToken(), clock));
       }
     }
 
     return builder.build();
   }
 
-  private static Map<String, Object> extractTokenInfo(OidcIdToken token) {
+  private static Map<String, Object> extractTokenInfo(OidcIdToken token, Clock clock) {
     Map<String, Object> info = new LinkedHashMap<>();
     info.put("jti", token.getClaim("jti"));
     info.put("subject", token.getSubject());
@@ -278,7 +280,8 @@ public class AuthDebugInfo {
     info.put("expiresAt", token.getExpiresAt());
     info.put("sessionState", token.getClaim("session_state"));
     info.put(
-        "expired", token.getExpiresAt() != null && Instant.now().isAfter(token.getExpiresAt()));
+        "expired",
+        token.getExpiresAt() != null && Instant.now(clock).isAfter(token.getExpiresAt()));
     return info;
   }
 

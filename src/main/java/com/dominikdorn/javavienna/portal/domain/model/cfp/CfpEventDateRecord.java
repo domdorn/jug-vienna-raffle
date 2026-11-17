@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model.cfp;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.OffsetDateTime;
@@ -22,7 +23,8 @@ public record CfpEventDateRecord(
       LocalTime startTime,
       LocalTime endTime,
       String venueName,
-      String notes) {
+      String notes,
+      Clock clock) {
     return new CfpEventDateRecord(
         null,
         potentialDate,
@@ -33,11 +35,11 @@ public record CfpEventDateRecord(
         true,
         false,
         null,
-        OffsetDateTime.now(),
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock),
+        OffsetDateTime.now(clock));
   }
 
-  public CfpEventDateRecord withConfirmedEvent(Long eventId) {
+  public CfpEventDateRecord withConfirmedEvent(Long eventId, Clock clock) {
     return new CfpEventDateRecord(
         id,
         potentialDate,
@@ -49,10 +51,10 @@ public record CfpEventDateRecord(
         true,
         eventId,
         createdAt,
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock));
   }
 
-  public CfpEventDateRecord deactivate() {
+  public CfpEventDateRecord deactivate(Clock clock) {
     return new CfpEventDateRecord(
         id,
         potentialDate,
@@ -64,6 +66,6 @@ public record CfpEventDateRecord(
         isConfirmed,
         confirmedEventId,
         createdAt,
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock));
   }
 }

@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.event.impl;
 
+import java.time.Clock;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
@@ -17,10 +18,12 @@ public class DuplicateEventUseCaseImpl implements DuplicateEventUseCase {
 
   private final EventDraftPort eventDraftPort;
   private final TalkPort talkPort;
+  private final Clock clock;
 
-  public DuplicateEventUseCaseImpl(EventDraftPort eventDraftPort, TalkPort talkPort) {
+  public DuplicateEventUseCaseImpl(EventDraftPort eventDraftPort, TalkPort talkPort, Clock clock) {
     this.eventDraftPort = eventDraftPort;
     this.talkPort = talkPort;
+    this.clock = clock;
   }
 
   @Override
@@ -93,7 +96,8 @@ public class DuplicateEventUseCaseImpl implements DuplicateEventUseCase {
                 talk.description(),
                 talk.durationMinutes(),
                 talk.orderIndex(),
-                talk.speakerIds());
+                talk.speakerIds(),
+                clock);
         talkPort.save(newTalk, saved.id());
       }
 

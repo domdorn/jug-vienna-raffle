@@ -2,6 +2,7 @@ package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
 import static com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi.JdbiTimestampHelper.*;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -23,10 +24,13 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
 
   private final Jdbi jdbi;
   private final DomainEventService domainEventService;
+  private final Clock clock;
 
-  public SpeakerWriteJdbiAdapter(Jdbi jdbi, DomainEventService domainEventService) {
+  public SpeakerWriteJdbiAdapter(
+      Jdbi jdbi, DomainEventService domainEventService, Clock clock) {
     this.jdbi = jdbi;
     this.domainEventService = domainEventService;
+    this.clock = clock;
   }
 
   @Override
@@ -69,8 +73,8 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                   .bind("githubHandle", speaker.githubHandle())
                   .bind("websiteUrl", speaker.websiteUrl())
                   .bind("active", speaker.active())
-                  .bind("createdAt", toOffsetDateTime(speaker.createdAt()))
-                  .bind("updatedAt", toOffsetDateTime(speaker.updatedAt()))
+                  .bind("createdAt", toOffsetDateTime(speaker.createdAt(), clock))
+                  .bind("updatedAt", toOffsetDateTime(speaker.updatedAt(), clock))
                   .executeAndReturnGeneratedKeys("id")
                   .mapTo(Long.class)
                   .one();
@@ -138,14 +142,14 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                   .bind("githubHandle", speaker.githubHandle())
                   .bind("websiteUrl", speaker.websiteUrl())
                   .bind("active", speaker.active())
-                  .bind("updatedAt", now())
+                  .bind("updatedAt", now(clock))
                   .execute();
 
           if (rowsUpdated == 0) {
             throw new IllegalArgumentException("Speaker not found with id: " + speaker.id());
           }
 
-          SpeakerRecord updatedSpeaker = speaker.withUpdatedAt(now().toLocalDateTime());
+          SpeakerRecord updatedSpeaker = speaker.withUpdatedAt(now(clock).toLocalDateTime());
 
           // Publish domain event
           Map<String, Object> eventData =
@@ -211,7 +215,7 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                 WHERE id = :id
                 """)
                   .bind("id", speakerId)
-                  .bind("updatedAt", now())
+                  .bind("updatedAt", now(clock))
                   .execute();
 
           if (rowsUpdated > 0 && speaker.isPresent()) {
@@ -504,12 +508,12 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
                     VALUES (:speakerId, :badgeId, :assignedDate)
                     """);
 
-            OffsetDateTime now = now();
+            OffsetDateTime now = now(clock);
             for (Long badgeId : badgeIds) {
               batch
                   .bind("speakerId", speakerId)
                   .bind("badgeId", badgeId)
-                  .bind("assignedDate", LocalDate.now())
+                  .bind("assignedDate", LocalDate.now(clock))
                   .add();
             }
             batch.execute();

@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
+
 import jakarta.annotation.security.RolesAllowed;
 
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
@@ -46,6 +48,7 @@ public class CompaniesView extends VerticalLayout {
   private final DeleteCompanyUseCase deleteCompanyUseCase;
   private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
   private final ImageServicePort imageServicePort;
+  private final Clock clock;
   private CompanyListAdminViewData currentViewData;
 
   public CompaniesView(
@@ -54,13 +57,15 @@ public class CompaniesView extends VerticalLayout {
       UpdateCompanyUseCase updateCompanyUseCase,
       DeleteCompanyUseCase deleteCompanyUseCase,
       ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
-      ImageServicePort imageServicePort) {
+      ImageServicePort imageServicePort,
+      Clock clock) {
     this.displayCompanyListAdminUseCase = displayCompanyListAdminUseCase;
     this.createCompanyUseCase = createCompanyUseCase;
     this.updateCompanyUseCase = updateCompanyUseCase;
     this.deleteCompanyUseCase = deleteCompanyUseCase;
     this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
     this.imageServicePort = imageServicePort;
+    this.clock = clock;
 
     // Breadcrumb navigation
     HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -116,7 +121,7 @@ public class CompaniesView extends VerticalLayout {
                             "/api/images/"
                                 + company.logoImageUuid()
                                 + "?t="
-                                + System.currentTimeMillis(),
+                                + clock.millis(),
                             company.name());
                   } else if (company.logoUrl() != null && !company.logoUrl().isEmpty()) {
                     img = new Image(company.logoUrl(), company.name());
@@ -234,7 +239,8 @@ public class CompaniesView extends VerticalLayout {
               company.updatedAt());
     }
 
-    CompanyDialog dialog = new CompanyDialog(companyRecord, this::saveCompany, imageServicePort);
+    CompanyDialog dialog =
+        new CompanyDialog(companyRecord, this::saveCompany, imageServicePort, clock);
     dialog.open();
   }
 

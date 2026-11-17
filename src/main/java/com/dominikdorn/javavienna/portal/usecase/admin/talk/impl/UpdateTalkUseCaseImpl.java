@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.talk.impl;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 
 import org.slf4j.Logger;
@@ -21,10 +22,13 @@ public class UpdateTalkUseCaseImpl implements UpdateTalkUseCase {
   private final TalkWritePort talkWritePort;
   private final SpeakerWritePort speakerWritePort;
 
+  private final Clock clock;
+
   public UpdateTalkUseCaseImpl(
-      TalkWritePort talkWritePort, SpeakerWritePort speakerWritePort) {
+      TalkWritePort talkWritePort, SpeakerWritePort speakerWritePort, Clock clock) {
     this.talkWritePort = talkWritePort;
     this.speakerWritePort = speakerWritePort;
+    this.clock = clock;
   }
 
   @Override
@@ -73,7 +77,7 @@ public class UpdateTalkUseCaseImpl implements UpdateTalkUseCase {
               talk.talkLanguage(),
               talk.slidesLanguage(),
               talk.createdAt(),
-              LocalDateTime.now(),
+              LocalDateTime.now(clock),
               input.resources() != null ? input.resources() : talk.resources());
 
       // Save the updated talk

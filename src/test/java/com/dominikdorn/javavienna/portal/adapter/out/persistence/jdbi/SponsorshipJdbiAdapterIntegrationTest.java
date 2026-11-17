@@ -20,6 +20,8 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
 
   @Autowired private CompanyWriteJdbiAdapter companyAdapter;
 
+  private static final java.time.Clock clock = java.time.Clock.systemDefaultZone();
+
   private Long company1Id;
   private Long company2Id;
   private Long company3Id;
@@ -76,7 +78,7 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
     LocalDate toDate = LocalDate.now().plusYears(1);
     SponsorshipRecord sponsorship =
         SponsorshipRecord.createNew(
-            company1Id, fromDate, toDate, "Gold", "Annual gold sponsorship");
+            company1Id, fromDate, toDate, "Gold", "Annual gold sponsorship", clock);
 
     // When
     SponsorshipRecord saved = sponsorshipAdapter.save(sponsorship);
@@ -96,7 +98,7 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
     LocalDate fromDate = LocalDate.now();
     SponsorshipRecord sponsorship =
         SponsorshipRecord.createNew(
-            company2Id, fromDate, null, "Diamond", "Open-ended sponsorship");
+            company2Id, fromDate, null, "Diamond", "Open-ended sponsorship", clock);
 
     // When
     SponsorshipRecord saved = sponsorshipAdapter.save(sponsorship);
@@ -116,7 +118,8 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
                 LocalDate.now(),
                 LocalDate.now().plusMonths(6),
                 "Room Sponsor",
-                "Initial sponsorship"));
+                "Initial sponsorship",
+                clock));
 
     // When
     SponsorshipRecord updated =
@@ -148,7 +151,8 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
                 LocalDate.now(),
                 LocalDate.now().plusMonths(3),
                 "Event Sponsor",
-                "Test sponsorship"));
+                "Test sponsorship",
+                clock));
 
     // When
     Optional<SponsorshipRecord> found = sponsorshipAdapter.findById(sponsorship.id());
@@ -164,17 +168,18 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
     // Given
     sponsorshipAdapter.save(
         SponsorshipRecord.createNew(
-            company1Id, LocalDate.now(), LocalDate.now().plusYears(1), "Gold", null));
+            company1Id, LocalDate.now(), LocalDate.now().plusYears(1), "Gold", null, clock));
     sponsorshipAdapter.save(
         SponsorshipRecord.createNew(
-            company2Id, LocalDate.now(), LocalDate.now().plusMonths(6), "Diamond", null));
+            company2Id, LocalDate.now(), LocalDate.now().plusMonths(6), "Diamond", null, clock));
     sponsorshipAdapter.save(
         SponsorshipRecord.createNew(
             company3Id,
             LocalDate.now().minusYears(1),
             LocalDate.now().minusMonths(1),
             "Room Sponsor",
-            null));
+            null,
+            clock));
 
     // When
     List<SponsorshipRecord> all = sponsorshipAdapter.findAll();
@@ -192,17 +197,19 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             LocalDate.now().minusYears(2),
             LocalDate.now().minusYears(1),
             "Room Sponsor",
-            "Past"));
+            "Past",
+            clock));
     sponsorshipAdapter.save(
         SponsorshipRecord.createNew(
             company1Id,
             LocalDate.now().minusMonths(6),
             LocalDate.now().plusMonths(6),
             "Raffle Sponsor",
-            "Current"));
+            "Current",
+            clock));
     sponsorshipAdapter.save(
         SponsorshipRecord.createNew(
-            company2Id, LocalDate.now(), LocalDate.now().plusYears(1), "Gold", "Other company"));
+            company2Id, LocalDate.now(), LocalDate.now().plusYears(1), "Gold", "Other company", clock));
 
     // When
     List<SponsorshipRecord> company1Sponsorships = sponsorshipAdapter.findByCompanyId(company1Id);
@@ -224,7 +231,8 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             LocalDate.now().minusYears(2),
             LocalDate.now().minusMonths(1),
             "Room Sponsor",
-            "Past"));
+            "Past",
+            clock));
 
     // Current sponsorship
     sponsorshipAdapter.save(
@@ -233,7 +241,8 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             LocalDate.now().minusMonths(6),
             LocalDate.now().plusMonths(6),
             "Raffle Sponsor",
-            "Current"));
+            "Current",
+            clock));
 
     // Future sponsorship
     sponsorshipAdapter.save(
@@ -242,7 +251,8 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             LocalDate.now().plusMonths(1),
             LocalDate.now().plusYears(1),
             "Gold",
-            "Future"));
+            "Future",
+            clock));
 
     // When
     List<SponsorshipRecord> active =
@@ -263,7 +273,8 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             LocalDate.now().minusYears(2),
             LocalDate.now().minusMonths(1),
             "Room Sponsor",
-            "Past"));
+            "Past",
+            clock));
 
     // Current sponsorships
     sponsorshipAdapter.save(
@@ -272,9 +283,10 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             LocalDate.now().minusMonths(6),
             LocalDate.now().plusMonths(6),
             "Raffle Sponsor",
-            "Current"));
+            "Current",
+            clock));
     sponsorshipAdapter.save(
-        SponsorshipRecord.createNew(company3Id, LocalDate.now(), null, "Gold", "Open-ended"));
+        SponsorshipRecord.createNew(company3Id, LocalDate.now(), null, "Gold", "Open-ended", clock));
 
     // When
     List<SponsorshipRecord> current = sponsorshipAdapter.findCurrentSponsors();
@@ -294,19 +306,21 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             LocalDate.now().minusYears(2),
             LocalDate.now().minusYears(1),
             "Room Sponsor",
-            "Past 1"));
+            "Past 1",
+            clock));
     sponsorshipAdapter.save(
         SponsorshipRecord.createNew(
             company2Id,
             LocalDate.now().minusMonths(6),
             LocalDate.now().minusMonths(1),
             "Raffle Sponsor",
-            "Past 2"));
+            "Past 2",
+            clock));
 
     // Current sponsorship
     sponsorshipAdapter.save(
         SponsorshipRecord.createNew(
-            company3Id, LocalDate.now(), LocalDate.now().plusYears(1), "Gold", "Current"));
+            company3Id, LocalDate.now(), LocalDate.now().plusYears(1), "Gold", "Current", clock));
 
     // When
     List<SponsorshipRecord> past = sponsorshipAdapter.findPastSponsors();
@@ -325,13 +339,14 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             LocalDate.now().minusYears(2),
             LocalDate.now().minusYears(1),
             "Room Sponsor",
-            null));
+            null,
+            clock));
     sponsorshipAdapter.save(
         SponsorshipRecord.createNew(
-            company1Id, LocalDate.now(), LocalDate.now().plusYears(1), "Gold", null));
+            company1Id, LocalDate.now(), LocalDate.now().plusYears(1), "Gold", null, clock));
     sponsorshipAdapter.save(
         SponsorshipRecord.createNew(
-            company2Id, LocalDate.now(), LocalDate.now().plusMonths(6), "Diamond", null));
+            company2Id, LocalDate.now(), LocalDate.now().plusMonths(6), "Diamond", null, clock));
 
     // When
     List<Long> companyIds = sponsorshipAdapter.findAllSponsoredCompanyIds();
@@ -350,7 +365,8 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
                 LocalDate.now(),
                 LocalDate.now().plusMonths(3),
                 "Room Sponsor",
-                "To delete"));
+                "To delete",
+                clock));
 
     // When
     sponsorshipAdapter.deleteById(sponsorship.id());
@@ -369,20 +385,23 @@ class SponsorshipJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
             LocalDate.now().minusYears(1),
             LocalDate.now().minusMonths(1),
             "Room Sponsor",
-            null);
+            null,
+            clock);
     SponsorshipRecord current =
         SponsorshipRecord.createNew(
             company2Id,
             LocalDate.now().minusMonths(1),
             LocalDate.now().plusMonths(1),
             "Raffle Sponsor",
-            null);
+            null,
+            clock);
     SponsorshipRecord openEnded =
-        SponsorshipRecord.createNew(company3Id, LocalDate.now().minusMonths(1), null, "Gold", null);
+        SponsorshipRecord.createNew(
+            company3Id, LocalDate.now().minusMonths(1), null, "Gold", null, clock);
 
     // Then
-    assertThat(past.isActive()).isFalse();
-    assertThat(current.isActive()).isTrue();
-    assertThat(openEnded.isActive()).isTrue();
+    assertThat(past.isActive(clock)).isFalse();
+    assertThat(current.isActive(clock)).isTrue();
+    assertThat(openEnded.isActive(clock)).isTrue();
   }
 }

@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -22,7 +23,8 @@ public record TalkRecord(
       String description,
       Integer durationMinutes,
       Integer orderIndex,
-      List<Long> speakerIds) {
+      List<Long> speakerIds,
+      Clock clock) {
     return new TalkRecord(
         null,
         title,
@@ -32,8 +34,8 @@ public record TalkRecord(
         speakerIds,
         "en", // Default to English
         "en", // Default to English
-        LocalDateTime.now(),
-        LocalDateTime.now(),
+        LocalDateTime.now(clock),
+        LocalDateTime.now(clock),
         List.of() // Empty resources list
         );
   }
@@ -68,7 +70,7 @@ public record TalkRecord(
         resources);
   }
 
-  public TalkRecord withOrderIndex(Integer orderIndex) {
+  public TalkRecord withOrderIndex(Integer orderIndex, Clock clock) {
     return new TalkRecord(
         id,
         title,
@@ -79,11 +81,11 @@ public record TalkRecord(
         talkLanguage,
         slidesLanguage,
         createdAt,
-        LocalDateTime.now(),
+        LocalDateTime.now(clock),
         resources);
   }
 
-  public TalkRecord withResources(List<TalkResourceRecord> resources) {
+  public TalkRecord withResources(List<TalkResourceRecord> resources, Clock clock) {
     return new TalkRecord(
         id,
         title,
@@ -94,11 +96,11 @@ public record TalkRecord(
         talkLanguage,
         slidesLanguage,
         createdAt,
-        LocalDateTime.now(),
+        LocalDateTime.now(clock),
         resources);
   }
 
-  public TalkRecord withLanguages(String talkLanguage, String slidesLanguage) {
+  public TalkRecord withLanguages(String talkLanguage, String slidesLanguage, Clock clock) {
     return new TalkRecord(
         id,
         title,
@@ -109,7 +111,7 @@ public record TalkRecord(
         talkLanguage,
         slidesLanguage,
         createdAt,
-        LocalDateTime.now(),
+        LocalDateTime.now(clock),
         resources);
   }
 }

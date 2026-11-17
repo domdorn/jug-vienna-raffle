@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.speaker.impl;
 
+import java.time.Clock;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -16,9 +18,11 @@ public class CreateSpeakerUseCaseImpl implements CreateSpeakerUseCase {
   private static final Logger logger = LoggerFactory.getLogger(CreateSpeakerUseCaseImpl.class);
 
   private final SpeakerWritePort speakerWritePort;
+  private final Clock clock;
 
-  public CreateSpeakerUseCaseImpl(SpeakerWritePort speakerWritePort) {
+  public CreateSpeakerUseCaseImpl(SpeakerWritePort speakerWritePort, Clock clock) {
     this.speakerWritePort = speakerWritePort;
+    this.clock = clock;
   }
 
   @Override
@@ -48,8 +52,8 @@ public class CreateSpeakerUseCaseImpl implements CreateSpeakerUseCase {
               input.githubHandle(),
               input.websiteUrl(),
               input.active(),
-              java.time.LocalDateTime.now(),
-              java.time.LocalDateTime.now());
+              java.time.LocalDateTime.now(clock),
+              java.time.LocalDateTime.now(clock));
 
       // Save the speaker
       SpeakerRecord savedSpeaker = speakerWritePort.save(newSpeaker);

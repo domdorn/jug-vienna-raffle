@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
 import java.util.function.Consumer;
 
 import org.springframework.stereotype.Component;
@@ -38,6 +39,7 @@ public class TalkDialogService {
   private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
   private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
   private final ImageServicePort imageServicePort;
+  private final Clock clock;
 
   public TalkDialogService(
       CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase,
@@ -51,7 +53,8 @@ public class TalkDialogService {
       GetCompanyByIdUseCase getCompanyByIdUseCase,
       DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
       GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
-      ImageServicePort imageServicePort) {
+      ImageServicePort imageServicePort,
+      Clock clock) {
 
     this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
     this.saveSpeakerUseCase = saveSpeakerUseCase;
@@ -65,6 +68,7 @@ public class TalkDialogService {
     this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
     this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
     this.imageServicePort = imageServicePort;
+    this.clock = clock;
   }
 
   public TalkDialog createDialog(
@@ -85,6 +89,7 @@ public class TalkDialogService {
         displaySpeakerBadgeListUseCase,
         getBadgesForSpeakerUseCase,
         imageServicePort,
-        saveHandler);
+        saveHandler,
+        clock);
   }
 }

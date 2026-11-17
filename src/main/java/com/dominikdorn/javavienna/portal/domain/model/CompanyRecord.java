@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -15,7 +16,7 @@ public record CompanyRecord(
 
   /** Create a new company */
   public static CompanyRecord createNew(
-      String name, String logoUrl, String websiteUrl, String description) {
+      String name, String logoUrl, String websiteUrl, String description, Clock clock) {
     return new CompanyRecord(
         null,
         name,
@@ -23,12 +24,13 @@ public record CompanyRecord(
         null,
         websiteUrl,
         description,
-        LocalDateTime.now(),
-        LocalDateTime.now());
+        LocalDateTime.now(clock),
+        LocalDateTime.now(clock));
   }
 
   /** Update an existing company */
-  public CompanyRecord update(String name, String logoUrl, String websiteUrl, String description) {
+  public CompanyRecord update(
+      String name, String logoUrl, String websiteUrl, String description, Clock clock) {
     return new CompanyRecord(
         this.id,
         name,
@@ -37,6 +39,6 @@ public record CompanyRecord(
         websiteUrl,
         description,
         this.createdAt,
-        LocalDateTime.now());
+        LocalDateTime.now(clock));
   }
 }

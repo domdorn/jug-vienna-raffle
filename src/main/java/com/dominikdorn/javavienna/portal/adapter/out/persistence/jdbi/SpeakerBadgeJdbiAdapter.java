@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
@@ -17,9 +18,11 @@ public class SpeakerBadgeJdbiAdapter implements SpeakerBadgePort {
 
   private static final Logger log = LoggerFactory.getLogger(SpeakerBadgeJdbiAdapter.class);
   private final Jdbi jdbi;
+  private final Clock clock;
 
-  public SpeakerBadgeJdbiAdapter(Jdbi jdbi) {
+  public SpeakerBadgeJdbiAdapter(Jdbi jdbi, Clock clock) {
     this.jdbi = jdbi;
+    this.clock = clock;
   }
 
   @Override
@@ -44,7 +47,7 @@ public class SpeakerBadgeJdbiAdapter implements SpeakerBadgePort {
                 .bind("name", badge.name())
                 .bind("description", badge.description())
                 .bind("iconUrl", badge.iconUrl())
-                .bind("updatedAt", LocalDateTime.now())
+                .bind("updatedAt", LocalDateTime.now(clock))
                 .execute();
 
             log.info("Successfully updated speaker badge with ID: {}", badge.id());
@@ -65,8 +68,8 @@ public class SpeakerBadgeJdbiAdapter implements SpeakerBadgePort {
                     .bind("name", badge.name())
                     .bind("description", badge.description())
                     .bind("iconUrl", badge.iconUrl())
-                    .bind("createdAt", LocalDateTime.now())
-                    .bind("updatedAt", LocalDateTime.now())
+                    .bind("createdAt", LocalDateTime.now(clock))
+                    .bind("updatedAt", LocalDateTime.now(clock))
                     .executeAndReturnGeneratedKeys("id")
                     .mapTo(Long.class)
                     .one();

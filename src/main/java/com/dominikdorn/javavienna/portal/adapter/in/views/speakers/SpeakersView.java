@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.speakers;
 
+import java.time.Clock;
+
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
@@ -26,9 +28,11 @@ import com.vaadin.flow.theme.lumo.LumoUtility;
 public class SpeakersView extends VerticalLayout {
 
   private final DisplaySpeakerListUseCase displaySpeakerListUseCase;
+  private final Clock clock;
 
-  public SpeakersView(DisplaySpeakerListUseCase displaySpeakerListUseCase) {
+  public SpeakersView(DisplaySpeakerListUseCase displaySpeakerListUseCase, Clock clock) {
     this.displaySpeakerListUseCase = displaySpeakerListUseCase;
+    this.clock = clock;
 
     addClassName(LumoUtility.Padding.LARGE);
     setSpacing(true);
@@ -60,7 +64,7 @@ public class SpeakersView extends VerticalLayout {
         speakersInRow = 0;
       }
 
-      SpeakerCardComponent card = new SpeakerCardComponent(speaker);
+      SpeakerCardComponent card = new SpeakerCardComponent(speaker, clock);
       currentRow.add(card);
       speakersInRow++;
     }
@@ -68,7 +72,7 @@ public class SpeakersView extends VerticalLayout {
 
   private static class SpeakerCardComponent extends VerticalLayout {
 
-    public SpeakerCardComponent(SpeakerCard speaker) {
+    public SpeakerCardComponent(SpeakerCard speaker, Clock clock) {
       addClassNames(
           LumoUtility.Background.CONTRAST_5,
           LumoUtility.BorderRadius.MEDIUM,
@@ -93,7 +97,7 @@ public class SpeakersView extends VerticalLayout {
       avatar.setThemeName("xlarge");
       if (speaker.profileImageUuid() != null) {
         avatar.setImage(
-            "/api/images/" + speaker.profileImageUuid() + "?t=" + System.currentTimeMillis());
+            "/api/images/" + speaker.profileImageUuid() + "?t=" + clock.millis());
       } else if (speaker.hasProfilePic()) {
         avatar.setImage(speaker.profilePicUrl());
       }

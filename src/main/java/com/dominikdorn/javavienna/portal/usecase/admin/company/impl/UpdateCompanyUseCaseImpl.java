@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.company.impl;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 
 import org.slf4j.Logger;
@@ -18,9 +19,11 @@ public class UpdateCompanyUseCaseImpl implements UpdateCompanyUseCase {
   private static final Logger logger = LoggerFactory.getLogger(UpdateCompanyUseCaseImpl.class);
 
   private final CompanyWritePort companyWritePort;
+  private final Clock clock;
 
-  public UpdateCompanyUseCaseImpl(CompanyWritePort companyWritePort) {
+  public UpdateCompanyUseCaseImpl(CompanyWritePort companyWritePort, Clock clock) {
     this.companyWritePort = companyWritePort;
+    this.clock = clock;
   }
 
   @Override
@@ -64,7 +67,7 @@ public class UpdateCompanyUseCaseImpl implements UpdateCompanyUseCase {
               input.websiteUrl(),
               input.description(),
               existingCompany.get().createdAt(),
-              LocalDateTime.now());
+              LocalDateTime.now(clock));
 
       // Save the updated company
       CompanyRecord savedCompany = companyWritePort.update(updatedCompany);

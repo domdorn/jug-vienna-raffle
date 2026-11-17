@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 
 /** Domain record representing a venue/location for events */
@@ -30,7 +31,8 @@ public record LocationRecord(
       Double longitude,
       String directions,
       String accessNotes,
-      Boolean isDefault) {
+      Boolean isDefault,
+      Clock clock) {
     return new LocationRecord(
         null,
         meetupVenueId,
@@ -44,8 +46,8 @@ public record LocationRecord(
         directions,
         accessNotes,
         isDefault,
-        OffsetDateTime.now(),
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock),
+        OffsetDateTime.now(clock));
   }
 
   /** Get the full address as a single string */
@@ -80,7 +82,8 @@ public record LocationRecord(
       Double longitude,
       String directions,
       String accessNotes,
-      Boolean isDefault) {
+      Boolean isDefault,
+      Clock clock) {
     return new LocationRecord(
         this.id,
         this.meetupVenueId,
@@ -95,6 +98,6 @@ public record LocationRecord(
         accessNotes,
         isDefault,
         this.createdAt,
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock));
   }
 }

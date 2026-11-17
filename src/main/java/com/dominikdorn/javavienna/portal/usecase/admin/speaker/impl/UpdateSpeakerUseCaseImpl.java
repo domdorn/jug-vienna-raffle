@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.speaker.impl;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 
 import org.slf4j.Logger;
@@ -18,9 +19,11 @@ public class UpdateSpeakerUseCaseImpl implements UpdateSpeakerUseCase {
   private static final Logger logger = LoggerFactory.getLogger(UpdateSpeakerUseCaseImpl.class);
 
   private final SpeakerWritePort speakerWritePort;
+  private final Clock clock;
 
-  public UpdateSpeakerUseCaseImpl(SpeakerWritePort speakerWritePort) {
+  public UpdateSpeakerUseCaseImpl(SpeakerWritePort speakerWritePort, Clock clock) {
     this.speakerWritePort = speakerWritePort;
+    this.clock = clock;
   }
 
   @Override
@@ -68,7 +71,7 @@ public class UpdateSpeakerUseCaseImpl implements UpdateSpeakerUseCase {
               input.websiteUrl(),
               input.active(),
               existingSpeaker.get().createdAt(),
-              LocalDateTime.now());
+              LocalDateTime.now(clock));
 
       // Update the speaker
       SpeakerRecord savedSpeaker = speakerWritePort.update(updatedSpeaker);

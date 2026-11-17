@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -21,7 +22,8 @@ public record SpeakerCompanyRecord(
       LocalDate startDate,
       LocalDate endDate,
       String jobTitle,
-      Boolean current) {
+      Boolean current,
+      Clock clock) {
     return new SpeakerCompanyRecord(
         null,
         speakerId,
@@ -30,8 +32,8 @@ public record SpeakerCompanyRecord(
         endDate,
         jobTitle,
         current,
-        LocalDateTime.now(),
-        LocalDateTime.now());
+        LocalDateTime.now(clock),
+        LocalDateTime.now(clock));
   }
 
   /** Check if this relationship was active at a given date */

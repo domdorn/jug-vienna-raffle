@@ -39,6 +39,8 @@ class TalkShellCommandsTest {
 
   private TalkShellCommands commands;
 
+  private static final java.time.Clock clock = java.time.Clock.systemDefaultZone();
+
   @BeforeEach
   void setUp() {
     commands =
@@ -86,7 +88,8 @@ class TalkShellCommandsTest {
   @Test
   void talkAddResourceReportsResourceId() {
     TalkResourceRecord saved =
-        TalkResourceRecord.createNew(5L, ResourceType.SLIDES, "https://s", null, 0).withId(42L);
+        TalkResourceRecord.createNew(5L, ResourceType.SLIDES, "https://s", null, 0, clock)
+            .withId(42L);
     when(addTalkResourceUseCase.execute(any()))
         .thenReturn(AddTalkResourceUseCase.Result.createSuccess(saved));
 

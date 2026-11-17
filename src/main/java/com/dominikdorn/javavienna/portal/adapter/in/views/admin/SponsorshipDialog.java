@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.function.Consumer;
@@ -34,6 +35,7 @@ public class SponsorshipDialog extends Dialog {
   private final GetAllCompaniesUseCase getAllCompaniesUseCase;
   private final GetCompanyByIdUseCase getCompanyByIdUseCase;
   private final GetSponsorshipLevelsUseCase getSponsorshipLevelsUseCase;
+  private final Clock clock;
   private SponsorshipRecord originalSponsorship;
 
   public SponsorshipDialog(
@@ -41,8 +43,10 @@ public class SponsorshipDialog extends Dialog {
       Consumer<SponsorshipRecord> saveHandler,
       GetAllCompaniesUseCase getAllCompaniesUseCase,
       GetCompanyByIdUseCase getCompanyByIdUseCase,
-      GetSponsorshipLevelsUseCase getSponsorshipLevelsUseCase) {
+      GetSponsorshipLevelsUseCase getSponsorshipLevelsUseCase,
+      Clock clock) {
     this.saveHandler = saveHandler;
+    this.clock = clock;
     this.getAllCompaniesUseCase = getAllCompaniesUseCase;
     this.getCompanyByIdUseCase = getCompanyByIdUseCase;
     this.getSponsorshipLevelsUseCase = getSponsorshipLevelsUseCase;
@@ -185,7 +189,8 @@ public class SponsorshipDialog extends Dialog {
                 bean.getFromDate(),
                 bean.getToDate(),
                 bean.getLevel(),
-                bean.getNotes());
+                bean.getNotes(),
+                clock);
       } else {
         // Updating existing sponsorship
         sponsorship =

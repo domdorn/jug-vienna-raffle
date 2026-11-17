@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Test;
 
 class TalkRecordTest {
 
+  private static final java.time.Clock clock = java.time.Clock.systemDefaultZone();
+
   @Test
   void testTalkRecordCreation() {
     // Given
@@ -60,7 +62,7 @@ class TalkRecordTest {
 
     // When
     TalkRecord talk =
-        TalkRecord.createNew(title, description, durationMinutes, orderIndex, speakerIds);
+        TalkRecord.createNew(title, description, durationMinutes, orderIndex, speakerIds, clock);
 
     // Then
     assertNull(talk.id());
@@ -86,7 +88,7 @@ class TalkRecordTest {
 
     // When
     TalkRecord talk =
-        TalkRecord.createNew(title, description, durationMinutes, orderIndex, speakerIds);
+        TalkRecord.createNew(title, description, durationMinutes, orderIndex, speakerIds, clock);
 
     // Then
     assertNull(talk.id());
@@ -101,7 +103,7 @@ class TalkRecordTest {
   void testWithId() {
     // Given
     TalkRecord original =
-        TalkRecord.createNew("Test Talk", "Description", 30, 1, Arrays.asList(1L));
+        TalkRecord.createNew("Test Talk", "Description", 30, 1, Arrays.asList(1L), clock);
     Long newId = 99L;
 
     // When
@@ -124,7 +126,7 @@ class TalkRecordTest {
   void testWithUpdatedAt() {
     // Given
     TalkRecord original =
-        TalkRecord.createNew("Test Talk", "Description", 30, 1, Arrays.asList(1L));
+        TalkRecord.createNew("Test Talk", "Description", 30, 1, Arrays.asList(1L), clock);
     LocalDateTime newUpdatedAt = LocalDateTime.now().plusHours(1);
 
     // When
@@ -157,7 +159,7 @@ class TalkRecordTest {
     Integer newOrderIndex = 5;
 
     // When
-    TalkRecord reordered = original.withOrderIndex(newOrderIndex);
+    TalkRecord reordered = original.withOrderIndex(newOrderIndex, clock);
 
     // Then
     assertEquals(newOrderIndex, reordered.orderIndex());

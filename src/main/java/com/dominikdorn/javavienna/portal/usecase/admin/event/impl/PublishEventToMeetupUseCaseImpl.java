@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.event.impl;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -33,18 +34,21 @@ public class PublishEventToMeetupUseCaseImpl implements PublishEventToMeetupUseC
   private final SpeakerPort speakerPort;
   private final MeetupApiPort meetupApiPort;
   private final MeetupDescriptionGenerator descriptionGenerator;
+  private final Clock clock;
 
   public PublishEventToMeetupUseCaseImpl(
       EventDraftPort eventDraftPort,
       TalkPort talkPort,
       SpeakerPort speakerPort,
       MeetupApiPort meetupApiPort,
-      MeetupDescriptionGenerator descriptionGenerator) {
+      MeetupDescriptionGenerator descriptionGenerator,
+      Clock clock) {
     this.eventDraftPort = eventDraftPort;
     this.talkPort = talkPort;
     this.speakerPort = speakerPort;
     this.meetupApiPort = meetupApiPort;
     this.descriptionGenerator = descriptionGenerator;
+    this.clock = clock;
   }
 
   @Override
@@ -150,7 +154,7 @@ public class PublishEventToMeetupUseCaseImpl implements PublishEventToMeetupUseC
       return "Event start date/time is required";
     }
 
-    if (event.startDateTime().isBefore(OffsetDateTime.now())) {
+    if (event.startDateTime().isBefore(OffsetDateTime.now(clock))) {
       return "Event start date/time must be in the future";
     }
 

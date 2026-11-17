@@ -6,6 +6,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.time.Clock;
 import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
@@ -34,9 +35,11 @@ public class ImageStorageAdapter implements ImageServicePort {
   private static final Logger log = LoggerFactory.getLogger(ImageStorageAdapter.class);
 
   private final ImagePort imagePort;
+  private final Clock clock;
 
-  public ImageStorageAdapter(ImagePort imagePort) {
+  public ImageStorageAdapter(ImagePort imagePort, Clock clock) {
     this.imagePort = imagePort;
+    this.clock = clock;
   }
 
   @Value("${app.images.storage-path:./images}")
@@ -98,7 +101,7 @@ public class ImageStorageAdapter implements ImageServicePort {
             relativePath,
             null,
             null,
-            Instant.now(),
+            Instant.now(clock),
             uploadedBy);
 
     return imagePort.save(newImage);

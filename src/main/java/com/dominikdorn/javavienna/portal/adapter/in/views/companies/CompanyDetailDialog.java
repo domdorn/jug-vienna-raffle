@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.companies;
 
+import java.time.Clock;
 import java.time.format.DateTimeFormatter;
 
 import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
@@ -21,8 +22,13 @@ public class CompanyDetailDialog extends Dialog {
 
   private static final DateTimeFormatter DATE_FORMATTER = DateTimeFormatter.ofPattern("MMM yyyy");
 
+  private final Clock clock;
+
   public CompanyDetailDialog(
-      CompanyRecord company, GetCompanyDetailsWithSpeakersUseCase getCompanyDetailsUseCase) {
+      CompanyRecord company,
+      GetCompanyDetailsWithSpeakersUseCase getCompanyDetailsUseCase,
+      Clock clock) {
+    this.clock = clock;
 
     // Load all company details in one call
     CompanyDetailsWithSpeakersViewData viewData =
@@ -59,7 +65,7 @@ public class CompanyDetailDialog extends Dialog {
                 "/api/images/"
                     + viewData.company().logoImageUuid()
                     + "?t="
-                    + System.currentTimeMillis(),
+                    + clock.millis(),
                 viewData.company().name());
         logo.setMaxHeight("80px");
         logo.setMaxWidth("240px");

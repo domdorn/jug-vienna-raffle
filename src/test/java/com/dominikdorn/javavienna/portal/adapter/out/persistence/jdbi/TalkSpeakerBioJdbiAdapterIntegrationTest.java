@@ -9,6 +9,8 @@ import org.junit.jupiter.api.Test;
 
 class TalkSpeakerBioJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
 
+  private static final java.time.Clock clock = java.time.Clock.systemDefaultZone();
+
   private TalkSpeakerBioJdbiAdapter adapter;
   private Long talkId;
   private Long speakerId;
@@ -16,7 +18,7 @@ class TalkSpeakerBioJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
   @BeforeEach
   void setUp() {
     clearDatabase();
-    adapter = new TalkSpeakerBioJdbiAdapter(jdbi);
+    adapter = new TalkSpeakerBioJdbiAdapter(jdbi, clock);
 
     Long eventId =
         jdbi.withHandle(

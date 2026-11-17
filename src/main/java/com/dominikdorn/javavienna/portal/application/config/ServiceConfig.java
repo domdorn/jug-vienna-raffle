@@ -1,5 +1,8 @@
 package com.dominikdorn.javavienna.portal.application.config;
 
+import java.time.Clock;
+
+import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
 
@@ -12,5 +15,14 @@ import org.springframework.context.annotation.Configuration;
       "com.dominikdorn.javavienna.portal.adapter",
     })
 public class ServiceConfig {
-  // Configuration class to ensure component scanning picks up our services
+
+  /**
+   * The single application clock. All time reads (now()/currentTimeMillis) go through an injected
+   * Clock so time is controllable in tests. systemDefaultZone() preserves the previous behavior of
+   * bare LocalDateTime.now()/OffsetDateTime.now() calls.
+   */
+  @Bean
+  public Clock clock() {
+    return Clock.systemDefaultZone();
+  }
 }

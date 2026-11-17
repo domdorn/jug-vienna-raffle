@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 
 /**
@@ -15,8 +16,8 @@ public record MemberFormRecord(
   }
 
   /** Create an empty form record */
-  public static MemberFormRecord empty() {
-    return new MemberFormRecord(null, "", "", "", OffsetDateTime.now());
+  public static MemberFormRecord empty(Clock clock) {
+    return new MemberFormRecord(null, "", "", "", OffsetDateTime.now(clock));
   }
 
   /** Create a new form with updated meetupId */

@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -119,6 +120,7 @@ public class EventDetailView extends VerticalLayout
   private final CreatePrizeFromTemplateUseCase createPrizeFromTemplateUseCase;
   private final GetAllPrizeTemplatesUseCase getAllPrizeTemplatesUseCase;
   private final ImageServicePort imageServicePort;
+  private final Clock clock;
 
   private Long eventId;
   private EventDraftRecord currentEvent;
@@ -198,7 +200,8 @@ public class EventDetailView extends VerticalLayout
       SavePrizeFormUseCase savePrizeFormUseCase,
       CreatePrizeFromTemplateUseCase createPrizeFromTemplateUseCase,
       GetAllPrizeTemplatesUseCase getAllPrizeTemplatesUseCase,
-      ImageServicePort imageServicePort) {
+      ImageServicePort imageServicePort,
+      Clock clock) {
 
     this.getEventDraftByIdUseCase = getEventDraftByIdUseCase;
     this.saveEventDraftUseCase = saveEventDraftUseCase;
@@ -232,6 +235,7 @@ public class EventDetailView extends VerticalLayout
     this.createPrizeFromTemplateUseCase = createPrizeFromTemplateUseCase;
     this.getAllPrizeTemplatesUseCase = getAllPrizeTemplatesUseCase;
     this.imageServicePort = imageServicePort;
+    this.clock = clock;
 
     setSizeFull();
     setSpacing(false);
@@ -554,7 +558,8 @@ public class EventDetailView extends VerticalLayout
               updateTalkUseCase,
               deleteTalkUseCase,
               reorderTalksUseCase,
-              imageServicePort);
+              imageServicePort,
+              clock);
     }
 
     // Load existing talks if we have an event ID
@@ -774,7 +779,7 @@ public class EventDetailView extends VerticalLayout
     allowGuestsField.setValue(true);
 
     // Set default start time to next hour and end time 2 hours later
-    LocalDateTime now = LocalDateTime.now();
+    LocalDateTime now = LocalDateTime.now(clock);
     LocalDateTime defaultStart = now.plusHours(1).withMinute(0).withSecond(0).withNano(0);
     LocalDateTime defaultEnd = defaultStart.plusHours(2);
     startDateTimeField.setValue(defaultStart);
@@ -1000,7 +1005,7 @@ public class EventDetailView extends VerticalLayout
                 formBean.getGuestLimit(),
                 formBean.isAllowGuests(),
                 currentEvent.createdAt(),
-                OffsetDateTime.now(),
+                OffsetDateTime.now(clock),
                 currentEvent.meetupEventId(),
                 currentEvent.meetupEventUrl(),
                 currentEvent.meetupId(),
@@ -1046,8 +1051,8 @@ public class EventDetailView extends VerticalLayout
                 null, // rsvpCloseTime
                 formBean.getGuestLimit(),
                 formBean.isAllowGuests(),
-                OffsetDateTime.now(), // createdAt
-                OffsetDateTime.now(), // updatedAt
+                OffsetDateTime.now(clock), // createdAt
+                OffsetDateTime.now(clock), // updatedAt
                 null, // meetupEventId
                 null, // meetupEventUrl
                 null, // meetupId

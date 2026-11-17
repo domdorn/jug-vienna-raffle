@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.talk.impl;
 
+import java.time.Clock;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -17,9 +19,11 @@ public class AddTalkResourceUseCaseImpl implements AddTalkResourceUseCase {
   private static final Logger logger = LoggerFactory.getLogger(AddTalkResourceUseCaseImpl.class);
 
   private final TalkWritePort talkWritePort;
+  private final Clock clock;
 
-  public AddTalkResourceUseCaseImpl(TalkWritePort talkWritePort) {
+  public AddTalkResourceUseCaseImpl(TalkWritePort talkWritePort, Clock clock) {
     this.talkWritePort = talkWritePort;
+    this.clock = clock;
   }
 
   @Override
@@ -48,7 +52,8 @@ public class AddTalkResourceUseCaseImpl implements AddTalkResourceUseCase {
               input.resourceType(),
               input.url().trim(),
               input.title() != null ? input.title().trim() : null,
-              nextOrderIndex);
+              nextOrderIndex,
+              clock);
 
       TalkResourceRecord saved = talkWritePort.addResource(input.talkId(), resource);
 

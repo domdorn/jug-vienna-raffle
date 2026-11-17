@@ -8,6 +8,8 @@ import org.junit.jupiter.api.Test;
 
 class SpeakerRecordTest {
 
+  private static final java.time.Clock clock = java.time.Clock.systemDefaultZone();
+
   @Test
   void testSpeakerRecordCreation() {
     // Given
@@ -60,7 +62,7 @@ class SpeakerRecordTest {
     String bio = "Tech enthusiast";
     String profilePicUrl = "https://example.com/john.jpg";
     // When
-    SpeakerRecord speaker = SpeakerRecord.createNew(name, bio, profilePicUrl);
+    SpeakerRecord speaker = SpeakerRecord.createNew(name, bio, profilePicUrl, clock);
 
     // Then
     assertNull(speaker.id());
@@ -79,7 +81,7 @@ class SpeakerRecordTest {
   @Test
   void testWithId() {
     // Given
-    SpeakerRecord original = SpeakerRecord.createNew("Test Speaker", "Bio", "pic.jpg");
+    SpeakerRecord original = SpeakerRecord.createNew("Test Speaker", "Bio", "pic.jpg", clock);
     Long newId = 42L;
 
     // When
@@ -95,7 +97,7 @@ class SpeakerRecordTest {
   @Test
   void testWithUpdatedAt() {
     // Given
-    SpeakerRecord original = SpeakerRecord.createNew("Test Speaker", "Bio", "pic.jpg");
+    SpeakerRecord original = SpeakerRecord.createNew("Test Speaker", "Bio", "pic.jpg", clock);
     LocalDateTime newUpdatedAt = LocalDateTime.now().plusDays(1);
 
     // When
@@ -126,7 +128,7 @@ class SpeakerRecordTest {
             LocalDateTime.now().minusDays(1));
 
     // When
-    SpeakerRecord deactivated = activeSpeaker.deactivate();
+    SpeakerRecord deactivated = activeSpeaker.deactivate(clock);
 
     // Then
     assertFalse(deactivated.active());

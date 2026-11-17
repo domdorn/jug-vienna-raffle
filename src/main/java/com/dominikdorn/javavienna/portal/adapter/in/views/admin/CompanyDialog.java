@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -34,12 +35,17 @@ public class CompanyDialog extends Dialog {
   private final Consumer<CompanyRecord> saveHandler;
   private final ImageUploadField logoImageField;
   private final ImageServicePort imageService;
+  private final Clock clock;
 
   public CompanyDialog(
-      CompanyRecord company, Consumer<CompanyRecord> saveHandler, ImageServicePort imageService) {
+      CompanyRecord company,
+      Consumer<CompanyRecord> saveHandler,
+      ImageServicePort imageService,
+      Clock clock) {
     this.originalCompany = company;
     this.saveHandler = saveHandler;
     this.imageService = imageService;
+    this.clock = clock;
     this.logoImageField =
         new ImageUploadField(imageService, ImageUploadField.CropConfig.FREE, false);
     this.logoImageField.setOnImageChange(
@@ -181,7 +187,7 @@ public class CompanyDialog extends Dialog {
       if (filename.isEmpty() || !filename.contains(".")) {
         // Generate a filename based on content type
         String extension = contentType.substring(contentType.indexOf('/') + 1);
-        filename = "logo_" + System.currentTimeMillis() + "." + extension;
+        filename = "logo_" + clock.millis() + "." + extension;
       }
 
       try (InputStream inputStream = connection.getInputStream()) {
@@ -223,8 +229,8 @@ public class CompanyDialog extends Dialog {
                 logoImageField.getCurrentImageUuid(),
                 bean.getWebsiteUrl(),
                 bean.getDescription(),
-                LocalDateTime.now(),
-                LocalDateTime.now());
+                LocalDateTime.now(clock),
+                LocalDateTime.now(clock));
       } else {
         company =
             new CompanyRecord(
@@ -235,7 +241,7 @@ public class CompanyDialog extends Dialog {
                 bean.getWebsiteUrl(),
                 bean.getDescription(),
                 originalCompany.createdAt(),
-                LocalDateTime.now());
+                LocalDateTime.now(clock));
       }
 
       saveHandler.accept(company);

@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.event.impl;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 
 import org.springframework.stereotype.Service;
@@ -14,9 +15,11 @@ import com.dominikdorn.javavienna.portal.usecase.admin.event.SaveEventDraftUseCa
 public class SaveEventDraftUseCaseImpl implements SaveEventDraftUseCase {
 
   private final EventDraftPort eventDraftPort;
+  private final Clock clock;
 
-  public SaveEventDraftUseCaseImpl(EventDraftPort eventDraftPort) {
+  public SaveEventDraftUseCaseImpl(EventDraftPort eventDraftPort, Clock clock) {
     this.eventDraftPort = eventDraftPort;
+    this.clock = clock;
   }
 
   @Override
@@ -26,7 +29,7 @@ public class SaveEventDraftUseCaseImpl implements SaveEventDraftUseCase {
     }
 
     // Update the timestamp
-    EventDraftRecord eventToSave = eventDraft.withUpdatedAt(OffsetDateTime.now());
+    EventDraftRecord eventToSave = eventDraft.withUpdatedAt(OffsetDateTime.now(clock));
 
     // Save and return the saved event
     return eventDraftPort.saveEventDraft(eventToSave);

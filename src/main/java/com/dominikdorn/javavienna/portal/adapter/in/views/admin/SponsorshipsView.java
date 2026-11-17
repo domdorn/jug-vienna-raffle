@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
@@ -55,6 +56,7 @@ public class SponsorshipsView extends VerticalLayout {
   private final UpdateSponsorshipUseCase updateSponsorshipUseCase;
   private final DeleteSponsorshipUseCase deleteSponsorshipUseCase;
   private final GetSponsorshipLevelsUseCase getSponsorshipLevelsUseCase;
+  private final Clock clock;
   private List<SponsorshipListAdminViewData.SponsorshipAdminItem> allSponsorships;
 
   public SponsorshipsView(
@@ -64,7 +66,8 @@ public class SponsorshipsView extends VerticalLayout {
       CreateSponsorshipUseCase createSponsorshipUseCase,
       UpdateSponsorshipUseCase updateSponsorshipUseCase,
       DeleteSponsorshipUseCase deleteSponsorshipUseCase,
-      GetSponsorshipLevelsUseCase getSponsorshipLevelsUseCase) {
+      GetSponsorshipLevelsUseCase getSponsorshipLevelsUseCase,
+      Clock clock) {
     this.getAllCompaniesUseCase = getAllCompaniesUseCase;
     this.getCompanyByIdUseCase = getCompanyByIdUseCase;
     this.displaySponsorshipListUseCase = displaySponsorshipListUseCase;
@@ -72,6 +75,7 @@ public class SponsorshipsView extends VerticalLayout {
     this.updateSponsorshipUseCase = updateSponsorshipUseCase;
     this.deleteSponsorshipUseCase = deleteSponsorshipUseCase;
     this.getSponsorshipLevelsUseCase = getSponsorshipLevelsUseCase;
+    this.clock = clock;
 
     // Breadcrumb navigation
     HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -249,7 +253,8 @@ public class SponsorshipsView extends VerticalLayout {
             },
             getAllCompaniesUseCase,
             getCompanyByIdUseCase,
-            getSponsorshipLevelsUseCase);
+            getSponsorshipLevelsUseCase,
+            clock);
     dialogHolder[0].open();
   }
 

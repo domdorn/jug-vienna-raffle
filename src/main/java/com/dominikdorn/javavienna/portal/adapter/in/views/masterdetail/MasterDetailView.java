@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.masterdetail;
 
+import java.time.Clock;
 import java.util.Optional;
 
 import jakarta.annotation.security.PermitAll;
@@ -56,15 +57,18 @@ public class MasterDetailView extends Div implements BeforeEnterObserver {
   private final GetMemberByIdUseCase getMemberByIdUseCase;
   private final ListMembersUseCase listMembersUseCase;
   private final SaveMemberUseCase saveMemberUseCase;
+  private final Clock clock;
   private boolean privacyMode = true; // Default to privacy mode enabled
 
   public MasterDetailView(
       GetMemberByIdUseCase getMemberByIdUseCase,
       ListMembersUseCase listMembersUseCase,
-      SaveMemberUseCase saveMemberUseCase) {
+      SaveMemberUseCase saveMemberUseCase,
+      Clock clock) {
     this.getMemberByIdUseCase = getMemberByIdUseCase;
     this.listMembersUseCase = listMembersUseCase;
     this.saveMemberUseCase = saveMemberUseCase;
+    this.clock = clock;
     addClassNames("master-detail-view");
 
     // Create privacy toggle
@@ -135,7 +139,7 @@ public class MasterDetailView extends Div implements BeforeEnterObserver {
         e -> {
           try {
             if (this.memberForm == null) {
-              this.memberForm = MemberFormRecord.empty();
+              this.memberForm = MemberFormRecord.empty(clock);
             }
 
             // Create an updated copy of the form with the field values

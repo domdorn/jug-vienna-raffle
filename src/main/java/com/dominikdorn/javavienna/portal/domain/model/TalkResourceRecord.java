@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 
 public record TalkResourceRecord(
@@ -19,7 +20,12 @@ public record TalkResourceRecord(
   }
 
   public static TalkResourceRecord createNew(
-      Long talkId, ResourceType resourceType, String url, String title, Integer orderIndex) {
+      Long talkId,
+      ResourceType resourceType,
+      String url,
+      String title,
+      Integer orderIndex,
+      Clock clock) {
     return new TalkResourceRecord(
         null,
         talkId,
@@ -27,8 +33,8 @@ public record TalkResourceRecord(
         url,
         title,
         orderIndex != null ? orderIndex : 0,
-        LocalDateTime.now(),
-        LocalDateTime.now());
+        LocalDateTime.now(clock),
+        LocalDateTime.now(clock));
   }
 
   public TalkResourceRecord withId(Long id) {
@@ -36,8 +42,8 @@ public record TalkResourceRecord(
         id, talkId, resourceType, url, title, orderIndex, createdAt, updatedAt);
   }
 
-  public TalkResourceRecord withOrderIndex(Integer orderIndex) {
+  public TalkResourceRecord withOrderIndex(Integer orderIndex, Clock clock) {
     return new TalkResourceRecord(
-        id, talkId, resourceType, url, title, orderIndex, createdAt, LocalDateTime.now());
+        id, talkId, resourceType, url, title, orderIndex, createdAt, LocalDateTime.now(clock));
   }
 }

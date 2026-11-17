@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.event.dto;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
 import java.util.List;
@@ -36,8 +37,8 @@ public record EventListAdminViewData(List<EventAdminItem> events, int totalCount
     }
 
     /** Check if this event is in the past. */
-    public boolean isPastEvent() {
-      return startDateTime != null && startDateTime.isBefore(OffsetDateTime.now());
+    public boolean isPastEvent(Clock clock) {
+      return startDateTime != null && startDateTime.isBefore(OffsetDateTime.now(clock));
     }
   }
 }

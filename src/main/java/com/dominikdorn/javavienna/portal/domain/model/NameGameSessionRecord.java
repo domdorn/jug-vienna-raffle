@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 
 /** Domain model for individual game sessions of the name learning game. */
@@ -16,9 +17,9 @@ public record NameGameSessionRecord(
     OffsetDateTime startedAt,
     OffsetDateTime completedAt) {
   /** Create a new game session. */
-  public static NameGameSessionRecord createNew(String userId, Long eventId) {
+  public static NameGameSessionRecord createNew(String userId, Long eventId, Clock clock) {
     return new NameGameSessionRecord(
-        null, userId, eventId, 0, 0, 0, 0, 0, false, OffsetDateTime.now(), null);
+        null, userId, eventId, 0, 0, 0, 0, 0, false, OffsetDateTime.now(clock), null);
   }
 
   /** Update session with question result. */
@@ -38,7 +39,7 @@ public record NameGameSessionRecord(
   }
 
   /** Mark the game as completed. */
-  public NameGameSessionRecord complete() {
+  public NameGameSessionRecord complete(Clock clock) {
     return new NameGameSessionRecord(
         this.id,
         this.userId,
@@ -50,7 +51,7 @@ public record NameGameSessionRecord(
         this.highestStreak,
         true,
         this.startedAt,
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock));
   }
 
   /** Check if this was a perfect game (all answers correct). */

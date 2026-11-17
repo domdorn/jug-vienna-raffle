@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.welcome;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.Comparator;
@@ -27,12 +28,15 @@ public class WelcomeView extends HorizontalLayout {
 
   private final DisplayEventListUseCase displayEventListUseCase;
   private final DisplaySponsorshipListUseCase displaySponsorshipListUseCase;
+  private final Clock clock;
 
   public WelcomeView(
       DisplayEventListUseCase displayEventListUseCase,
-      DisplaySponsorshipListUseCase displaySponsorshipListUseCase) {
+      DisplaySponsorshipListUseCase displaySponsorshipListUseCase,
+      Clock clock) {
     this.displayEventListUseCase = displayEventListUseCase;
     this.displaySponsorshipListUseCase = displaySponsorshipListUseCase;
+    this.clock = clock;
 
     setSizeFull();
     setPadding(false);
@@ -102,7 +106,7 @@ public class WelcomeView extends HorizontalLayout {
             .filter(
                 event ->
                     event.startDateTime() != null
-                        && event.startDateTime().isAfter(OffsetDateTime.now()))
+                        && event.startDateTime().isAfter(OffsetDateTime.now(clock)))
             .sorted(Comparator.comparing(EventListItem::startDateTime))
             .limit(1)
             .collect(Collectors.toList());
@@ -137,7 +141,7 @@ public class WelcomeView extends HorizontalLayout {
             .filter(
                 event ->
                     event.startDateTime() != null
-                        && event.startDateTime().isBefore(OffsetDateTime.now()))
+                        && event.startDateTime().isBefore(OffsetDateTime.now(clock)))
             .sorted(Comparator.comparing(EventListItem::startDateTime).reversed())
             .limit(3)
             .collect(Collectors.toList());
@@ -210,7 +214,7 @@ public class WelcomeView extends HorizontalLayout {
           sponsorships.sponsorships().stream()
               .filter(
                   s -> {
-                    LocalDateTime now = LocalDateTime.now();
+                    LocalDateTime now = LocalDateTime.now(clock);
                     return (s.fromDate() == null || !s.fromDate().isAfter(now.toLocalDate()))
                         && (s.toDate() == null || !s.toDate().isBefore(now.toLocalDate()));
                   })

@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.speakers;
 
+import java.time.Clock;
 import java.time.format.DateTimeFormatter;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
@@ -30,12 +31,14 @@ import com.vaadin.flow.theme.lumo.LumoUtility;
 public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter<Long> {
 
   private final DisplaySpeakerDetailUseCase displaySpeakerDetailUseCase;
+  private final Clock clock;
 
   private static final DateTimeFormatter DATE_FORMATTER =
       DateTimeFormatter.ofPattern("MMMM d, yyyy");
 
-  public SpeakerDetailView(DisplaySpeakerDetailUseCase displaySpeakerDetailUseCase) {
+  public SpeakerDetailView(DisplaySpeakerDetailUseCase displaySpeakerDetailUseCase, Clock clock) {
     this.displaySpeakerDetailUseCase = displaySpeakerDetailUseCase;
+    this.clock = clock;
 
     addClassName(LumoUtility.Padding.LARGE);
     setSpacing(true);
@@ -81,7 +84,7 @@ public class SpeakerDetailView extends VerticalLayout implements HasUrlParameter
     avatar.getStyle().set("width", "200px").set("height", "200px");
     if (viewData.profileImageUuid() != null) {
       avatar.setImage(
-          "/api/images/" + viewData.profileImageUuid() + "?t=" + System.currentTimeMillis());
+          "/api/images/" + viewData.profileImageUuid() + "?t=" + clock.millis());
     } else if (viewData.hasProfilePic()) {
       avatar.setImage(viewData.profilePicUrl());
     }

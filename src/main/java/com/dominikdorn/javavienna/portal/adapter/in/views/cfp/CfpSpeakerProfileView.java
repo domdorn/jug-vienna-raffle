@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.cfp;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 
 import jakarta.annotation.security.RolesAllowed;
@@ -39,6 +40,7 @@ public class CfpSpeakerProfileView extends VerticalLayout implements AfterNaviga
   private static final Logger logger = LoggerFactory.getLogger(CfpSpeakerProfileView.class);
 
   private final ManageSpeakerProfileUseCase manageSpeakerProfileUseCase;
+  private final Clock clock;
 
   private final TextField nameField = new TextField("Full Name");
   private final TextField emailField = new TextField("Email Address");
@@ -51,8 +53,9 @@ public class CfpSpeakerProfileView extends VerticalLayout implements AfterNaviga
   private final Binder<SpeakerProfileFormData> binder = new Binder<>(SpeakerProfileFormData.class);
   private CfpSpeakerProfileRecord currentProfile;
 
-  public CfpSpeakerProfileView(ManageSpeakerProfileUseCase manageSpeakerProfileUseCase) {
+  public CfpSpeakerProfileView(ManageSpeakerProfileUseCase manageSpeakerProfileUseCase, Clock clock) {
     this.manageSpeakerProfileUseCase = manageSpeakerProfileUseCase;
+    this.clock = clock;
 
     setSizeFull();
     setPadding(true);
@@ -206,8 +209,8 @@ public class CfpSpeakerProfileView extends VerticalLayout implements AfterNaviga
               formData.getTwitterHandle(),
               formData.getProfilePicUrl(),
               currentProfile != null ? currentProfile.speakerId() : null,
-              currentProfile != null ? currentProfile.createdAt() : OffsetDateTime.now(),
-              OffsetDateTime.now());
+              currentProfile != null ? currentProfile.createdAt() : OffsetDateTime.now(clock),
+              OffsetDateTime.now(clock));
 
       CfpSpeakerProfileRecord savedProfile = manageSpeakerProfileUseCase.saveProfile(profile);
       currentProfile = savedProfile;

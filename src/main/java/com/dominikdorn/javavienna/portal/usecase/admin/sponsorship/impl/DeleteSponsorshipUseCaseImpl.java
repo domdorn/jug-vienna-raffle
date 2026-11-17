@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.impl;
 
+import java.time.Clock;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -11,9 +13,11 @@ import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.DeleteSponsor
 public class DeleteSponsorshipUseCaseImpl implements DeleteSponsorshipUseCase {
 
   private final SponsorshipPort sponsorshipPort;
+  private final Clock clock;
 
-  public DeleteSponsorshipUseCaseImpl(SponsorshipPort sponsorshipPort) {
+  public DeleteSponsorshipUseCaseImpl(SponsorshipPort sponsorshipPort, Clock clock) {
     this.sponsorshipPort = sponsorshipPort;
+    this.clock = clock;
   }
 
   @Override
@@ -33,7 +37,7 @@ public class DeleteSponsorshipUseCaseImpl implements DeleteSponsorshipUseCase {
       var sponsorship = sponsorshipOpt.get();
 
       // Check if sponsorship is currently active
-      if (sponsorship.isActive()) {
+      if (sponsorship.isActive(clock)) {
         return Result.deleteFailure(
             "Cannot delete an active sponsorship. Please update the end date first.");
       }

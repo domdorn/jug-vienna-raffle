@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.speaker.impl;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.Optional;
 
@@ -15,9 +16,11 @@ import com.dominikdorn.javavienna.portal.usecase.admin.speaker.SetSpeakerPhotoUs
 public class SetSpeakerPhotoUseCaseImpl implements SetSpeakerPhotoUseCase {
 
   private final SpeakerWritePort speakerWritePort;
+  private final Clock clock;
 
-  public SetSpeakerPhotoUseCaseImpl(SpeakerWritePort speakerWritePort) {
+  public SetSpeakerPhotoUseCaseImpl(SpeakerWritePort speakerWritePort, Clock clock) {
     this.speakerWritePort = speakerWritePort;
+    this.clock = clock;
   }
 
   @Override
@@ -43,7 +46,7 @@ public class SetSpeakerPhotoUseCaseImpl implements SetSpeakerPhotoUseCase {
             s.websiteUrl(),
             s.active(),
             s.createdAt(),
-            LocalDateTime.now()));
+            LocalDateTime.now(clock)));
     return Result.ok();
   }
 }

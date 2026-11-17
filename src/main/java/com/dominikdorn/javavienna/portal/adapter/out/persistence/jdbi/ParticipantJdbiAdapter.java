@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -17,9 +18,11 @@ public class ParticipantJdbiAdapter {
 
   private static final Logger log = LoggerFactory.getLogger(ParticipantJdbiAdapter.class);
   private final Jdbi jdbi;
+  private final Clock clock;
 
-  public ParticipantJdbiAdapter(Jdbi jdbi) {
+  public ParticipantJdbiAdapter(Jdbi jdbi, Clock clock) {
     this.jdbi = jdbi;
+    this.clock = clock;
   }
 
   public Optional<ParticipantRecord> findById(Long id) {
@@ -122,7 +125,7 @@ public class ParticipantJdbiAdapter {
                 .bind("rsvpStatus", participant.rsvpStatus().name())
                 .bind("attendanceStatus", participant.attendanceStatus().name())
                 .bind("source", participant.source().name())
-                .bind("lastUpdated", LocalDateTime.now())
+                .bind("lastUpdated", LocalDateTime.now(clock))
                 .execute();
 
             return findById(participant.id()).orElseThrow();
@@ -186,7 +189,7 @@ public class ParticipantJdbiAdapter {
                     .bind("rsvpStatus", participant.rsvpStatus().name())
                     .bind("attendanceStatus", participant.attendanceStatus().name())
                     .bind("source", participant.source().name())
-                    .bind("lastUpdated", LocalDateTime.now())
+                    .bind("lastUpdated", LocalDateTime.now(clock))
                     .executeAndReturnGeneratedKeys("id")
                     .mapTo(Long.class)
                     .one();
@@ -210,7 +213,7 @@ public class ParticipantJdbiAdapter {
                 WHERE id = :id
                 """)
               .bind("id", participantId)
-              .bind("lastUpdated", LocalDateTime.now())
+              .bind("lastUpdated", LocalDateTime.now(clock))
               .execute();
 
           return findById(participantId).orElseThrow();
@@ -232,7 +235,7 @@ public class ParticipantJdbiAdapter {
                 WHERE id = :id
                 """)
               .bind("id", participantId)
-              .bind("lastUpdated", LocalDateTime.now())
+              .bind("lastUpdated", LocalDateTime.now(clock))
               .execute();
 
           return findById(participantId).orElseThrow();
@@ -254,7 +257,7 @@ public class ParticipantJdbiAdapter {
                 WHERE id = :id
                 """)
               .bind("id", participantId)
-              .bind("lastUpdated", LocalDateTime.now())
+              .bind("lastUpdated", LocalDateTime.now(clock))
               .execute();
 
           return findById(participantId).orElseThrow();
@@ -275,7 +278,7 @@ public class ParticipantJdbiAdapter {
                 WHERE id = :id
                 """)
               .bind("id", participantId)
-              .bind("lastUpdated", LocalDateTime.now())
+              .bind("lastUpdated", LocalDateTime.now(clock))
               .execute();
 
           return findById(participantId).orElseThrow();
@@ -296,7 +299,7 @@ public class ParticipantJdbiAdapter {
                 WHERE id = :id
                 """)
               .bind("id", participantId)
-              .bind("lastUpdated", LocalDateTime.now())
+              .bind("lastUpdated", LocalDateTime.now(clock))
               .execute();
 
           return findById(participantId).orElseThrow();

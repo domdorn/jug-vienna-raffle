@@ -34,8 +34,8 @@ public class MeetupEventWithRsvpWrapperTest {
     assertEquals("Java on AWS Special", event.title());
     assertNotNull(event.dateTime());
     assertTrue(
-        event.dateTime().isAfter(OffsetDateTime.now().minusYears(1)),
-        "Event date should be recent");
+        event.dateTime().isEqual(OffsetDateTime.parse("2025-06-16T18:00:00+02:00")),
+        "Event date should be parsed exactly from the fixture (same instant)");
     assertTrue(event.description().contains("Agenda"), "Description should contain 'Agenda'");
 
     // Check RSVPs

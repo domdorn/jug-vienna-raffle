@@ -43,11 +43,13 @@ class CurateEventUseCaseImplTest {
 
   private CurateEventUseCaseImpl useCase;
 
+  private static final java.time.Clock clock = java.time.Clock.systemDefaultZone();
+
   @BeforeEach
   void setUp() {
     useCase =
         new CurateEventUseCaseImpl(
-            eventDraftPort, talkWritePort, speakerWritePort, talkSpeakerBioPort);
+            eventDraftPort, talkWritePort, speakerWritePort, talkSpeakerBioPort, clock);
   }
 
   private EventDraftRecord event() {

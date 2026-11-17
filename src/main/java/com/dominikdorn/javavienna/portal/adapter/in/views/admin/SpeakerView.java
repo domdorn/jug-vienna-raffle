@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
 import java.util.List;
 
 import jakarta.annotation.security.RolesAllowed;
@@ -63,6 +64,7 @@ public class SpeakerView extends VerticalLayout {
   private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
   private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
   private final ImageServicePort imageService;
+  private final Clock clock;
   private SpeakerListAdminViewData currentViewData;
 
   public SpeakerView(
@@ -78,7 +80,8 @@ public class SpeakerView extends VerticalLayout {
       CheckSpeakerNameExistsUseCase checkSpeakerNameExistsUseCase,
       DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
       GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
-      ImageServicePort imageService) {
+      ImageServicePort imageService,
+      Clock clock) {
     this.displaySpeakerListAdminUseCase = displaySpeakerListAdminUseCase;
     this.createSpeakerUseCase = createSpeakerUseCase;
     this.updateSpeakerUseCase = updateSpeakerUseCase;
@@ -92,6 +95,7 @@ public class SpeakerView extends VerticalLayout {
     this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
     this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
     this.imageService = imageService;
+    this.clock = clock;
 
     // Breadcrumb navigation
     HorizontalLayout breadcrumb = new HorizontalLayout();
@@ -148,7 +152,7 @@ public class SpeakerView extends VerticalLayout {
                             "/api/images/"
                                 + speaker.profileImageUuid()
                                 + "?t="
-                                + System.currentTimeMillis(),
+                                + clock.millis(),
                             speaker.name());
                   } else if (speaker.profilePicUrl() != null
                       && !speaker.profilePicUrl().isEmpty()) {
@@ -297,7 +301,8 @@ public class SpeakerView extends VerticalLayout {
             getCompanyByIdUseCase,
             displaySpeakerBadgeListUseCase,
             getBadgesForSpeakerUseCase,
-            imageService);
+            imageService,
+            clock);
     dialog.open();
   }
 

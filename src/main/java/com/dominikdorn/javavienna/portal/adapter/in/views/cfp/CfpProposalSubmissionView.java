@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.cfp;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 
 import jakarta.annotation.security.RolesAllowed;
@@ -41,6 +42,7 @@ public class CfpProposalSubmissionView extends VerticalLayout implements HasUrlP
   private static final Logger logger = LoggerFactory.getLogger(CfpProposalSubmissionView.class);
 
   private final SubmitCfpProposalUseCase submitCfpProposalUseCase;
+  private final Clock clock;
 
   private final TextField titleField = new TextField("Talk Title");
   private final TextArea abstractArea = new TextArea("Abstract");
@@ -61,8 +63,9 @@ public class CfpProposalSubmissionView extends VerticalLayout implements HasUrlP
   private final Binder<ProposalFormData> binder = new Binder<>(ProposalFormData.class);
   private Long proposalId; // For editing existing proposals
 
-  public CfpProposalSubmissionView(SubmitCfpProposalUseCase submitCfpProposalUseCase) {
+  public CfpProposalSubmissionView(SubmitCfpProposalUseCase submitCfpProposalUseCase, Clock clock) {
     this.submitCfpProposalUseCase = submitCfpProposalUseCase;
+    this.clock = clock;
 
     setSizeFull();
     setPadding(true);
@@ -311,8 +314,8 @@ public class CfpProposalSubmissionView extends VerticalLayout implements HasUrlP
               null, // reviewedBy
               null, // reviewedAt
               formData.getNotificationDaysBefore(),
-              OffsetDateTime.now(),
-              OffsetDateTime.now());
+              OffsetDateTime.now(clock),
+              OffsetDateTime.now(clock));
 
       CfpProposalRecord savedProposal = submitCfpProposalUseCase.submitProposal(userId, proposal);
 

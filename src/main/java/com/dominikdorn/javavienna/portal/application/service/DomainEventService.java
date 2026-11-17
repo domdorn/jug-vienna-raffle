@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.application.service;
 
+import java.time.Clock;
 import java.util.Map;
 
 import org.springframework.security.core.Authentication;
@@ -17,9 +18,11 @@ import com.dominikdorn.javavienna.portal.port.out.DomainEventPort;
 public class DomainEventService {
 
   private final DomainEventPort domainEventPort;
+  private final Clock clock;
 
-  public DomainEventService(DomainEventPort domainEventPort) {
+  public DomainEventService(DomainEventPort domainEventPort, Clock clock) {
     this.domainEventPort = domainEventPort;
+    this.clock = clock;
   }
 
   /** Publish a domain event with automatic user detection. */
@@ -56,7 +59,7 @@ public class DomainEventService {
             eventData,
             null,
             getCurrentUserId(),
-            java.time.OffsetDateTime.now()));
+            java.time.OffsetDateTime.now(clock)));
   }
 
   /** Convenience method for publishing an event with metadata. */
@@ -75,7 +78,7 @@ public class DomainEventService {
             eventData,
             metadata,
             getCurrentUserId(),
-            java.time.OffsetDateTime.now()));
+            java.time.OffsetDateTime.now(clock)));
   }
 
   private String getCurrentUserId() {

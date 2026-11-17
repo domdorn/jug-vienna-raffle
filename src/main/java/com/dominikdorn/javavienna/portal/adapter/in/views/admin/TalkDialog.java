@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
@@ -58,7 +59,7 @@ public class TalkDialog extends Dialog {
   private final IntegerField durationField = new IntegerField("Duration (minutes)");
   private final MultiSelectComboBox<SpeakerRecord> speakersField =
       new MultiSelectComboBox<>("Speakers");
-  private final TalkResourceEditor resourceEditor = new TalkResourceEditor();
+  private final TalkResourceEditor resourceEditor;
   private final Select<String> talkLanguageField = new Select<>();
   private final Select<String> slidesLanguageField = new Select<>();
 
@@ -78,6 +79,7 @@ public class TalkDialog extends Dialog {
   private final ImageServicePort imageServicePort;
   private final TalkRecord originalTalk;
   private final String eventDescription;
+  private final Clock clock;
 
   public TalkDialog(
       TalkRecord talk,
@@ -94,7 +96,10 @@ public class TalkDialog extends Dialog {
       DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
       GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
       ImageServicePort imageServicePort,
-      Consumer<TalkRecord> saveHandler) {
+      Consumer<TalkRecord> saveHandler,
+      Clock clock) {
+    this.clock = clock;
+    this.resourceEditor = new TalkResourceEditor(clock);
     this.originalTalk = talk;
     this.eventDescription = eventDescription;
     this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
@@ -422,7 +427,8 @@ public class TalkDialog extends Dialog {
             getCompanyByIdUseCase,
             displaySpeakerBadgeListUseCase,
             getBadgesForSpeakerUseCase,
-            imageServicePort);
+            imageServicePort,
+            clock);
     dialog.open();
   }
 

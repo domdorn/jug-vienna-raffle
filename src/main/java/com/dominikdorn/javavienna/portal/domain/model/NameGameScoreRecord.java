@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 
 /** Domain model for the name learning game score/leaderboard. */
@@ -15,14 +16,14 @@ public record NameGameScoreRecord(
     OffsetDateTime createdAt,
     OffsetDateTime updatedAt) {
   /** Create a new score record for a first-time player. */
-  public static NameGameScoreRecord createNew(String userId, String userName) {
-    OffsetDateTime now = OffsetDateTime.now();
+  public static NameGameScoreRecord createNew(String userId, String userName, Clock clock) {
+    OffsetDateTime now = OffsetDateTime.now(clock);
     return new NameGameScoreRecord(null, userId, userName, 0, 0, 0, 0, now, now, now);
   }
 
   /** Update the score with results from a completed game. */
   public NameGameScoreRecord updateWithGameResult(
-      int pointsEarned, boolean perfectGame, int gameStreak) {
+      int pointsEarned, boolean perfectGame, int gameStreak, Clock clock) {
     return new NameGameScoreRecord(
         this.id,
         this.userId,
@@ -31,8 +32,8 @@ public record NameGameScoreRecord(
         this.gamesPlayed + 1,
         perfectGame ? this.perfectGames + 1 : this.perfectGames,
         Math.max(this.highestStreak, gameStreak),
-        OffsetDateTime.now(),
+        OffsetDateTime.now(clock),
         this.createdAt,
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock));
   }
 }

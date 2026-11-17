@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.List;
@@ -18,9 +19,11 @@ public class LocationJdbiAdapter implements LocationPersistencePort {
 
   private static final Logger log = LoggerFactory.getLogger(LocationJdbiAdapter.class);
   private final Jdbi jdbi;
+  private final Clock clock;
 
-  public LocationJdbiAdapter(Jdbi jdbi) {
+  public LocationJdbiAdapter(Jdbi jdbi, Clock clock) {
     this.jdbi = jdbi;
+    this.clock = clock;
   }
 
   @Override
@@ -68,7 +71,7 @@ public class LocationJdbiAdapter implements LocationPersistencePort {
                 .bind("directions", location.directions())
                 .bind("accessNotes", location.accessNotes())
                 .bind("isDefault", location.isDefault())
-                .bind("updatedAt", LocalDateTime.now())
+                .bind("updatedAt", LocalDateTime.now(clock))
                 .execute();
 
             log.info("Successfully updated location with ID: {}", location.id());
@@ -111,8 +114,8 @@ public class LocationJdbiAdapter implements LocationPersistencePort {
                     .bind("directions", location.directions())
                     .bind("accessNotes", location.accessNotes())
                     .bind("isDefault", location.isDefault())
-                    .bind("createdAt", LocalDateTime.now())
-                    .bind("updatedAt", LocalDateTime.now())
+                    .bind("createdAt", LocalDateTime.now(clock))
+                    .bind("updatedAt", LocalDateTime.now(clock))
                     .executeAndReturnGeneratedKeys("id")
                     .mapTo(Long.class)
                     .one();

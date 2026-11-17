@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.talk.impl;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -24,13 +25,17 @@ public class CreateTalkUseCaseImpl implements CreateTalkUseCase {
   private final EventDraftPort eventDraftPort;
   private final SpeakerWritePort speakerWritePort;
 
+  private final Clock clock;
+
   public CreateTalkUseCaseImpl(
       TalkWritePort talkWritePort,
       EventDraftPort eventDraftPort,
-      SpeakerWritePort speakerWritePort) {
+      SpeakerWritePort speakerWritePort,
+      Clock clock) {
     this.talkWritePort = talkWritePort;
     this.eventDraftPort = eventDraftPort;
     this.speakerWritePort = speakerWritePort;
+    this.clock = clock;
   }
 
   @Override
@@ -75,8 +80,8 @@ public class CreateTalkUseCaseImpl implements CreateTalkUseCase {
               input.speakerIds() != null ? input.speakerIds() : List.of(),
               "en", // Default language
               "en", // Default language
-              LocalDateTime.now(),
-              LocalDateTime.now(),
+              LocalDateTime.now(clock),
+              LocalDateTime.now(clock),
               List.of() // Empty resources
               );
 

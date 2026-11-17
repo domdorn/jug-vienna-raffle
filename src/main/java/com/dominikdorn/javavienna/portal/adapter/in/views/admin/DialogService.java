@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
 import java.util.function.Consumer;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -45,6 +46,7 @@ public class DialogService {
   private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
   private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
   private final ImageServicePort imageServicePort;
+  private final Clock clock;
 
   @Autowired
   public DialogService(
@@ -59,7 +61,8 @@ public class DialogService {
       GetCompanyByIdUseCase getCompanyByIdUseCase,
       DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
       GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
-      ImageServicePort imageServicePort) {
+      ImageServicePort imageServicePort,
+      Clock clock) {
 
     this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
     this.saveSpeakerUseCase = saveSpeakerUseCase;
@@ -73,6 +76,7 @@ public class DialogService {
     this.displaySpeakerBadgeListUseCase = displaySpeakerBadgeListUseCase;
     this.getBadgesForSpeakerUseCase = getBadgesForSpeakerUseCase;
     this.imageServicePort = imageServicePort;
+    this.clock = clock;
   }
 
   /**
@@ -97,7 +101,8 @@ public class DialogService {
         displaySpeakerBadgeListUseCase,
         getBadgesForSpeakerUseCase,
         imageServicePort,
-        saveHandler);
+        saveHandler,
+        clock);
   }
 
   /**
@@ -116,7 +121,8 @@ public class DialogService {
         getCompanyByIdUseCase,
         displaySpeakerBadgeListUseCase,
         getBadgesForSpeakerUseCase,
-        imageServicePort);
+        imageServicePort,
+        clock);
   }
 
   // Add more dialog creation methods as needed

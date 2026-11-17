@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.events;
 
+import java.time.Clock;
 import java.time.format.DateTimeFormatter;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
@@ -36,6 +37,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
 
   private final DisplayEventDetailUseCase displayEventDetailUseCase;
   private final GetEventParticipantsWithAvatarsUseCase getParticipantsUseCase;
+  private final Clock clock;
 
   private static final DateTimeFormatter DATE_FORMATTER =
       DateTimeFormatter.ofPattern("EEEE, MMMM d, yyyy");
@@ -43,9 +45,11 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
 
   public EventDetailView(
       DisplayEventDetailUseCase displayEventDetailUseCase,
-      GetEventParticipantsWithAvatarsUseCase getParticipantsUseCase) {
+      GetEventParticipantsWithAvatarsUseCase getParticipantsUseCase,
+      Clock clock) {
     this.displayEventDetailUseCase = displayEventDetailUseCase;
     this.getParticipantsUseCase = getParticipantsUseCase;
+    this.clock = clock;
 
     addClassName(LumoUtility.Padding.LARGE);
     setSpacing(true);
@@ -218,7 +222,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
             avatar.setThemeName("large");
             if (speaker.profileImageUuid() != null) {
               avatar.setImage(
-                  "/api/images/" + speaker.profileImageUuid() + "?t=" + System.currentTimeMillis());
+                  "/api/images/" + speaker.profileImageUuid() + "?t=" + clock.millis());
             } else if (speaker.profilePicUrl() != null && !speaker.profilePicUrl().isEmpty()) {
               avatar.setImage(speaker.profilePicUrl());
             }
@@ -467,7 +471,7 @@ public class EventDetailView extends VerticalLayout implements HasUrlParameter<L
         if (sponsor.logoImageUuid() != null) {
           Image logo =
               new Image(
-                  "/api/images/" + sponsor.logoImageUuid() + "?t=" + System.currentTimeMillis(),
+                  "/api/images/" + sponsor.logoImageUuid() + "?t=" + clock.millis(),
                   sponsor.companyName());
           logo.setWidth("100%");
           logo.setMaxWidth("180px");

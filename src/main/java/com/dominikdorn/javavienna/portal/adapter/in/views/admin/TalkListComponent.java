@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -69,6 +70,7 @@ public class TalkListComponent extends VerticalLayout {
   private final GetSpeakersByIdsUseCase getSpeakersByIdsUseCase;
   private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
   private final ImageServicePort imageServicePort;
+  private final Clock clock;
 
   private TalkRecord draggedItem;
 
@@ -91,7 +93,8 @@ public class TalkListComponent extends VerticalLayout {
       UpdateTalkUseCase updateTalkUseCase,
       DeleteTalkUseCase deleteTalkUseCase,
       ReorderTalksUseCase reorderTalksUseCase,
-      ImageServicePort imageServicePort) {
+      ImageServicePort imageServicePort,
+      Clock clock) {
     this.eventDraftId = eventDraftId;
     this.eventDescription = eventDescription;
     this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
@@ -111,6 +114,7 @@ public class TalkListComponent extends VerticalLayout {
     this.deleteTalkUseCase = deleteTalkUseCase;
     this.reorderTalksUseCase = reorderTalksUseCase;
     this.imageServicePort = imageServicePort;
+    this.clock = clock;
 
     setSizeFull();
     setPadding(false);
@@ -466,7 +470,8 @@ public class TalkListComponent extends VerticalLayout {
               }
 
               talkGrid.setItems(talks);
-            });
+            },
+            clock);
     dialog.open();
   }
 }

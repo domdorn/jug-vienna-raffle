@@ -2,6 +2,7 @@ package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
 import static com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi.JdbiTimestampHelper.*;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
@@ -25,10 +26,13 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
 
   private final Jdbi jdbi;
   private final DomainEventService domainEventService;
+  private final Clock clock;
 
-  public CompanyWriteJdbiAdapter(Jdbi jdbi, DomainEventService domainEventService) {
+  public CompanyWriteJdbiAdapter(
+      Jdbi jdbi, DomainEventService domainEventService, Clock clock) {
     this.jdbi = jdbi;
     this.domainEventService = domainEventService;
+    this.clock = clock;
   }
 
   @Override
@@ -53,8 +57,8 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                   .bind("websiteUrl", company.websiteUrl())
                   .bind("logoUrl", company.logoUrl())
                   .bind("logoImageUuid", company.logoImageUuid())
-                  .bind("createdAt", toOffsetDateTime(company.createdAt()))
-                  .bind("updatedAt", toOffsetDateTime(company.updatedAt()))
+                  .bind("createdAt", toOffsetDateTime(company.createdAt(), clock))
+                  .bind("updatedAt", toOffsetDateTime(company.updatedAt(), clock))
                   .executeAndReturnGeneratedKeys("id")
                   .mapTo(Long.class)
                   .one();
@@ -113,7 +117,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                   .bind("websiteUrl", company.websiteUrl())
                   .bind("logoUrl", company.logoUrl())
                   .bind("logoImageUuid", company.logoImageUuid())
-                  .bind("updatedAt", now())
+                  .bind("updatedAt", now(clock))
                   .execute();
 
           if (rowsUpdated == 0) {
@@ -129,7 +133,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                   company.websiteUrl(),
                   company.description(),
                   company.createdAt(),
-                  LocalDateTime.now());
+                  LocalDateTime.now(clock));
 
           // Publish domain event
           Map<String, Object> eventData =
@@ -397,7 +401,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     VALUES (:speakerId, :companyId, :createdAt, :updatedAt)
                     """);
 
-            OffsetDateTime now = now();
+            OffsetDateTime now = now(clock);
             for (Long companyId : companyIds) {
               batch
                   .bind("speakerId", speakerId)
@@ -494,7 +498,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                     .bind("endDate", speakerCompany.endDate())
                     .bind("jobTitle", speakerCompany.jobTitle())
                     .bind("isCurrent", speakerCompany.current())
-                    .bind("updatedAt", now())
+                    .bind("updatedAt", now(clock))
                     .execute();
 
             if (rowsUpdated == 0) {
@@ -511,7 +515,7 @@ public class CompanyWriteJdbiAdapter implements CompanyWritePort, CompanyPort {
                 speakerCompany.jobTitle(),
                 speakerCompany.current(),
                 speakerCompany.createdAt(),
-                LocalDateTime.now());
+                LocalDateTime.now(clock));
           });
     }
   }

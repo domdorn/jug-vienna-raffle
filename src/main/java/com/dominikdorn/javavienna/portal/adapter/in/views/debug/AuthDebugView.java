@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.debug;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneId;
 import java.time.format.DateTimeFormatter;
@@ -44,9 +45,11 @@ public class AuthDebugView extends VerticalLayout {
   private static final org.slf4j.Marker AUDIT = org.slf4j.MarkerFactory.getMarker("AUDIT");
 
   private final Environment environment;
+  private final Clock clock;
 
-  public AuthDebugView(Environment environment) {
+  public AuthDebugView(Environment environment, Clock clock) {
     this.environment = environment;
+    this.clock = clock;
 
     setWidthFull();
     setPadding(true);
@@ -289,7 +292,7 @@ public class AuthDebugView extends VerticalLayout {
     if (idToken.getExpiresAt() != null) {
       content.add(createInfoRow("Expires At", DATE_FORMATTER.format(idToken.getExpiresAt())));
 
-      boolean isExpired = Instant.now().isAfter(idToken.getExpiresAt());
+      boolean isExpired = Instant.now(clock).isAfter(idToken.getExpiresAt());
       content.add(createInfoRow("Token Expired", isExpired ? "Yes" : "No", isExpired));
     }
 

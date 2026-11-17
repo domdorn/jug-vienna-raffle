@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
+
 import jakarta.annotation.security.RolesAllowed;
 
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
@@ -50,6 +52,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
   private final PublishEventToMeetupUseCase publishEventToMeetupUseCase;
   private final SyncEventWithMeetupUseCase syncEventWithMeetupUseCase;
   private final GraalVMFriendlyDialogService dialogService;
+  private final Clock clock;
 
   private EventListAdminViewData currentViewData;
 
@@ -58,12 +61,14 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
       DuplicateEventUseCase duplicateEventUseCase,
       PublishEventToMeetupUseCase publishEventToMeetupUseCase,
       SyncEventWithMeetupUseCase syncEventWithMeetupUseCase,
-      GraalVMFriendlyDialogService dialogService) {
+      GraalVMFriendlyDialogService dialogService,
+      Clock clock) {
     this.displayEventListAdminUseCase = displayEventListAdminUseCase;
     this.duplicateEventUseCase = duplicateEventUseCase;
     this.publishEventToMeetupUseCase = publishEventToMeetupUseCase;
     this.syncEventWithMeetupUseCase = syncEventWithMeetupUseCase;
     this.dialogService = dialogService;
+    this.clock = clock;
 
     // Header with breadcrumb
     VerticalLayout headerContainer = new VerticalLayout();
@@ -243,7 +248,7 @@ public class EventsConsolidatedView extends VerticalLayout implements BeforeEnte
                   }
 
                   // Prize management
-                  if (Boolean.TRUE.equals(event.prizesEnabled()) && !event.isPastEvent()) {
+                  if (Boolean.TRUE.equals(event.prizesEnabled()) && !event.isPastEvent(clock)) {
                     Button prizeBtn = new Button(new Icon(VaadinIcon.TROPHY));
                     prizeBtn.addThemeVariants(ButtonVariant.LUMO_TERTIARY_INLINE);
                     prizeBtn.setTooltipText("Manage Prizes");

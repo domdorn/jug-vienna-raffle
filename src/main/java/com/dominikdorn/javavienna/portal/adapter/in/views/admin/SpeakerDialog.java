@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -76,6 +77,7 @@ public class SpeakerDialog extends Dialog {
   private final GetCompanyByIdUseCase getCompanyByIdUseCase;
   private final DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase;
   private final GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase;
+  private final Clock clock;
   private SpeakerRecord originalSpeaker;
 
   public SpeakerDialog(
@@ -87,8 +89,10 @@ public class SpeakerDialog extends Dialog {
       GetCompanyByIdUseCase getCompanyByIdUseCase,
       DisplaySpeakerBadgeListUseCase displaySpeakerBadgeListUseCase,
       GetBadgesForSpeakerUseCase getBadgesForSpeakerUseCase,
-      ImageServicePort imageService) {
+      ImageServicePort imageService,
+      Clock clock) {
     this.saveHandler = saveHandler;
+    this.clock = clock;
     this.checkSpeakerNameExistsUseCase = checkSpeakerNameExistsUseCase;
     this.getCompaniesForSpeakerUseCase = getCompaniesForSpeakerUseCase;
     this.getAllCompaniesUseCase = getAllCompaniesUseCase;
@@ -308,7 +312,7 @@ public class SpeakerDialog extends Dialog {
     endDatePicker.addValueChangeListener(
         e -> {
           if (e.getValue() == null) {
-            startDatePicker.setMax(LocalDate.now());
+            startDatePicker.setMax(LocalDate.now(clock));
           } else {
             startDatePicker.setMax(e.getValue());
           }
@@ -459,7 +463,9 @@ public class SpeakerDialog extends Dialog {
       SpeakerRecord speaker;
       if (originalSpeaker == null) {
         // Creating new speaker
-        speaker = SpeakerRecord.createNew(bean.getName(), bean.getBio(), bean.getProfilePicUrl());
+        speaker =
+            SpeakerRecord.createNew(
+                bean.getName(), bean.getBio(), bean.getProfilePicUrl(), clock);
         // Add social media info
         speaker =
             new SpeakerRecord(

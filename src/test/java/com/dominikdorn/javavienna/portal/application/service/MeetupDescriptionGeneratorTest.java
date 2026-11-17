@@ -21,6 +21,8 @@ class MeetupDescriptionGeneratorTest {
 
   private MeetupDescriptionGenerator generator;
 
+  private static final java.time.Clock clock = java.time.Clock.systemDefaultZone();
+
   @BeforeEach
   void setUp() {
     generator = new MeetupDescriptionGenerator();
@@ -39,7 +41,8 @@ class MeetupDescriptionGeneratorTest {
             "Explore the latest features in Spring Boot 3.0",
             60,
             1,
-            List.of(1L));
+            List.of(1L),
+            clock);
 
     SpeakerRecord speaker =
         new SpeakerRecord(
@@ -83,11 +86,11 @@ class MeetupDescriptionGeneratorTest {
 
     TalkRecord talk1 =
         TalkRecord.createNew(
-            "Kotlin Coroutines", "Introduction to Kotlin coroutines", 45, 1, List.of(1L));
+            "Kotlin Coroutines", "Introduction to Kotlin coroutines", 45, 1, List.of(1L), clock);
 
     TalkRecord talk2 =
         TalkRecord.createNew(
-            "Reactive Programming", "Building reactive applications", 45, 2, List.of(2L, 3L));
+            "Reactive Programming", "Building reactive applications", 45, 2, List.of(2L, 3L), clock);
 
     SpeakerRecord speaker1 =
         createSpeaker(1L, "John Doe", "Kotlin expert", "KotlinCo", "Lead Developer");
@@ -139,7 +142,7 @@ class MeetupDescriptionGeneratorTest {
 
     TalkRecord talk =
         TalkRecord.createNew(
-            "Community Discussion", "Open discussion about Java trends", 30, 1, List.of());
+            "Community Discussion", "Open discussion about Java trends", 30, 1, List.of(), clock);
 
     // When
     String description = generator.generateDescription(event, List.of(talk), Map.of());
@@ -156,9 +159,9 @@ class MeetupDescriptionGeneratorTest {
     OffsetDateTime eventStart = OffsetDateTime.of(2024, 3, 20, 18, 0, 0, 0, ZoneOffset.UTC);
     EventDraftRecord event = createTestEvent(eventStart, "Test event");
 
-    TalkRecord talk = TalkRecord.createNew("Test Talk", "Description", 30, 1, List.of(1L));
+    TalkRecord talk = TalkRecord.createNew("Test Talk", "Description", 30, 1, List.of(1L), clock);
 
-    SpeakerRecord speaker = SpeakerRecord.createNew("John Doe", "Bio text", null).withId(1L);
+    SpeakerRecord speaker = SpeakerRecord.createNew("John Doe", "Bio text", null, clock).withId(1L);
 
     // When
     String description = generator.generateDescription(event, List.of(talk), Map.of(1L, speaker));

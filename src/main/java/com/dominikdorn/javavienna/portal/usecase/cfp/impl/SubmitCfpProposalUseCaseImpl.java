@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.cfp.impl;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 
 import org.slf4j.Logger;
@@ -21,11 +22,13 @@ public class SubmitCfpProposalUseCaseImpl implements SubmitCfpProposalUseCase {
 
   private final CfpSpeakerProfilePort speakerProfilePort;
   private final CfpProposalPort proposalPort;
+  private final Clock clock;
 
   public SubmitCfpProposalUseCaseImpl(
-      CfpSpeakerProfilePort speakerProfilePort, CfpProposalPort proposalPort) {
+      CfpSpeakerProfilePort speakerProfilePort, CfpProposalPort proposalPort, Clock clock) {
     this.speakerProfilePort = speakerProfilePort;
     this.proposalPort = proposalPort;
+    this.clock = clock;
   }
 
   @Override
@@ -63,8 +66,8 @@ public class SubmitCfpProposalUseCaseImpl implements SubmitCfpProposalUseCase {
             null, // reviewedBy
             null, // reviewedAt
             proposal.notificationDaysBefore(),
-            OffsetDateTime.now(),
-            OffsetDateTime.now());
+            OffsetDateTime.now(clock),
+            OffsetDateTime.now(clock));
 
     CfpProposalRecord savedProposal = proposalPort.save(newProposal);
     logger.info("Proposal submitted successfully with ID: {}", savedProposal.id());
@@ -126,7 +129,7 @@ public class SubmitCfpProposalUseCaseImpl implements SubmitCfpProposalUseCase {
             existingProposal.reviewedAt(), // Keep existing review date
             proposal.notificationDaysBefore(),
             existingProposal.createdAt(), // Keep original creation date
-            OffsetDateTime.now());
+            OffsetDateTime.now(clock));
 
     CfpProposalRecord savedProposal = proposalPort.save(updatedProposal);
     logger.info("Proposal updated successfully with ID: {}", savedProposal.id());

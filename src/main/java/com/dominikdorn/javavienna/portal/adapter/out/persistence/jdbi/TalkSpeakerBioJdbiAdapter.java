@@ -2,6 +2,7 @@ package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
 import static com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi.JdbiTimestampHelper.*;
 
+import java.time.Clock;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Optional;
@@ -16,9 +17,11 @@ import com.dominikdorn.javavienna.portal.port.out.TalkSpeakerBioPort;
 public class TalkSpeakerBioJdbiAdapter implements TalkSpeakerBioPort {
 
   private final Jdbi jdbi;
+  private final Clock clock;
 
-  public TalkSpeakerBioJdbiAdapter(Jdbi jdbi) {
+  public TalkSpeakerBioJdbiAdapter(Jdbi jdbi, Clock clock) {
     this.jdbi = jdbi;
+    this.clock = clock;
   }
 
   @Override
@@ -36,7 +39,7 @@ public class TalkSpeakerBioJdbiAdapter implements TalkSpeakerBioPort {
                 .bind("talkId", talkId)
                 .bind("speakerId", speakerId)
                 .bind("bio", bio)
-                .bind("now", now())
+                .bind("now", now(clock))
                 .execute());
   }
 

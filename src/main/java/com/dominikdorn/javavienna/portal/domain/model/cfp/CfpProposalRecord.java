@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model.cfp;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 
 public record CfpProposalRecord(
@@ -92,7 +93,8 @@ public record CfpProposalRecord(
       String speakerNotes,
       String slidesUrl,
       String repoUrl,
-      Integer notificationDaysBefore) {
+      Integer notificationDaysBefore,
+      Clock clock) {
     return new CfpProposalRecord(
         null,
         cfpSpeakerProfileId,
@@ -113,12 +115,12 @@ public record CfpProposalRecord(
         null,
         null,
         notificationDaysBefore != null ? notificationDaysBefore : 14,
-        OffsetDateTime.now(),
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock),
+        OffsetDateTime.now(clock));
   }
 
   public CfpProposalRecord withReview(
-      ProposalStatus newStatus, String reviewNotes, String reviewedBy) {
+      ProposalStatus newStatus, String reviewNotes, String reviewedBy, Clock clock) {
     return new CfpProposalRecord(
         id,
         cfpSpeakerProfileId,
@@ -137,13 +139,13 @@ public record CfpProposalRecord(
         newStatus,
         reviewNotes,
         reviewedBy,
-        OffsetDateTime.now(),
+        OffsetDateTime.now(clock),
         notificationDaysBefore,
         createdAt,
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock));
   }
 
-  public CfpProposalRecord withdraw() {
-    return withReview(ProposalStatus.WITHDRAWN, "Withdrawn by speaker", null);
+  public CfpProposalRecord withdraw(Clock clock) {
+    return withReview(ProposalStatus.WITHDRAWN, "Withdrawn by speaker", null, clock);
   }
 }

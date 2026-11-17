@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.impl;
 
+import java.time.Clock;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -14,10 +16,13 @@ public class UpdateSponsorshipUseCaseImpl implements UpdateSponsorshipUseCase {
 
   private final SponsorshipPort sponsorshipPort;
   private final CompanyPort companyPort;
+  private final Clock clock;
 
-  public UpdateSponsorshipUseCaseImpl(SponsorshipPort sponsorshipPort, CompanyPort companyPort) {
+  public UpdateSponsorshipUseCaseImpl(
+      SponsorshipPort sponsorshipPort, CompanyPort companyPort, Clock clock) {
     this.sponsorshipPort = sponsorshipPort;
     this.companyPort = companyPort;
+    this.clock = clock;
   }
 
   @Override
@@ -74,7 +79,7 @@ public class UpdateSponsorshipUseCaseImpl implements UpdateSponsorshipUseCase {
               input.sponsorshipLevel(),
               input.notes(),
               sponsorshipOpt.get().createdAt(),
-              java.time.LocalDateTime.now());
+              java.time.LocalDateTime.now(clock));
 
       SponsorshipRecord savedSponsorship = sponsorshipPort.save(updatedSponsorship);
 

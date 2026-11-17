@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.curation.impl;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -32,16 +33,19 @@ public class CurateEventUseCaseImpl implements CurateEventUseCase {
   private final TalkWritePort talkWritePort;
   private final SpeakerWritePort speakerWritePort;
   private final TalkSpeakerBioPort talkSpeakerBioPort;
+  private final Clock clock;
 
   public CurateEventUseCaseImpl(
       EventDraftPort eventDraftPort,
       TalkWritePort talkWritePort,
       SpeakerWritePort speakerWritePort,
-      TalkSpeakerBioPort talkSpeakerBioPort) {
+      TalkSpeakerBioPort talkSpeakerBioPort,
+      Clock clock) {
     this.eventDraftPort = eventDraftPort;
     this.talkWritePort = talkWritePort;
     this.speakerWritePort = speakerWritePort;
     this.talkSpeakerBioPort = talkSpeakerBioPort;
+    this.clock = clock;
   }
 
   @Override
@@ -93,7 +97,7 @@ public class CurateEventUseCaseImpl implements CurateEventUseCase {
                   existing.talkLanguage(),
                   existing.slidesLanguage(),
                   existing.createdAt(),
-                  LocalDateTime.now(),
+                  LocalDateTime.now(clock),
                   resources);
           saved = talkWritePort.update(updated, input.eventId());
           log.add("updated talk #" + saved.id() + " '" + saved.title() + "'");
@@ -108,8 +112,8 @@ public class CurateEventUseCaseImpl implements CurateEventUseCase {
                   speakerIds,
                   "en",
                   "en",
-                  LocalDateTime.now(),
-                  LocalDateTime.now(),
+                  LocalDateTime.now(clock),
+                  LocalDateTime.now(clock),
                   resources);
           saved = talkWritePort.save(created, input.eventId());
           log.add("created talk #" + saved.id() + " '" + saved.title() + "'");
@@ -162,8 +166,8 @@ public class CurateEventUseCaseImpl implements CurateEventUseCase {
                 blankToNull(s.githubHandle()),
                 blankToNull(s.websiteUrl()),
                 true,
-                LocalDateTime.now(),
-                LocalDateTime.now()));
+                LocalDateTime.now(clock),
+                LocalDateTime.now(clock)));
     log.add("created speaker #" + created.id() + " '" + name + "'");
     return created.id();
   }
@@ -197,7 +201,7 @@ public class CurateEventUseCaseImpl implements CurateEventUseCase {
         website,
         e.active(),
         e.createdAt(),
-        LocalDateTime.now());
+        LocalDateTime.now(clock));
   }
 
   private List<TalkResourceRecord> buildResources(TalkSpec spec) {
@@ -210,7 +214,8 @@ public class CurateEventUseCaseImpl implements CurateEventUseCase {
               TalkResourceRecord.ResourceType.valueOf(r.type().trim().toUpperCase()),
               r.url().trim(),
               blankToNull(r.title()),
-              i++));
+              i++,
+              clock));
     }
     return resources;
   }

@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.companies;
 
+import java.time.Clock;
+
 import org.vaadin.lineawesome.LineAwesomeIconUrl;
 
 import com.dominikdorn.javavienna.portal.adapter.in.views.MainLayout;
@@ -32,6 +34,7 @@ public class CompaniesView extends VerticalLayout {
   private final DisplayCompanyCardsWithSpeakersUseCase displayCompanyCardsUseCase;
   private final GetCompanyByIdUseCase getCompanyByIdUseCase;
   private final GetCompanyDetailsWithSpeakersUseCase getCompanyDetailsUseCase;
+  private final Clock clock;
 
   private final Div companiesContainer;
   private final Tab allTab;
@@ -40,10 +43,12 @@ public class CompaniesView extends VerticalLayout {
   public CompaniesView(
       DisplayCompanyCardsWithSpeakersUseCase displayCompanyCardsUseCase,
       GetCompanyByIdUseCase getCompanyByIdUseCase,
-      GetCompanyDetailsWithSpeakersUseCase getCompanyDetailsUseCase) {
+      GetCompanyDetailsWithSpeakersUseCase getCompanyDetailsUseCase,
+      Clock clock) {
     this.displayCompanyCardsUseCase = displayCompanyCardsUseCase;
     this.getCompanyByIdUseCase = getCompanyByIdUseCase;
     this.getCompanyDetailsUseCase = getCompanyDetailsUseCase;
+    this.clock = clock;
 
     addClassName(LumoUtility.Padding.LARGE);
     setSpacing(true);
@@ -148,7 +153,7 @@ public class CompaniesView extends VerticalLayout {
     if (company.logoImageUuid() != null) {
       logo =
           new Image(
-              "/api/images/" + company.logoImageUuid() + "?t=" + System.currentTimeMillis(),
+              "/api/images/" + company.logoImageUuid() + "?t=" + clock.millis(),
               company.name());
     } else if (company.logoUrl() != null && !company.logoUrl().isEmpty()) {
       logo = new Image(company.logoUrl(), company.name());
@@ -295,7 +300,7 @@ public class CompaniesView extends VerticalLayout {
     // Load company and show detail dialog
     CompanyRecord company =
         getCompanyByIdUseCase.execute(new GetCompanyByIdUseCase.Input(companyId));
-    CompanyDetailDialog dialog = new CompanyDetailDialog(company, getCompanyDetailsUseCase);
+    CompanyDetailDialog dialog = new CompanyDetailDialog(company, getCompanyDetailsUseCase, clock);
     dialog.open();
   }
 }

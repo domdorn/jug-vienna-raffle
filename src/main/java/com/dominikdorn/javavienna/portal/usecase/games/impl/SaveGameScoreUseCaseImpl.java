@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.games.impl;
 
+import java.time.Clock;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -17,9 +19,11 @@ public class SaveGameScoreUseCaseImpl implements SaveGameScoreUseCase {
   private static final Logger logger = LoggerFactory.getLogger(SaveGameScoreUseCaseImpl.class);
 
   private final NameGamePort nameGamePort;
+  private final Clock clock;
 
-  public SaveGameScoreUseCaseImpl(NameGamePort nameGamePort) {
+  public SaveGameScoreUseCaseImpl(NameGamePort nameGamePort, Clock clock) {
     this.nameGamePort = nameGamePort;
+    this.clock = clock;
   }
 
   @Override
@@ -27,7 +31,7 @@ public class SaveGameScoreUseCaseImpl implements SaveGameScoreUseCase {
     try {
       // Create game session record
       NameGameSessionRecord session =
-          NameGameSessionRecord.createNew(input.userId(), input.eventId());
+          NameGameSessionRecord.createNew(input.userId(), input.eventId(), clock);
 
       // Update session with game results
       for (int i = 0; i < input.correctAnswers(); i++) {
@@ -53,7 +57,7 @@ public class SaveGameScoreUseCaseImpl implements SaveGameScoreUseCase {
               session.completedAt());
 
       // Mark as completed
-      session = session.complete();
+      session = session.complete(clock);
 
       // Save the session
       NameGameSessionRecord savedSession = nameGamePort.saveGameSession(session);
@@ -62,12 +66,13 @@ public class SaveGameScoreUseCaseImpl implements SaveGameScoreUseCase {
       NameGameScoreRecord score =
           nameGamePort
               .findScoreByUserId(input.userId())
-              .orElseGet(() -> NameGameScoreRecord.createNew(input.userId(), input.userName()));
+              .orElseGet(
+                  () -> NameGameScoreRecord.createNew(input.userId(), input.userName(), clock));
 
       // Update score with game results
       score =
           score.updateWithGameResult(
-              input.pointsEarned(), input.perfectGame(), input.highestStreak());
+              input.pointsEarned(), input.perfectGame(), input.highestStreak(), clock);
 
       // Save updated score
       NameGameScoreRecord savedScore = nameGamePort.saveGameScore(score);

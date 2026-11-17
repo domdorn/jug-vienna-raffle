@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.admin;
 
+import java.time.Clock;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -17,8 +18,10 @@ public class TalkResourceEditor extends VerticalLayout {
 
   private final List<ResourceItem> resourceItems = new ArrayList<>();
   private final VerticalLayout resourceContainer = new VerticalLayout();
+  private final Clock clock;
 
-  public TalkResourceEditor() {
+  public TalkResourceEditor(Clock clock) {
+    this.clock = clock;
     setSpacing(false);
     setPadding(false);
 
@@ -53,8 +56,8 @@ public class TalkResourceEditor extends VerticalLayout {
                 item.typeSelect.getValue(),
                 item.urlField.getValue().trim(),
                 item.titleField.getValue().trim(),
-                i // orderIndex
-                ));
+                i, // orderIndex
+                clock));
       }
     }
     return resources;

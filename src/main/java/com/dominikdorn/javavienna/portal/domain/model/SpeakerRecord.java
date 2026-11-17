@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -17,7 +18,8 @@ public record SpeakerRecord(
     LocalDateTime createdAt,
     LocalDateTime updatedAt) {
 
-  public static SpeakerRecord createNew(String name, String bio, String profilePicUrl) {
+  public static SpeakerRecord createNew(
+      String name, String bio, String profilePicUrl, Clock clock) {
     return new SpeakerRecord(
         null,
         name,
@@ -29,8 +31,8 @@ public record SpeakerRecord(
         null,
         null,
         true,
-        LocalDateTime.now(),
-        LocalDateTime.now());
+        LocalDateTime.now(clock),
+        LocalDateTime.now(clock));
   }
 
   public SpeakerRecord withId(Long id) {
@@ -65,7 +67,7 @@ public record SpeakerRecord(
         updatedAt);
   }
 
-  public SpeakerRecord deactivate() {
+  public SpeakerRecord deactivate(Clock clock) {
     return new SpeakerRecord(
         id,
         name,
@@ -78,7 +80,7 @@ public record SpeakerRecord(
         websiteUrl,
         false,
         createdAt,
-        LocalDateTime.now());
+        LocalDateTime.now(clock));
   }
 
   public String getDisplayName() {

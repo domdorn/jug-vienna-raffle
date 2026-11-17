@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.cfp.impl;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Optional;
 
@@ -20,9 +21,11 @@ public class ManageSpeakerProfileUseCaseImpl implements ManageSpeakerProfileUseC
       LoggerFactory.getLogger(ManageSpeakerProfileUseCaseImpl.class);
 
   private final CfpSpeakerProfilePort speakerProfilePort;
+  private final Clock clock;
 
-  public ManageSpeakerProfileUseCaseImpl(CfpSpeakerProfilePort speakerProfilePort) {
+  public ManageSpeakerProfileUseCaseImpl(CfpSpeakerProfilePort speakerProfilePort, Clock clock) {
     this.speakerProfilePort = speakerProfilePort;
+    this.clock = clock;
   }
 
   @Override
@@ -64,7 +67,7 @@ public class ManageSpeakerProfileUseCaseImpl implements ManageSpeakerProfileUseC
               profile.profilePicUrl(),
               existing.speakerId(), // Preserve speaker ID if already linked
               existing.createdAt(),
-              OffsetDateTime.now());
+              OffsetDateTime.now(clock));
     } else {
       // Create new profile
       profileToSave =
@@ -79,8 +82,8 @@ public class ManageSpeakerProfileUseCaseImpl implements ManageSpeakerProfileUseC
               profile.twitterHandle(),
               profile.profilePicUrl(),
               null, // No speaker ID yet
-              OffsetDateTime.now(),
-              OffsetDateTime.now());
+              OffsetDateTime.now(clock),
+              OffsetDateTime.now(clock));
     }
 
     CfpSpeakerProfileRecord savedProfile = speakerProfilePort.save(profileToSave);

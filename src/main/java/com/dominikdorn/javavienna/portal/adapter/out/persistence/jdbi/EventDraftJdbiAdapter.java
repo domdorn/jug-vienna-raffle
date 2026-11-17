@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
@@ -19,9 +20,11 @@ public class EventDraftJdbiAdapter implements EventDraftPort {
 
   private static final Logger log = LoggerFactory.getLogger(EventDraftJdbiAdapter.class);
   private final Jdbi jdbi;
+  private final Clock clock;
 
-  public EventDraftJdbiAdapter(Jdbi jdbi) {
+  public EventDraftJdbiAdapter(Jdbi jdbi, Clock clock) {
     this.jdbi = jdbi;
+    this.clock = clock;
   }
 
   @Override
@@ -176,7 +179,7 @@ public class EventDraftJdbiAdapter implements EventDraftPort {
 
   @Override
   public List<EventDraftRecord> getUpcomingEvents() {
-    OffsetDateTime now = OffsetDateTime.now();
+    OffsetDateTime now = OffsetDateTime.now(clock);
     return jdbi.withHandle(
         handle ->
             handle
@@ -203,7 +206,7 @@ public class EventDraftJdbiAdapter implements EventDraftPort {
 
   @Override
   public List<EventDraftRecord> getPastEvents() {
-    OffsetDateTime now = OffsetDateTime.now();
+    OffsetDateTime now = OffsetDateTime.now(clock);
     return jdbi.withHandle(
         handle ->
             handle
@@ -409,7 +412,7 @@ public class EventDraftJdbiAdapter implements EventDraftPort {
                 .bind("rsvpCloseTime", eventDraft.rsvpCloseTime())
                 .bind("guestLimit", eventDraft.guestLimit())
                 .bind("allowGuests", eventDraft.allowGuests())
-                .bind("updatedAt", LocalDateTime.now())
+                .bind("updatedAt", LocalDateTime.now(clock))
                 .bind("meetupEventUrl", eventDraft.meetupEventUrl())
                 .bind("meetupId", eventDraft.meetupId())
                 .bind(
@@ -484,8 +487,8 @@ public class EventDraftJdbiAdapter implements EventDraftPort {
                     .bind("rsvpCloseTime", eventDraft.rsvpCloseTime())
                     .bind("guestLimit", eventDraft.guestLimit())
                     .bind("allowGuests", eventDraft.allowGuests())
-                    .bind("createdAt", LocalDateTime.now())
-                    .bind("updatedAt", LocalDateTime.now())
+                    .bind("createdAt", LocalDateTime.now(clock))
+                    .bind("updatedAt", LocalDateTime.now(clock))
                     .bind("meetupEventUrl", eventDraft.meetupEventUrl())
                     .bind("meetupId", eventDraft.meetupId())
                     .bind(
@@ -539,7 +542,7 @@ public class EventDraftJdbiAdapter implements EventDraftPort {
                 WHERE id = :id
                 """)
                   .bind("id", id)
-                  .bind("updatedAt", LocalDateTime.now())
+                  .bind("updatedAt", LocalDateTime.now(clock))
                   .execute();
 
           if (rowsUpdated == 0) {
@@ -571,7 +574,7 @@ public class EventDraftJdbiAdapter implements EventDraftPort {
                   .bind("id", id)
                   .bind("meetupEventId", meetupEventId)
                   .bind("meetupEventUrl", meetupEventUrl)
-                  .bind("updatedAt", LocalDateTime.now())
+                  .bind("updatedAt", LocalDateTime.now(clock))
                   .execute();
 
           if (rowsUpdated == 0) {
@@ -599,7 +602,7 @@ public class EventDraftJdbiAdapter implements EventDraftPort {
                 WHERE id = :id
                 """)
                   .bind("id", id)
-                  .bind("updatedAt", LocalDateTime.now())
+                  .bind("updatedAt", LocalDateTime.now(clock))
                   .execute();
 
           if (rowsUpdated == 0) {
@@ -647,7 +650,7 @@ public class EventDraftJdbiAdapter implements EventDraftPort {
 
   @Override
   public List<EventDraftRecord> getRecentlyUpdated(int days) {
-    OffsetDateTime since = OffsetDateTime.now().minusDays(days);
+    OffsetDateTime since = OffsetDateTime.now(clock).minusDays(days);
     return jdbi.withHandle(
         handle ->
             handle

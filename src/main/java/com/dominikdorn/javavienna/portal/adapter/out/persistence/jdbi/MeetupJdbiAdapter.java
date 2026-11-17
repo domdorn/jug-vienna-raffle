@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.*;
 
@@ -23,18 +24,21 @@ public class MeetupJdbiAdapter implements MeetupPort {
   private final EventDraftJdbiAdapter eventAdapter;
   private final MemberJdbiAdapter memberAdapter;
   private final ParticipantJdbiAdapter participantAdapter;
+  private final Clock clock;
 
   public MeetupJdbiAdapter(
       Jdbi jdbi,
       MeetupClientPort meetupClientPort,
       EventDraftJdbiAdapter eventAdapter,
       MemberJdbiAdapter memberAdapter,
-      ParticipantJdbiAdapter participantAdapter) {
+      ParticipantJdbiAdapter participantAdapter,
+      Clock clock) {
     this.jdbi = jdbi;
     this.meetupClientPort = meetupClientPort;
     this.eventAdapter = eventAdapter;
     this.memberAdapter = memberAdapter;
     this.participantAdapter = participantAdapter;
+    this.clock = clock;
   }
 
   @Override
@@ -104,7 +108,7 @@ public class MeetupJdbiAdapter implements MeetupPort {
     }
 
     // Create new event draft
-    EventDraftRecord empty = EventDraftRecord.empty();
+    EventDraftRecord empty = EventDraftRecord.empty(clock);
     EventDraftRecord eventDraft =
         new EventDraftRecord(
             null, // id
@@ -135,13 +139,13 @@ public class MeetupJdbiAdapter implements MeetupPort {
             null, // rsvpCloseTime
             null, // guestLimit
             false, // allowGuests
-            OffsetDateTime.now(), // createdAt
-            OffsetDateTime.now(), // updatedAt
+            OffsetDateTime.now(clock), // createdAt
+            OffsetDateTime.now(clock), // updatedAt
             meetupId, // meetupEventId - set to same as meetupId for imported events
             "https://www.meetup.com/java-vienna/events/" + meetupId, // meetupEventUrl
             meetupId, // meetupId
             EventDraftRecord.SyncStatus.SYNCED,
-            OffsetDateTime.now(), // lastSyncedAt
+            OffsetDateTime.now(clock), // lastSyncedAt
             null, // token
             false, // prizesEnabled
             null, // raffleExecutedAt
@@ -215,7 +219,7 @@ public class MeetupJdbiAdapter implements MeetupPort {
                               rsvp.name(),
                               existingMember.email(),
                               rsvp.photoUrl(),
-                              OffsetDateTime.now()));
+                              OffsetDateTime.now(clock)));
                     }
                     return existingMember;
                   })
@@ -228,7 +232,7 @@ public class MeetupJdbiAdapter implements MeetupPort {
                               rsvp.name(),
                               null, // email not provided by API
                               rsvp.photoUrl(),
-                              OffsetDateTime.now())));
+                              OffsetDateTime.now(clock))));
 
       // Create or update participant
       ParticipantRecord participant =
@@ -328,7 +332,7 @@ public class MeetupJdbiAdapter implements MeetupPort {
                     name,
                     email,
                     null, // photoUrl
-                    OffsetDateTime.now()));
+                    OffsetDateTime.now(clock)));
       } else if (!skipDuplicates) {
         // Update existing member
         member =
@@ -339,7 +343,7 @@ public class MeetupJdbiAdapter implements MeetupPort {
                     name,
                     email != null ? email : member.email(),
                     member.photoUrl(), // preserve existing photoUrl
-                    OffsetDateTime.now()));
+                    OffsetDateTime.now(clock)));
       }
 
       // Create participant if not exists

@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
 
@@ -87,7 +88,7 @@ public record EventDraftRecord(
   }
 
   /** Create an empty event */
-  public static EventDraftRecord empty() {
+  public static EventDraftRecord empty(Clock clock) {
     return new EventDraftRecord(
         null,
         "",
@@ -117,8 +118,8 @@ public record EventDraftRecord(
         null,
         null,
         false,
-        OffsetDateTime.now(),
-        OffsetDateTime.now(),
+        OffsetDateTime.now(clock),
+        OffsetDateTime.now(clock),
         null,
         null,
         null,
@@ -225,7 +226,7 @@ public record EventDraftRecord(
   }
 
   /** Create a copy with exported status and Meetup information */
-  public EventDraftRecord withExported(String meetupId, String meetupEventUrl) {
+  public EventDraftRecord withExported(String meetupId, String meetupEventUrl, Clock clock) {
     return new EventDraftRecord(
         id,
         title,
@@ -256,12 +257,12 @@ public record EventDraftRecord(
         guestLimit,
         allowGuests,
         createdAt,
-        OffsetDateTime.now(),
+        OffsetDateTime.now(clock),
         meetupId,
         meetupEventUrl,
         meetupId,
         SyncStatus.SYNCED,
-        OffsetDateTime.now(),
+        OffsetDateTime.now(clock),
         token,
         prizesEnabled,
         raffleExecutedAt,

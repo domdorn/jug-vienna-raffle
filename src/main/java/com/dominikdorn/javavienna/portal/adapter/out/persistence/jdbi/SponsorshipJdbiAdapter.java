@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -18,9 +19,11 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
 
   private static final Logger log = LoggerFactory.getLogger(SponsorshipJdbiAdapter.class);
   private final Jdbi jdbi;
+  private final Clock clock;
 
-  public SponsorshipJdbiAdapter(Jdbi jdbi) {
+  public SponsorshipJdbiAdapter(Jdbi jdbi, Clock clock) {
     this.jdbi = jdbi;
+    this.clock = clock;
   }
 
   private Long lookupSponsorshipLevelId(org.jdbi.v3.core.Handle handle, String levelName) {
@@ -63,7 +66,7 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
                 .bind("toDate", sponsorship.toDate())
                 .bind("sponsorshipLevelId", levelId)
                 .bind("notes", sponsorship.notes())
-                .bind("updatedAt", LocalDateTime.now())
+                .bind("updatedAt", LocalDateTime.now(clock))
                 .execute();
 
             log.info("Successfully updated sponsorship with ID: {}", sponsorship.id());
@@ -95,8 +98,8 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
                     .bind("toDate", sponsorship.toDate())
                     .bind("sponsorshipLevelId", levelId)
                     .bind("notes", sponsorship.notes())
-                    .bind("createdAt", LocalDateTime.now())
-                    .bind("updatedAt", LocalDateTime.now())
+                    .bind("createdAt", LocalDateTime.now(clock))
+                    .bind("updatedAt", LocalDateTime.now(clock))
                     .executeAndReturnGeneratedKeys("id")
                     .mapTo(Long.class)
                     .one();
@@ -225,7 +228,7 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
 
   @Override
   public List<SponsorshipRecord> findCurrentSponsors() {
-    LocalDate today = LocalDate.now();
+    LocalDate today = LocalDate.now(clock);
     return jdbi.withHandle(
         handle ->
             handle
@@ -256,7 +259,7 @@ public class SponsorshipJdbiAdapter implements SponsorshipPort {
 
   @Override
   public List<SponsorshipRecord> findPastSponsors() {
-    LocalDate today = LocalDate.now();
+    LocalDate today = LocalDate.now(clock);
     return jdbi.withHandle(
         handle ->
             handle

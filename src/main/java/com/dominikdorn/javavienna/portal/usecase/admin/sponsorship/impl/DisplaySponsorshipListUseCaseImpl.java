@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.impl;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.util.HashMap;
 import java.util.List;
@@ -23,11 +24,13 @@ public class DisplaySponsorshipListUseCaseImpl implements DisplaySponsorshipList
 
   private final SponsorshipPort sponsorshipPort;
   private final CompanyPort companyPort;
+  private final Clock clock;
 
   public DisplaySponsorshipListUseCaseImpl(
-      SponsorshipPort sponsorshipPort, CompanyPort companyPort) {
+      SponsorshipPort sponsorshipPort, CompanyPort companyPort, Clock clock) {
     this.sponsorshipPort = sponsorshipPort;
     this.companyPort = companyPort;
+    this.clock = clock;
   }
 
   @Override
@@ -76,9 +79,9 @@ public class DisplaySponsorshipListUseCaseImpl implements DisplaySponsorshipList
   }
 
   private SponsorshipAdminItem toAdminItem(SponsorshipRecord sponsorship, CompanyRecord company) {
-    LocalDate now = LocalDate.now();
-    boolean isActive = sponsorship.isActive();
-    boolean isPast = sponsorship.isPast();
+    LocalDate now = LocalDate.now(clock);
+    boolean isActive = sponsorship.isActive(clock);
+    boolean isPast = sponsorship.isPast(clock);
     boolean isFuture = sponsorship.fromDate() != null && sponsorship.fromDate().isAfter(now);
 
     return new SponsorshipAdminItem(

@@ -32,9 +32,11 @@ class UpdateTalkUseCaseImplTest {
 
   private UpdateTalkUseCaseImpl useCase;
 
+  private static final java.time.Clock clock = java.time.Clock.systemDefaultZone();
+
   @BeforeEach
   void setUp() {
-    useCase = new UpdateTalkUseCaseImpl(talkWritePort, speakerWritePort);
+    useCase = new UpdateTalkUseCaseImpl(talkWritePort, speakerWritePort, clock);
   }
 
   private TalkRecord existingTalk() {
@@ -62,7 +64,12 @@ class UpdateTalkUseCaseImplTest {
     List<TalkResourceRecord> resources =
         List.of(
             TalkResourceRecord.createNew(
-                1L, TalkResourceRecord.ResourceType.SLIDES, "https://slides.example/deck", null, 0));
+                1L,
+                TalkResourceRecord.ResourceType.SLIDES,
+                "https://slides.example/deck",
+                null,
+                0,
+                clock));
 
     var result =
         useCase.execute(

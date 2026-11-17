@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.location.impl;
 
+import java.time.Clock;
+
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -12,9 +14,11 @@ import com.dominikdorn.javavienna.portal.usecase.admin.location.CreateLocationUs
 public class CreateLocationUseCaseImpl implements CreateLocationUseCase {
 
   private final LocationPersistencePort locationPort;
+  private final Clock clock;
 
-  public CreateLocationUseCaseImpl(LocationPersistencePort locationPort) {
+  public CreateLocationUseCaseImpl(LocationPersistencePort locationPort, Clock clock) {
     this.locationPort = locationPort;
+    this.clock = clock;
   }
 
   @Override
@@ -58,7 +62,8 @@ public class CreateLocationUseCaseImpl implements CreateLocationUseCase {
                       currentDefault.get().longitude(),
                       currentDefault.get().directions(),
                       currentDefault.get().accessNotes(),
-                      false);
+                      false,
+                      clock);
           locationPort.save(updated);
         }
       }
@@ -76,7 +81,8 @@ public class CreateLocationUseCaseImpl implements CreateLocationUseCase {
               input.longitude(),
               input.directions(),
               input.accessNotes(),
-              input.isDefault());
+              input.isDefault(),
+              clock);
 
       LocationRecord savedLocation = locationPort.save(newLocation);
 

@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,9 +24,11 @@ public class MemberJdbiAdapter implements MemberPort {
 
   private static final Logger log = LoggerFactory.getLogger(MemberJdbiAdapter.class);
   private final Jdbi jdbi;
+  private final Clock clock;
 
-  public MemberJdbiAdapter(Jdbi jdbi) {
+  public MemberJdbiAdapter(Jdbi jdbi, Clock clock) {
     this.jdbi = jdbi;
+    this.clock = clock;
   }
 
   @Override
@@ -205,7 +208,7 @@ public class MemberJdbiAdapter implements MemberPort {
                 .bind("name", member.name())
                 .bind("email", member.email())
                 .bind("photoUrl", member.photoUrl())
-                .bind("lastUpdated", OffsetDateTime.now())
+                .bind("lastUpdated", OffsetDateTime.now(clock))
                 .execute();
 
             log.info("Successfully updated member with ID: {}", member.id());
@@ -227,7 +230,7 @@ public class MemberJdbiAdapter implements MemberPort {
                     .bind("name", member.name())
                     .bind("email", member.email())
                     .bind("photoUrl", member.photoUrl())
-                    .bind("lastUpdated", OffsetDateTime.now())
+                    .bind("lastUpdated", OffsetDateTime.now(clock))
                     .executeAndReturnGeneratedKeys("id")
                     .mapTo(Long.class)
                     .one();

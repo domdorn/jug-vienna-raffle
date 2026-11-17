@@ -2,6 +2,7 @@ package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
 import java.sql.ResultSet;
 import java.sql.SQLException;
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 
@@ -21,15 +22,15 @@ public class JdbiTimestampHelper {
    * Converts LocalDateTime to OffsetDateTime for binding to TIMESTAMPTZ columns. Uses the system's
    * current timezone offset.
    */
-  public static OffsetDateTime toOffsetDateTime(LocalDateTime localDateTime) {
+  public static OffsetDateTime toOffsetDateTime(LocalDateTime localDateTime, Clock clock) {
     if (localDateTime == null) {
       return null;
     }
-    return OffsetDateTime.of(localDateTime, OffsetDateTime.now().getOffset());
+    return OffsetDateTime.of(localDateTime, OffsetDateTime.now(clock).getOffset());
   }
 
   /** Gets current timestamp as OffsetDateTime for database inserts. */
-  public static OffsetDateTime now() {
-    return OffsetDateTime.now();
+  public static OffsetDateTime now(Clock clock) {
+    return OffsetDateTime.now(clock);
   }
 }

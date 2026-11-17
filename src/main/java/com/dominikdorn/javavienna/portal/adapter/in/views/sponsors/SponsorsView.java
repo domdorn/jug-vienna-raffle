@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.in.views.sponsors;
 
+import java.time.Clock;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -21,9 +22,11 @@ import com.vaadin.flow.theme.lumo.LumoUtility;
 public class SponsorsView extends VerticalLayout {
 
   private final DisplaySponsorshipListUseCase displaySponsorshipListUseCase;
+  private final Clock clock;
 
-  public SponsorsView(DisplaySponsorshipListUseCase displaySponsorshipListUseCase) {
+  public SponsorsView(DisplaySponsorshipListUseCase displaySponsorshipListUseCase, Clock clock) {
     this.displaySponsorshipListUseCase = displaySponsorshipListUseCase;
+    this.clock = clock;
 
     setSizeFull();
     setPadding(true);
@@ -53,7 +56,7 @@ public class SponsorsView extends VerticalLayout {
           sponsorships.sponsorships().stream()
               .filter(
                   s -> {
-                    LocalDateTime now = LocalDateTime.now();
+                    LocalDateTime now = LocalDateTime.now(clock);
                     return (s.fromDate() == null || !s.fromDate().isAfter(now.toLocalDate()))
                         && (s.toDate() == null || !s.toDate().isBefore(now.toLocalDate()));
                   })

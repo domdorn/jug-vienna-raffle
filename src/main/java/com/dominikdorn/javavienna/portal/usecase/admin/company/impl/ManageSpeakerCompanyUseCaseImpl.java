@@ -1,5 +1,7 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.company.impl;
 
+import java.time.Clock;
+
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -19,11 +21,13 @@ public class ManageSpeakerCompanyUseCaseImpl implements ManageSpeakerCompanyUseC
 
   private final CompanyWritePort companyWritePort;
   private final SpeakerWritePort speakerWritePort;
+  private final Clock clock;
 
   public ManageSpeakerCompanyUseCaseImpl(
-      CompanyWritePort companyWritePort, SpeakerWritePort speakerWritePort) {
+      CompanyWritePort companyWritePort, SpeakerWritePort speakerWritePort, Clock clock) {
     this.companyWritePort = companyWritePort;
     this.speakerWritePort = speakerWritePort;
+    this.clock = clock;
   }
 
   @Override
@@ -80,8 +84,8 @@ public class ManageSpeakerCompanyUseCaseImpl implements ManageSpeakerCompanyUseC
             input.startDate(),
             input.endDate(),
             input.jobTitle(),
-            input.endDate() == null // current if no end date
-            );
+            input.endDate() == null, // current if no end date
+            clock);
 
     SpeakerCompanyRecord saved = companyWritePort.saveSpeakerCompany(newRelation);
 
@@ -126,7 +130,7 @@ public class ManageSpeakerCompanyUseCaseImpl implements ManageSpeakerCompanyUseC
             input.jobTitle() != null ? input.jobTitle() : existing.jobTitle(),
             input.endDate() == null, // current if no end date
             existing.createdAt(),
-            java.time.LocalDateTime.now());
+            java.time.LocalDateTime.now(clock));
 
     SpeakerCompanyRecord saved = companyWritePort.saveSpeakerCompany(updated);
 

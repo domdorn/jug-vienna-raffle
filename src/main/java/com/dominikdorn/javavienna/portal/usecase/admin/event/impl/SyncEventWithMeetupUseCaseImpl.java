@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.usecase.admin.event.impl;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.List;
 import java.util.Map;
@@ -32,18 +33,21 @@ public class SyncEventWithMeetupUseCaseImpl implements SyncEventWithMeetupUseCas
   private final SpeakerPort speakerPort;
   private final MeetupApiPort meetupApiPort;
   private final MeetupDescriptionGenerator descriptionGenerator;
+  private final Clock clock;
 
   public SyncEventWithMeetupUseCaseImpl(
       EventDraftPort eventDraftPort,
       TalkPort talkPort,
       SpeakerPort speakerPort,
       MeetupApiPort meetupApiPort,
-      MeetupDescriptionGenerator descriptionGenerator) {
+      MeetupDescriptionGenerator descriptionGenerator,
+      Clock clock) {
     this.eventDraftPort = eventDraftPort;
     this.talkPort = talkPort;
     this.speakerPort = speakerPort;
     this.meetupApiPort = meetupApiPort;
     this.descriptionGenerator = descriptionGenerator;
+    this.clock = clock;
   }
 
   @Override
@@ -68,7 +72,7 @@ public class SyncEventWithMeetupUseCaseImpl implements SyncEventWithMeetupUseCas
         meetupApiPort.updateEvent(event.meetupEventId(), event, description);
 
         // Update sync timestamp
-        OffsetDateTime syncTime = OffsetDateTime.now();
+        OffsetDateTime syncTime = OffsetDateTime.now(clock);
         EventDraftRecord syncedEvent =
             new EventDraftRecord(
                 event.id(),

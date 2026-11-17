@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 import java.util.Map;
 
@@ -92,7 +93,7 @@ public record DomainEventRecord(
 
   // Factory methods for common events
   public static DomainEventRecord speakerCreated(
-      Long speakerId, Map<String, Object> speakerData, String userId) {
+      Long speakerId, Map<String, Object> speakerData, String userId, Clock clock) {
     return new DomainEventRecord(
         null,
         EventTypes.SPEAKER_CREATED,
@@ -101,11 +102,11 @@ public record DomainEventRecord(
         speakerData,
         null,
         userId,
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock));
   }
 
   public static DomainEventRecord speakerUpdated(
-      Long speakerId, Map<String, Object> changes, String userId) {
+      Long speakerId, Map<String, Object> changes, String userId, Clock clock) {
     return new DomainEventRecord(
         null,
         EventTypes.SPEAKER_UPDATED,
@@ -114,11 +115,11 @@ public record DomainEventRecord(
         changes,
         null,
         userId,
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock));
   }
 
   public static DomainEventRecord talkCreated(
-      Long talkId, Long eventId, Map<String, Object> talkData, String userId) {
+      Long talkId, Long eventId, Map<String, Object> talkData, String userId, Clock clock) {
     Map<String, Object> eventData = new java.util.HashMap<>(talkData);
     eventData.put("eventId", eventId);
     return new DomainEventRecord(
@@ -129,11 +130,11 @@ public record DomainEventRecord(
         eventData,
         null,
         userId,
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock));
   }
 
   public static DomainEventRecord eventPublished(
-      Long eventId, Map<String, Object> eventData, String userId) {
+      Long eventId, Map<String, Object> eventData, String userId, Clock clock) {
     return new DomainEventRecord(
         null,
         EventTypes.EVENT_PUBLISHED,
@@ -142,11 +143,11 @@ public record DomainEventRecord(
         eventData,
         null,
         userId,
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock));
   }
 
   public static DomainEventRecord companyCreated(
-      Long companyId, Map<String, Object> companyData, String userId) {
+      Long companyId, Map<String, Object> companyData, String userId, Clock clock) {
     return new DomainEventRecord(
         null,
         EventTypes.COMPANY_CREATED,
@@ -155,6 +156,6 @@ public record DomainEventRecord(
         companyData,
         null,
         userId,
-        OffsetDateTime.now());
+        OffsetDateTime.now(clock));
   }
 }

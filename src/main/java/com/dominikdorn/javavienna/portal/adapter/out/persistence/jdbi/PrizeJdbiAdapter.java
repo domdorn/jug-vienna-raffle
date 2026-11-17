@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
@@ -21,9 +22,11 @@ public class PrizeJdbiAdapter implements PrizePort {
 
   private static final Logger log = LoggerFactory.getLogger(PrizeJdbiAdapter.class);
   private final Jdbi jdbi;
+  private final Clock clock;
 
-  public PrizeJdbiAdapter(Jdbi jdbi) {
+  public PrizeJdbiAdapter(Jdbi jdbi, Clock clock) {
     this.jdbi = jdbi;
+    this.clock = clock;
   }
 
   @Override
@@ -236,8 +239,8 @@ public class PrizeJdbiAdapter implements PrizePort {
                   .bind("voucherCode", voucherCode != null ? voucherCode : template.voucherCode())
                   .bind("validUntil", template.validUntil())
                   .bind("position", nextPosition)
-                  .bind("createdAt", LocalDateTime.now())
-                  .bind("updatedAt", LocalDateTime.now())
+                  .bind("createdAt", LocalDateTime.now(clock))
+                  .bind("updatedAt", LocalDateTime.now(clock))
                   .executeAndReturnGeneratedKeys("id")
                   .mapTo(Long.class)
                   .one();
@@ -298,7 +301,7 @@ public class PrizeJdbiAdapter implements PrizePort {
                 .bind("validUntil", prize.validUntil())
                 .bind("winnerParticipantId", winnerParticipantId)
                 .bind("winnerName", winnerName)
-                .bind("updatedAt", LocalDateTime.now())
+                .bind("updatedAt", LocalDateTime.now(clock))
                 .execute();
 
             log.info("Successfully updated prize with ID: {}", prize.id());
@@ -345,8 +348,8 @@ public class PrizeJdbiAdapter implements PrizePort {
                     .bind("voucherCode", prize.voucherCode())
                     .bind("validUntil", prize.validUntil())
                     .bind("position", nextPosition)
-                    .bind("createdAt", LocalDateTime.now())
-                    .bind("updatedAt", LocalDateTime.now())
+                    .bind("createdAt", LocalDateTime.now(clock))
+                    .bind("updatedAt", LocalDateTime.now(clock))
                     .executeAndReturnGeneratedKeys("id")
                     .mapTo(Long.class)
                     .one();
@@ -383,7 +386,7 @@ public class PrizeJdbiAdapter implements PrizePort {
                 .bind("templateText", prizeTemplate.templateText())
                 .bind("voucherCode", prizeTemplate.voucherCode())
                 .bind("validUntil", prizeTemplate.validUntil())
-                .bind("updatedAt", LocalDateTime.now())
+                .bind("updatedAt", LocalDateTime.now(clock))
                 .execute();
 
             log.info("Successfully updated prize template with ID: {}", prizeTemplate.id());
@@ -413,8 +416,8 @@ public class PrizeJdbiAdapter implements PrizePort {
                     .bind("templateText", prizeTemplate.templateText())
                     .bind("voucherCode", prizeTemplate.voucherCode())
                     .bind("validUntil", prizeTemplate.validUntil())
-                    .bind("createdAt", LocalDateTime.now())
-                    .bind("updatedAt", LocalDateTime.now())
+                    .bind("createdAt", LocalDateTime.now(clock))
+                    .bind("updatedAt", LocalDateTime.now(clock))
                     .executeAndReturnGeneratedKeys("id")
                     .mapTo(Long.class)
                     .one();
@@ -459,8 +462,8 @@ public class PrizeJdbiAdapter implements PrizePort {
               .bind("prizeId", prize.id())
               .bind("participantId", participant.id())
               .bind("participantName", participantName)
-              .bind("wonAt", LocalDateTime.now())
-              .bind("updatedAt", LocalDateTime.now())
+              .bind("wonAt", LocalDateTime.now(clock))
+              .bind("updatedAt", LocalDateTime.now(clock))
               .execute();
 
           log.info("Successfully awarded prize {} to participant {}", prize.id(), participant.id());

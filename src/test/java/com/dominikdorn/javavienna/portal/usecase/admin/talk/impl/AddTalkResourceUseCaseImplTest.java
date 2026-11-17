@@ -32,9 +32,11 @@ class AddTalkResourceUseCaseImplTest {
 
   private AddTalkResourceUseCaseImpl useCase;
 
+  private static final java.time.Clock clock = java.time.Clock.systemDefaultZone();
+
   @BeforeEach
   void setUp() {
-    useCase = new AddTalkResourceUseCaseImpl(talkWritePort);
+    useCase = new AddTalkResourceUseCaseImpl(talkWritePort, clock);
   }
 
   private TalkRecord talkWithResources(List<TalkResourceRecord> resources) {
@@ -55,7 +57,7 @@ class AddTalkResourceUseCaseImplTest {
   @Test
   void shouldAddResourceWithNextOrderIndex() {
     TalkResourceRecord existing =
-        TalkResourceRecord.createNew(1L, ResourceType.SLIDES, "https://s", null, 0);
+        TalkResourceRecord.createNew(1L, ResourceType.SLIDES, "https://s", null, 0, clock);
     when(talkWritePort.findById(1L)).thenReturn(Optional.of(talkWithResources(List.of(existing))));
     when(talkWritePort.addResource(eq(1L), any(TalkResourceRecord.class)))
         .thenAnswer(inv -> ((TalkResourceRecord) inv.getArgument(1)).withId(99L));

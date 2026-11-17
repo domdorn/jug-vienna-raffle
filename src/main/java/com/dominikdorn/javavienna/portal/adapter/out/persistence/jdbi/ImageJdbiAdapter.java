@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.time.OffsetDateTime;
 import java.util.Optional;
@@ -18,9 +19,11 @@ public class ImageJdbiAdapter implements ImagePort {
 
   private static final Logger log = LoggerFactory.getLogger(ImageJdbiAdapter.class);
   private final Jdbi jdbi;
+  private final Clock clock;
 
-  public ImageJdbiAdapter(Jdbi jdbi) {
+  public ImageJdbiAdapter(Jdbi jdbi, Clock clock) {
     this.jdbi = jdbi;
+    this.clock = clock;
   }
 
   @Override
@@ -59,7 +62,7 @@ public class ImageJdbiAdapter implements ImagePort {
                       "uploadedAt",
                       image.uploadedAt() != null
                           ? image.uploadedAt().atOffset(java.time.ZoneOffset.UTC)
-                          : OffsetDateTime.now())
+                          : OffsetDateTime.now(clock))
                   .bind("uploadedBy", image.uploadedBy())
                   .executeAndReturnGeneratedKeys("id")
                   .mapTo(Long.class)
@@ -78,7 +81,7 @@ public class ImageJdbiAdapter implements ImagePort {
               image.relativePath(),
               image.altText(),
               image.caption(),
-              image.uploadedAt() != null ? image.uploadedAt() : Instant.now(),
+              image.uploadedAt() != null ? image.uploadedAt() : Instant.now(clock),
               image.uploadedBy());
         });
   }

@@ -1,5 +1,6 @@
 package com.dominikdorn.javavienna.portal.domain.model.cfp;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 
 public record CfpProposalAvailabilityRecord(
@@ -11,8 +12,17 @@ public record CfpProposalAvailabilityRecord(
     OffsetDateTime createdAt) {
 
   public static CfpProposalAvailabilityRecord createNew(
-      Long cfpProposalId, Long cfpEventDateId, boolean isAvailable, String availabilityNotes) {
+      Long cfpProposalId,
+      Long cfpEventDateId,
+      boolean isAvailable,
+      String availabilityNotes,
+      Clock clock) {
     return new CfpProposalAvailabilityRecord(
-        null, cfpProposalId, cfpEventDateId, isAvailable, availabilityNotes, OffsetDateTime.now());
+        null,
+        cfpProposalId,
+        cfpEventDateId,
+        isAvailable,
+        availabilityNotes,
+        OffsetDateTime.now(clock));
   }
 }
