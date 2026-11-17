@@ -9,9 +9,11 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 
 import com.dominikdorn.javavienna.portal.security.properties.KeycloakProperties;
+import com.vaadin.flow.component.dependency.StyleSheet;
 import com.vaadin.flow.component.page.AppShellConfigurator;
 import com.vaadin.flow.component.page.Push;
 import com.vaadin.flow.theme.Theme;
+import com.vaadin.flow.theme.lumo.Lumo;
 
 /**
  * The entry point of the Spring Boot application.
@@ -21,6 +23,7 @@ import com.vaadin.flow.theme.Theme;
  */
 @SpringBootApplication
 @Theme(value = "jug-vienna-raffle")
+@StyleSheet(Lumo.UTILITY_STYLESHEET)
 @ConfigurationPropertiesScan(basePackageClasses = KeycloakProperties.class)
 @Push
 public class Application implements AppShellConfigurator {

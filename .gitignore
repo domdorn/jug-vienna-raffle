@@ -3,6 +3,7 @@ bootstrap/target/
 application/target/
 model/target/
 .idea/
+.openidea/
 .vscode/
 .settings
 .project

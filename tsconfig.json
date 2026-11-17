@@ -10,7 +10,7 @@
     "jsx": "react-jsx",
     "inlineSources": true,
     "module": "esNext",
-    "target": "es2022",
+    "target": "es2023",
     "moduleResolution": "bundler",
     "strict": true,
     "skipLibCheck": true,
@@ -31,8 +31,7 @@
   },
   "include": [
     "src/main/frontend/**/*",
-    "types.d.ts",
-    "src/main/frontend/types/**/*.d.ts"
+    "types.d.ts"
   ],
   "exclude": [
     "src/main/frontend/generated/jar-resources/**"
