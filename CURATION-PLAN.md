@@ -22,10 +22,28 @@ The Spring Shell commands stay for manual/interactive tweaks.
 - **`curate-event` skill** (`.claude/skills/curate-event/SKILL.md`): per-event procedure,
   JSON schema, extraction/cleanup/matching conventions for sub-agents.
 
-## WIP
-- Sub-agent sweep over EVERY event (incl. the ones already split) via the skill + API:
-  set/verify per-talk bios, clean the prose, catch prose-vs-talk/speaker mismatches.
-  Run the app with the `curation` profile first (driver profiles = `shell,curation`).
+- **Curation API enriches existing speakers' missing socials** (not only on create).
+- **Sub-agent sweep over ALL 96 events with talks — DONE.** Via the skill + API: prose
+  cleaned, per-talk bios set where the prose had them (140 bios), resources matched to the
+  README, speaker socials enriched. Verified: 0 duplicate talks; 182/183 talks have a
+  speaker (the 1 without is event 58's unassigned OAuth workshop).
+
+## Needs a human decision (flagged by the sweep, not guessed)
+- **Event 58** OAuth workshop — no speaker named in the prose; talk left unassigned.
+- **Event 3 / talk 31** "API First revisited" — README credits Lukas Berger, DB has Damjan
+  Gjurovski. Bio not mis-attached; pick the correct speaker.
+- **Event 38** "API on the leash" speaker is "Lukas" (first name only; likely Lukáš Krejčí).
+- **Event 4** "Claudiu" first-name-only co-speaker; orphaned "ING-DiBa Team" speaker row.
+- **Event 46** "Case Study: Spring Framework at Craftwork" has placeholder "Craftwork Team".
+- **Event 80** "(Copy)" duplicate of event 10 — should be DELETED (not curated).
+- Several talks: README/prose have a fuller title than the DB; kept the DB title to stay
+  idempotent (renames need care to avoid duplicating). Marco Sussitz's README handle is
+  `ReneThu` (consistent across events, likely correct but worth a glance).
+
+## TODO (optional follow-ups)
+- Decide whether to support ARTICLE/TUTORIAL/DOCS/BLOG resource types (several talks have
+  such links the API currently skips).
+- Commit the 2 pom.xml deps (spring-shell-starter, spring-boot-starter-flyway) with the upgrade.
 - Review items flagged earlier: event 58 workshop speaker (unassigned), event 80 duplicate
   "(Copy)" (likely delete), talk 31 speaker (README: Lukas Berger vs DB: Damjan Gjurovski).
 
