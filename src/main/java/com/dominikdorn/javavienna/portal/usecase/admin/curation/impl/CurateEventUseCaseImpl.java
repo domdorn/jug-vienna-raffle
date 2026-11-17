@@ -133,7 +133,13 @@ public class CurateEventUseCaseImpl implements CurateEventUseCase {
     String name = s.name().trim();
     Optional<SpeakerRecord> existing = speakerWritePort.findByName(name);
     if (existing.isPresent()) {
-      return existing.get().id();
+      SpeakerRecord e = existing.get();
+      SpeakerRecord enriched = fillMissingSocials(e, s);
+      if (enriched != e) {
+        speakerWritePort.update(enriched);
+        log.add("enriched speaker #" + e.id() + " (" + name + ") socials");
+      }
+      return e.id();
     }
     SpeakerRecord created =
         speakerWritePort.save(
@@ -152,6 +158,38 @@ public class CurateEventUseCaseImpl implements CurateEventUseCase {
                 LocalDateTime.now()));
     log.add("created speaker #" + created.id() + " '" + name + "'");
     return created.id();
+  }
+
+  /**
+   * Return a copy of the speaker with any currently-empty social field filled from the spec.
+   * Never overwrites a value the speaker already has. Returns the same instance if nothing changed.
+   */
+  private SpeakerRecord fillMissingSocials(SpeakerRecord e, SpeakerSpec s) {
+    String linkedin = blankToNull(e.linkedinUrl()) != null ? e.linkedinUrl() : blankToNull(s.linkedinUrl());
+    String twitter = blankToNull(e.twitterHandle()) != null ? e.twitterHandle() : blankToNull(s.twitterHandle());
+    String github = blankToNull(e.githubHandle()) != null ? e.githubHandle() : blankToNull(s.githubHandle());
+    String website = blankToNull(e.websiteUrl()) != null ? e.websiteUrl() : blankToNull(s.websiteUrl());
+    boolean changed =
+        !java.util.Objects.equals(linkedin, e.linkedinUrl())
+            || !java.util.Objects.equals(twitter, e.twitterHandle())
+            || !java.util.Objects.equals(github, e.githubHandle())
+            || !java.util.Objects.equals(website, e.websiteUrl());
+    if (!changed) {
+      return e;
+    }
+    return new SpeakerRecord(
+        e.id(),
+        e.name(),
+        e.bio(),
+        e.profilePicUrl(),
+        e.profileImageUuid(),
+        linkedin,
+        twitter,
+        github,
+        website,
+        e.active(),
+        e.createdAt(),
+        LocalDateTime.now());
   }
 
   private List<TalkResourceRecord> buildResources(TalkSpec spec) {
