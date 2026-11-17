@@ -21,7 +21,9 @@ import com.dominikdorn.javavienna.portal.usecase.admin.talk.AssignSpeakersToTalk
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.GetTalkByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.GetTalkSpeakerBiosUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.RemoveTalkResourceUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.SetTalkSpeakerBioUseCase;
 
 @ExtendWith(MockitoExtension.class)
 class TalkShellCommandsTest {
@@ -32,6 +34,8 @@ class TalkShellCommandsTest {
   @Mock private AssignSpeakersToTalkUseCase assignSpeakersToTalkUseCase;
   @Mock private AddTalkResourceUseCase addTalkResourceUseCase;
   @Mock private RemoveTalkResourceUseCase removeTalkResourceUseCase;
+  @Mock private SetTalkSpeakerBioUseCase setTalkSpeakerBioUseCase;
+  @Mock private GetTalkSpeakerBiosUseCase getTalkSpeakerBiosUseCase;
 
   private TalkShellCommands commands;
 
@@ -44,7 +48,9 @@ class TalkShellCommandsTest {
             createTalkUseCase,
             assignSpeakersToTalkUseCase,
             addTalkResourceUseCase,
-            removeTalkResourceUseCase);
+            removeTalkResourceUseCase,
+            setTalkSpeakerBioUseCase,
+            getTalkSpeakerBiosUseCase);
   }
 
   @Test

@@ -17,7 +17,9 @@ import com.dominikdorn.javavienna.portal.usecase.admin.talk.AssignSpeakersToTalk
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.GetTalkByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.GetTalkSpeakerBiosUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.RemoveTalkResourceUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.SetTalkSpeakerBioUseCase;
 import com.dominikdorn.javavienna.portal.usecase.event.GetAllEventsSortedUseCase;
 import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakerByIdUseCase;
 
@@ -46,6 +48,8 @@ class ShellCommandRegistrationTest {
           AssignSpeakersToTalkUseCase.class, () -> mock(AssignSpeakersToTalkUseCase.class));
       ctx.registerBean(AddTalkResourceUseCase.class, () -> mock(AddTalkResourceUseCase.class));
       ctx.registerBean(RemoveTalkResourceUseCase.class, () -> mock(RemoveTalkResourceUseCase.class));
+      ctx.registerBean(SetTalkSpeakerBioUseCase.class, () -> mock(SetTalkSpeakerBioUseCase.class));
+      ctx.registerBean(GetTalkSpeakerBiosUseCase.class, () -> mock(GetTalkSpeakerBiosUseCase.class));
 
       ctx.register(
           CommandRegistryAutoConfiguration.class,
@@ -63,6 +67,8 @@ class ShellCommandRegistrationTest {
       assertThat(registry.getCommandByName("talk-add-resource")).isNotNull();
       assertThat(registry.getCommandByName("speaker-show")).isNotNull();
       assertThat(registry.getCommandByName("speaker-set-socials")).isNotNull();
+      assertThat(registry.getCommandByName("talk-set-speaker-bio")).isNotNull();
+      assertThat(registry.getCommandByName("talk-speaker-bios")).isNotNull();
     }
   }
 }

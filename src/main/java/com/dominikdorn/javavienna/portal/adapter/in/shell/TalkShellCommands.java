@@ -15,7 +15,9 @@ import com.dominikdorn.javavienna.portal.usecase.admin.talk.AssignSpeakersToTalk
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.GetTalkByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.GetTalkSpeakerBiosUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.RemoveTalkResourceUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.talk.SetTalkSpeakerBioUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.dto.TalkListAdminViewData;
 
 import lombok.RequiredArgsConstructor;
@@ -32,6 +34,8 @@ public class TalkShellCommands {
   private final AssignSpeakersToTalkUseCase assignSpeakersToTalkUseCase;
   private final AddTalkResourceUseCase addTalkResourceUseCase;
   private final RemoveTalkResourceUseCase removeTalkResourceUseCase;
+  private final SetTalkSpeakerBioUseCase setTalkSpeakerBioUseCase;
+  private final GetTalkSpeakerBiosUseCase getTalkSpeakerBiosUseCase;
 
   @Command(name = "talk-list", description = "List the talks of an event (id, order, title, speakers)")
   public String talkList(@Option(longName = "event", required = true) Long eventId) {
@@ -116,6 +120,43 @@ public class TalkShellCommands {
       @Option(longName = "resource", required = true) Long resourceId) {
     var result = removeTalkResourceUseCase.execute(new RemoveTalkResourceUseCase.Input(resourceId));
     return result.success() ? "Removed resource #" + resourceId : "ERROR: " + result.errorMessage();
+  }
+
+  @Command(
+      name = "talk-set-speaker-bio",
+      description =
+          "Set a speaker's per-talk bio (omit --bio to clear it and fall back to the default bio)")
+  public String talkSetSpeakerBio(
+      @Option(longName = "talk", required = true) Long talkId,
+      @Option(longName = "speaker", required = true) Long speakerId,
+      @Option(longName = "bio") String bio) {
+    var result =
+        setTalkSpeakerBioUseCase.execute(
+            new SetTalkSpeakerBioUseCase.Input(talkId, speakerId, bio));
+    if (!result.success()) {
+      return "ERROR: " + result.errorMessage();
+    }
+    return result.cleared()
+        ? "Cleared per-talk bio for speaker #" + speakerId + " on talk #" + talkId
+            + " (now uses default bio)"
+        : "Set per-talk bio for speaker #" + speakerId + " on talk #" + talkId;
+  }
+
+  @Command(
+      name = "talk-speaker-bios",
+      description = "Show each speaker's effective bio for a talk (per-talk override or default)")
+  public String talkSpeakerBios(@Option(longName = "talk", required = true) Long talkId) {
+    List<GetTalkSpeakerBiosUseCase.SpeakerBio> bios = getTalkSpeakerBiosUseCase.execute(talkId);
+    if (bios.isEmpty()) {
+      return "No speakers for talk #" + talkId + ".";
+    }
+    StringBuilder sb = new StringBuilder();
+    for (var b : bios) {
+      sb.append("Speaker #").append(b.speakerId()).append("  ").append(b.speakerName());
+      sb.append(b.overridden() ? "  [per-talk bio]" : "  [default bio]").append('\n');
+      sb.append(b.effectiveBio() != null ? b.effectiveBio() : "(no bio)").append("\n\n");
+    }
+    return sb.toString().stripTrailing();
   }
 
   static List<Long> parseIds(String csv) {

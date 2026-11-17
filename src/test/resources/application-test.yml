@@ -11,6 +11,9 @@ spring:
     exclude:
       - org.springframework.boot.autoconfigure.security.oauth2.client.servlet.OAuth2ClientAutoConfiguration
       - org.springframework.boot.autoconfigure.security.oauth2.resource.servlet.OAuth2ResourceServerAutoConfiguration
+      # Keep the Spring Shell runners out of @SpringBootTest contexts (otherwise the
+      # non-interactive runner logs an error when no command argument is present).
+      - org.springframework.shell.core.autoconfigure.SpringShellAutoConfiguration
 
   # Test database configuration
   datasource:
