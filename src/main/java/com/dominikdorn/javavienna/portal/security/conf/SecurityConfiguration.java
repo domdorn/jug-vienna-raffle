@@ -59,6 +59,7 @@ public class SecurityConfiguration {
                     "/VAADIN/**",
                     "/public/**",
                     "/api/data/init", // Allow access to data initialization endpoint
+                    "/api/curation/**", // Dev-only curation API (controller gated by 'curation' profile + X-Curation-Key)
                     "/images/**", // Allow access to static images (e.g., java-vienna-logo.png)
                     "/line-awesome/**", // Allow access to line-awesome icons
                     "/favicon.ico", // Allow access to favicon

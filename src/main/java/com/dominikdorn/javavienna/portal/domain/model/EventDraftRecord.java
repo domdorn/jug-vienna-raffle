@@ -178,6 +178,52 @@ public record EventDraftRecord(
         participants);
   }
 
+  /** Create a copy with a new description (e.g. after curation cleans the prose). */
+  public EventDraftRecord withDescription(String description) {
+    return new EventDraftRecord(
+        id,
+        title,
+        description,
+        startDateTime,
+        duration,
+        venueId,
+        howToFindUs,
+        latitude,
+        longitude,
+        status,
+        publishStatus,
+        question,
+        selfRsvp,
+        featuredPhotoId,
+        eventHosts,
+        topics,
+        attributes,
+        speakerName,
+        speakerBio,
+        speakerCompany,
+        isPaidEvent,
+        feeAmount,
+        feeCurrency,
+        feeDescription,
+        rsvpOpenTime,
+        rsvpCloseTime,
+        guestLimit,
+        allowGuests,
+        createdAt,
+        updatedAt,
+        meetupEventId,
+        meetupEventUrl,
+        meetupId,
+        syncStatus,
+        lastSyncedAt,
+        token,
+        prizesEnabled,
+        raffleExecutedAt,
+        prizes,
+        talks,
+        participants);
+  }
+
   /** Create a copy with exported status and Meetup information */
   public EventDraftRecord withExported(String meetupId, String meetupEventUrl) {
     return new EventDraftRecord(
