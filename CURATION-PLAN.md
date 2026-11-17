@@ -15,18 +15,17 @@ The Spring Shell commands stay for manual/interactive tweaks.
   with speakers, resources, and per-talk bios.
 - **Wire per-talk bio into the public event view** (`DisplayEventDetailUseCaseImpl` uses the
   per-talk override, falling back to the default bio).
+- **JSON curation API**: `POST /api/curation/events/{id}` — idempotent full-event apply
+  (cleaned description + talks[title, abstract, order, speakers[name/handles/socials/bio],
+  resources]). Gated by `curation` profile + `X-Curation-Key`. Verified live on event 85
+  (idempotent: 2 talks stayed 2; prose cleaned; 4 bios kept).
+- **`curate-event` skill** (`.claude/skills/curate-event/SKILL.md`): per-event procedure,
+  JSON schema, extraction/cleanup/matching conventions for sub-agents.
 
 ## WIP
-- JSON curation API: `POST /api/curation/events/{id}` — apply a full event payload
-  (cleaned description + talks[title, abstract, order, speakers[name/handles/socials/bio],
-  resources[type,url,title]]) transactionally and idempotently via the use cases.
-
-## TODO
-- `curate-event` skill: per-event procedure + JSON schema + conventions (abstract/bio
-  extraction, prose cleanup that strips the now-structured text, title/speaker matching,
-  resource mapping from the README).
-- Sub-agent sweep over EVERY event (incl. the 10 already split) to: set/verify per-talk
-  bios, clean the prose, and catch prose-vs-talk/speaker mismatches.
+- Sub-agent sweep over EVERY event (incl. the ones already split) via the skill + API:
+  set/verify per-talk bios, clean the prose, catch prose-vs-talk/speaker mismatches.
+  Run the app with the `curation` profile first (driver profiles = `shell,curation`).
 - Review items flagged earlier: event 58 workshop speaker (unassigned), event 80 duplicate
   "(Copy)" (likely delete), talk 31 speaker (README: Lukas Berger vs DB: Damjan Gjurovski).
 
