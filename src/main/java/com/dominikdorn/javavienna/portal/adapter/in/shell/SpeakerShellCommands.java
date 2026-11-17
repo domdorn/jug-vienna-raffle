@@ -70,7 +70,15 @@ public class SpeakerShellCommands {
     var result =
         createSpeakerUseCase.execute(
             new CreateSpeakerUseCase.Input(
-                name, bio, null, null, linkedinUrl, twitterHandle, githubHandle, websiteUrl, true));
+                name,
+                ShellValues.resolve(bio),
+                null,
+                null,
+                linkedinUrl,
+                twitterHandle,
+                githubHandle,
+                websiteUrl,
+                true));
     return result.success()
         ? "Created speaker #" + result.speaker().id() + " (" + result.speaker().name() + ")"
         : "ERROR: " + result.errorMessage();

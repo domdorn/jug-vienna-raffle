@@ -78,7 +78,8 @@ public class TalkShellCommands {
       @Option(longName = "description") String description) {
     var result =
         createTalkUseCase.execute(
-            new CreateTalkUseCase.Input(eventId, title, description, List.of()));
+            new CreateTalkUseCase.Input(
+                eventId, ShellValues.resolve(title), ShellValues.resolve(description), List.of()));
     return result.success()
         ? "Created talk #" + result.talk().id() + " (" + result.talk().title() + ")"
         : "ERROR: " + result.errorMessage();
@@ -132,7 +133,7 @@ public class TalkShellCommands {
       @Option(longName = "bio") String bio) {
     var result =
         setTalkSpeakerBioUseCase.execute(
-            new SetTalkSpeakerBioUseCase.Input(talkId, speakerId, bio));
+            new SetTalkSpeakerBioUseCase.Input(talkId, speakerId, ShellValues.resolve(bio)));
     if (!result.success()) {
       return "ERROR: " + result.errorMessage();
     }
