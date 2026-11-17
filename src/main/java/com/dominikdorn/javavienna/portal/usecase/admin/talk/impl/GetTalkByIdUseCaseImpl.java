@@ -9,14 +9,15 @@ import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.GetTalkByIdUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetTalkByIdUseCaseImpl implements GetTalkByIdUseCase {
 
   private final TalkWritePort talkWritePort;
+
+  public GetTalkByIdUseCaseImpl(TalkWritePort talkWritePort) {
+    this.talkWritePort = talkWritePort;
+  }
 
   @Override
   public Optional<TalkRecord> execute(Long talkId) {

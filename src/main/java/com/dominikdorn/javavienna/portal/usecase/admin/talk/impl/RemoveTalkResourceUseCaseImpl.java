@@ -8,16 +8,17 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.RemoveTalkResourceUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class RemoveTalkResourceUseCaseImpl implements RemoveTalkResourceUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(RemoveTalkResourceUseCaseImpl.class);
 
   private final TalkWritePort talkWritePort;
+
+  public RemoveTalkResourceUseCaseImpl(TalkWritePort talkWritePort) {
+    this.talkWritePort = talkWritePort;
+  }
 
   @Override
   public Result execute(Input input) {

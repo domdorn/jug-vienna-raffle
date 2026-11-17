@@ -18,10 +18,7 @@ import com.dominikdorn.javavienna.portal.usecase.admin.event.GenerateEventDescri
 import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventDraftByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GenerateEventDescriptionUseCaseImpl implements GenerateEventDescriptionUseCase {
 
@@ -29,6 +26,17 @@ public class GenerateEventDescriptionUseCaseImpl implements GenerateEventDescrip
   private final DisplayTalkListUseCase displayTalkListUseCase;
   private final SpeakerPort speakerPort;
   private final DescriptionGeneratorService descriptionGeneratorService;
+
+  public GenerateEventDescriptionUseCaseImpl(
+      GetEventDraftByIdUseCase getEventDraftByIdUseCase,
+      DisplayTalkListUseCase displayTalkListUseCase,
+      SpeakerPort speakerPort,
+      DescriptionGeneratorService descriptionGeneratorService) {
+    this.getEventDraftByIdUseCase = getEventDraftByIdUseCase;
+    this.displayTalkListUseCase = displayTalkListUseCase;
+    this.speakerPort = speakerPort;
+    this.descriptionGeneratorService = descriptionGeneratorService;
+  }
 
   @Override
   public Result execute(Input input) {

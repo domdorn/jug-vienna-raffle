@@ -9,14 +9,15 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerBadgePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.GetBadgesForSpeakerUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetBadgesForSpeakerUseCaseImpl implements GetBadgesForSpeakerUseCase {
 
   private final SpeakerBadgePort speakerBadgePort;
+
+  public GetBadgesForSpeakerUseCaseImpl(SpeakerBadgePort speakerBadgePort) {
+    this.speakerBadgePort = speakerBadgePort;
+  }
 
   @Override
   public List<SpeakerBadgeRecord> execute(Input input) {

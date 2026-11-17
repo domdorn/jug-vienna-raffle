@@ -6,14 +6,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerBadgePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.DeleteSpeakerBadgeUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class DeleteSpeakerBadgeUseCaseImpl implements DeleteSpeakerBadgeUseCase {
 
   private final SpeakerBadgePort speakerBadgePort;
+
+  public DeleteSpeakerBadgeUseCaseImpl(SpeakerBadgePort speakerBadgePort) {
+    this.speakerBadgePort = speakerBadgePort;
+  }
 
   @Override
   public Result execute(Input input) {

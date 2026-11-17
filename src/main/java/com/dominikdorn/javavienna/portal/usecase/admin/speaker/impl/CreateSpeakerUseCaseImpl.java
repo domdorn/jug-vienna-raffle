@@ -9,16 +9,17 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.CreateSpeakerUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class CreateSpeakerUseCaseImpl implements CreateSpeakerUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(CreateSpeakerUseCaseImpl.class);
 
   private final SpeakerWritePort speakerWritePort;
+
+  public CreateSpeakerUseCaseImpl(SpeakerWritePort speakerWritePort) {
+    this.speakerWritePort = speakerWritePort;
+  }
 
   @Override
   public Result execute(Input input) {

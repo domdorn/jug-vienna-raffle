@@ -11,15 +11,16 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerCompanyRecord;
 import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.usecase.speaker.SaveSpeakerCompanyRelationshipsUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class SaveSpeakerCompanyRelationshipsUseCaseImpl
     implements SaveSpeakerCompanyRelationshipsUseCase {
 
   private final CompanyWritePort companyWritePort;
+
+  public SaveSpeakerCompanyRelationshipsUseCaseImpl(CompanyWritePort companyWritePort) {
+    this.companyWritePort = companyWritePort;
+  }
 
   @Override
   public void execute(Input input) {

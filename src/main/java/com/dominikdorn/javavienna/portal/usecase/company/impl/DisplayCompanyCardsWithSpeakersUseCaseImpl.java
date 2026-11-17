@@ -14,16 +14,19 @@ import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyCardsWithSpe
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyCardsWithSpeakersViewData.CompanyCardData;
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyCardsWithSpeakersViewData.CurrentSpeakerData;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplayCompanyCardsWithSpeakersUseCaseImpl
     implements DisplayCompanyCardsWithSpeakersUseCase {
 
   private final CompanyCardsQueryPort companyCardsQueryPort;
   private final Jdbi jdbi;
+
+  public DisplayCompanyCardsWithSpeakersUseCaseImpl(
+      CompanyCardsQueryPort companyCardsQueryPort, Jdbi jdbi) {
+    this.companyCardsQueryPort = companyCardsQueryPort;
+    this.jdbi = jdbi;
+  }
 
   @Override
   public CompanyCardsWithSpeakersViewData execute(Input input) {

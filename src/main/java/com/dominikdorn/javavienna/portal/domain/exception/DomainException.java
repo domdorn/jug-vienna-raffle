@@ -3,13 +3,10 @@ package com.dominikdorn.javavienna.portal.domain.exception;
 import java.util.HashMap;
 import java.util.Map;
 
-import lombok.Getter;
-
 /**
  * Base exception class for all domain-specific exceptions. Provides error codes and contextual
  * information for better error handling.
  */
-@Getter
 public class DomainException extends RuntimeException {
   private final ErrorCode errorCode;
   private final Map<String, Object> context;
@@ -37,6 +34,14 @@ public class DomainException extends RuntimeException {
   public DomainException addContext(String key, Object value) {
     context.put(key, value);
     return this;
+  }
+
+  public ErrorCode getErrorCode() {
+    return errorCode;
+  }
+
+  public Map<String, Object> getContext() {
+    return context;
   }
 
   /**

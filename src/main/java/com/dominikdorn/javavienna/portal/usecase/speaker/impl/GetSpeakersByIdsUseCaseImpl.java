@@ -9,14 +9,15 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerRecord;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakersByIdsUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetSpeakersByIdsUseCaseImpl implements GetSpeakersByIdsUseCase {
 
   private final SpeakerWritePort speakerWritePort;
+
+  public GetSpeakersByIdsUseCaseImpl(SpeakerWritePort speakerWritePort) {
+    this.speakerWritePort = speakerWritePort;
+  }
 
   @Override
   public List<SpeakerRecord> execute(Input input) {

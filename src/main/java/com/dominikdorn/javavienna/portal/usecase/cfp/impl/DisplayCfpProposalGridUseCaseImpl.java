@@ -8,10 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.dominikdorn.javavienna.portal.usecase.cfp.DisplayCfpProposalGridUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplayCfpProposalGridUseCaseImpl implements DisplayCfpProposalGridUseCase {
 

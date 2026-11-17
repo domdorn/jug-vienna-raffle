@@ -10,14 +10,15 @@ import com.dominikdorn.javavienna.portal.usecase.event.DisplayEventListUseCase;
 import com.dominikdorn.javavienna.portal.usecase.event.dto.EventListViewData;
 import com.dominikdorn.javavienna.portal.usecase.event.dto.EventListViewData.EventListItem;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplayEventListUseCaseImpl implements DisplayEventListUseCase {
 
   private final EventListQueryPort eventListQueryPort;
+
+  public DisplayEventListUseCaseImpl(EventListQueryPort eventListQueryPort) {
+    this.eventListQueryPort = eventListQueryPort;
+  }
 
   @Override
   public EventListViewData execute(Input input) {

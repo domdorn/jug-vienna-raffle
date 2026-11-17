@@ -20,12 +20,9 @@ import com.dominikdorn.javavienna.portal.usecase.admin.talk.RemoveTalkResourceUs
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.SetTalkSpeakerBioUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.dto.TalkListAdminViewData;
 
-import lombok.RequiredArgsConstructor;
-
 /** Shell commands for splitting event prose into talks and attaching resources. */
 @Component
 @CommandGroup(name = "Data Curation")
-@RequiredArgsConstructor
 public class TalkShellCommands {
 
   private final DisplayTalkListUseCase displayTalkListUseCase;
@@ -36,6 +33,25 @@ public class TalkShellCommands {
   private final RemoveTalkResourceUseCase removeTalkResourceUseCase;
   private final SetTalkSpeakerBioUseCase setTalkSpeakerBioUseCase;
   private final GetTalkSpeakerBiosUseCase getTalkSpeakerBiosUseCase;
+
+  public TalkShellCommands(
+      DisplayTalkListUseCase displayTalkListUseCase,
+      GetTalkByIdUseCase getTalkByIdUseCase,
+      CreateTalkUseCase createTalkUseCase,
+      AssignSpeakersToTalkUseCase assignSpeakersToTalkUseCase,
+      AddTalkResourceUseCase addTalkResourceUseCase,
+      RemoveTalkResourceUseCase removeTalkResourceUseCase,
+      SetTalkSpeakerBioUseCase setTalkSpeakerBioUseCase,
+      GetTalkSpeakerBiosUseCase getTalkSpeakerBiosUseCase) {
+    this.displayTalkListUseCase = displayTalkListUseCase;
+    this.getTalkByIdUseCase = getTalkByIdUseCase;
+    this.createTalkUseCase = createTalkUseCase;
+    this.assignSpeakersToTalkUseCase = assignSpeakersToTalkUseCase;
+    this.addTalkResourceUseCase = addTalkResourceUseCase;
+    this.removeTalkResourceUseCase = removeTalkResourceUseCase;
+    this.setTalkSpeakerBioUseCase = setTalkSpeakerBioUseCase;
+    this.getTalkSpeakerBiosUseCase = getTalkSpeakerBiosUseCase;
+  }
 
   @Command(name = "talk-list", description = "List the talks of an event (id, order, title, speakers)")
   public String talkList(@Option(longName = "event", required = true) Long eventId) {

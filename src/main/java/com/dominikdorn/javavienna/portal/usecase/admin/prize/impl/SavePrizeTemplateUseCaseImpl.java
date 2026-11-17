@@ -7,14 +7,15 @@ import com.dominikdorn.javavienna.portal.domain.model.PrizeTemplateRecord;
 import com.dominikdorn.javavienna.portal.port.out.PrizePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.SavePrizeTemplateUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class SavePrizeTemplateUseCaseImpl implements SavePrizeTemplateUseCase {
 
   private final PrizePort prizePort;
+
+  public SavePrizeTemplateUseCaseImpl(PrizePort prizePort) {
+    this.prizePort = prizePort;
+  }
 
   @Override
   public Result execute(Input input) {

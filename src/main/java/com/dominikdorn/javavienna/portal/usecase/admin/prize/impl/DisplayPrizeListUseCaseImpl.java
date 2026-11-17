@@ -14,15 +14,17 @@ import com.dominikdorn.javavienna.portal.usecase.admin.prize.DisplayPrizeListUse
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.dto.PrizeListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.dto.PrizeListAdminViewData.PrizeAdminItem;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplayPrizeListUseCaseImpl implements DisplayPrizeListUseCase {
 
   private final PrizePort prizePort;
   private final EventDraftPort eventDraftPort;
+
+  public DisplayPrizeListUseCaseImpl(PrizePort prizePort, EventDraftPort eventDraftPort) {
+    this.prizePort = prizePort;
+    this.eventDraftPort = eventDraftPort;
+  }
 
   @Override
   public PrizeListAdminViewData execute(Input input) {

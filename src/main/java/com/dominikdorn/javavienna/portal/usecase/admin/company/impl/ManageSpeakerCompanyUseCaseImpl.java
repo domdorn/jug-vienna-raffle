@@ -10,10 +10,7 @@ import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class ManageSpeakerCompanyUseCaseImpl implements ManageSpeakerCompanyUseCase {
 
@@ -22,6 +19,12 @@ public class ManageSpeakerCompanyUseCaseImpl implements ManageSpeakerCompanyUseC
 
   private final CompanyWritePort companyWritePort;
   private final SpeakerWritePort speakerWritePort;
+
+  public ManageSpeakerCompanyUseCaseImpl(
+      CompanyWritePort companyWritePort, SpeakerWritePort speakerWritePort) {
+    this.companyWritePort = companyWritePort;
+    this.speakerWritePort = speakerWritePort;
+  }
 
   @Override
   public Result execute(Input input) {

@@ -11,14 +11,15 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventParticipantsUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetEventParticipantsUseCaseImpl implements GetEventParticipantsUseCase {
 
   private final MeetupPort meetupPort;
+
+  public GetEventParticipantsUseCaseImpl(MeetupPort meetupPort) {
+    this.meetupPort = meetupPort;
+  }
 
   @Override
   public Result execute(Input input) {

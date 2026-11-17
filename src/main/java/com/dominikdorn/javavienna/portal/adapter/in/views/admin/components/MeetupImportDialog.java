@@ -25,14 +25,16 @@ import com.vaadin.flow.component.orderedlayout.VerticalLayout;
 import com.vaadin.flow.component.progressbar.ProgressBar;
 import com.vaadin.flow.data.provider.SortDirection;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Dialog for importing Meetup events from the Meetup.com API Using proper hexagonal architecture
  * with application services
  */
-@Slf4j
 public class MeetupImportDialog extends Dialog {
+
+  private static final Logger log = LoggerFactory.getLogger(MeetupImportDialog.class);
 
   private final GetExternalEventsUseCase getExternalEventsUseCase;
   private final GetEventByMeetupIdUseCase getEventByMeetupIdUseCase;

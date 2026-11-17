@@ -17,16 +17,22 @@ import com.dominikdorn.javavienna.portal.usecase.company.DisplayCompanyListWithS
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyListWithStatsViewData;
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyListWithStatsViewData.CompanyWithStats;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplayCompanyListWithStatsUseCaseImpl implements DisplayCompanyListWithStatsUseCase {
 
   private final CompanyWritePort companyWritePort;
   private final TalkWritePort talkWritePort;
   private final SponsorshipPort sponsorshipPort;
+
+  public DisplayCompanyListWithStatsUseCaseImpl(
+      CompanyWritePort companyWritePort,
+      TalkWritePort talkWritePort,
+      SponsorshipPort sponsorshipPort) {
+    this.companyWritePort = companyWritePort;
+    this.talkWritePort = talkWritePort;
+    this.sponsorshipPort = sponsorshipPort;
+  }
 
   @Override
   public CompanyListWithStatsViewData execute(Input input) {

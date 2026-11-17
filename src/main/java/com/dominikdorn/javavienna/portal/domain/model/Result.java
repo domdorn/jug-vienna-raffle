@@ -4,22 +4,30 @@ import java.util.Optional;
 import java.util.function.Consumer;
 import java.util.function.Function;
 
-import lombok.AccessLevel;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-
 /**
  * A generic result type that represents either a successful value or an error. This is similar to
  * Either/Result types in functional programming.
  *
  * @param <T> The type of the successful value
  */
-@Getter
-@AllArgsConstructor(access = AccessLevel.PRIVATE)
 public class Result<T> {
   private final T value;
   private final String errorMessage;
   private final boolean success;
+
+  private Result(T value, String errorMessage, boolean success) {
+    this.value = value;
+    this.errorMessage = errorMessage;
+    this.success = success;
+  }
+
+  public T getValue() {
+    return value;
+  }
+
+  public String getErrorMessage() {
+    return errorMessage;
+  }
 
   /**
    * Creates a successful result with the given value.

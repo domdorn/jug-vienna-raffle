@@ -15,15 +15,17 @@ import com.dominikdorn.javavienna.portal.usecase.admin.event.DisplayEventListAdm
 import com.dominikdorn.javavienna.portal.usecase.admin.event.dto.EventListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.dto.EventListAdminViewData.EventAdminItem;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplayEventListAdminUseCaseImpl implements DisplayEventListAdminUseCase {
 
   private final EventDraftPort eventDraftPort;
   private final TalkPort talkPort;
+
+  public DisplayEventListAdminUseCaseImpl(EventDraftPort eventDraftPort, TalkPort talkPort) {
+    this.eventDraftPort = eventDraftPort;
+    this.talkPort = talkPort;
+  }
 
   @Override
   public EventListAdminViewData execute(Input input) {

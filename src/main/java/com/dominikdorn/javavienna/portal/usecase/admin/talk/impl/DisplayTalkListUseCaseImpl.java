@@ -16,16 +16,22 @@ import com.dominikdorn.javavienna.portal.usecase.admin.talk.DisplayTalkListUseCa
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.dto.TalkListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.dto.TalkListAdminViewData.TalkAdminItem;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplayTalkListUseCaseImpl implements DisplayTalkListUseCase {
 
   private final TalkWritePort talkWritePort;
   private final EventDraftPort eventDraftPort;
   private final SpeakerWritePort speakerWritePort;
+
+  public DisplayTalkListUseCaseImpl(
+      TalkWritePort talkWritePort,
+      EventDraftPort eventDraftPort,
+      SpeakerWritePort speakerWritePort) {
+    this.talkWritePort = talkWritePort;
+    this.eventDraftPort = eventDraftPort;
+    this.speakerWritePort = speakerWritePort;
+  }
 
   @Override
   public TalkListAdminViewData execute(Input input) {

@@ -13,16 +13,17 @@ import com.dominikdorn.javavienna.portal.usecase.speaker.DisplaySpeakerDetailUse
 import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerDetailViewData;
 import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerDetailViewData.*;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplaySpeakerDetailUseCaseImpl implements DisplaySpeakerDetailUseCase {
 
   private static final ZoneId VIENNA_ZONE = ZoneId.of("Europe/Vienna");
 
   private final SpeakerDetailQueryPort speakerDetailQueryPort;
+
+  public DisplaySpeakerDetailUseCaseImpl(SpeakerDetailQueryPort speakerDetailQueryPort) {
+    this.speakerDetailQueryPort = speakerDetailQueryPort;
+  }
 
   @Override
   public SpeakerDetailViewData execute(Long speakerId) {

@@ -16,16 +16,17 @@ import com.dominikdorn.javavienna.portal.domain.model.NameGameScoreRecord;
 import com.dominikdorn.javavienna.portal.port.out.NameGamePort;
 import com.dominikdorn.javavienna.portal.usecase.games.GetLeaderboardUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetLeaderboardUseCaseImpl implements GetLeaderboardUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(GetLeaderboardUseCaseImpl.class);
 
   private final NameGamePort nameGamePort;
+
+  public GetLeaderboardUseCaseImpl(NameGamePort nameGamePort) {
+    this.nameGamePort = nameGamePort;
+  }
 
   @Override
   public Result execute(Input input) {

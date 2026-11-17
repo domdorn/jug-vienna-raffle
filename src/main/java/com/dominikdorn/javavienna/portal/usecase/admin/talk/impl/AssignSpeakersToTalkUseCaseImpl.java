@@ -9,10 +9,7 @@ import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.AssignSpeakersToTalkUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class AssignSpeakersToTalkUseCaseImpl implements AssignSpeakersToTalkUseCase {
 
@@ -21,6 +18,12 @@ public class AssignSpeakersToTalkUseCaseImpl implements AssignSpeakersToTalkUseC
 
   private final TalkWritePort talkWritePort;
   private final SpeakerWritePort speakerWritePort;
+
+  public AssignSpeakersToTalkUseCaseImpl(
+      TalkWritePort talkWritePort, SpeakerWritePort speakerWritePort) {
+    this.talkWritePort = talkWritePort;
+    this.speakerWritePort = speakerWritePort;
+  }
 
   @Override
   public Result execute(Input input) {

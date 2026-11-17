@@ -8,13 +8,14 @@ import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.dominikdorn.javavienna.portal.port.out.MeetupClientPort;
 import com.dominikdorn.javavienna.portal.usecase.meetup.GetExternalEventWithRSVPsUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 public class GetExternalEventWithRSVPsUseCaseImpl implements GetExternalEventWithRSVPsUseCase {
 
   private final MeetupClientPort meetupClientPort;
+
+  public GetExternalEventWithRSVPsUseCaseImpl(MeetupClientPort meetupClientPort) {
+    this.meetupClientPort = meetupClientPort;
+  }
 
   @Override
   public Optional<EventRecord> execute(String meetupId) {

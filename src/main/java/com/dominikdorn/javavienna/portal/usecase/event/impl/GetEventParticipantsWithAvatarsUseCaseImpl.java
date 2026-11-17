@@ -13,10 +13,7 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.usecase.event.GetEventParticipantsWithAvatarsUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetEventParticipantsWithAvatarsUseCaseImpl
     implements GetEventParticipantsWithAvatarsUseCase {
@@ -25,6 +22,10 @@ public class GetEventParticipantsWithAvatarsUseCaseImpl
       LoggerFactory.getLogger(GetEventParticipantsWithAvatarsUseCaseImpl.class);
 
   private final MeetupPort meetupPort;
+
+  public GetEventParticipantsWithAvatarsUseCaseImpl(MeetupPort meetupPort) {
+    this.meetupPort = meetupPort;
+  }
 
   @Override
   public Result execute(Input input) {

@@ -13,16 +13,22 @@ import com.dominikdorn.javavienna.portal.port.out.TalkSpeakerBioPort;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.GetTalkSpeakerBiosUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetTalkSpeakerBiosUseCaseImpl implements GetTalkSpeakerBiosUseCase {
 
   private final TalkWritePort talkWritePort;
   private final SpeakerWritePort speakerWritePort;
   private final TalkSpeakerBioPort talkSpeakerBioPort;
+
+  public GetTalkSpeakerBiosUseCaseImpl(
+      TalkWritePort talkWritePort,
+      SpeakerWritePort speakerWritePort,
+      TalkSpeakerBioPort talkSpeakerBioPort) {
+    this.talkWritePort = talkWritePort;
+    this.speakerWritePort = speakerWritePort;
+    this.talkSpeakerBioPort = talkSpeakerBioPort;
+  }
 
   @Override
   public List<SpeakerBio> execute(Long talkId) {

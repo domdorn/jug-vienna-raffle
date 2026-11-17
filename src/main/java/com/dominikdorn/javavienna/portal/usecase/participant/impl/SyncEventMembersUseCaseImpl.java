@@ -6,14 +6,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.usecase.participant.SyncEventMembersUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class SyncEventMembersUseCaseImpl implements SyncEventMembersUseCase {
 
   private final MeetupPort meetupPort;
+
+  public SyncEventMembersUseCaseImpl(MeetupPort meetupPort) {
+    this.meetupPort = meetupPort;
+  }
 
   @Override
   public int execute(Long eventId) {

@@ -11,16 +11,17 @@ import com.dominikdorn.javavienna.portal.domain.model.CompanyRecord;
 import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.CreateCompanyUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class CreateCompanyUseCaseImpl implements CreateCompanyUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(CreateCompanyUseCaseImpl.class);
 
   private final CompanyWritePort companyWritePort;
+
+  public CreateCompanyUseCaseImpl(CompanyWritePort companyWritePort) {
+    this.companyWritePort = companyWritePort;
+  }
 
   @Override
   public Result execute(Input input) {

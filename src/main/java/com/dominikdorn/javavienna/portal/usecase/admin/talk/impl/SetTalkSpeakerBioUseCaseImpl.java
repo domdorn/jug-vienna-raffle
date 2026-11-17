@@ -9,10 +9,7 @@ import com.dominikdorn.javavienna.portal.port.out.TalkSpeakerBioPort;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.SetTalkSpeakerBioUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class SetTalkSpeakerBioUseCaseImpl implements SetTalkSpeakerBioUseCase {
 
@@ -20,6 +17,12 @@ public class SetTalkSpeakerBioUseCaseImpl implements SetTalkSpeakerBioUseCase {
 
   private final TalkWritePort talkWritePort;
   private final TalkSpeakerBioPort talkSpeakerBioPort;
+
+  public SetTalkSpeakerBioUseCaseImpl(
+      TalkWritePort talkWritePort, TalkSpeakerBioPort talkSpeakerBioPort) {
+    this.talkWritePort = talkWritePort;
+    this.talkSpeakerBioPort = talkSpeakerBioPort;
+  }
 
   @Override
   public Result execute(Input input) {

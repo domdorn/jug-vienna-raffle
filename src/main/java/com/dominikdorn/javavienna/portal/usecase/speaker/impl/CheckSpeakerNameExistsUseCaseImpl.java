@@ -6,14 +6,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.speaker.CheckSpeakerNameExistsUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CheckSpeakerNameExistsUseCaseImpl implements CheckSpeakerNameExistsUseCase {
 
   private final SpeakerWritePort speakerWritePort;
+
+  public CheckSpeakerNameExistsUseCaseImpl(SpeakerWritePort speakerWritePort) {
+    this.speakerWritePort = speakerWritePort;
+  }
 
   @Override
   public boolean execute(Input input) {

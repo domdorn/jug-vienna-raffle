@@ -6,14 +6,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.PrizePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.DeletePrizeTemplateUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class DeletePrizeTemplateUseCaseImpl implements DeletePrizeTemplateUseCase {
 
   private final PrizePort prizePort;
+
+  public DeletePrizeTemplateUseCaseImpl(PrizePort prizePort) {
+    this.prizePort = prizePort;
+  }
 
   @Override
   public Result execute(Input input) {

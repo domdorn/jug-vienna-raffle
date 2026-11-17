@@ -13,16 +13,17 @@ import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.ReorderTalksUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class ReorderTalksUseCaseImpl implements ReorderTalksUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(ReorderTalksUseCaseImpl.class);
 
   private final TalkWritePort talkWritePort;
+
+  public ReorderTalksUseCaseImpl(TalkWritePort talkWritePort) {
+    this.talkWritePort = talkWritePort;
+  }
 
   @Override
   public Result execute(Input input) {

@@ -12,10 +12,7 @@ import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.UpdateTalkUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class UpdateTalkUseCaseImpl implements UpdateTalkUseCase {
 
@@ -23,6 +20,12 @@ public class UpdateTalkUseCaseImpl implements UpdateTalkUseCase {
 
   private final TalkWritePort talkWritePort;
   private final SpeakerWritePort speakerWritePort;
+
+  public UpdateTalkUseCaseImpl(
+      TalkWritePort talkWritePort, SpeakerWritePort speakerWritePort) {
+    this.talkWritePort = talkWritePort;
+    this.speakerWritePort = speakerWritePort;
+  }
 
   @Override
   public Result execute(Input input) {

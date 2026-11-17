@@ -12,10 +12,7 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.ManageRaffleParticipantsUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class ManageRaffleParticipantsUseCaseImpl implements ManageRaffleParticipantsUseCase {
 
@@ -23,6 +20,10 @@ public class ManageRaffleParticipantsUseCaseImpl implements ManageRaffleParticip
       LoggerFactory.getLogger(ManageRaffleParticipantsUseCaseImpl.class);
 
   private final MeetupPort meetupPort;
+
+  public ManageRaffleParticipantsUseCaseImpl(MeetupPort meetupPort) {
+    this.meetupPort = meetupPort;
+  }
 
   @Override
   public Result execute(Input input) {

@@ -8,10 +8,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.ManageSpeakerBadgesUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class ManageSpeakerBadgesUseCaseImpl implements ManageSpeakerBadgesUseCase {
 
@@ -19,6 +16,10 @@ public class ManageSpeakerBadgesUseCaseImpl implements ManageSpeakerBadgesUseCas
       LoggerFactory.getLogger(ManageSpeakerBadgesUseCaseImpl.class);
 
   private final SpeakerWritePort speakerWritePort;
+
+  public ManageSpeakerBadgesUseCaseImpl(SpeakerWritePort speakerWritePort) {
+    this.speakerWritePort = speakerWritePort;
+  }
 
   @Override
   public Result execute(Input input) {

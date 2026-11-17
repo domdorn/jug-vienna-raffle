@@ -6,14 +6,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.speaker.UpdateSpeakerBadgesUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class UpdateSpeakerBadgesUseCaseImpl implements UpdateSpeakerBadgesUseCase {
 
   private final SpeakerWritePort speakerWritePort;
+
+  public UpdateSpeakerBadgesUseCaseImpl(SpeakerWritePort speakerWritePort) {
+    this.speakerWritePort = speakerWritePort;
+  }
 
   @Override
   public void execute(Input input) {

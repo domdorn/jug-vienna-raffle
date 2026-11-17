@@ -17,15 +17,16 @@ import com.dominikdorn.javavienna.portal.domain.model.NameGameScoreRecord;
 import com.dominikdorn.javavienna.portal.domain.model.NameGameSessionRecord;
 import com.dominikdorn.javavienna.portal.port.out.NameGamePort;
 
-import lombok.RequiredArgsConstructor;
-
 @Component
-@RequiredArgsConstructor
 public class NameGameJdbiAdapter implements NameGamePort {
 
   private static final Logger logger = LoggerFactory.getLogger(NameGameJdbiAdapter.class);
 
   private final Jdbi jdbi;
+
+  public NameGameJdbiAdapter(Jdbi jdbi) {
+    this.jdbi = jdbi;
+  }
 
   // Row mapper for NameGameScoreRecord
   private static class NameGameScoreMapper implements RowMapper<NameGameScoreRecord> {

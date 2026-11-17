@@ -17,15 +17,18 @@ import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.DisplaySponso
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.dto.SponsorshipListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.dto.SponsorshipListAdminViewData.SponsorshipAdminItem;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplaySponsorshipListUseCaseImpl implements DisplaySponsorshipListUseCase {
 
   private final SponsorshipPort sponsorshipPort;
   private final CompanyPort companyPort;
+
+  public DisplaySponsorshipListUseCaseImpl(
+      SponsorshipPort sponsorshipPort, CompanyPort companyPort) {
+    this.sponsorshipPort = sponsorshipPort;
+    this.companyPort = companyPort;
+  }
 
   @Override
   public SponsorshipListAdminViewData execute() {

@@ -11,10 +11,7 @@ import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.port.out.PrizePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.RunRaffleUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class RunRaffleUseCaseImpl implements RunRaffleUseCase {
 
@@ -22,6 +19,11 @@ public class RunRaffleUseCaseImpl implements RunRaffleUseCase {
 
   private final PrizePort prizePort;
   private final MeetupPort meetupPort;
+
+  public RunRaffleUseCaseImpl(PrizePort prizePort, MeetupPort meetupPort) {
+    this.prizePort = prizePort;
+    this.meetupPort = meetupPort;
+  }
 
   @Override
   public Result execute(Input input) {

@@ -14,15 +14,17 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Direct implementation of MeetupAPIClient that calls Meetup API directly without Keycloak proxy.
  *
  * <p>Uses bearer token from application configuration instead of OAuth2 flow through Keycloak.
  */
-@Slf4j
 public class DirectMeetupAPIClientImpl implements MeetupAPIClient {
+
+  private static final Logger log = LoggerFactory.getLogger(DirectMeetupAPIClientImpl.class);
 
   private static final String MEETUP_API_BASE_URL = "https://api.meetup.com";
   private static final String MEETUP_GRAPHQL_ENDPOINT = MEETUP_API_BASE_URL + "/gql-ext";

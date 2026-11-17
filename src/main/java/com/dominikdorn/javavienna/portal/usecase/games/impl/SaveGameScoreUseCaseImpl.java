@@ -10,16 +10,17 @@ import com.dominikdorn.javavienna.portal.domain.model.NameGameSessionRecord;
 import com.dominikdorn.javavienna.portal.port.out.NameGamePort;
 import com.dominikdorn.javavienna.portal.usecase.games.SaveGameScoreUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class SaveGameScoreUseCaseImpl implements SaveGameScoreUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(SaveGameScoreUseCaseImpl.class);
 
   private final NameGamePort nameGamePort;
+
+  public SaveGameScoreUseCaseImpl(NameGamePort nameGamePort) {
+    this.nameGamePort = nameGamePort;
+  }
 
   @Override
   public Result execute(Input input) {

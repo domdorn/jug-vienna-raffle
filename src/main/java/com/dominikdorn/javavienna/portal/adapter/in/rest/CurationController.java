@@ -23,8 +23,8 @@ import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.curation.CurateEventUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.SetSpeakerPhotoUseCase;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Dev-only JSON curation API. Active only under the {@code curation} Spring profile and guarded by
@@ -34,13 +34,22 @@ import lombok.extern.slf4j.Slf4j;
 @RestController
 @RequestMapping("/api/curation")
 @Profile("curation")
-@Slf4j
-@RequiredArgsConstructor
 public class CurationController {
+
+  private static final Logger log = LoggerFactory.getLogger(CurationController.class);
 
   private final CurateEventUseCase curateEventUseCase;
   private final ImageServicePort imageService;
   private final SetSpeakerPhotoUseCase setSpeakerPhotoUseCase;
+
+  public CurationController(
+      CurateEventUseCase curateEventUseCase,
+      ImageServicePort imageService,
+      SetSpeakerPhotoUseCase setSpeakerPhotoUseCase) {
+    this.curateEventUseCase = curateEventUseCase;
+    this.imageService = imageService;
+    this.setSpeakerPhotoUseCase = setSpeakerPhotoUseCase;
+  }
 
   @Value("${curation.api-key:local-curation-key}")
   private String apiKey;

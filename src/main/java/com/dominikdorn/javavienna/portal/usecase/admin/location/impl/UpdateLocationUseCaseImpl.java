@@ -7,14 +7,15 @@ import com.dominikdorn.javavienna.portal.domain.model.LocationRecord;
 import com.dominikdorn.javavienna.portal.port.out.LocationPersistencePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.UpdateLocationUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class UpdateLocationUseCaseImpl implements UpdateLocationUseCase {
 
   private final LocationPersistencePort locationPort;
+
+  public UpdateLocationUseCaseImpl(LocationPersistencePort locationPort) {
+    this.locationPort = locationPort;
+  }
 
   @Override
   public Result execute(Input input) {

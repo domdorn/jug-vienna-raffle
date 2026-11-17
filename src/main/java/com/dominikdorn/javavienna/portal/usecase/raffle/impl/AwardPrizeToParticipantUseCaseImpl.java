@@ -9,15 +9,17 @@ import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.port.out.PrizePort;
 import com.dominikdorn.javavienna.portal.usecase.raffle.AwardPrizeToParticipantUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class AwardPrizeToParticipantUseCaseImpl implements AwardPrizeToParticipantUseCase {
 
   private final PrizePort prizePort;
   private final MeetupPort meetupPort;
+
+  public AwardPrizeToParticipantUseCaseImpl(PrizePort prizePort, MeetupPort meetupPort) {
+    this.prizePort = prizePort;
+    this.meetupPort = meetupPort;
+  }
 
   @Override
   public Void execute(Input input) {

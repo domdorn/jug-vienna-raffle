@@ -7,13 +7,14 @@ import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import com.dominikdorn.javavienna.portal.port.out.MemberPort;
 import com.dominikdorn.javavienna.portal.usecase.member.SaveMemberUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 public class SaveMemberUseCaseImpl implements SaveMemberUseCase {
 
   private final MemberPort memberPort;
+
+  public SaveMemberUseCaseImpl(MemberPort memberPort) {
+    this.memberPort = memberPort;
+  }
 
   @Override
   public MemberFormRecord execute(MemberFormRecord memberForm) {

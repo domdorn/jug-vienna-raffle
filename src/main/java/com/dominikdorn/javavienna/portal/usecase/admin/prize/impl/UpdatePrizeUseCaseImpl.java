@@ -9,16 +9,17 @@ import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.port.out.PrizePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.UpdatePrizeUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class UpdatePrizeUseCaseImpl implements UpdatePrizeUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(UpdatePrizeUseCaseImpl.class);
 
   private final PrizePort prizePort;
+
+  public UpdatePrizeUseCaseImpl(PrizePort prizePort) {
+    this.prizePort = prizePort;
+  }
 
   @Override
   public Result execute(Input input) {

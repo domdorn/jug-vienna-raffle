@@ -6,14 +6,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.SponsorshipPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.DeleteSponsorshipUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class DeleteSponsorshipUseCaseImpl implements DeleteSponsorshipUseCase {
 
   private final SponsorshipPort sponsorshipPort;
+
+  public DeleteSponsorshipUseCaseImpl(SponsorshipPort sponsorshipPort) {
+    this.sponsorshipPort = sponsorshipPort;
+  }
 
   @Override
   public Result execute(Input input) {

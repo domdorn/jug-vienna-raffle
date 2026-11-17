@@ -1,14 +1,9 @@
 package com.dominikdorn.javavienna.portal.domain.exception;
 
-import lombok.Getter;
-import lombok.RequiredArgsConstructor;
-
 /**
  * Enumeration of all error codes used in the domain layer. Provides consistent error identification
  * across the application.
  */
-@Getter
-@RequiredArgsConstructor
 public enum ErrorCode {
   // Validation errors (1000-1999)
   VALIDATION_ERROR("ERR-1000", "Validation failed"),
@@ -38,4 +33,17 @@ public enum ErrorCode {
 
   private final String code;
   private final String defaultMessage;
+
+  ErrorCode(String code, String defaultMessage) {
+    this.code = code;
+    this.defaultMessage = defaultMessage;
+  }
+
+  public String getCode() {
+    return code;
+  }
+
+  public String getDefaultMessage() {
+    return defaultMessage;
+  }
 }

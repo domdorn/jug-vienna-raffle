@@ -7,15 +7,16 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.usecase.participant.MarkParticipantNoShowAndEnteredRaffleUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class MarkParticipantNoShowAndEnteredRaffleUseCaseImpl
     implements MarkParticipantNoShowAndEnteredRaffleUseCase {
 
   private final MeetupPort meetupPort;
+
+  public MarkParticipantNoShowAndEnteredRaffleUseCaseImpl(MeetupPort meetupPort) {
+    this.meetupPort = meetupPort;
+  }
 
   @Override
   public ParticipantRecord execute(Long participantId) {

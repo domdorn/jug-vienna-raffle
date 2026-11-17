@@ -12,18 +12,22 @@ import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventDraftByIdUseCase;
 import com.dominikdorn.javavienna.portal.usecase.event.GetAllEventsSortedUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 /** Shell commands for inspecting events while curating talk data. */
 @Component
 @CommandGroup(name = "Data Curation")
-@RequiredArgsConstructor
 public class EventShellCommands {
 
   private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd");
 
   private final GetAllEventsSortedUseCase getAllEventsSortedUseCase;
   private final GetEventDraftByIdUseCase getEventDraftByIdUseCase;
+
+  public EventShellCommands(
+      GetAllEventsSortedUseCase getAllEventsSortedUseCase,
+      GetEventDraftByIdUseCase getEventDraftByIdUseCase) {
+    this.getAllEventsSortedUseCase = getAllEventsSortedUseCase;
+    this.getEventDraftByIdUseCase = getEventDraftByIdUseCase;
+  }
 
   @Command(name = "event-list", description = "List all events (id, date, title) sorted by date")
   public String eventList() {

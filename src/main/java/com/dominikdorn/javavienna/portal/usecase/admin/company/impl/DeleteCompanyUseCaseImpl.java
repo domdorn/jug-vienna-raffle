@@ -8,16 +8,17 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.CompanyWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.DeleteCompanyUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class DeleteCompanyUseCaseImpl implements DeleteCompanyUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(DeleteCompanyUseCaseImpl.class);
 
   private final CompanyWritePort companyWritePort;
+
+  public DeleteCompanyUseCaseImpl(CompanyWritePort companyWritePort) {
+    this.companyWritePort = companyWritePort;
+  }
 
   @Override
   public Result execute(Long companyId) {

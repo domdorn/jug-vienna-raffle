@@ -6,15 +6,16 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.usecase.raffle.UpdateParticipantRaffleStatusUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class UpdateParticipantRaffleStatusUseCaseImpl
     implements UpdateParticipantRaffleStatusUseCase {
 
   private final MeetupPort meetupPort;
+
+  public UpdateParticipantRaffleStatusUseCaseImpl(MeetupPort meetupPort) {
+    this.meetupPort = meetupPort;
+  }
 
   @Override
   public Void execute(Input input) {

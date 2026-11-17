@@ -20,16 +20,20 @@ import com.dominikdorn.javavienna.portal.domain.model.ImageRecord;
 import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
 import com.dominikdorn.javavienna.portal.security.Roles;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 @RestController
 @RequestMapping("/api/images")
-@Slf4j
-@RequiredArgsConstructor
 public class ImageController {
 
+  private static final Logger log = LoggerFactory.getLogger(ImageController.class);
+
   private final ImageServicePort imageService;
+
+  public ImageController(ImageServicePort imageService) {
+    this.imageService = imageService;
+  }
 
   @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
   @PreAuthorize("hasRole('" + Roles.ADMIN + "')")

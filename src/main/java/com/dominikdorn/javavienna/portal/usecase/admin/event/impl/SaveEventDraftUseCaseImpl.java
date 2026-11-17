@@ -9,14 +9,15 @@ import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.SaveEventDraftUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class SaveEventDraftUseCaseImpl implements SaveEventDraftUseCase {
 
   private final EventDraftPort eventDraftPort;
+
+  public SaveEventDraftUseCaseImpl(EventDraftPort eventDraftPort) {
+    this.eventDraftPort = eventDraftPort;
+  }
 
   @Override
   public EventDraftRecord execute(EventDraftRecord eventDraft) {

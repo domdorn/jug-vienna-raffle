@@ -6,14 +6,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.LocationPersistencePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.DeleteLocationUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class DeleteLocationUseCaseImpl implements DeleteLocationUseCase {
 
   private final LocationPersistencePort locationPort;
+
+  public DeleteLocationUseCaseImpl(LocationPersistencePort locationPort) {
+    this.locationPort = locationPort;
+  }
 
   @Override
   public Result execute(Input input) {

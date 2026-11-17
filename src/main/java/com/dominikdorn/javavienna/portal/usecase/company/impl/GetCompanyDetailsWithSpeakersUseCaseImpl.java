@@ -17,10 +17,7 @@ import com.dominikdorn.javavienna.portal.usecase.company.GetCompanyDetailsWithSp
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyDetailsWithSpeakersViewData;
 import com.dominikdorn.javavienna.portal.usecase.company.dto.CompanyDetailsWithSpeakersViewData.*;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetCompanyDetailsWithSpeakersUseCaseImpl
     implements GetCompanyDetailsWithSpeakersUseCase {
@@ -29,6 +26,17 @@ public class GetCompanyDetailsWithSpeakersUseCaseImpl
   private final SpeakerWritePort speakerWritePort;
   private final TalkWritePort talkWritePort;
   private final EventDraftPort eventDraftPort;
+
+  public GetCompanyDetailsWithSpeakersUseCaseImpl(
+      CompanyWritePort companyWritePort,
+      SpeakerWritePort speakerWritePort,
+      TalkWritePort talkWritePort,
+      EventDraftPort eventDraftPort) {
+    this.companyWritePort = companyWritePort;
+    this.speakerWritePort = speakerWritePort;
+    this.talkWritePort = talkWritePort;
+    this.eventDraftPort = eventDraftPort;
+  }
 
   @Override
   public CompanyDetailsWithSpeakersViewData execute(Input input) {

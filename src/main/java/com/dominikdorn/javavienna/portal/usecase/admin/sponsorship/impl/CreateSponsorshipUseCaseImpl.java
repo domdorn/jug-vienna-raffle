@@ -8,15 +8,17 @@ import com.dominikdorn.javavienna.portal.port.out.CompanyPort;
 import com.dominikdorn.javavienna.portal.port.out.SponsorshipPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.CreateSponsorshipUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class CreateSponsorshipUseCaseImpl implements CreateSponsorshipUseCase {
 
   private final SponsorshipPort sponsorshipPort;
   private final CompanyPort companyPort;
+
+  public CreateSponsorshipUseCaseImpl(SponsorshipPort sponsorshipPort, CompanyPort companyPort) {
+    this.sponsorshipPort = sponsorshipPort;
+    this.companyPort = companyPort;
+  }
 
   @Override
   public Result execute(Input input) {

@@ -21,10 +21,7 @@ import com.dominikdorn.javavienna.portal.port.out.SpeakerPort;
 import com.dominikdorn.javavienna.portal.port.out.TalkPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.PublishEventToMeetupUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class PublishEventToMeetupUseCaseImpl implements PublishEventToMeetupUseCase {
 
@@ -36,6 +33,19 @@ public class PublishEventToMeetupUseCaseImpl implements PublishEventToMeetupUseC
   private final SpeakerPort speakerPort;
   private final MeetupApiPort meetupApiPort;
   private final MeetupDescriptionGenerator descriptionGenerator;
+
+  public PublishEventToMeetupUseCaseImpl(
+      EventDraftPort eventDraftPort,
+      TalkPort talkPort,
+      SpeakerPort speakerPort,
+      MeetupApiPort meetupApiPort,
+      MeetupDescriptionGenerator descriptionGenerator) {
+    this.eventDraftPort = eventDraftPort;
+    this.talkPort = talkPort;
+    this.speakerPort = speakerPort;
+    this.meetupApiPort = meetupApiPort;
+    this.descriptionGenerator = descriptionGenerator;
+  }
 
   @Override
   public Result execute(Long eventId) {

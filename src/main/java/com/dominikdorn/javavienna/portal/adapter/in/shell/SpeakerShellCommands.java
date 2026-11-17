@@ -14,18 +14,26 @@ import com.dominikdorn.javavienna.portal.usecase.admin.speaker.UpdateSpeakerUseC
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.speaker.GetSpeakerByIdUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 /** Shell commands for creating speakers and filling in their social links during curation. */
 @Component
 @CommandGroup(name = "Data Curation")
-@RequiredArgsConstructor
 public class SpeakerShellCommands {
 
   private final DisplaySpeakerListAdminUseCase displaySpeakerListAdminUseCase;
   private final CreateSpeakerUseCase createSpeakerUseCase;
   private final UpdateSpeakerUseCase updateSpeakerUseCase;
   private final GetSpeakerByIdUseCase getSpeakerByIdUseCase;
+
+  public SpeakerShellCommands(
+      DisplaySpeakerListAdminUseCase displaySpeakerListAdminUseCase,
+      CreateSpeakerUseCase createSpeakerUseCase,
+      UpdateSpeakerUseCase updateSpeakerUseCase,
+      GetSpeakerByIdUseCase getSpeakerByIdUseCase) {
+    this.displaySpeakerListAdminUseCase = displaySpeakerListAdminUseCase;
+    this.createSpeakerUseCase = createSpeakerUseCase;
+    this.updateSpeakerUseCase = updateSpeakerUseCase;
+    this.getSpeakerByIdUseCase = getSpeakerByIdUseCase;
+  }
 
   @Command(name = "speaker-list", description = "List speakers, optionally filtered by a search term")
   public String speakerList(

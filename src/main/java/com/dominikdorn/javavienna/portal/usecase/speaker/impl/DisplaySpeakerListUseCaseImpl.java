@@ -10,14 +10,15 @@ import com.dominikdorn.javavienna.portal.usecase.speaker.DisplaySpeakerListUseCa
 import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerListViewData;
 import com.dominikdorn.javavienna.portal.usecase.speaker.dto.SpeakerListViewData.SpeakerCard;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplaySpeakerListUseCaseImpl implements DisplaySpeakerListUseCase {
 
   private final SpeakerListQueryPort speakerListQueryPort;
+
+  public DisplaySpeakerListUseCaseImpl(SpeakerListQueryPort speakerListQueryPort) {
+    this.speakerListQueryPort = speakerListQueryPort;
+  }
 
   @Override
   public SpeakerListViewData execute(Input input) {

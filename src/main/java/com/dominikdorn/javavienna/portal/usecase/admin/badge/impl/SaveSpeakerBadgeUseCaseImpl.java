@@ -7,14 +7,15 @@ import com.dominikdorn.javavienna.portal.domain.model.SpeakerBadgeRecord;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerBadgePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.SaveSpeakerBadgeUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class SaveSpeakerBadgeUseCaseImpl implements SaveSpeakerBadgeUseCase {
 
   private final SpeakerBadgePort speakerBadgePort;
+
+  public SaveSpeakerBadgeUseCaseImpl(SpeakerBadgePort speakerBadgePort) {
+    this.speakerBadgePort = speakerBadgePort;
+  }
 
   @Override
   public Result execute(Input input) {

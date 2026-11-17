@@ -6,14 +6,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerBadgePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.badge.CheckBadgeNameUniqueUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class CheckBadgeNameUniqueUseCaseImpl implements CheckBadgeNameUniqueUseCase {
 
   private final SpeakerBadgePort speakerBadgePort;
+
+  public CheckBadgeNameUniqueUseCaseImpl(SpeakerBadgePort speakerBadgePort) {
+    this.speakerBadgePort = speakerBadgePort;
+  }
 
   @Override
   public boolean execute(Input input) {

@@ -10,16 +10,17 @@ import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.AddTalkResourceUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class AddTalkResourceUseCaseImpl implements AddTalkResourceUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(AddTalkResourceUseCaseImpl.class);
 
   private final TalkWritePort talkWritePort;
+
+  public AddTalkResourceUseCaseImpl(TalkWritePort talkWritePort) {
+    this.talkWritePort = talkWritePort;
+  }
 
   @Override
   public Result execute(Input input) {

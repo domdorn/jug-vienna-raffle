@@ -12,14 +12,15 @@ import com.dominikdorn.javavienna.portal.usecase.admin.location.DisplayLocationL
 import com.dominikdorn.javavienna.portal.usecase.admin.location.dto.LocationListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.location.dto.LocationListAdminViewData.LocationAdminItem;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplayLocationListUseCaseImpl implements DisplayLocationListUseCase {
 
   private final LocationPersistencePort locationPort;
+
+  public DisplayLocationListUseCaseImpl(LocationPersistencePort locationPort) {
+    this.locationPort = locationPort;
+  }
 
   @Override
   public LocationListAdminViewData execute() {

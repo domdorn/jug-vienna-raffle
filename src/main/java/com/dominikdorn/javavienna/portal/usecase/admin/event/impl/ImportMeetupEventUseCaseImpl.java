@@ -9,16 +9,17 @@ import com.dominikdorn.javavienna.portal.domain.model.EventRecord;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.ImportMeetupEventUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class ImportMeetupEventUseCaseImpl implements ImportMeetupEventUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(ImportMeetupEventUseCaseImpl.class);
 
   private final MeetupPort meetupPort;
+
+  public ImportMeetupEventUseCaseImpl(MeetupPort meetupPort) {
+    this.meetupPort = meetupPort;
+  }
 
   @Override
   public Result execute(String meetupEventId) {

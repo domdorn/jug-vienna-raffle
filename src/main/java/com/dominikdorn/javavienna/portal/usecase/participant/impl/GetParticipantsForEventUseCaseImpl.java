@@ -10,14 +10,15 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.usecase.participant.GetParticipantsForEventUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetParticipantsForEventUseCaseImpl implements GetParticipantsForEventUseCase {
 
   private final MeetupPort meetupPort;
+
+  public GetParticipantsForEventUseCaseImpl(MeetupPort meetupPort) {
+    this.meetupPort = meetupPort;
+  }
 
   @Override
   public List<ParticipantRecord> execute(EventRecord event) {

@@ -22,10 +22,7 @@ import com.dominikdorn.javavienna.portal.port.out.TalkSpeakerBioPort;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.curation.CurateEventUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class CurateEventUseCaseImpl implements CurateEventUseCase {
 
@@ -35,6 +32,17 @@ public class CurateEventUseCaseImpl implements CurateEventUseCase {
   private final TalkWritePort talkWritePort;
   private final SpeakerWritePort speakerWritePort;
   private final TalkSpeakerBioPort talkSpeakerBioPort;
+
+  public CurateEventUseCaseImpl(
+      EventDraftPort eventDraftPort,
+      TalkWritePort talkWritePort,
+      SpeakerWritePort speakerWritePort,
+      TalkSpeakerBioPort talkSpeakerBioPort) {
+    this.eventDraftPort = eventDraftPort;
+    this.talkWritePort = talkWritePort;
+    this.speakerWritePort = speakerWritePort;
+    this.talkSpeakerBioPort = talkSpeakerBioPort;
+  }
 
   @Override
   public Result execute(Request input) {

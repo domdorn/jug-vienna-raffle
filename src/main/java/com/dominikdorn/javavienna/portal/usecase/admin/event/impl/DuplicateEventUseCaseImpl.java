@@ -11,15 +11,17 @@ import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
 import com.dominikdorn.javavienna.portal.port.out.TalkPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.event.DuplicateEventUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class DuplicateEventUseCaseImpl implements DuplicateEventUseCase {
 
   private final EventDraftPort eventDraftPort;
   private final TalkPort talkPort;
+
+  public DuplicateEventUseCaseImpl(EventDraftPort eventDraftPort, TalkPort talkPort) {
+    this.eventDraftPort = eventDraftPort;
+    this.talkPort = talkPort;
+  }
 
   @Override
   public Result execute(Long eventId) {

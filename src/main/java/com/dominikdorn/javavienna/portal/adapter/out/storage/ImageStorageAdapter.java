@@ -21,19 +21,23 @@ import com.dominikdorn.javavienna.portal.domain.model.ImageRecord;
 import com.dominikdorn.javavienna.portal.port.in.ImageServicePort;
 import com.dominikdorn.javavienna.portal.port.out.ImagePort;
 
-import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Adapter for handling image storage on the file system. This adapter implements the
  * ImageServicePort and manages both file storage and database persistence through the ImagePort.
  */
 @Component
-@Slf4j
-@RequiredArgsConstructor
 public class ImageStorageAdapter implements ImageServicePort {
 
+  private static final Logger log = LoggerFactory.getLogger(ImageStorageAdapter.class);
+
   private final ImagePort imagePort;
+
+  public ImageStorageAdapter(ImagePort imagePort) {
+    this.imagePort = imagePort;
+  }
 
   @Value("${app.images.storage-path:./images}")
   private String storageBasePath;

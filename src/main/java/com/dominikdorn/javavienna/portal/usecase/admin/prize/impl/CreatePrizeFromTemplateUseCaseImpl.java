@@ -10,10 +10,7 @@ import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
 import com.dominikdorn.javavienna.portal.port.out.PrizePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.CreatePrizeFromTemplateUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class CreatePrizeFromTemplateUseCaseImpl implements CreatePrizeFromTemplateUseCase {
 
@@ -22,6 +19,11 @@ public class CreatePrizeFromTemplateUseCaseImpl implements CreatePrizeFromTempla
 
   private final PrizePort prizePort;
   private final EventDraftPort eventDraftPort;
+
+  public CreatePrizeFromTemplateUseCaseImpl(PrizePort prizePort, EventDraftPort eventDraftPort) {
+    this.prizePort = prizePort;
+    this.eventDraftPort = eventDraftPort;
+  }
 
   @Override
   public Result execute(Input input) {

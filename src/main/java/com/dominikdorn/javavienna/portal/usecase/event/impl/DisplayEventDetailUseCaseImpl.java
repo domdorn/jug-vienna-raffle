@@ -19,10 +19,7 @@ import com.dominikdorn.javavienna.portal.usecase.event.DisplayEventDetailUseCase
 import com.dominikdorn.javavienna.portal.usecase.event.dto.EventDetailViewData;
 import com.dominikdorn.javavienna.portal.usecase.event.dto.EventDetailViewData.*;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase {
 
@@ -34,6 +31,21 @@ public class DisplayEventDetailUseCaseImpl implements DisplayEventDetailUseCase 
   private final CompanyWritePort companyWritePort;
   private final SponsorshipPort sponsorshipPort;
   private final TalkSpeakerBioPort talkSpeakerBioPort;
+
+  public DisplayEventDetailUseCaseImpl(
+      EventDraftPort eventDraftPort,
+      TalkWritePort talkWritePort,
+      SpeakerWritePort speakerWritePort,
+      CompanyWritePort companyWritePort,
+      SponsorshipPort sponsorshipPort,
+      TalkSpeakerBioPort talkSpeakerBioPort) {
+    this.eventDraftPort = eventDraftPort;
+    this.talkWritePort = talkWritePort;
+    this.speakerWritePort = speakerWritePort;
+    this.companyWritePort = companyWritePort;
+    this.sponsorshipPort = sponsorshipPort;
+    this.talkSpeakerBioPort = talkSpeakerBioPort;
+  }
 
   @Override
   public EventDetailViewData execute(Long eventId) {

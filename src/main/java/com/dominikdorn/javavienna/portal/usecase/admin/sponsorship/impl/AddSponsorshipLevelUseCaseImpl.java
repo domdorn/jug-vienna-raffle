@@ -6,14 +6,15 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.SponsorshipLevelPort;
 import com.dominikdorn.javavienna.portal.usecase.admin.sponsorship.AddSponsorshipLevelUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class AddSponsorshipLevelUseCaseImpl implements AddSponsorshipLevelUseCase {
 
   private final SponsorshipLevelPort sponsorshipLevelPort;
+
+  public AddSponsorshipLevelUseCaseImpl(SponsorshipLevelPort sponsorshipLevelPort) {
+    this.sponsorshipLevelPort = sponsorshipLevelPort;
+  }
 
   @Override
   public Result execute(Input input) {

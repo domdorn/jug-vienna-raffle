@@ -11,16 +11,17 @@ import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.DeleteTalkUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class DeleteTalkUseCaseImpl implements DeleteTalkUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(DeleteTalkUseCaseImpl.class);
 
   private final TalkWritePort talkWritePort;
+
+  public DeleteTalkUseCaseImpl(TalkWritePort talkWritePort) {
+    this.talkWritePort = talkWritePort;
+  }
 
   @Override
   public Result execute(Long talkId) {

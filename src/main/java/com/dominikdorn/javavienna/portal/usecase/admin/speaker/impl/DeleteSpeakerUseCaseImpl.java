@@ -8,16 +8,17 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.DeleteSpeakerUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class DeleteSpeakerUseCaseImpl implements DeleteSpeakerUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(DeleteSpeakerUseCaseImpl.class);
 
   private final SpeakerWritePort speakerWritePort;
+
+  public DeleteSpeakerUseCaseImpl(SpeakerWritePort speakerWritePort) {
+    this.speakerWritePort = speakerWritePort;
+  }
 
   @Override
   public Result execute(Long speakerId) {

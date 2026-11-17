@@ -8,16 +8,17 @@ import org.springframework.transaction.annotation.Transactional;
 import com.dominikdorn.javavienna.portal.port.out.PrizePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.DeletePrizeUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class DeletePrizeUseCaseImpl implements DeletePrizeUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(DeletePrizeUseCaseImpl.class);
 
   private final PrizePort prizePort;
+
+  public DeletePrizeUseCaseImpl(PrizePort prizePort) {
+    this.prizePort = prizePort;
+  }
 
   @Override
   public Result execute(Long prizeId) {

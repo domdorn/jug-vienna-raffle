@@ -17,10 +17,7 @@ import com.dominikdorn.javavienna.portal.usecase.admin.speaker.DisplaySpeakerLis
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.dto.SpeakerListAdminViewData.SpeakerAdminItem;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplaySpeakerListAdminUseCaseImpl implements DisplaySpeakerListAdminUseCase {
 
@@ -28,6 +25,17 @@ public class DisplaySpeakerListAdminUseCaseImpl implements DisplaySpeakerListAdm
   private final CompanyWritePort companyWritePort;
   private final SpeakerBadgePort speakerBadgePort;
   private final TalkWritePort talkWritePort;
+
+  public DisplaySpeakerListAdminUseCaseImpl(
+      SpeakerWritePort speakerWritePort,
+      CompanyWritePort companyWritePort,
+      SpeakerBadgePort speakerBadgePort,
+      TalkWritePort talkWritePort) {
+    this.speakerWritePort = speakerWritePort;
+    this.companyWritePort = companyWritePort;
+    this.speakerBadgePort = speakerBadgePort;
+    this.talkWritePort = talkWritePort;
+  }
 
   @Override
   public SpeakerListAdminViewData execute(Input input) {

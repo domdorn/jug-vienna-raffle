@@ -11,16 +11,17 @@ import com.dominikdorn.javavienna.portal.domain.model.PrizeRecord;
 import com.dominikdorn.javavienna.portal.port.out.PrizePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.prize.GetPrizeByIdUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetPrizeByIdUseCaseImpl implements GetPrizeByIdUseCase {
 
   private static final Logger logger = LoggerFactory.getLogger(GetPrizeByIdUseCaseImpl.class);
 
   private final PrizePort prizePort;
+
+  public GetPrizeByIdUseCaseImpl(PrizePort prizePort) {
+    this.prizePort = prizePort;
+  }
 
   @Override
   public Optional<PrizeRecord> execute(Input input) {

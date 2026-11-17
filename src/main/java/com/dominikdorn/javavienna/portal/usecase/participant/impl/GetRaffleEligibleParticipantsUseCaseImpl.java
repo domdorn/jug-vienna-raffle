@@ -10,15 +10,16 @@ import com.dominikdorn.javavienna.portal.domain.model.ParticipantRecord;
 import com.dominikdorn.javavienna.portal.port.out.MeetupPort;
 import com.dominikdorn.javavienna.portal.usecase.participant.GetRaffleEligibleParticipantsUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetRaffleEligibleParticipantsUseCaseImpl
     implements GetRaffleEligibleParticipantsUseCase {
 
   private final MeetupPort meetupPort;
+
+  public GetRaffleEligibleParticipantsUseCaseImpl(MeetupPort meetupPort) {
+    this.meetupPort = meetupPort;
+  }
 
   @Override
   public List<ParticipantRecord> execute(EventRecord event) {

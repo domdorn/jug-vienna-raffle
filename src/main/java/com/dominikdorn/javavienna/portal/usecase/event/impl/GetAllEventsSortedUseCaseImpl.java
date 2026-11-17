@@ -10,14 +10,15 @@ import com.dominikdorn.javavienna.portal.domain.model.EventDraftRecord;
 import com.dominikdorn.javavienna.portal.port.out.EventDraftPort;
 import com.dominikdorn.javavienna.portal.usecase.event.GetAllEventsSortedUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetAllEventsSortedUseCaseImpl implements GetAllEventsSortedUseCase {
 
   private final EventDraftPort eventDraftPort;
+
+  public GetAllEventsSortedUseCaseImpl(EventDraftPort eventDraftPort) {
+    this.eventDraftPort = eventDraftPort;
+  }
 
   @Override
   public List<EventDraftRecord> execute(Void input) {

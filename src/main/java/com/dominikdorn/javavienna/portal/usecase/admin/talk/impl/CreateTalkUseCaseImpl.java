@@ -14,10 +14,7 @@ import com.dominikdorn.javavienna.portal.port.out.SpeakerWritePort;
 import com.dominikdorn.javavienna.portal.port.out.TalkWritePort;
 import com.dominikdorn.javavienna.portal.usecase.admin.talk.CreateTalkUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional
 public class CreateTalkUseCaseImpl implements CreateTalkUseCase {
 
@@ -26,6 +23,15 @@ public class CreateTalkUseCaseImpl implements CreateTalkUseCase {
   private final TalkWritePort talkWritePort;
   private final EventDraftPort eventDraftPort;
   private final SpeakerWritePort speakerWritePort;
+
+  public CreateTalkUseCaseImpl(
+      TalkWritePort talkWritePort,
+      EventDraftPort eventDraftPort,
+      SpeakerWritePort speakerWritePort) {
+    this.talkWritePort = talkWritePort;
+    this.eventDraftPort = eventDraftPort;
+    this.speakerWritePort = speakerWritePort;
+  }
 
   @Override
   public Result execute(Input input) {

@@ -18,16 +18,20 @@ import com.dominikdorn.javavienna.portal.usecase.raffle.dto.RaffleDataViewData;
 import com.dominikdorn.javavienna.portal.usecase.raffle.dto.RaffleDataViewData.ParticipantData;
 import com.dominikdorn.javavienna.portal.usecase.raffle.dto.RaffleDataViewData.PrizeData;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class GetRaffleDataUseCaseImpl implements GetRaffleDataUseCase {
 
   private final EventDraftPort eventDraftPort;
   private final MeetupPort meetupPort;
   private final PrizePort prizePort;
+
+  public GetRaffleDataUseCaseImpl(
+      EventDraftPort eventDraftPort, MeetupPort meetupPort, PrizePort prizePort) {
+    this.eventDraftPort = eventDraftPort;
+    this.meetupPort = meetupPort;
+    this.prizePort = prizePort;
+  }
 
   @Override
   public RaffleDataViewData execute(Input input) {

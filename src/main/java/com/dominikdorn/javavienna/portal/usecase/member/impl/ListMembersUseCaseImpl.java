@@ -10,13 +10,14 @@ import com.dominikdorn.javavienna.portal.domain.model.MemberRecord;
 import com.dominikdorn.javavienna.portal.port.out.MemberPort;
 import com.dominikdorn.javavienna.portal.usecase.member.ListMembersUseCase;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 public class ListMembersUseCaseImpl implements ListMembersUseCase {
 
   private final MemberPort memberPort;
+
+  public ListMembersUseCaseImpl(MemberPort memberPort) {
+    this.memberPort = memberPort;
+  }
 
   @Override
   public Page<MemberFormRecord> execute(Pageable pageable) {

@@ -14,14 +14,15 @@ import com.dominikdorn.javavienna.portal.usecase.admin.company.DisplayCompanyLis
 import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.dto.CompanyListAdminViewData.CompanyAdminItem;
 
-import lombok.RequiredArgsConstructor;
-
 @Service
-@RequiredArgsConstructor
 @Transactional(readOnly = true)
 public class DisplayCompanyListAdminUseCaseImpl implements DisplayCompanyListAdminUseCase {
 
   private final CompanyWritePort companyWritePort;
+
+  public DisplayCompanyListAdminUseCaseImpl(CompanyWritePort companyWritePort) {
+    this.companyWritePort = companyWritePort;
+  }
 
   @Override
   public CompanyListAdminViewData execute(Input input) {
