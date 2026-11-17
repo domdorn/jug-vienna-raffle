@@ -697,4 +697,47 @@ public class TalkWriteJdbiAdapter implements TalkWritePort, TalkPort {
     return findById(talkId)
         .orElseThrow(() -> new IllegalArgumentException("Talk not found: " + talkId));
   }
+
+  @Override
+  public TalkResourceRecord addResource(Long talkId, TalkResourceRecord resource) {
+    return jdbi.withHandle(
+        handle -> {
+          Long resourceId =
+              handle
+                  .createUpdate(
+                      """
+                    INSERT INTO talk_resource (
+                        talk_id, resource_type, url, title, order_index,
+                        created_at, updated_at
+                    ) VALUES (
+                        :talkId, :resourceType, :url, :title, :orderIndex,
+                        :createdAt, :updatedAt
+                    )
+                    RETURNING id
+                    """)
+                  .bind("talkId", talkId)
+                  .bind("resourceType", resource.resourceType().name())
+                  .bind("url", resource.url())
+                  .bind("title", resource.title())
+                  .bind("orderIndex", resource.orderIndex())
+                  .bind("createdAt", now())
+                  .bind("updatedAt", now())
+                  .executeAndReturnGeneratedKeys("id")
+                  .mapTo(Long.class)
+                  .one();
+
+          return resource.withId(resourceId);
+        });
+  }
+
+  @Override
+  public boolean removeResource(Long resourceId) {
+    return jdbi.withHandle(
+        handle ->
+            handle
+                    .createUpdate("DELETE FROM talk_resource WHERE id = :id")
+                    .bind("id", resourceId)
+                    .execute()
+                > 0);
+  }
 }

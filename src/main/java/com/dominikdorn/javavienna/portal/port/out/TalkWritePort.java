@@ -4,9 +4,27 @@ import java.util.List;
 import java.util.Optional;
 
 import com.dominikdorn.javavienna.portal.domain.model.TalkRecord;
+import com.dominikdorn.javavienna.portal.domain.model.TalkResourceRecord;
 
 /** Port for talk write operations using JDBI. */
 public interface TalkWritePort {
+
+  /**
+   * Add a single resource to a talk without touching the talk's other resources.
+   *
+   * @param talkId the talk id the resource belongs to
+   * @param resource the resource to insert (id is ignored)
+   * @return the inserted resource with its generated id
+   */
+  TalkResourceRecord addResource(Long talkId, TalkResourceRecord resource);
+
+  /**
+   * Remove a single talk resource by its id.
+   *
+   * @param resourceId the resource id
+   * @return true if a resource was deleted, false if none matched
+   */
+  boolean removeResource(Long resourceId);
 
   /**
    * Save a new talk.
