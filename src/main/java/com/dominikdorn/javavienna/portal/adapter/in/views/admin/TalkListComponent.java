@@ -427,7 +427,8 @@ public class TalkListComponent extends VerticalLayout {
                               updatedTalk.id(),
                               updatedTalk.title(),
                               updatedTalk.description(),
-                              updatedTalk.speakerIds()));
+                              updatedTalk.speakerIds(),
+                              updatedTalk.resources()));
 
                   if (result.success()) {
                     // Update in list

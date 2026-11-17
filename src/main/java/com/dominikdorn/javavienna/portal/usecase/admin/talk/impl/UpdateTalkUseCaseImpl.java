@@ -71,7 +71,7 @@ public class UpdateTalkUseCaseImpl implements UpdateTalkUseCase {
               talk.slidesLanguage(),
               talk.createdAt(),
               LocalDateTime.now(),
-              talk.resources());
+              input.resources() != null ? input.resources() : talk.resources());
 
       // Save the updated talk
       TalkRecord savedTalk = talkWritePort.update(updatedTalk, eventId);
