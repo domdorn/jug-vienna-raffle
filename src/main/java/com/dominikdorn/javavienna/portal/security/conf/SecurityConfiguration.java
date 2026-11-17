@@ -50,6 +50,9 @@ public class SecurityConfiguration {
      Configure your static resources with public access before calling
      VaadinSecurityConfigurer.configure(http) as it adds final anyRequest matcher
     */
+    // The dev-only curation API is a stateless, key-authenticated JSON endpoint; exclude it
+    // from CSRF so sub-agents can POST to it (controller only exists under the 'curation' profile).
+    http.csrf(csrf -> csrf.ignoringRequestMatchers("/api/curation/**"));
     http.authorizeHttpRequests(
         auth ->
             auth.requestMatchers(
