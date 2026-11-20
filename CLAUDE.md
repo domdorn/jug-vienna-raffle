@@ -10,6 +10,12 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Package application: `mvn package`
 - Build Docker image: `./02_build_docker.sh`
 - Run in Docker: `./03_run_docker.sh`
+- Data-curation shell (Spring Shell): `./shell.sh`
+
+## Operator entry points (shell & HTTP)
+- The Spring Shell data-curation CLI and the HTTP/REST endpoints (Image API `/api/images`,
+  dev-only Curation API `/api/curation`) are documented in `docs/SHELL_AND_HTTP_ENDPOINTS.md`.
+  Consult/update it when adding or changing a shell command or endpoint.
 
 ## Code Style Guidelines
 - Java version: 17
