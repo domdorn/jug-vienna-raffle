@@ -50,9 +50,11 @@ public class SecurityConfiguration {
      Configure your static resources with public access before calling
      VaadinSecurityConfigurer.configure(http) as it adds final anyRequest matcher
     */
-    // The dev-only curation API is a stateless, key-authenticated JSON endpoint; exclude it
-    // from CSRF so sub-agents can POST to it (controller only exists under the 'curation' profile).
-    http.csrf(csrf -> csrf.ignoringRequestMatchers("/api/curation/**"));
+    // The curation + admin-ops APIs are stateless, key-authenticated JSON endpoints; exclude them
+    // from CSRF so operators/sub-agents can POST to them with a plain curl. The curation controller
+    // only exists under the 'curation' profile; the admin-ops controller is always on and does its
+    // own X-Ops-Key auth (see AdminOpsController).
+    http.csrf(csrf -> csrf.ignoringRequestMatchers("/api/curation/**", "/api/admin/**"));
     http.authorizeHttpRequests(
         auth ->
             auth.requestMatchers(
@@ -63,6 +65,7 @@ public class SecurityConfiguration {
                     "/public/**",
                     "/api/data/init", // Allow access to data initialization endpoint
                     "/api/curation/**", // Dev-only curation API (controller gated by 'curation' profile + X-Curation-Key)
+                    "/api/admin/**", // Always-on operator ops API (controller enforces its own X-Ops-Key auth)
                     "/images/**", // Allow access to static images (e.g., java-vienna-logo.png)
                     "/line-awesome/**", // Allow access to line-awesome icons
                     "/favicon.ico", // Allow access to favicon

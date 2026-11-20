@@ -14,7 +14,8 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Operator entry points (shell & HTTP)
 - The Spring Shell data-curation CLI and the HTTP/REST endpoints (Image API `/api/images`,
-  dev-only Curation API `/api/curation`) are documented in `docs/SHELL_AND_HTTP_ENDPOINTS.md`.
+  always-on Admin Ops API `/api/admin`, dev-only Curation API `/api/curation`) are documented in
+  `docs/SHELL_AND_HTTP_ENDPOINTS.md`.
   Consult/update it when adding or changing a shell command or endpoint.
 
 ## Code Style Guidelines

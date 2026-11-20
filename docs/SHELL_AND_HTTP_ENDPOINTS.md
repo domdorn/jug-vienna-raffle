@@ -76,6 +76,50 @@ See also: `SPRING_SHELL_DATA_IMPORT.md` (why a CLI over an MCP server; Boot-4 go
 | `PATCH /api/images/{uuid}` (JSON `{altText, caption}`) | `ROLE_ADMIN` | Update image metadata |
 | `DELETE /api/images/{uuid}` | `ROLE_ADMIN` | Delete an image |
 
+### Admin Ops API — `/api/admin` (always active)
+
+- **Code:** `adapter/in/rest/AdminOpsController.java`. Always-on so an operator can `curl` the
+  already-running app (port 8080) for image-admin tasks **without booting a Spring Shell session**.
+  Thin inbound adapter — all behaviour lives in the use cases (`LocalizeExternalImagesUseCase`,
+  `SetSpeakerPhotoFromUrlUseCase`).
+- **Auth:** header **`X-Ops-Key`** must match `curation.api-key` (same property the curation API
+  uses; default `local-curation-key`). Compared in **constant time** (`MessageDigest.isEqual` on
+  UTF-8 bytes). Missing/wrong key → **401**. This endpoint **bypasses OAuth by design** (for
+  curl-ability) and is exempt from CSRF (see `SecurityConfiguration`).
+- **⚠️ Production security — the key MUST be overridden.** The default key `local-curation-key` is
+  fine only in dev. Override it via the env var **`CURATION_API_KEY`** (or the `curation.api-key`
+  property) in **any real deployment**. As a safety net, if a Spring profile named `prod` /
+  `production` is active **and** the key is still the default, every `/api/admin/**` request is
+  refused with **503 `{"error":"ops key not configured ..."}`** rather than accepting the default
+  secret. (There is currently no runtime `prod` Spring profile — the guard is defensive; in practice
+  set `CURATION_API_KEY` in the container env and do not rely on the guard alone.)
+
+| Method & path | Params / body | Purpose |
+|---|---|---|
+| `POST /api/admin/localize-images` | query **or** JSON body: `scope` (`SPEAKERS`\|`COMPANIES`\|`BOTH`, default `BOTH`), `dryRun` (default `false`), `includeLinkedin` (default `false`), `limit` (optional int) | Run `localize-images` **synchronously** (74 images ≈ 30–60 s; fine for an ops call). Returns JSON `{dryRun, counts{localized,would,linkedinSkipped,failed,alreadyLocal,noUrl}, items[{kind,entityId,name,status,sourceUrl,detail}]}` |
+| `POST /api/admin/speakers/{id}/photo` | body `{ "url": "..." }` | Download the image at `url`, store it in the app's image store, link it as the speaker's profile photo. Reuses the shared `SetSpeakerPhotoFromUrlUseCase` (`ImageFetchPort` → `ImageServicePort` → `SetSpeakerPhotoUseCase`). Returns `{imageUuid, speakerId, width, height}` |
+
+Example curls (operator, app already running on 8080):
+```bash
+# 1. Preview what localize-images would do (writes nothing)
+curl -X POST 'http://localhost:8080/api/admin/localize-images?dryRun=true' \
+  -H 'X-Ops-Key: local-curation-key'
+
+# 2. Actually localize (speakers + companies; LinkedIn skipped by default)
+curl -X POST 'http://localhost:8080/api/admin/localize-images' \
+  -H 'X-Ops-Key: local-curation-key'
+
+# 3. Set speaker #3's profile photo from a URL
+curl -X POST 'http://localhost:8080/api/admin/speakers/3/photo' \
+  -H 'X-Ops-Key: local-curation-key' -H 'Content-Type: application/json' \
+  -d '{"url":"https://github.com/some-user.png"}'
+```
+
+> The `SetSpeakerPhotoFromUrlUseCase` (fetch + store + link) is shared: the dev-only
+> `POST /api/curation/speakers/{id}/photo` now delegates to it too, so there is one download/store
+> path (via `ImageFetchPort`/`HttpImageFetchAdapter`, which follows redirects and accepts SVG),
+> not a copy-pasted HTTP fetch.
+
 ### Curation API — `/api/curation` (dev-only, `curation` profile)
 
 - **Code:** `adapter/in/rest/CurationController.java`, annotated `@Profile("curation")` — the
