@@ -24,7 +24,13 @@ public class HttpImageFetchAdapter implements ImageFetchPort {
           + " (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
 
   private final HttpClient httpClient =
-      HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(15)).build();
+      HttpClient.newBuilder()
+          .connectTimeout(Duration.ofSeconds(15))
+          // Follow redirects so github.com avatar URLs (https://github.com/<user>.png, which 302 to
+          // avatars.githubusercontent.com) resolve to their final image. NORMAL follows
+          // same-scheme redirects but refuses https->http downgrades.
+          .followRedirects(HttpClient.Redirect.NORMAL)
+          .build();
 
   @Override
   public FetchResult fetch(String url) {
