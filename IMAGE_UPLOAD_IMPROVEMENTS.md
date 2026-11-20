@@ -72,3 +72,67 @@ This allows company logos to:
 2. **Flexibility** - Different image types can have appropriate aspect ratios
 3. **Time Saving** - Skip cropping step when uploading logos or other images that don't need it
 4. **Backward Compatible** - Existing code continues to work with default square cropping
+
+---
+
+## Localizing external images (`localize-images` shell command)
+
+### Why
+The public static site (separate repo) was hot-linking speaker photos and sponsor/company logos
+straight from third-party hosts — `github.com/<user>.png` avatars, `secure.meetupstatic.com`,
+`media.licdn.com`, etc. Loading these on every page view leaks visitor IPs to those hosts, and
+several URLs rot (LinkedIn photo URLs carry expiry tokens; GitHub avatars change). Since this app is
+the content master, the images must be **owned here**. The exporter must not scrape the web; the
+one-time fetch belongs on the admin side.
+
+### Storage model (unchanged — reused, not reinvented)
+Images already live in the local image store: file bytes under `app.images.storage-path` (default
+`./images`, path derived from a UUID), a row in the `image` table, served by `GET /api/images/{uuid}`
+(`ImageController` / `ImageStorageAdapter` / `ImagePort`). Entities reference it by UUID:
+- **Speaker**: `profile_pic_url` (external URL) **and** `profile_image_id` → `image.uuid`
+  (local). `SpeakerRecord.profileImageUuid`.
+- **Company** (sponsors are companies): `logo_url` (external URL) **and** `logo_image_uuid`
+  (local). `CompanyRecord.logoImageUuid`.
+
+"Localize" = for each entity whose external URL is set but local image UUID is null, fetch the bytes
+once, store them in that same store, and set the local UUID. No new storage mechanism.
+
+### Flow (hexagonal + event-sourced)
+`localize-images` (shell) → `LocalizeExternalImagesUseCase`:
+1. Lists speakers + companies, finds candidates (external URL present, no local image).
+2. Fetches bytes via the **`ImageFetchPort`** out-port (`HttpImageFetchAdapter`, `java.net.http`),
+   keeping the network call out of the domain/use-case code.
+3. Stores via `ImageServicePort.uploadImage(...)` (same store as the admin upload UI).
+4. Links through the existing audited write use cases — `SetSpeakerPhotoUseCase` /
+   `UpdateCompanyUseCase` — which publish `SPEAKER_UPDATED` / `COMPANY_UPDATED` domain events. No
+   new event types, no bulk SQL.
+
+### Idempotency
+An entity that already has a local image UUID is skipped (`SKIPPED_ALREADY_LOCAL`), so the command
+is safe to re-run. A `--limit N` caps how many images are actually fetched in one run.
+
+### LinkedIn / PII handling (explicit decision)
+`media.licdn.com` photos are **skipped by default** (`SKIPPED_LINKEDIN`) because they are personal
+data, their hosted URLs expire, and scraping them is ToS-sensitive. They are fetched only when the
+operator passes `--include-linkedin`, a deliberate opt-in. Skipped LinkedIn candidates are reported
+so they can be handled manually. (Other hosts — GitHub avatars, meetupstatic, azul, openforce,
+wikimedia — are fine to re-host.)
+
+### Note on timing
+The one-time fetch needs the external URLs to **still resolve**. Run `localize-images` before those
+URLs rot (especially any LinkedIn photos captured with `--include-linkedin`).
+
+### Usage
+```
+localize-images --dry-run                 # preview candidates, write nothing
+localize-images                           # re-host speaker photos + company logos (no LinkedIn)
+localize-images --scope COMPANIES         # only company/sponsor logos
+localize-images --include-linkedin        # also fetch media.licdn.com photos
+localize-images --limit 20                # cautious first run: fetch at most 20
+```
+Launch the shell with `./start-postgres.sh` then `./shell.sh` (see `SPRING_SHELL_DATA_IMPORT.md`).
+
+### Remaining TODO (downstream, different repo)
+The static-site generator / exporter must be switched to emit the now-local image paths
+(`/api/images/{uuid}` or the mirrored local asset) instead of the external URLs, once a speaker/company
+has a local image. That change lives in the `static-site-generator` / exporter repo — not done here.

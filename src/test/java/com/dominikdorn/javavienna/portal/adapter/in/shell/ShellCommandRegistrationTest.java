@@ -9,6 +9,7 @@ import org.springframework.shell.core.autoconfigure.CommandRegistryAutoConfigura
 import org.springframework.shell.core.command.CommandRegistry;
 
 import com.dominikdorn.javavienna.portal.usecase.admin.event.GetEventDraftByIdUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalImagesUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.CreateSpeakerUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.DisplaySpeakerListAdminUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.UpdateSpeakerUseCase;
@@ -50,12 +51,15 @@ class ShellCommandRegistrationTest {
       ctx.registerBean(RemoveTalkResourceUseCase.class, () -> mock(RemoveTalkResourceUseCase.class));
       ctx.registerBean(SetTalkSpeakerBioUseCase.class, () -> mock(SetTalkSpeakerBioUseCase.class));
       ctx.registerBean(GetTalkSpeakerBiosUseCase.class, () -> mock(GetTalkSpeakerBiosUseCase.class));
+      ctx.registerBean(
+          LocalizeExternalImagesUseCase.class, () -> mock(LocalizeExternalImagesUseCase.class));
 
       ctx.register(
           CommandRegistryAutoConfiguration.class,
           EventShellCommands.class,
           SpeakerShellCommands.class,
-          TalkShellCommands.class);
+          TalkShellCommands.class,
+          ImageShellCommands.class);
       ctx.refresh();
 
       CommandRegistry registry = ctx.getBean(CommandRegistry.class);
@@ -69,6 +73,7 @@ class ShellCommandRegistrationTest {
       assertThat(registry.getCommandByName("speaker-set-socials")).isNotNull();
       assertThat(registry.getCommandByName("talk-set-speaker-bio")).isNotNull();
       assertThat(registry.getCommandByName("talk-speaker-bios")).isNotNull();
+      assertThat(registry.getCommandByName("localize-images")).isNotNull();
     }
   }
 }
