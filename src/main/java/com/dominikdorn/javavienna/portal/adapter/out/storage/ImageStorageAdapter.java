@@ -75,15 +75,24 @@ public class ImageStorageAdapter implements ImageServicePort {
       inputStream.transferTo(fos);
     }
 
-    // Get image dimensions
-    BufferedImage bufferedImage = ImageIO.read(tempFile);
-    if (bufferedImage == null) {
-      tempFile.delete();
-      throw new IllegalArgumentException("Invalid image file");
+    // Get image dimensions. SVG is a vector format ImageIO cannot decode (returns null); accept it
+    // as-is so company logos stay re-hosted instead of hot-linking a third party, and read its
+    // declared size from the <svg> width/height attributes (0/0 when absent).
+    int width;
+    int height;
+    if (isSvg(contentType)) {
+      int[] svgSize = readSvgDimensions(tempFile);
+      width = svgSize[0];
+      height = svgSize[1];
+    } else {
+      BufferedImage bufferedImage = ImageIO.read(tempFile);
+      if (bufferedImage == null) {
+        tempFile.delete();
+        throw new IllegalArgumentException("Invalid image file");
+      }
+      width = bufferedImage.getWidth();
+      height = bufferedImage.getHeight();
     }
-
-    int width = bufferedImage.getWidth();
-    int height = bufferedImage.getHeight();
 
     // Move temp file to final destination
     Files.move(tempFile.toPath(), absolutePath, StandardCopyOption.REPLACE_EXISTING);
@@ -206,6 +215,44 @@ public class ImageStorageAdapter implements ImageServicePort {
     if (contentType == null || !contentType.startsWith("image/")) {
       throw new IllegalArgumentException("File must be an image");
     }
+  }
+
+  private static boolean isSvg(String contentType) {
+    return contentType != null && contentType.toLowerCase().startsWith("image/svg");
+  }
+
+  private static final java.util.regex.Pattern SVG_TAG =
+      java.util.regex.Pattern.compile("<svg\\b[^>]*>", java.util.regex.Pattern.CASE_INSENSITIVE);
+  private static final java.util.regex.Pattern SVG_WIDTH =
+      java.util.regex.Pattern.compile(
+          "\\bwidth\\s*=\\s*[\"']\\s*(\\d+(?:\\.\\d+)?)", java.util.regex.Pattern.CASE_INSENSITIVE);
+  private static final java.util.regex.Pattern SVG_HEIGHT =
+      java.util.regex.Pattern.compile(
+          "\\bheight\\s*=\\s*[\"']\\s*(\\d+(?:\\.\\d+)?)", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+  /**
+   * Best-effort pixel size for an SVG from its root {@code <svg>} tag's width/height attributes.
+   * Returns {@code {0, 0}} when the attributes are missing (viewBox-only SVGs) — SVG has no
+   * intrinsic raster size, and 0/0 is a safe sentinel the UI can treat as "scale to fit".
+   */
+  private int[] readSvgDimensions(File file) {
+    try {
+      String head = new String(Files.readAllBytes(file.toPath()), java.nio.charset.StandardCharsets.UTF_8);
+      var tag = SVG_TAG.matcher(head);
+      if (!tag.find()) {
+        return new int[] {0, 0};
+      }
+      String svgTag = tag.group();
+      return new int[] {parseFirstInt(SVG_WIDTH, svgTag), parseFirstInt(SVG_HEIGHT, svgTag)};
+    } catch (IOException e) {
+      log.warn("Could not read SVG dimensions, defaulting to 0x0", e);
+      return new int[] {0, 0};
+    }
+  }
+
+  private static int parseFirstInt(java.util.regex.Pattern pattern, String text) {
+    var m = pattern.matcher(text);
+    return m.find() ? (int) Math.round(Double.parseDouble(m.group(1))) : 0;
   }
 
   private String getFileExtension(String filename) {

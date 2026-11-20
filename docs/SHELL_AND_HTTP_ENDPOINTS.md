@@ -54,6 +54,12 @@ See also: `SPRING_SHELL_DATA_IMPORT.md` (why a CLI over an MCP server; Boot-4 go
 > image store, and links it through the audited `SetSpeakerPhotoUseCase` / `UpdateCompanyUseCase`
 > write path (so a domain event is published). Example: `localize-images --dry-run` to preview, then
 > `localize-images` to apply, `localize-images --include-linkedin` to also fetch LinkedIn photos.
+>
+> The fetch adapter **follows HTTP redirects** (`HttpClient.Redirect.NORMAL`) — GitHub avatar URLs
+> (`https://github.com/<user>.png`) 302 to `avatars.githubusercontent.com`. The image store
+> **accepts SVG** company logos (`image/svg+xml`): it stores the raw bytes, skips raster decoding,
+> and reads the size from the `<svg>` tag (0x0 if absent). `GET /api/images/{uuid}` serves by the
+> stored content-type, so SVGs render. See `IMAGE_UPLOAD_IMPROVEMENTS.md` for the rationale.
 
 ---
 

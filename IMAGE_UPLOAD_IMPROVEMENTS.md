@@ -118,6 +118,27 @@ operator passes `--include-linkedin`, a deliberate opt-in. Skipped LinkedIn cand
 so they can be handled manually. (Other hosts — GitHub avatars, meetupstatic, azul, openforce,
 wikimedia — are fine to re-host.)
 
+### HTTP redirects (fix)
+`HttpImageFetchAdapter` builds its `HttpClient` with `.followRedirects(HttpClient.Redirect.NORMAL)`.
+This is required because GitHub avatar URLs (`https://github.com/<user>.png`) answer `302` with a
+`Location` of `https://avatars.githubusercontent.com/...`; without redirect-following every GitHub
+avatar fetch failed with `HTTP 302`. `NORMAL` follows same-scheme redirects but refuses an
+`https`→`http` downgrade. Only a final `2xx` with a non-empty body counts as success.
+
+### SVG company logos (fix — accept, not skip)
+Some company logos are SVG (Azul, Oracle, OpenForce, bimspot). `ImageIO` cannot decode SVG and
+returned `null`, so the store rejected them with "Invalid image file". The store now **accepts**
+`image/svg+xml`: it persists the raw bytes, skips raster decoding, and reads width/height from the
+root `<svg>` tag's attributes (falling back to `0x0` for viewBox-only SVGs — SVG has no intrinsic
+pixel size). No SVG library is pulled in; a small regex reads the attributes. Raster uploads are
+unchanged — they still go through `ImageIO.read` and are still rejected if undecodable, so the admin
+crop/upload flow (which uploads raster PNG/JPEG) keeps its invariants. `GET /api/images/{uuid}`
+already serves by the stored content-type, so SVGs render in the browser.
+
+Decision rationale: skipping SVGs would leave a hot-linking leak or a missing logo, defeating the
+point of `localize-images`. Accepting them fit the store cleanly (one branch, no change to the crop
+path), so accept was chosen over a `SKIPPED_SVG` outcome.
+
 ### Note on timing
 The one-time fetch needs the external URLs to **still resolve**. Run `localize-images` before those
 URLs rot (especially any LinkedIn photos captured with `--include-linkedin`).
