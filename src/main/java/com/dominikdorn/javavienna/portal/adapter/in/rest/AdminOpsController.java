@@ -26,7 +26,10 @@ import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalIma
 import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalImagesUseCase.Outcome;
 import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalImagesUseCase.Result;
 import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalImagesUseCase.Scope;
+import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.SetSpeakerPhotoFromUrlUseCase;
+
+import java.time.LocalDate;
 
 /**
  * Always-on operator REST API ({@code /api/admin/**}) so operators can {@code curl} the running app
@@ -51,6 +54,7 @@ public class AdminOpsController {
 
   private final LocalizeExternalImagesUseCase localizeExternalImagesUseCase;
   private final SetSpeakerPhotoFromUrlUseCase setSpeakerPhotoFromUrlUseCase;
+  private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
   private final Environment environment;
 
   @Value("${curation.api-key:local-curation-key}")
@@ -59,9 +63,11 @@ public class AdminOpsController {
   public AdminOpsController(
       LocalizeExternalImagesUseCase localizeExternalImagesUseCase,
       SetSpeakerPhotoFromUrlUseCase setSpeakerPhotoFromUrlUseCase,
+      ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
       Environment environment) {
     this.localizeExternalImagesUseCase = localizeExternalImagesUseCase;
     this.setSpeakerPhotoFromUrlUseCase = setSpeakerPhotoFromUrlUseCase;
+    this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
     this.environment = environment;
   }
 
@@ -173,6 +179,46 @@ public class AdminOpsController {
     ok.put("speakerId", speakerId);
     ok.put("width", result.width());
     ok.put("height", result.height());
+    return ResponseEntity.ok(ok);
+  }
+
+  /** Body for adding a speaker's employment at a company. Dates are ISO {@code yyyy-MM-dd}. */
+  record SpeakerCompanyBody(Long companyId, String jobTitle, LocalDate startDate, LocalDate endDate) {}
+
+  /**
+   * Add an employment relationship: the speaker worked at {@code companyId} as {@code jobTitle} from
+   * {@code startDate} to {@code endDate} (null end = current). Goes through the event-sourced
+   * {@link ManageSpeakerCompanyUseCase} (publishes {@code SPEAKER_ASSIGNED_TO_COMPANY}); the use case
+   * validates that both exist and rejects an overlapping relationship with the same company.
+   */
+  @PostMapping("/speakers/{speakerId}/companies")
+  public ResponseEntity<?> addSpeakerCompany(
+      @PathVariable Long speakerId,
+      @RequestHeader(value = "X-Ops-Key", required = false) String key,
+      @RequestBody SpeakerCompanyBody body) {
+    Optional<ResponseEntity<?>> denied = authorize(key);
+    if (denied.isPresent()) {
+      return denied.get();
+    }
+    if (body == null || body.companyId() == null) {
+      return ResponseEntity.badRequest().body(Map.of("error", "companyId is required"));
+    }
+    ManageSpeakerCompanyUseCase.Result result =
+        manageSpeakerCompanyUseCase.execute(
+            ManageSpeakerCompanyUseCase.Input.add(
+                speakerId, body.companyId(), body.jobTitle(), body.startDate(), body.endDate()));
+    if (!result.success()) {
+      return ResponseEntity.badRequest().body(Map.of("error", result.errorMessage()));
+    }
+    var rel = result.speakerCompany();
+    Map<String, Object> ok = new java.util.LinkedHashMap<>();
+    ok.put("id", rel == null ? null : rel.id());
+    ok.put("speakerId", speakerId);
+    ok.put("companyId", body.companyId());
+    ok.put("jobTitle", body.jobTitle());
+    ok.put("startDate", body.startDate());
+    ok.put("endDate", body.endDate());
+    ok.put("current", rel == null ? null : rel.current());
     return ResponseEntity.ok(ok);
   }
 
