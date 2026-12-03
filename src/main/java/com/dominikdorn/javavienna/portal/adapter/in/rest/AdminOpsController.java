@@ -27,6 +27,7 @@ import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalIma
 import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalImagesUseCase.Result;
 import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalImagesUseCase.Scope;
 import com.dominikdorn.javavienna.portal.usecase.admin.company.ManageSpeakerCompanyUseCase;
+import com.dominikdorn.javavienna.portal.usecase.admin.speaker.SetSpeakerLinksUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.SetSpeakerPhotoFromUrlUseCase;
 
 import java.time.LocalDate;
@@ -55,6 +56,7 @@ public class AdminOpsController {
   private final LocalizeExternalImagesUseCase localizeExternalImagesUseCase;
   private final SetSpeakerPhotoFromUrlUseCase setSpeakerPhotoFromUrlUseCase;
   private final ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
+  private final SetSpeakerLinksUseCase setSpeakerLinksUseCase;
   private final Environment environment;
 
   @Value("${curation.api-key:local-curation-key}")
@@ -64,10 +66,12 @@ public class AdminOpsController {
       LocalizeExternalImagesUseCase localizeExternalImagesUseCase,
       SetSpeakerPhotoFromUrlUseCase setSpeakerPhotoFromUrlUseCase,
       ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase,
+      SetSpeakerLinksUseCase setSpeakerLinksUseCase,
       Environment environment) {
     this.localizeExternalImagesUseCase = localizeExternalImagesUseCase;
     this.setSpeakerPhotoFromUrlUseCase = setSpeakerPhotoFromUrlUseCase;
     this.manageSpeakerCompanyUseCase = manageSpeakerCompanyUseCase;
+    this.setSpeakerLinksUseCase = setSpeakerLinksUseCase;
     this.environment = environment;
   }
 
@@ -219,6 +223,40 @@ public class AdminOpsController {
     ok.put("startDate", body.startDate());
     ok.put("endDate", body.endDate());
     ok.put("current", rel == null ? null : rel.current());
+    return ResponseEntity.ok(ok);
+  }
+
+  /** Body for setting a speaker's social links. Any null field is left unchanged. */
+  record SpeakerLinksBody(String linkedinUrl, String twitterHandle, String githubHandle,
+                          String websiteUrl) {}
+
+  /** Set a speaker's social links (partial/additive — a null field keeps the current value). */
+  @PostMapping("/speakers/{speakerId}/links")
+  public ResponseEntity<?> setSpeakerLinks(
+      @PathVariable Long speakerId,
+      @RequestHeader(value = "X-Ops-Key", required = false) String key,
+      @RequestBody SpeakerLinksBody body) {
+    Optional<ResponseEntity<?>> denied = authorize(key);
+    if (denied.isPresent()) {
+      return denied.get();
+    }
+    if (body == null) {
+      return ResponseEntity.badRequest().body(Map.of("error", "request body is required"));
+    }
+    SetSpeakerLinksUseCase.Result result =
+        setSpeakerLinksUseCase.execute(
+            new SetSpeakerLinksUseCase.Input(
+                speakerId, body.linkedinUrl(), body.twitterHandle(), body.githubHandle(),
+                body.websiteUrl()));
+    if (!result.success()) {
+      return ResponseEntity.badRequest().body(Map.of("error", result.errorMessage()));
+    }
+    Map<String, Object> ok = new java.util.LinkedHashMap<>();
+    ok.put("speakerId", speakerId);
+    ok.put("linkedinUrl", body.linkedinUrl());
+    ok.put("twitterHandle", body.twitterHandle());
+    ok.put("githubHandle", body.githubHandle());
+    ok.put("websiteUrl", body.websiteUrl());
     return ResponseEntity.ok(ok);
   }
 

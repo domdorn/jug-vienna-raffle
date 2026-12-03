@@ -112,6 +112,29 @@ class SpeakerWriteJdbiAdapterIntegrationTest extends BaseJdbiIntegrationTest {
   }
 
   @Test
+  void update_withNullOptionalFields_shouldNotThrow() {
+    // Regression: the SPEAKER_UPDATED event was built with Map.of, which rejects null values, so
+    // updating a speaker whose bio (or another optional field) is null threw an NPE ("store failed:
+    // null" via the set-photo flow). A speaker with a null bio must update cleanly.
+    SpeakerRecord speaker =
+        new SpeakerRecord(
+            null, "Nullable Fields", null, null, null, null, null, null, null, true,
+            LocalDateTime.now(), LocalDateTime.now());
+    SpeakerRecord saved = speakerAdapter.save(speaker);
+
+    SpeakerRecord update =
+        new SpeakerRecord(
+            saved.id(), "Nullable Fields", null, null, null, "https://linkedin.com/in/x",
+            null, null, null, true, saved.createdAt(), LocalDateTime.now());
+
+    SpeakerRecord result = speakerAdapter.update(update);
+
+    assertThat(result.id()).isEqualTo(saved.id());
+    assertThat(result.bio()).isNull();
+    assertThat(result.linkedinUrl()).isEqualTo("https://linkedin.com/in/x");
+  }
+
+  @Test
   void update_shouldThrowExceptionForNonExistentSpeaker() {
     // Given
     SpeakerRecord nonExistentSpeaker =

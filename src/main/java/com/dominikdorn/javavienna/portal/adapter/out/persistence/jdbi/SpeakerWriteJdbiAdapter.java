@@ -5,6 +5,7 @@ import static com.dominikdorn.javavienna.portal.adapter.out.persistence.jdbi.Jdb
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.OffsetDateTime;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -152,15 +153,17 @@ public class SpeakerWriteJdbiAdapter implements SpeakerWritePort, SpeakerPort {
           SpeakerRecord updatedSpeaker = speaker.withUpdatedAt(now(clock).toLocalDateTime());
 
           // Publish domain event
-          Map<String, Object> eventData =
-              Map.of(
-                  "speakerId", speaker.id(),
-                  "name", speaker.name(),
-                  "changes",
-                      Map.of(
-                          "name", speaker.name(),
-                          "bio", speaker.bio(),
-                          "active", speaker.active()));
+          // Use a null-tolerant map: Map.of rejects null values, and optional speaker fields
+          // (e.g. bio) are legitimately null — building the event with Map.of threw an NPE that
+          // aborted every update of a speaker with a null field.
+          Map<String, Object> changes = new HashMap<>();
+          changes.put("name", speaker.name());
+          changes.put("bio", speaker.bio());
+          changes.put("active", speaker.active());
+          Map<String, Object> eventData = new HashMap<>();
+          eventData.put("speakerId", speaker.id());
+          eventData.put("name", speaker.name());
+          eventData.put("changes", changes);
           domainEventService.publishEvent(
               DomainEventRecord.EventTypes.SPEAKER_UPDATED,
               DomainEventRecord.AggregateTypes.SPEAKER,

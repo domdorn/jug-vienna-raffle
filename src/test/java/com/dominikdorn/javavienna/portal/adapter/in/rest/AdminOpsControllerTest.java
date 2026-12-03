@@ -27,6 +27,7 @@ import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalIma
 import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalImagesUseCase.Item;
 import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalImagesUseCase.Outcome;
 import com.dominikdorn.javavienna.portal.usecase.admin.image.LocalizeExternalImagesUseCase.Scope;
+import com.dominikdorn.javavienna.portal.usecase.admin.speaker.SetSpeakerLinksUseCase;
 import com.dominikdorn.javavienna.portal.usecase.admin.speaker.SetSpeakerPhotoFromUrlUseCase;
 
 import java.time.LocalDate;
@@ -55,6 +56,7 @@ class AdminOpsControllerTest {
   @MockitoBean private LocalizeExternalImagesUseCase localizeExternalImagesUseCase;
   @MockitoBean private SetSpeakerPhotoFromUrlUseCase setSpeakerPhotoFromUrlUseCase;
   @MockitoBean private ManageSpeakerCompanyUseCase manageSpeakerCompanyUseCase;
+  @MockitoBean private SetSpeakerLinksUseCase setSpeakerLinksUseCase;
 
   @Test
   void localizeImages_withoutKey_shouldReturn401() throws Exception {
@@ -186,5 +188,38 @@ class AdminOpsControllerTest {
     org.junit.jupiter.api.Assertions.assertEquals(1L, in.companyId());
     org.junit.jupiter.api.Assertions.assertEquals(LocalDate.parse("2025-06-01"), in.startDate());
     org.junit.jupiter.api.Assertions.assertNull(in.endDate());
+  }
+
+  @Test
+  void setSpeakerLinks_withoutKey_shouldReturn401() throws Exception {
+    mockMvc
+        .perform(
+            post("/api/admin/speakers/123/links")
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"linkedinUrl\":\"https://linkedin.com/in/x\"}"))
+        .andExpect(status().isUnauthorized());
+    verifyNoInteractions(setSpeakerLinksUseCase);
+  }
+
+  @Test
+  void setSpeakerLinks_withKey_shouldInvokeUseCaseAndEcho() throws Exception {
+    when(setSpeakerLinksUseCase.execute(any())).thenReturn(SetSpeakerLinksUseCase.Result.ok());
+
+    mockMvc
+        .perform(
+            post("/api/admin/speakers/123/links")
+                .header("X-Ops-Key", KEY)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content("{\"linkedinUrl\":\"https://www.linkedin.com/in/lukas-berger-4ab990214/\"}"))
+        .andExpect(status().isOk())
+        .andExpect(jsonPath("$.speakerId").value(123))
+        .andExpect(jsonPath("$.linkedinUrl").value("https://www.linkedin.com/in/lukas-berger-4ab990214/"));
+
+    ArgumentCaptor<SetSpeakerLinksUseCase.Input> captor =
+        ArgumentCaptor.forClass(SetSpeakerLinksUseCase.Input.class);
+    verify(setSpeakerLinksUseCase).execute(captor.capture());
+    org.junit.jupiter.api.Assertions.assertEquals(123L, captor.getValue().speakerId());
+    org.junit.jupiter.api.Assertions.assertEquals(
+        "https://www.linkedin.com/in/lukas-berger-4ab990214/", captor.getValue().linkedinUrl());
   }
 }
